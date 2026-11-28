@@ -1,4 +1,4 @@
-/* DE MOVEMENT Sesiones · capa Supabase
+/* DE MOVEMENT book · capa Supabase
    Sustituye al runtime de claude.ai (window.claude.use("db")) por Supabase:
    - Login con email y contraseña, roles admin / entrenador / pendiente / baja.
    - Misma API que usaba el artefacto: db.collection(x).onSnapshot, db.doc("a/b").set/delete/onSnapshot.
@@ -110,6 +110,12 @@
         async get() { await ensure(coll); return docSnap(coll, id); },
         async set(data) {
           const d = clone(data);
+          if (coll === "sessions" && d && me) {
+            // quién creó y quién registró cada sesión (para el histórico por entrenador y las sustituciones)
+            const prev = cache.sessions && cache.sessions.get(id);
+            if (!d.creadaPor) d.creadaPor = (prev && prev.creadaPor) || me.nombre;
+            if (d.estado === "hecha" && !d.registradaPor) d.registradaPor = (prev && prev.registradaPor) || me.nombre;
+          }
           const { error } = await sb.from("docs").upsert({ collection: coll, id, data: d, updated_by: me && me.id, updated_at: new Date().toISOString() });
           if (error) throw { code: error.code || "db_error", message: error.message };
           (cache[coll] = cache[coll] || new Map()).set(id, d); emit(coll, id);
@@ -130,7 +136,14 @@
       return Promise.reject({ code: "not_available" }); // sample (IA) y mcp (Drive/Notion) no existen fuera de claude.ai
     }
   };
-  window.DM = { sb, get me() { return me; } };
+  let team = [];
+  window.DM = { sb, get me() { return me; }, get team() { return team; } };
+  window.dmYo = () => (me && me.nombre) || "";
+  async function loadTeam() {
+    const { data } = await sb.from("profiles").select("id,nombre,rol").in("rol", ["admin", "entrenador"]).order("nombre");
+    team = (data || []).filter(p => p.nombre);
+    window.dispatchEvent(new Event("dm-team"));
+  }
 
   /* ---------- login ---------- */
   let ov = null;
@@ -139,7 +152,7 @@
 
   function showLogin(mode = "entrar", msg = "") {
     overlay(`<form class="dmx-box" id="dmx-f">
-      <div class="brand"><b>DE MOVEMENT</b><span>Sesiones</span></div>
+      <div class="brand"><b>DE MOVEMENT</b><span>book</span></div>
       <div class="dmx-tab"><button type="button" data-m="entrar" aria-pressed="${mode === "entrar"}">Entrar</button><button type="button" data-m="alta" aria-pressed="${mode === "alta"}">Crear cuenta</button></div>
       ${mode === "alta" ? `<label class="f">Nombre<input name="nombre" autocomplete="name" required></label>` : ""}
       <label class="f">Email<input name="email" type="email" autocomplete="email" required></label>
@@ -189,7 +202,7 @@
     entering = false;
     if (error) { showLogin("entrar", "No se ha podido leer tu perfil: " + error.message); return; }
     if (!p || !MEMBER(p.rol)) { showPending(p); return; }
-    me = p; closeOverlay(); startRealtime(); addUserMenu(); resolveDb(db);
+    me = p; closeOverlay(); startRealtime(); addUserMenu(); loadTeam(); resolveDb(db);
   }
 
   /* ---------- menú de usuario y panel Equipo ---------- */
@@ -219,12 +232,19 @@
     async function load() {
       const { data, error } = await sb.from("profiles").select("*").order("created_at");
       if (error) { list.textContent = error.message; return; }
-      list.className = ""; list.innerHTML = data.map(p => `<div class="dmx-row"><div><b>${esc(p.nombre || "—")}</b><small>${esc(p.email)}</small></div>
+      list.className = ""; list.innerHTML = `<p class="small muted" style="margin:0 0 4px">El nombre es el que se usa como entrenador en las fichas de clientes (por ejemplo, «David»).</p>` + data.map(p => `<div class="dmx-row"><div><input class="dmx-nm" data-id="${esc(p.id)}" value="${esc(p.nombre || "")}" aria-label="Nombre de entrenador" placeholder="Nombre"><small>${esc(p.email)}</small></div>
         <select data-id="${esc(p.id)}" ${p.id === me.id ? "disabled title='No puedes cambiar tu propio rol'" : ""}>
         ${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${p.rol === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>`).join("");
       list.querySelectorAll("select").forEach(s => (s.onchange = async () => {
         const { error } = await sb.from("profiles").update({ rol: s.value }).eq("id", s.dataset.id);
-        if (error) { alert("No se ha podido cambiar: " + error.message); load(); }
+        if (error) { alert("No se ha podido cambiar: " + error.message); load(); } else loadTeam();
+      }));
+      list.querySelectorAll(".dmx-nm").forEach(i => (i.onchange = async () => {
+        const nombre = i.value.trim(); if (!nombre) { load(); return; }
+        const { error } = await sb.from("profiles").update({ nombre }).eq("id", i.dataset.id);
+        if (error) { alert("No se ha podido cambiar: " + error.message); load(); return; }
+        if (i.dataset.id === me.id) me.nombre = nombre;
+        loadTeam();
       }));
     }
     load();
@@ -245,7 +265,7 @@
       const f = e.target.files[0]; if (!f) return; const msg = bg.querySelector("#dmx-impmsg");
       let j; try { j = JSON.parse(await f.text()); } catch (_) { msg.textContent = "El archivo no es un JSON válido."; return; }
       const docs = Array.isArray(j.docs) ? j.docs.filter(d => d && d.collection && d.id && d.data) : null;
-      if (!docs) { msg.textContent = "Este archivo no es una copia de DE MOVEMENT Sesiones."; return; }
+      if (!docs) { msg.textContent = "Este archivo no es una copia de DE MOVEMENT book."; return; }
       if (!confirm(`Se importarán ${docs.length} documentos. Los que tengan el mismo id se sustituirán. ¿Seguir?`)) return;
       for (let i = 0; i < docs.length; i += 200) {
         msg.textContent = `Importando ${Math.min(i + 200, docs.length)} / ${docs.length}…`;

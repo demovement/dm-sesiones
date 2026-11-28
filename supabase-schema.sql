@@ -48,6 +48,10 @@ create trigger on_auth_user_created after insert on auth.users
 alter table public.profiles enable row level security;
 alter table public.docs     enable row level security;
 revoke all on public.profiles, public.docs from anon;
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant select, update, delete on public.profiles to authenticated;
+grant execute on function public.mi_rol() to authenticated;
 
 -- perfiles: cada uno ve el suyo; el equipo ve a todos; solo admin cambia roles o borra
 drop policy if exists "ver perfiles" on public.profiles;

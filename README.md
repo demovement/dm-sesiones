@@ -1,4 +1,4 @@
-# DE MOVEMENT Sesiones
+# DE MOVEMENT book
 
 App web del equipo para diseñar, registrar y revisar sesiones 1:1 y DUO (READ y AFS, metodología AMMMA).
 Nace del artefacto de Claude «DE MOVEMENT SesioneS».
@@ -29,3 +29,10 @@ La **primera cuenta** que se crea es admin automáticamente.
   Para copias de seguridad usa **Equipo → Exportar copia**.
 
 > Los datos de clientes son datos de salud. No los subas nunca al repositorio (el `.gitignore` bloquea los `.json`).
+
+## Equipo y clientes por entrenador (`book.js`)
+- Cada cliente tiene un entrenador titular (campo *Entrenador* de la ficha). Cada entrenador ve por defecto **sus** clientes en Dashboard, Clientes y Hoy.
+- Con el selector **«Clientes de»** se puede abrir el dashboard de un compañero o de todo el equipo.
+- **Histórico**: sesiones hechas agrupadas por entrenador titular; si la dio un sustituto, aparece «Dada por…».
+- **Sustituciones**: cada entrenador tiene sus fechas de vacaciones y sus clientes a cubrir. El sustituto ve esos clientes en su Dashboard y en Hoy, y en «Sustituyo a…».
+- El nombre de cada persona en **Equipo** debe coincidir con el usado en las fichas (p. ej. «David»).
