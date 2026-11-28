@@ -227,3 +227,136 @@
   const navBase = A["nav"]; A["nav"] = el => { if (el.dataset.v === "guia") S.gxId = null; return navBase(el); };
   A["gx-back"] = () => { S.gxId = null; render(); window.scrollTo(0, 0); };
 })();
+
+/* ---------- Guía · Valoración inicial (visual) ----------
+   Mismo contenido clínico que GUIA_VAL, en frases cortas y con esquemas.
+   Los índices coinciden con GUIA_VAL (0 = antes de empezar), así que los enlaces «Ver guía» de la valoración siguen funcionando. */
+(function () {
+  "use strict";
+  const ic = (n, s) => window.DMicon ? DMicon(n, s || 20) : "";
+  const X = {
+    angle: '<path d="M4 20 12 4l8 16"/><path d="M8.5 13.5a5 5 0 0 0 7 0"/>',
+    person: '<circle cx="12" cy="4" r="2"/><path d="M12 6v8M7 9h10M9.5 22l2.5-8 2.5 8"/>',
+    wind: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+    gonio: '<path d="M3 20h18"/><path d="M3 20 17 6"/><path d="M10 20a7 7 0 0 0-2-5"/>',
+    gauge: '<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+    jump: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/><path d="M4 22h16"/>',
+    hand: '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'
+  };
+  const sv = (n, s = 20) => X[n] ? `<svg class="bki" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${X[n]}</svg>` : ic(n, s);
+  const chip = (t, c) => `<span class="gv-chip"${c ? ` style="--k:${c}"` : ""}>${t}</span>`;
+  const ev = t => t === "s" ? `<span class="gv-ev s">Seguro</span>` : `<span class="gv-ev p">Probable</span>`;
+  const lsi = `<div class="gx-row">${chip("≥ 90 % · verde", "var(--ok)")}${chip("80-89 % · ámbar", "var(--warn)")}${chip("&lt; 80 % · rojo", "var(--bad)")}</div>`;
+  const dos = (a, b) => `<div class="gv-two">${a}${b}</div>`;
+  const opt = (c, h, t) => `<div class="gv-opt" style="--k:${c}"><b>${h}</b><span>${t}</span></div>`;
+
+  // índice 1..8 = GUIA_VAL[1..8]
+  const E = [null,
+    { ic: "angle", c: "var(--ph-F2)", t: "ISA", s: "Ángulo infraesternal", para: "Orientar el calentamiento hacia la caja torácica y la respiración.",
+      como: ["De pie, relajado, al final de una espiración normal.", "Eje del goniómetro en el xifoides; brazos por los bordes costales inferiores.", "Dos mediciones: anota la media en «Ángulo medido»."],
+      lee: dos(opt("var(--ph-F2)", "&lt; 90° · Estrecho", "Prioriza expansión posterior y movilidad escapular."), opt("var(--ph-F4)", "&gt; 90° · Ancho", "Prioriza cierre anterior, control abdominal y oblicuos.")),
+      ojo: [["p", "Viene de modelos clínicos (por ejemplo, Postural Restoration Institute) con poca validación. Úsalo para orientar el calentamiento, no para explicar el dolor."]] },
+    { ic: "person", c: "var(--ph-F1)", t: "Estática postural", s: "Foto de partida", para: "Describir cómo se organiza en reposo y tener una foto para el retest.",
+      como: ["Descalzo, ropa ajustada, misma distancia y altura de cámara (o Posture Index).", "Frontal y lateral: por segmento, shift, tilt o rotación, y hacia qué lado.", "Con Posture Index, anota los shifts y tilts totales."],
+      lee: `<div class="gx-row">${chip("Shift")}${chip("Tilt")}${chip("Rotación")}</div><p class="gv-p">Busca patrones que coincidan con los tests dinámicos. Un hallazgo aislado en estática vale poco.</p>`,
+      ojo: [["s", "La postura estática se relaciona poco con el dolor. Es un dato descriptivo, no una causa."]] },
+    { ic: "wind", c: "var(--ph-SMART)", t: "Patrón respiratorio", s: "Eficiencia y stack", para: "Ver si respira con eficiencia y mantiene el stack (caja torácica sobre pelvis) con esfuerzo.",
+      como: ["Observa en supino, sentado y de pie.", "Test Hi-Lo: una mano en el tórax y otra en el abdomen. ¿Qué se mueve primero y más?", "Manos en costillas bajas y en la espalda: expansión lateral y posterior.", "Con una carga ligera: ¿apnea o Valsalva? ¿Pierde el stack?"],
+      lee: `<div class="gv-flow">${chip("Tipo predominante + checklist")}<span class="gv-arr">→</span>${chip("CR1 · diafragma, T8", "var(--ph-SMART)")}${chip("Core CC2/CR2", "var(--accent)")}</div>`,
+      ojo: [[null, "Valoración observacional con fiabilidad moderada: repite siempre el mismo protocolo y posiciones."]] },
+    { ic: "gonio", c: "var(--ph-F3)", t: "Goniometría", s: "Rango de movimiento", para: "Cuantificar el rango y ver si un déficit limita el objetivo.",
+      como: ["Posición estándar; eje en el centro articular; brazos sobre referencias óseas.", "2-3 mediciones por lado. Registra siempre igual (la mejor o la media).", "WBLT: rodilla a la pared, talón en el suelo. Distancia del dedo gordo a la pared, en cm.", "«Batería de cadera, rodilla, tobillo y hombro» carga las 11 mediciones. Borra las que no hagas."],
+      lee: `<div class="gx-row">${chip("% de la referencia")}${chip("LSI")}</div><div class="gv-flow" style="margin-top:8px">${chip("Global", "var(--ph-F3)")}<span class="gv-arr">→</span>${chip("Activo", "var(--ph-F3)")}<span class="gv-arr">→</span>${chip("Pasivo", "var(--ph-F3)")}</div><p class="gv-p">Prioriza el déficit que más limita el objetivo.</p>`,
+      ojo: [["p", "Es más fiable con el mismo evaluador, y las referencias (tipo AAOS) son poblacionales. Compara sobre todo con el propio cliente."]] },
+    { ic: "gauge", c: "var(--ph-F4)", t: "Dinamometría", s: "K-Push / K-Pull", para: "Medir la fuerza isométrica por grupo muscular y las asimetrías.",
+      como: ["Test «make»: empuja contra el dinamómetro, que no se mueve.", "Fíjalo con cinta, al rack o con el kit: más fiable que sujetarlo con la mano.", "1 intento de familiarización y 3 × 3-5 s, con 30-60 s de descanso. Registra el pico.", "En el retest: misma posición, mismo ángulo y mismo punto de aplicación."],
+      lee: `${lsi}<p class="gv-p">Compara con su valor anterior antes que con normas. En hombro, mira el ratio RE/RI.</p>`,
+      ojo: [[null, "Si duele, anota la EVA: un valor bajo con dolor no significa lo mismo que sin dolor."]] },
+    { ic: "jump", c: "var(--accent)", t: "K-Deltas", s: "Plataformas", para: "Salto, fuerza reactiva, fuerza isométrica máxima, equilibrio y asimetrías.",
+      como: ["Siempre después de calentar.", "CMJ: manos en la cadera, 3 saltos con 30-60 s. SJ: desde 90°, quieto 2-3 s antes de saltar.", "DJ: siempre desde la misma altura de cajón. Unipodales solo si domina el bipodal.", "IMTP: barra a media altura del muslo, 2-3 intentos de 3-5 s. ASH y McCall con el protocolo de la app."],
+      lee: `<div class="gx-row">${chip("Altura + RSI → capacidad reactiva")}${chip("Asimetría en despegue y aterrizaje")}</div>${dos(opt("var(--ph-F4)", "DSI alto", "Prioriza la fuerza máxima."), opt("var(--ph-F2)", "DSI bajo", "Prioriza el trabajo balístico."))}`,
+      ojo: [[null, "Nada de saltos con dolor ni en READ temprano: en READ, la pliometría entra a partir de F3-F4."]] },
+    { ic: "hand", c: "var(--ph-HIB)", t: "K-Grip", s: "Prensión y fatiga", para: "Dato de fuerza global y salud, y referencia para estimar la fatiga antes de cada sesión.",
+      como: ["Sentado, hombro pegado al cuerpo, codo a 90°, antebrazo neutro.", "3 intentos por mano, alternando, con 30-60 s. Registra el máximo.", "En sesión («K-Grip pre-sesión»): misma posición, 1-2 intentos por mano, a una hora parecida."],
+      lee: `<div class="gv-scale"><span style="--k:var(--ok)"><b>0 a −10 %</b>Variación normal</span><span style="--k:var(--warn)"><b>≤ −10 %</b>Fatiga moderada</span><span style="--k:var(--bad)"><b>≤ −15 %</b>Fatiga alta</span></div><p class="gv-p">Compara con la referencia de la valoración.</p>`,
+      ojo: [["s", "La prensión se asocia con la salud general en adultos."], ["p", "Como marcador de fatiga diaria la evidencia es limitada: combínalo con cómo llega la persona."]] },
+    { ic: "check", c: "var(--ok)", t: "Cerrar la valoración", s: "De datos a plan", para: "Convertir los datos en un plan.",
+      como: ["Conclusión: patrón principal, compensaciones, zona de mayor riesgo y prioridades CC/CR.", "Pasa a la ficha los niveles AMMMA (estrés mecánico, coordinativo, CC/CR, pliometría) y la limitación prioritaria.", "Fija el próximo retest en «Contexto» (por ejemplo, a las 4-8 semanas)."],
+      lee: `<div class="gv-flow">${chip("Valoración")}<span class="gv-arr">→</span>${chip("Niveles AMMMA en la ficha", "var(--accent)")}<span class="gv-arr">→</span>${chip("Retest 4-8 semanas", "var(--ok)")}</div><p class="gv-p">En el retest verás qué ha cambiado.</p>`,
+      ojo: [[null, "Si al cerrar no tienes claro el siguiente paso, falta información: vuelve a la entrevista antes de programar."]] }
+  ];
+  const ORDEN = ["Entrevista y banderas rojas", "Tests globales", "Analíticos activos", "Analíticos pasivos", "Dinamometría", "Plataformas (tras calentar)", "K-Grip", "Conclusión"];
+  const REGLAS = [["refresh", "Mismas condiciones", "Hora, descalzo, calentamiento, evaluador, posiciones y colocación del dispositivo."], ["swap", "Derecha e izquierda", "Siempre las dos: la app calcula el LSI (débil / fuerte × 100)."], ["alert", "Si duele > 3", "No lo fuerces: anota la EVA y sigue."], ["help", "No es un diagnóstico", "Banderas rojas → deriva antes de seguir."]];
+  const CASCADA = [["Globales bien", null, "Necesita entrenar", "var(--ok)"], ["Globales mal", "Activos bien", "Transmisión de fuerzas · CC3/CR3", "var(--ph-F4)"], ["Activos mal", "Pasivos bien", "Estabilización central · CC2/CR2", "var(--accent)"], ["Pasivos mal", null, "Falta de movilidad · CC1/CR1", "var(--ph-F2)"]];
+
+  const st = document.createElement("style");
+  st.textContent = `
+  .gv{max-width:980px;margin-top:14px}
+  .gv-hero{padding:18px 20px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--ph-SMART) 14%,var(--surface)),var(--surface));border:1px solid var(--line)}
+  .gv-hero h2{margin:0 0 4px;font-size:20px}.gv-hero p{margin:0;color:var(--muted)}
+  .gv-order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;counter-reset:o}
+  .gv-order span{counter-increment:o;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 5px;font-size:13px;font-weight:600}
+  .gv-order span::before{content:counter(o);width:20px;height:20px;border-radius:50%;background:var(--ph-SMART);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800}
+  .gv-order i{color:var(--muted);font-style:normal}
+  .gv h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+  .gv-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .gv-rule{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .gv-rule .t{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+  .gv-rule b{display:block;font-size:14px}.gv-rule small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+  .gv-casc{display:flex;flex-direction:column;gap:8px;max-width:720px}
+  .gv-cr{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1.1fr);gap:8px;align-items:center}
+  .gv-cr .q{display:flex;flex-wrap:wrap;gap:6px}
+  .gv-cr .r{border-radius:12px;padding:9px 12px;font-weight:700;font-size:13.5px;background:color-mix(in srgb,var(--k) 14%,var(--surface));color:color-mix(in srgb,var(--k) 75%,var(--ink));border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
+  .gv-cr .a{color:var(--muted);text-align:center;font-weight:800}
+  .gv-chip{display:inline-flex;align-items:center;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--k,var(--muted)) 12%,var(--surface-2));color:color-mix(in srgb,var(--k,var(--ink)) 80%,var(--ink))}
+  .gv-red{display:flex;gap:10px;align-items:center;margin-top:16px;max-width:720px;border-radius:14px;padding:12px 14px;background:var(--bad-soft);border-left:4px solid var(--bad);font-size:14px}
+  .gv-red .bki{color:var(--bad);flex:none}
+  .gv-ev{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 7px;margin-right:6px}
+  .gv-ev.s{background:var(--ok-soft);color:var(--ok)}.gv-ev.p{background:var(--warn-soft);color:var(--warn)}
+  .gv-sec{margin-top:16px;max-width:760px}
+  .gv-lab{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;color:var(--k)}
+  .gv-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .gv-steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px;font-weight:500;line-height:1.4}
+  .gv-steps li span{width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+  .gv-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .gv-p{margin:8px 0 0;font-size:14.5px}
+  .gv-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .gv-opt{border-radius:12px;padding:11px 12px;background:color-mix(in srgb,var(--k) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
+  .gv-opt b{display:block;font-size:15px;color:color-mix(in srgb,var(--k) 75%,var(--ink))}.gv-opt span{font-size:13.5px}
+  .gv-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gv-arr{color:var(--muted);font-weight:800}
+  .gv-scale{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:12px;overflow:hidden}
+  .gv-scale span{padding:10px;background:color-mix(in srgb,var(--k) 15%,var(--surface));border-top:4px solid var(--k);font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+  .gv-scale b{font-size:15px;color:color-mix(in srgb,var(--k) 80%,var(--ink))}
+  .gv-ojo{display:flex;flex-direction:column;gap:6px;border-radius:14px;padding:12px 14px;background:var(--warn-soft);border-left:4px solid var(--warn);font-size:14.5px}
+  @media (max-width:640px){.gv-cr{grid-template-columns:1fr;gap:4px}.gv-cr .a{display:none}.gv-two{grid-template-columns:1fr}.gv-scale{grid-template-columns:1fr}}`;
+  document.head.appendChild(st);
+
+  function portada() {
+    return `<div class="gv">
+      <section class="gv-hero"><h2>Antes de empezar</h2><p>Que el retest sea comparable: si cambian las condiciones, cambia el dato.</p>
+        <div class="gv-order">${ORDEN.map((o, k) => `<span>${esc(o)}</span>${k < ORDEN.length - 1 ? "<i>›</i>" : ""}`).join("")}</div></section>
+      <h3>Cuatro reglas</h3>
+      <div class="gv-rules">${REGLAS.map(([i, b, s]) => `<div class="gv-rule"><span class="t">${ic(i, 20)}</span><span><b>${b}</b><small>${s}</small></span></div>`).join("")}</div>
+      <h3>Cascada AMMMA · qué entrenar</h3>
+      <div class="gv-casc">${CASCADA.map(([a, b, r, k]) => `<div class="gv-cr"><span class="q">${chip(a)}${b ? chip(b) : ""}</span><span class="a">→</span><span class="r" style="--k:${k}">${r}</span></div>`).join("")}</div>
+      <h3>Tests</h3>
+      <div class="gx-grid">${E.map((e, k) => e ? `<button class="gx-card" style="--c:${e.c}" data-act="guiav-step" data-v="${k}"><span class="gx-tile">${sv(e.ic, 22)}</span><span><b>${esc(e.t)}</b><small>${esc(e.s)}</small></span></button>` : "").join("")}</div>
+      <div class="gv-red">${ic("alert", 22)}<span><b>Banderas rojas</b> (irradiación, pérdida de fuerza progresiva, dolor nocturno no mecánico…): deriva antes de seguir.</span></div>
+    </div>`;
+  }
+  function estacion(k) {
+    const e = E[k], prev = E[k - 1], next = E[k + 1];
+    return `<div class="gv" style="--c:${e.c}">
+      <button class="gx-back" data-act="guiav-step" data-v="0">${ic("chevron", 16)}Valoración inicial</button>
+      <div class="gx-head" style="--c:${e.c}"><span class="gx-tile">${sv(e.ic, 30)}</span><div><h1>${esc(e.t)}</h1><p>${esc(e.para)}</p></div></div>
+      <div class="gv-sec"><div class="gv-lab" style="--k:var(--ph-F2)">${ic("clipboard", 15)}Cómo se hace</div><ol class="gv-steps">${e.como.map((c, i) => `<li><span>${i + 1}</span>${esc(c)}</li>`).join("")}</ol></div>
+      <div class="gv-sec"><div class="gv-lab" style="--k:var(--ph-SMART)">${ic("target", 15)}Cómo se interpreta</div><div class="gv-box">${e.lee}</div></div>
+      <div class="gv-sec"><div class="gv-lab" style="--k:var(--warn)">${ic("alert", 15)}Ojo</div><div class="gv-ojo">${e.ojo.map(([t, x]) => `<span>${t ? ev(t) : ""}${esc(x)}</span>`).join("")}</div></div>
+      <div class="gx-foot">${prev ? `<button class="btn" data-act="guiav-step" data-v="${k - 1}">← ${esc(prev.t)}</button>` : `<button class="btn" data-act="guiav-step" data-v="0">← Antes de empezar</button>`}
+        ${next ? `<button class="btn primary" data-act="guiav-step" data-v="${k + 1}">${esc(next.t)} →</button>` : ""}</div>
+    </div>`;
+  }
+  viewGuiaVal = function () { const k = Number(S.guiaV) || 0; return E[k] ? estacion(k) : portada(); };
+  const stepBase = A["guiav-step"]; A["guiav-step"] = el => { stepBase(el); window.scrollTo(0, 0); };
+  const tabBase = A["guia-tab"]; A["guia-tab"] = el => { if (el.dataset.v === "val" && S.guiaTab !== "val") S.guiaV = 0; tabBase(el); };
+})();
