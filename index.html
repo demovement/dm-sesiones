@@ -2233,7 +2233,7 @@ function loadingNote(){ return S.slow ? `<p class="small muted">Los datos tardan
 function viewPanel(){
   const p = S.filter.perfil;
   return `
-  <div class="row"><h1>Dashboard clientes</h1><span class="spacer"></span><button class="btn ghost" data-act="nav" data-v="guia">¿Cómo funciona?</button><button class="btn" data-act="new-client">+ Cliente</button><button class="btn primary" data-act="ai-open">✦ Diseñar con objetivo</button></div>
+  <div class="row"><h1>Dashboard clientes</h1><span class="spacer"></span><button class="btn ghost" data-act="nav" data-v="guia">¿Cómo funciona?</button><button class="btn" data-act="new-client">+ Cliente</button></div>
   ${loadingNote()}
   ${birthdaysHtml()}
   <div id="alerts"></div>
@@ -3411,7 +3411,7 @@ function clientHead(c){
       <h1><input type="text" data-f="nombre" value="${esc(c.nombre)}" aria-label="Nombre del cliente"></h1>
       <div class="row small muted" style="margin-top:4px">${c.tipo==="canjeo"?`<span class="pill canjeo">PT CANJEO</span>`:`${c.tipo==="sustitucion"?`<span class="pill ${c.perfil==="READ"?"read":"afs"}">${esc(c.perfil)}</span>`:`<button type="button" class="pill pillbtn ${c.perfil==="READ"?"read":"afs"}" data-act="perfil-pick" title="Cambiar perfil">${esc(c.perfil||"AFS")} ▾</button>`}<span>${esc(FASES[faseIdx(c.fase)]?.largo||"")}</span>`}${a!==null?`<span>· ${a} años</span>`:""}${cb?`<span class="pill bdp">🎂 ${esc(cb)}</span>`:""}${c.activo===false?`<span class="pill cancelada">Cliente antiguo</span>`:""}</div>
     </div>
-    <div class="row"><button class="btn" data-act="new-session">+ Desde plantilla</button><button class="btn primary" data-act="ai-open" data-id="${esc(c.id)}">✦ Diseñar con objetivo</button></div>
+    <div class="row"><button class="btn" data-act="new-session">+ Desde plantilla</button></div>
   </div>`;
 }
 function viewCliente(){
@@ -5640,7 +5640,7 @@ heroHtml = function(c){
   if(hoyS) main = `<span class="nk">Hoy</span><b class="nt">${esc(sesTitle(hoyS))}</b><div class="nb">${open(hoyS,"registrar","Registrar →","primary")}${open(hoyS,"disenar","Diseñar")}</div>`;
   else if(pend.length) main = `<span class="nk warn">Sin registrar</span><b class="nt">${pend.length===1?`La sesión del ${esc(fmtLong(pend[0].fecha))}`:`${pend.length} sesiones · la más antigua del ${esc(fmt(pend[0].fecha))}`}</b><div class="nb">${open(pend[0],"registrar","Registrar →","primary")}${open(pend[0],"disenar","Ver diseño")}</div>`;
   else if(next) main = `<span class="nk">Próxima · ${esc(fmtLong(next.fecha))}</span><b class="nt">${esc(sesTitle(next))}</b><div class="nb">${open(next,"disenar","Diseñar","primary")}${open(next,"registrar","Registrar")}</div>`;
-  else main = `<span class="nk">Próxima</span><b class="nt">Sin sesión planificada</b><div class="nb"><button class="btn primary" data-act="new-session">+ Desde plantilla</button><button class="btn" data-act="ai-open" data-id="${esc(c.id)}">✦ Diseñar con objetivo</button></div>`;
+  else main = `<span class="nk">Próxima</span><b class="nt">Sin sesión planificada</b><div class="nb"><button class="btn primary" data-act="new-session">+ Desde plantilla</button></div>`;
   const extra = [];
   if(hoyS && pend.length) extra.push(`<button class="linkbtn" data-act="open-session" data-id="${esc(pend[0].id)}" data-mode="registrar">${pend.length} sin registrar (${esc(fmt(pend[0].fecha))})</button>`);
   if((hoyS || pend.length) && next) extra.push(`<span>Después: ${esc(fmt(next.fecha))} · ${esc(sesTitle(next))}</span>`);
