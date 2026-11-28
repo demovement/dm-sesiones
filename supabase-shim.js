@@ -23,7 +23,14 @@
   .dmx-team{width:min(640px,100%);max-height:86vh;overflow:auto}
   .dmx-row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
   .dmx-row small{display:block;color:var(--muted);overflow-wrap:anywhere}
-  @media (max-width:520px){.dmx-row{grid-template-columns:1fr}}`;
+  @media (max-width:520px){.dmx-row{grid-template-columns:1fr}}
+  .dmx-row input.dmx-nm{font-weight:700;min-height:34px;padding:4px 8px}
+  .dmx-teambtn{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 12px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,transform .1s}
+  .dmx-teambtn:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .dmx-teambtn:active{transform:scale(.97)}
+  .dmx-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+  .dmx-badge[hidden]{display:none}
+  @media (max-width:760px){.dmx-teambtn{width:38px;padding:0;justify-content:center}.dmx-tl{display:none}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -137,7 +144,7 @@
     }
   };
   let team = [];
-  window.DM = { sb, get me() { return me; }, get team() { return team; } };
+  window.DM = { sb, get me() { return me; }, get team() { return team; }, openTeam: () => openTeam(), logout: () => logout() };
   window.dmYo = () => (me && me.nombre) || "";
   async function loadTeam() {
     const { data } = await sb.from("profiles").select("id,nombre,rol").in("rol", ["admin", "entrenador"]).order("nombre");
@@ -206,16 +213,26 @@
   }
 
   /* ---------- menú de usuario y panel Equipo ---------- */
+  // El menú de usuario (nombre, salir) lo dibuja book.js dentro del desplegable; aquí solo el botón Equipo para admins.
+  const USERS_I = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+  async function refreshPendientes() {
+    if (!me || me.rol !== "admin") return;
+    const { count } = await sb.from("profiles").select("id", { count: "exact", head: true }).eq("rol", "pendiente");
+    const b = document.querySelector("#dmx-team .dmx-badge"); if (!b) return;
+    b.textContent = count || ""; b.hidden = !count;
+    document.querySelector("#dmx-team").setAttribute("aria-label", count ? `Equipo · ${count} pendiente${count > 1 ? "s" : ""} de aprobar` : "Equipo");
+  }
   function addUserMenu() {
     onReady(() => {
       const bar = document.querySelector(".top-in"); if (!bar || bar.querySelector(".dmx-me")) return;
-      const m = el(`<div class="dmx-me">${me.rol === "admin" ? `<button class="btn sm" id="dmx-team">Equipo</button>` : ""}
-        <button class="btn sm ghost" id="dmx-out" title="${esc(me.email)}">${esc(me.nombre || me.email)} · Salir</button></div>`);
-      bar.appendChild(m);
-      m.querySelector("#dmx-out").onclick = () => { if (confirm("¿Cerrar sesión?")) sb.auth.signOut().then(() => location.reload()); };
-      const t = m.querySelector("#dmx-team"); if (t) t.onclick = openTeam;
+      if (me.rol !== "admin") return;
+      const m = el(`<div class="dmx-me"><button class="dmx-teambtn" id="dmx-team" aria-label="Equipo" title="Equipo">${USERS_I}<span class="dmx-tl">Equipo</span><span class="dmx-badge" hidden></span></button></div>`);
+      const mnu = bar.querySelector(".mnu"); mnu ? bar.insertBefore(m, mnu) : bar.appendChild(m);
+      m.querySelector("#dmx-team").onclick = openTeam;
+      refreshPendientes(); setInterval(refreshPendientes, 60000);
     });
   }
+  const logout = () => { if (confirm("¿Cerrar sesión?")) sb.auth.signOut().then(() => location.reload()); };
 
   async function openTeam() {
     const bg = el(`<div class="modal-bg"><div class="modal dmx-team"><div class="row"><h2>Equipo</h2><span class="spacer"></span><button class="iconbtn" data-x aria-label="Cerrar">✕</button></div>
@@ -237,7 +254,7 @@
         ${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${p.rol === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>`).join("");
       list.querySelectorAll("select").forEach(s => (s.onchange = async () => {
         const { error } = await sb.from("profiles").update({ rol: s.value }).eq("id", s.dataset.id);
-        if (error) { alert("No se ha podido cambiar: " + error.message); load(); } else loadTeam();
+        if (error) { alert("No se ha podido cambiar: " + error.message); load(); } else { loadTeam(); refreshPendientes(); }
       }));
       list.querySelectorAll(".dmx-nm").forEach(i => (i.onchange = async () => {
         const nombre = i.value.trim(); if (!nombre) { load(); return; }

@@ -69,6 +69,7 @@
   viewHoy = delVisto(viewHoy);
   viewClientes = delVisto(viewClientes);
   cliRefresh = delVisto(cliRefresh);
+  if (typeof nextSes === "function") nextSes = delVisto(nextSes); // botón flotante «Registrar»: solo mis sesiones
 
   // etiqueta de entrenador en las tarjetas
   clientCard = (function (prev) {
@@ -90,7 +91,6 @@
   }
   function decorar() {
     const m = $("#main"); if (!m || S.noDb || !S.db) return;
-    addTab();
     if (["panel", "clientes", "hoy"].includes(S.view) && !$("#bk-ver")) {
       const h1 = m.querySelector("h1"); if (!h1) return;
       h1.insertAdjacentHTML("afterend", selectorHtml());

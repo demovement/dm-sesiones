@@ -1,0 +1,231 @@
+/* DE MOVEMENT book · interfaz
+   - Barra de pestañas con iconos (abajo en el móvil, como en iOS).
+   - Menú de cuenta: usuario, Histórico, Sustituciones, Plantillas, Guía, Equipo y Cerrar sesión.
+   - Logo más grande.
+   - Iconos de línea en lugar de emojis.
+   - Oculta los botones que dependen de Claude (no existen fuera de claude.ai).
+   - Copias de seguridad desde Equipo y Guía actualizada. */
+(function () {
+  "use strict";
+
+  /* ---------- iconos (trazo, estilo SF Symbols / Lucide) ---------- */
+  const P = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    today: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    swap: '<path d="M16 3h5v5"/><path d="M21 3 14 10"/><path d="M8 21H3v-5"/><path d="m3 21 7-7"/>',
+    clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    cake: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3"/><path d="M7 4h.01M12 4h.01M17 4h.01"/>',
+    party: '<path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+    dumbbell: '<path d="m6.5 6.5 11 11"/><path d="m21 21-1-1M3 3l1 1"/><path d="m18 22 4-4M2 6l4-4M3 10l7-7M14 21l7-7"/>',
+    pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+    trend: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    sparkle: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>'
+  };
+  const icon = (n, s = 18, w = 2) => `<svg class="bki" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
+  window.DMicon = icon;
+
+  /* ---------- estilos ---------- */
+  const st = document.createElement("style");
+  st.textContent = `
+  /* Logo */
+  .brand .logo{height:54px}
+  .brand > span{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--accent);padding-left:12px}
+  @media (max-width:600px){.brand .logo{height:40px}.brand > span{display:inline!important;font-size:18px;padding-left:9px}}
+  /* Pestañas */
+  #tabs.tabs{gap:2px;padding:4px;border-radius:14px;background:var(--surface-2)}
+  #tabs.tabs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:10px;font-size:15px;font-weight:650;color:var(--muted);transition:color .15s,background .15s,box-shadow .15s}
+  #tabs.tabs button:hover{color:var(--ink)}
+  #tabs.tabs button[aria-current="page"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(29,29,27,.06),0 3px 10px rgba(29,29,27,.07)}
+  #tabs.tabs button .bki{flex:none}
+  @media (max-width:760px){
+    #tabs.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:0;justify-content:space-around;gap:0;
+      padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 84%,transparent);
+      -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
+    #tabs.tabs button{flex:1;flex-direction:column;gap:3px;min-height:50px;padding:4px 0;font-size:11px;font-weight:600;background:transparent!important;box-shadow:none!important}
+    #tabs.tabs button .bki{width:24px;height:24px}
+    body:not(.bk-tb) #tabs.tabs{display:none}
+    body.bk-tb #main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    body.bk-tb .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+    body.bk-tb .fabnext{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+  }
+  /* Botón de cuenta (abre el menú) */
+  .mnubtn.bkav{width:38px!important;height:38px!important;border-radius:50%!important;border:0!important;background:var(--accent)!important;color:#fff!important;font-family:var(--f-display);font-weight:800;font-size:16px;display:grid;place-items:center;padding:0;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px color-mix(in srgb,var(--accent) 35%,transparent)}
+  .mnubtn.bkav.on,.mnubtn.bkav[aria-expanded="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+  /* Menú */
+  .mnupop{min-width:250px;padding:6px;border-radius:16px}
+  .bkm-user{display:flex;gap:12px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .bkm-user .bkav2{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:17px;flex:none}
+  .bkm-user b{display:block;font-size:15px}
+  .bkm-user small{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+  .bkm-role{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 7px}
+  .mnupop button .bki{color:var(--muted)}
+  .mnupop button[aria-current] .bki{color:inherit}
+  .mnupop hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+  .mnupop button.bkm-out{color:var(--bad)}.mnupop button.bkm-out .bki{color:var(--bad)}
+  /* Iconos en lugar de emojis */
+  .bki{display:inline-block;vertical-align:-.18em;flex:none}
+  .bkemo{display:inline-flex;vertical-align:-.15em}
+  .bkemo .bki{width:1.05em;height:1.05em}
+  .bkdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;vertical-align:.05em}
+  .thbtn .bki{width:17px;height:17px;vertical-align:middle}
+  /* Cabecera compacta en el móvil */
+  @media (max-width:760px){
+    .top-in{flex-wrap:nowrap;gap:8px}
+    .brand{flex:1 1 auto;min-width:0}
+    .brand .logo{height:36px}
+    .brand > span{font-size:17px!important;padding-left:8px}
+    .save span{display:none}
+    .thbtn{margin-right:0!important;width:34px;height:34px}
+    .dmx-teambtn,.mnubtn.bkav{width:34px!important;height:34px!important}
+    .mnubtn.bkav{font-size:14px}
+    /* Dashboard: la Guía ya está en el menú; acciones en una sola fila */
+    #main > .row:first-child [data-act="nav"][data-v="guia"]{display:none}
+    #main > .row:first-child .bkver{flex-basis:100%;order:3}
+    #main > .row:first-child .spacer{display:none}
+    #main > .row:first-child .btn{flex:1}
+    #main > .row:first-child h1{flex-basis:100%}
+  }
+  /* Selector «Clientes de» */
+  .bkver select{border-radius:999px;border:1px solid var(--line);background-color:var(--surface)}
+  /* Funciones de Claude: no existen en la versión web */
+  [data-act="ai-open"],[data-act="cj-ai"],[data-act="cj-ai-all"],[data-act="map-ai"],[data-act="res-ai"],[data-act="res-gen"],[data-act="rv-ai"],[data-act="sust-inf"],[data-act="wod-ai"],[data-act="wz-ai"],.rvai{display:none!important}`;
+  document.head.appendChild(st);
+
+  /* ---------- pestañas ---------- */
+  const TAB_I = { panel: "grid", clientes: "users", hoy: "today" };
+  function prepararTabs() {
+    const tabs = $("#tabs"); if (!tabs || tabs.dataset.bk) return;
+    tabs.dataset.bk = "1";
+    tabs.querySelectorAll('[data-v="relevos"],[data-v="historico"]').forEach(b => b.remove());
+    tabs.querySelectorAll("button[data-v]").forEach(b => { const n = TAB_I[b.dataset.v]; if (n) b.innerHTML = `${icon(n, 18)}<span>${esc(b.textContent.trim())}</span>`; });
+    tabs.setAttribute("aria-label", "Secciones");
+  }
+  // En el móvil la barra va abajo: tiene que colgar de <body> (dentro de la cabecera «fixed» no funciona)
+  const mq = matchMedia("(max-width:760px)");
+  function colocarTabs() {
+    const tabs = $("#tabs"); if (!tabs) return;
+    if (mq.matches) { if (tabs.parentElement !== document.body) document.body.appendChild(tabs); }
+    else { const brand = document.querySelector(".top-in .brand"); if (brand && tabs.previousElementSibling !== brand) brand.after(tabs); }
+  }
+  mq.addEventListener("change", colocarTabs);
+  const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "guia"];
+
+  /* ---------- menú de cuenta ---------- */
+  const ROL = { admin: "Admin", entrenador: "Entrenador/a" };
+  function prepararMenu() {
+    const me = window.DM && DM.me; const pop = $("#mnupop"), btn = $("#mnubtn"); if (!me || !pop || !btn) return;
+    const ini = ((me.nombre || me.email || "?").trim()[0] || "?").toUpperCase();
+    if (btn.dataset.bk !== ini) {
+      btn.dataset.bk = ini; btn.classList.add("bkav"); btn.textContent = ini;
+      btn.setAttribute("aria-label", `Cuenta y menú · ${me.nombre || me.email}`); btn.title = "Cuenta y menú";
+    }
+    if (pop.dataset.bk === me.nombre + me.rol) return;
+    pop.dataset.bk = me.nombre + me.rol;
+    const it = (v, n, l) => `<button data-act="nav" data-v="${v}">${icon(n, 18)}${l}</button>`;
+    pop.innerHTML = `<div class="bkm-user"><span class="bkav2">${esc(ini)}</span><div><b>${esc(me.nombre || "")}</b><small>${esc(me.email || "")}</small><span class="bkm-role">${esc(ROL[me.rol] || me.rol)}</span></div></div>
+      ${it("historico", "history", "Histórico")}${it("relevos", "swap", "Sustituciones")}${it("plantillas", "clipboard", "Plantillas")}${it("guia", "help", "Guía")}
+      <hr>${me.rol === "admin" ? `<button data-act="bk-team">${icon("users", 18)}Equipo</button>` : ""}<button data-act="bk-logout" class="bkm-out">${icon("logout", 18)}Cerrar sesión</button>`;
+  }
+  A["bk-team"] = () => window.DM && DM.openTeam();
+  A["bk-logout"] = () => window.DM && DM.logout();
+
+  /* ---------- emojis → iconos ---------- */
+  const EMO = { "🎂": "cake", "🎉": "party", "🥳": "party", "🎊": "party", "🎈": "party", "🎁": "gift", "📲": "send", "🏆": "trophy", "🎯": "target", "📝": "note",
+    "⚠": "alert", "💪": "dumbbell", "🏋": "dumbbell", "📌": "pin", "🎙": "mic", "📈": "trend", "✅": "check", "⚙": "sliders", "🗑": "trash", "🏖": "plane",
+    "🗓": "calendar", "📅": "calendar", "👥": "users", "👤": "user", "✨": "sparkle", "🔗": "link", "🔄": "refresh", "📋": "clipboard", "❓": "help",
+    "☀": "sun", "☾": "moon", "🔴": "dot:var(--bad)", "🟡": "dot:var(--warn)", "🟢": "dot:var(--ok)", "⚪": "dot:var(--grey)", "🙌": "", "👋": "", "👇": "" };
+  const RE = new RegExp("(" + Object.keys(EMO).join("|") + ")[\\uFE0E\\uFE0F]?", "gu");
+  const SKIP = new Set(["TEXTAREA", "SCRIPT", "STYLE", "TITLE", "INPUT", "NOSCRIPT"]);
+  function reemplazo(e) {
+    const v = EMO[e]; if (!v) return "";
+    if (v.startsWith("dot:")) return `<span class="bkdot" style="background:${v.slice(4)}" aria-hidden="true"></span>`;
+    return `<span class="bkemo">${icon(v)}</span>`;
+  }
+  function limpiarTexto(node) {
+    const t = node.nodeValue; RE.lastIndex = 0; if (!t || !RE.test(t)) return;
+    const par = node.parentNode; if (!par || SKIP.has(par.nodeName) || (par.closest && par.closest("[contenteditable],svg"))) return;
+    if (par.nodeName === "OPTION") { node.nodeValue = t.replace(RE, "").replace(/^\s+/, ""); return; }
+    const span = document.createElement("span"); span.className = "bkemo-w";
+    span.innerHTML = esc(t).replace(RE, m => reemplazo(m.replace(/[︎️]/g, "")));
+    const frag = document.createDocumentFragment(); while (span.firstChild) frag.appendChild(span.firstChild);
+    par.replaceChild(frag, node);
+  }
+  function limpiar(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { limpiarTexto(root); return; }
+    if (root.nodeType !== 1 || SKIP.has(root.nodeName)) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = []; let n;
+    while ((n = w.nextNode())) { RE.lastIndex = 0; if (RE.test(n.nodeValue)) L.push(n); }
+    L.forEach(limpiarTexto);
+  }
+  new MutationObserver(muts => {
+    for (const m of muts) {
+      if (m.type === "characterData") limpiar(m.target);
+      else m.addedNodes.forEach(limpiar);
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  if (document.body) limpiar(document.body); else document.addEventListener("DOMContentLoaded", () => limpiar(document.body));
+
+  /* ---------- copias de seguridad (antes en Google Drive) ---------- */
+  bkCard = function () {
+    const adm = window.DM && DM.me && DM.me.rol === "admin";
+    return `<section class="card bkcard" style="margin-top:14px"><div class="row" style="gap:10px;align-items:center"><div><h2 style="margin:0">Copias de seguridad</h2>
+      <span class="small muted">${adm ? "Descarga una copia de todos los datos desde Equipo → Exportar copia. Guárdala en un sitio privado: son datos de salud." : "Las copias las hace un admin del equipo desde el panel Equipo."}</span></div>
+      <span class="spacer"></span>${adm ? `<button class="btn sm" data-act="bk-team">Abrir Equipo</button>` : ""}</div></section>`;
+  };
+
+  /* ---------- Guía actualizada ---------- */
+  GUIA.splice(0, GUIA.length,
+    { t: "Tu cuenta y el menú", d: "Entras con tu email y contraseña. Arriba a la derecha, el círculo con tu inicial abre el menú: ahí están tu usuario, Histórico, Sustituciones, Plantillas, esta Guía y «Cerrar sesión». Si eres admin, el botón «Equipo» de la barra te lleva a la gestión del equipo (y te avisa con un número cuando alguien espera aprobación). En el móvil, las secciones principales (Dashboard, Clientes y Hoy) están en la barra de abajo. Para tener la app en la pantalla de inicio: en el iPhone, Safari → Compartir → «Añadir a pantalla de inicio»; en el ordenador, Chrome → «Instalar DE MOVEMENT book».", go: "panel", cta: "Ir al dashboard" },
+    { t: "Dashboard clientes", d: "Cada columna es una fase AMMMA: Valoración, Aprender, Fijar, Retar, Híbrido y Smart Ticket. Arriba aparecen los avisos ordenados por gravedad: dolor 24/48 h repetido, EVA que no baja en READ, días sin sesión, retest pendiente y clientes que ya cumplen criterios para subir de fase. Filtra por READ, AFS o Canjeos y busca por nombre o condición. Si desmarcas «Cliente activo» en una ficha, pasa a «Clientes antiguos», plegado al final. Los cumpleaños de los próximos 7 días salen arriba.", go: "panel", cta: "Ir al dashboard" },
+    { t: "Tus clientes y los del equipo", d: "Cada cliente tiene un entrenador titular (campo «Entrenador» de la ficha). Por defecto, Dashboard, Clientes y Hoy muestran solo los tuyos. Con el selector «Clientes de», junto al título, puedes abrir el dashboard de un compañero o el de todo el equipo; un aviso azul te recuerda que no estás en los tuyos y te deja volver con un toque. Los clientes que creas quedan a tu nombre. Para pasar un cliente a otro entrenador, cambia el campo «Entrenador» en su ficha.", go: "panel", cta: "Ir al dashboard" },
+    { t: "La ficha del cliente", d: "Toca un cliente. Los bloques (Diario, Sesiones, Resumen, Criterios, Evolución, Contexto y Niveles) se arrastran desde los puntos de su esquina y se pliegan con la flecha; el orden se guarda para todas las fichas. Los clientes de PT canjeo tienen una ficha corta: nº de sesiones a canjear y un objetivo por sesión. Arriba cambias perfil y fase (cada cambio queda en su historial). Rellena objetivo y limitaciones directas e indirectas, los niveles AMMMA (estrés mecánico N1-N4, coordinativo F1-F3, CC/CR y nivel de pliometría) y las banderas rojas. Todo se guarda solo; el punto de arriba a la derecha dice «Guardado».", go: "cliente", cta: "Abrir un cliente" },
+    { t: "Crear desde plantilla", d: "«+ Desde plantilla» crea la sesión. Arriba aparecen las plantillas sugeridas para su perfil y fase. Si marcas «partir de la última», copia los ejercicios de la última sesión con esa plantilla para progresar sin reescribir.", go: "cliente", cta: "Abrir un cliente" },
+    { t: "Editar la sesión", d: "En modo Diseñar cada bloque tiene un interruptor para activarlo o desactivarlo, nombre, tipo, minutos y casilla de EVA. Cada ejercicio tiene categoría, patrón, ejercicio (con autocompletado), series, reps, carga, RPE, descanso y cue. Los campos cambian según el bloque: en movilidad, activación y pliometría no hay carga, RPE ni descanso por ejercicio (el descanso va al final de la serie); en potencia puedes medir con K-Power y en pliometría con K-Deltas; en metabólico eliges método (AMRAP, AFAP, EMOM, RFT, Tabata…). Los ejercicios nuevos que escribas se guardan en el catálogo para el autocompletado. El contador avisa en rojo si pasas de 60′. Puedes duplicarla a otra fecha, copiarla como texto o guardarla como plantilla nueva." },
+    { t: "Registrar en sala", d: "En el iPhone o iPad pasa a modo Registrar. Empieza por «Cómo llega hoy»: EVA inicial y zona del dolor, cansancio físico, cansancio emocional y sueño (1-5, cuanto más alto mejor). Si llega mal, la app te avisa para que bajes RPE o volumen. Después marca cada ejercicio hecho y lo real (carga o reps), la EVA por bloque si la plantilla la pide, la EVA final, el RPE y el estado (en objetivo, estancado, ajustar o dolor 24/48 h). Termina con «Marcar como hecha». Eso alimenta los avisos, las gráficas y el Histórico." },
+    { t: "Hoy", d: "La pestaña Hoy muestra las sesiones del día de tus clientes (y de los que estás sustituyendo), las pasadas que siguen sin registrar y la semana. Es la pantalla para tener abierta en sala. En el móvil, el botón flotante «Registrar» abre directamente la siguiente sesión.", go: "hoy", cta: "Ir a Hoy" },
+    { t: "Histórico", d: "En el menú → Histórico ves las sesiones hechas, agrupadas por entrenador titular. Filtra por periodo (30 días, este mes, mes pasado, 90 días o todo), por entrenador y por cliente. Si una sesión la dio un sustituto, aparece la etiqueta «Dada por…». Toca cualquier sesión para abrirla.", go: "historico", cta: "Ver el histórico" },
+    { t: "Sustituciones", d: "En el menú → Sustituciones. Arriba, tus vacaciones: pon tus fechas y pulsa «+ Añadir cliente» para elegir cuáles de tus clientes necesitan sustituto. En cada ficha eliges sustituto, disponibilidad, alerta rápida y los 5 puntos (snapshot, objetivo del bloque, última sesión, qué no hacer y comunicación), y la envías por WhatsApp con «Ficha al sustituto». Mientras dure, ese cliente aparece en el Dashboard y en Hoy del sustituto, con la etiqueta «Sustitución · titular…». El sustituto lo ve también en «Sustituyo a…» y, al terminar, rellena el registro de vuelta. Cuando vuelvas, «Quitar de sustituciones» lo guarda en su historial.", go: "relevos", cta: "Ir a Sustituciones" },
+    { t: "Valoración, tests y K-Grip", d: "En «Evolución» de la ficha creas la valoración inicial o un retest (ISA, estática postural, patrón respiratorio, goniometría, dinamometría, K-Deltas, K-Grip y K-Power) y registras tests sueltos de Kinvent. Cada test con lado derecho e izquierdo calcula el LSI (verde ≥ 90 %, ámbar 80-89 %, rojo < 80 %). En Registrar, el interruptor «K-Grip pre-sesión» compara la prensión de hoy con la referencia y estima la fatiga con la que llega." },
+    { t: "Criterios y evolución", d: "En la ficha, «Criterios para pasar de fase» marca qué falta. Algunos se calculan solos con los niveles AMMMA (Smart Ticket = N2 + F3). Todo lo que lleva «provisional» sale en rojo: está pendiente de validar. Debajo verás la evolución de EVA y RPE y podrás apuntar a mano las métricas de Kinvent que decidan el cambio de fase." },
+    { t: "Plantillas", d: "En el menú → Plantillas: READ base, AFS Parkinson y CIRCUIT, HIGH y FAST para A1, A2, B1 y B2. Edítalas o duplícalas para crear variantes (por ejemplo, READ lumbar). Cambiar una plantilla no toca las sesiones ya creadas. Las plantillas son comunes a todo el equipo.", go: "plantillas", cta: "Ver plantillas" },
+    { t: "Equipo, roles y copias (admin)", d: "El botón «Equipo» abre la lista de personas. Quien crea una cuenta queda «Pendiente de aprobar» y no ve nada hasta que le das rol de Entrenador/a o Admin; «Sin acceso» da de baja. El nombre de cada persona es el que se usa como entrenador en las fichas, así que debe coincidir (por ejemplo, «David»). Desde ahí también exportas una copia de todos los datos o importas una copia guardada." }
+  );
+
+  /* ---------- enganche con el render ---------- */
+  render = (function (prev) {
+    return function (...a) {
+      const r = prev.apply(this, a);
+      try {
+        prepararTabs(); colocarTabs(); prepararMenu();
+        document.body.classList.toggle("bk-tb", TOP.includes(S.view) && !!(window.DM && DM.me));
+        const mb = $("#mnubtn"); if (mb) mb.classList.toggle("on", ["plantillas", "plantilla", "guia", "historico", "relevos"].includes(S.view));
+        document.querySelectorAll("#mnupop [data-v]").forEach(x => x.toggleAttribute("aria-current", x.dataset.v === S.view || (x.dataset.v === "plantillas" && S.view === "plantilla")));
+      } catch (e) { console.error(e); }
+      return r;
+    };
+  })(render);
+  window.addEventListener("dm-team", () => scheduleRender());
+})();

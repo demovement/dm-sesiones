@@ -2209,7 +2209,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>{ const v=b.dataset.v; const cur = v===S.view || (v==="panel" && (S.view==="cliente"||S.view==="valoracion")) || (v==="plantillas" && S.view==="plantilla"); b.toggleAttribute("aria-current", false); if(cur) b.setAttribute("aria-current","page"); });
   const m = $("#main");
   if(S.noDb){ m.innerHTML = `<div class="banner"><h2>No hay base de datos en esta vista</h2><p class="muted">Inicia sesión con tu cuenta del equipo. Aquí es donde se guardan clientes, sesiones y plantillas.</p></div>`; return; }
-  if(S.err){ m.innerHTML = `<div class="banner"><h2>No se pueden leer los datos</h2><p class="muted">La base de datos ha respondido con «${esc(S.err)}». Recarga la página; si sigue, pídele a Claude que lo revise.</p></div>`; return; }
+  if(S.err){ m.innerHTML = `<div class="banner"><h2>No se pueden leer los datos</h2><p class="muted">La base de datos ha respondido con «${esc(S.err)}». Recarga la página; si sigue, avisa al admin del equipo.</p></div>`; return; }
   if(!S.db){ return; }
   S.rendering = true;
   const ae = document.activeElement; const fkey = ae && m.contains(ae) && ae.dataset ? (ae.dataset.f || (ae.id ? "#"+ae.id : "")) : ""; let fsel = null; try{ fsel = ae.selectionStart; }catch(e){}
@@ -2262,7 +2262,7 @@ function renderBoard(){
   const ae = $("#alerts");
   if(ae) ae.innerHTML = al.length ? `<div class="alerts">${al.slice(0,12).map(a=>`<button class="alert ${a.nivel}" data-act="open-client" data-id="${esc(a.c.id)}"><div><b>${esc(a.c.nombre)}</b><span>${esc(a.txt)}</span></div></button>`).join("")}</div>${al.length>12?`<p class="small muted">+${al.length-12} avisos más</p>`:""}` : "";
   const cnt = $("#count"); if(cnt) cnt.textContent = `${list.length} cliente${list.length===1?"":"s"}`;
-  if(!Object.keys(S.clients).length){ board.innerHTML = `<div class="card empty" style="grid-column:1/-1">Todavía no hay clientes. Crea el primero con «+ Cliente» o pídele a Claude que los importe.</div>`; return; }
+  if(!Object.keys(S.clients).length){ board.innerHTML = `<div class="card empty" style="grid-column:1/-1">Todavía no hay clientes. Crea el primero con «+ Cliente».</div>`; return; }
   const reg = list.filter(c=>c.tipo!=="canjeo"&&c.tipo!=="sustitucion"), cj = list.filter(c=>c.tipo==="canjeo"), su = list.filter(c=>c.tipo==="sustitucion");
   board.innerHTML = FASES.map(f=>{
     const cs = reg.filter(c=>(c.fase||"F1")===f.id);
@@ -2305,7 +2305,7 @@ function viewHoy(){
       <span class="pill ${esc(s.estado)}">${s.estado==="hecha"?"Hecha":s.estado==="cancelada"?"Cancelada":"Por registrar"}</span></button>`;
   return `<div class="row"><h1>Hoy · ${esc(fmtLong(t))}</h1></div>${loadingNote()}${birthdaysHtml()}
   <div class="stack" style="margin-top:14px">
-    <section class="card"><h2>Sesiones de hoy</h2>${hoy.length?hoy.map(rowH).join(""):`<p class="muted">No hay sesiones planificadas para hoy. Créalas desde la ficha del cliente o pídeselas a Claude.</p>`}</section>
+    <section class="card"><h2>Sesiones de hoy</h2>${hoy.length?hoy.map(rowH).join(""):`<p class="muted">No hay sesiones planificadas para hoy. Créalas desde la ficha del cliente.</p>`}</section>
     ${pend.length?`<section class="card"><h2>Pasadas sin registrar</h2>${pend.map(rowH).join("")}</section>`:""}
     ${weekHtml(all)}
   </div>`;
@@ -7519,5 +7519,6 @@ const h0 = location.hash.slice(1); if(["panel","clientes","hoy","plantillas","re
 boot();
 </script>
 <script src="book.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
