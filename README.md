@@ -1,0 +1,31 @@
+# DE MOVEMENT Sesiones
+
+App web del equipo para diseñar, registrar y revisar sesiones 1:1 y DUO (READ y AFS, metodología AMMMA).
+Nace del artefacto de Claude «DE MOVEMENT SesioneS».
+
+- **Web estática** (`index.html`), publicada con GitHub Pages.
+- **Supabase** para login, roles y base de datos compartida en tiempo real.
+
+## Roles
+| Rol | Qué puede hacer |
+|---|---|
+| Admin | Todo + panel **Equipo**: aprobar cuentas, cambiar roles, exportar/importar copia |
+| Entrenador/a | Ver y editar clientes, sesiones, plantillas y valoraciones |
+| Pendiente | Ha creado cuenta; espera aprobación. No ve datos |
+| Sin acceso | Cuenta dada de baja |
+
+La **primera cuenta** que se crea es admin automáticamente.
+
+## Puesta en marcha
+1. Crea un proyecto en Supabase (región UE).
+2. SQL Editor → pega `supabase-schema.sql` → Run.
+3. Authentication → URL Configuration → *Site URL* = la dirección de GitHub Pages.
+4. Rellena `config.js` con *Project URL* y *anon public key*.
+5. GitHub → Settings → Pages → rama `main`, carpeta raíz.
+6. Entra, crea tu cuenta (serás admin) y en **Equipo → Importar copia** sube la copia de datos.
+
+## Diferencias con el artefacto
+- Las funciones de IA (Claude) y la conexión con Google Drive y Notion solo existían dentro de claude.ai; aquí están desactivadas.
+  Para copias de seguridad usa **Equipo → Exportar copia**.
+
+> Los datos de clientes son datos de salud. No los subas nunca al repositorio (el `.gitignore` bloquea los `.json`).
