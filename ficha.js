@@ -1,0 +1,239 @@
+/* DE MOVEMENT book · Dashboard y ficha del cliente
+   - El logo lleva al Dashboard (y desaparece «← Dashboard» de la ficha).
+   - «＋ Nuevo» reúne «+ Cliente» y «+ Sustitución» en una hoja con dos opciones claras.
+   - Avisos del Dashboard en una sola tarjeta, por prioridad, con filtro y botón para quitar.
+   - Ficha: cabecera de identidad (avatar, fase, entrenador, condiciones) y bloques en 4 pestañas
+     (Resumen · Sesiones · Evolución · Ficha), cada bloque con una línea que explica qué contiene. */
+(function () {
+  "use strict";
+  const ic = (n, s) => window.DMicon ? DMicon(n, s || 18) : "";
+  const faseColor = f => `var(--ph-${f || "F1"})`;
+  const iniciales = nm => String(nm || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?";
+
+  /* ---------- estilos ---------- */
+  const st = document.createElement("style");
+  st.textContent = `
+  /* logo como botón */
+  .top .brand{cursor:pointer;border-radius:12px;transition:opacity .15s}
+  .top .brand:hover{opacity:.8}
+  .top .brand:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+  /* botón y hoja «Nuevo» */
+  .fx-new{gap:6px}
+  .fx-sheet h2{margin:0 0 4px}
+  .fx-opts{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px}
+  .fx-opt{display:flex;gap:14px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .1s}
+  .fx-opt:hover{border-color:var(--k)}.fx-opt:active{transform:scale(.98)}
+  .fx-opt .t{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--k);color:#fff;flex:none}
+  .fx-opt .t .bki{width:24px;height:24px}
+  .fx-opt b{display:block;font-size:16px}.fx-opt small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35}
+  .fx-opt .go{margin-left:auto;color:var(--muted)}.fx-opt .go .bki{transform:rotate(-90deg)}
+
+  /* avisos */
+  .fincbox{display:none!important}
+  .fx-av{margin:14px 0 18px;padding:0;overflow:hidden;border-radius:18px}
+  .fx-avh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 10px}
+  .fx-avh h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+  .fx-avh h2 .n{font-size:12px;font-weight:800;background:var(--surface-2);border-radius:999px;padding:1px 8px;color:var(--muted)}
+  .fx-flt{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+  .fx-flt button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;min-height:32px}
+  .fx-flt button i{width:8px;height:8px;border-radius:50%;background:var(--k)}
+  .fx-flt button b{font-variant-numeric:tabular-nums}
+  .fx-flt button[aria-pressed="true"]{background:color-mix(in srgb,var(--k) 14%,var(--surface));border-color:color-mix(in srgb,var(--k) 50%,var(--line))}
+  .fx-task{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 16px 10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft)}
+  .fx-task .tx{flex:1;min-width:180px;font-size:14px}.fx-task .bki{color:var(--accent)}
+  .fx-list{border-top:1px solid var(--line)}
+  .fx-list .swrap{border-bottom:1px solid var(--line)}
+  .fx-list .swrap:last-child{border-bottom:0}
+  .fx-row{display:flex;align-items:center;gap:0;background:var(--surface)}
+  .fx-row .alert{all:unset;box-sizing:border-box;flex:1;min-width:0;display:grid;grid-template-columns:10px minmax(0,1fr) 16px;gap:12px;align-items:center;padding:11px 8px 11px 16px;cursor:pointer}
+  .fx-row .alert:hover{background:var(--surface-2)}
+  .fx-row .alert:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .fx-row .dotk{width:10px;height:10px;border-radius:50%;background:var(--k)}
+  .fx-row .who b{display:block;font-size:14.5px}.fx-row .who span{display:block;font-size:13px;color:var(--muted)}
+  .fx-row .chev{color:var(--muted)}.fx-row .chev .bki{transform:rotate(-90deg)}
+  .fx-x{border:0;background:transparent;color:var(--muted);width:40px;height:40px;border-radius:10px;margin-right:6px;cursor:pointer;display:grid;place-items:center;flex:none}
+  .fx-x:hover{background:var(--surface-2);color:var(--ink)}
+  .fx-lvl{padding:8px 16px 4px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 80%,var(--ink));background:var(--surface)}
+  .fx-avf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);font-size:13px}
+  .fx-avf .lnk{font-size:13px}
+  .fx-empty{padding:14px 16px;color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center}
+  .fx-empty .bki{color:var(--ok)}
+  .swhint{display:none}
+
+  /* ficha: cabecera de identidad */
+  .head.fx-id{position:relative;align-items:center;gap:16px;margin-bottom:12px;padding:18px;border-radius:20px;border:1px solid var(--line);
+    background:linear-gradient(120deg,color-mix(in srgb,var(--fc) 16%,var(--surface)),var(--surface) 70%)}
+  .fx-avatar{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pc);color:#fff;font-family:var(--f-display);font-weight:800;font-size:24px;letter-spacing:.02em;box-shadow:0 0 0 4px var(--surface),0 0 0 6px color-mix(in srgb,var(--fc) 55%,transparent)}
+  .head.fx-id h1{font-size:28px}
+  .head.fx-id h1 input{font-weight:800}
+  .fx-fase{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--fc) 16%,transparent);color:color-mix(in srgb,var(--fc) 80%,var(--ink))}
+  .fx-fase::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fc)}
+  .fx-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .fx-meta span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--ink)}
+  .fx-meta span .bki{width:14px;height:14px;color:var(--muted)}
+  .fx-meta span.cond{background:var(--pain-soft);border-color:transparent;color:color-mix(in srgb,var(--pain) 85%,var(--ink))}
+  .head.fx-id > .row:last-child .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  @media (max-width:640px){.head.fx-id{padding:14px;gap:12px}.fx-avatar{width:52px;height:52px;font-size:19px}.head.fx-id h1{font-size:22px}.head.fx-id > .row:last-child{width:100%}.head.fx-id > .row:last-child .btn{flex:1}}
+
+  /* ficha: pestañas */
+  .fx-tabs{position:sticky;top:var(--navh,58px);z-index:6;display:flex;gap:2px;padding:4px;margin:0 0 14px;border-radius:14px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow-x:auto;scrollbar-width:none}
+  .fx-tabs::-webkit-scrollbar{display:none}
+  .fx-tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:14.5px;font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .fx-tabs button[aria-selected="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(29,29,27,.06),0 3px 10px rgba(29,29,27,.07)}
+  .fx-tabs button small{font-size:11.5px;font-weight:800;border-radius:999px;padding:0 6px;background:var(--surface-2);color:var(--muted)}
+  .fx-tabs button[aria-selected="true"] small{background:var(--accent-soft);color:var(--accent)}
+  @media (max-width:640px){.fx-tabs button{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px}.fx-tabs button small{display:none}}
+  .fx-off{display:none!important}
+  .now [data-act="new-session"]{display:none} /* ya está arriba, en la cabecera */
+  .fgrid.fx-one{grid-template-columns:minmax(0,1fr)!important}
+
+  /* ficha: bloques más claros */
+  .fcard{border-radius:18px;border-top-width:0;box-shadow:0 1px 2px rgba(29,29,27,.04)}
+  .fcard .fh{padding:12px 12px 12px 8px;gap:10px}
+  .fcard:not(.pleg) .fh{border-bottom:1px solid var(--line);margin-bottom:12px}
+  .fcard .ficon{width:36px;height:36px;border-radius:11px;background:var(--cc);color:#fff}
+  .fcard .ficon svg{width:18px;height:18px}
+  .fx-tt{display:flex;flex-direction:column;min-width:0}
+  .fx-tt h2{font-size:16px!important;line-height:1.2}
+  .fx-tt small{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.3}
+  .fcard .fb{padding:0 16px 16px}
+  .fcard.pleg{background:var(--surface-2);border-style:dashed}
+  .fcard.pleg .ficon{opacity:.75}`;
+  document.head.appendChild(st);
+
+  /* ---------- 1 · logo → Dashboard ---------- */
+  function logo() {
+    const b = document.querySelector(".top .brand"); if (!b || b.dataset.fx) return;
+    b.dataset.fx = "1";
+    b.addEventListener("click", () => { if (S.view !== "panel") go("panel"); else window.scrollTo({ top: 0, behavior: "smooth" }); });
+    b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); b.setAttribute("aria-label", "Ir al Dashboard"); b.title = "Ir al Dashboard";
+    b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } });
+  }
+
+  /* ---------- 2 · «＋ Nuevo» ---------- */
+  viewPanel = (function (prev) {
+    return function () {
+      return prev().replace('<button class="btn" data-act="new-client">+ Cliente</button><button class="btn" data-act="sust-new">+ Sustitución</button>',
+        `<button class="btn primary fx-new" data-act="fx-new" aria-haspopup="dialog"><svg class="bki" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo</button>`);
+    };
+  })(viewPanel);
+  A["fx-new"] = () => modal(`<div class="fx-sheet"><h2>¿Qué quieres crear?</h2>
+    <div class="fx-opts">
+      <button class="fx-opt" style="--k:var(--accent)" data-act="new-client"><span class="t">${ic("user", 24)}</span><span><b>Cliente</b><small>Alguien nuevo que entrenas tú. Queda a tu nombre.</small></span><span class="go">${ic("chevron", 18)}</span></button>
+      <button class="fx-opt" style="--k:var(--ph-F4)" data-act="sust-new"><span class="t">${ic("swap", 24)}</span><span><b>Sustitución</b><small>Cliente de un compañero que cubres unos días mientras no está.</small></span><span class="go">${ic("chevron", 18)}</span></button>
+    </div>
+    <div class="row"><span class="spacer"></span><button class="btn ghost" data-act="modal-close">Cancelar</button></div></div>`);
+
+  /* ---------- 3 · avisos del Dashboard ---------- */
+  const NIV = { alta: ["Urgente", "var(--bad)"], media: ["Atención", "var(--warn)"], ok: ["Listo para subir", "var(--ok)"], baja: ["Pendiente", "var(--grey)"] };
+  const ORDEN = ["alta", "media", "ok", "baja"];
+  S.fxAvF = S.fxAvF || "todos"; S.fxAvAll = false;
+  function avisosHtml() {
+    const al = []; filteredClients().filter(c => c.tipo !== "canjeo").forEach(c => alertsFor(c).forEach(a => al.push({ ...a, c })));
+    al.sort((a, b) => ALERT_ORDER[a.nivel] - ALERT_ORDER[b.nivel]);
+    const vis = al.filter(a => !avHidden(a.c, a)), hid = al.filter(a => avHidden(a.c, a));
+    const cnt = k => vis.filter(a => a.nivel === k).length;
+    if (S.fxAvF !== "todos" && !cnt(S.fxAvF)) S.fxAvF = "todos";
+    let L = S.avShow ? [...vis, ...hid] : vis.filter(a => S.fxAvF === "todos" || a.nivel === S.fxAvF);
+    const total = L.length, LIM = 6, corto = !S.fxAvAll && !S.avShow && total > LIM;
+    if (corto) L = L.slice(0, LIM);
+    const fila = a => { const h = avHidden(a.c, a), [, k] = NIV[a.nivel] || NIV.baja;
+      return `<div class="swrap avwrap${h ? " avhid" : ""}" data-id="${esc(a.c.id)}" data-k="${esc(avKey(a))}" data-swact="${h ? "av-show" : "av-hide"}"><div class="swbg" aria-hidden="true">${h ? "Volver a mostrar" : "Quitar aviso"}</div>
+        <div class="fx-row swrow" style="--k:${k}"><button class="alert ${a.nivel}" data-act="open-client" data-id="${esc(a.c.id)}"><span class="dotk" aria-hidden="true"></span><span class="who"><b>${esc(a.c.nombre)}</b><span>${esc(a.txt)}</span></span><span class="chev">${ic("chevron", 16)}</span></button>
+        <button class="fx-x" data-act="${h ? "av-show" : "av-hide"}" data-id="${esc(a.c.id)}" data-k="${esc(avKey(a))}" aria-label="${h ? "Volver a mostrar" : "Quitar"} aviso de ${esc(a.c.nombre)}" title="${h ? "Volver a mostrar" : "Quitar aviso"}">${ic(h ? "refresh" : "trash", 16)}</button></div></div>`; };
+    let body = "", prevNiv = null;
+    L.forEach(a => { if (S.fxAvF === "todos" && a.nivel !== prevNiv) { const [t, k] = NIV[a.nivel] || NIV.baja; body += `<div class="fx-lvl" style="--k:${k}">${t}</div>`; prevNiv = a.nivel; } body += fila(a); });
+    const task = S.fxFinc || "";
+    if (!vis.length && !hid.length && !task) return "";
+    return `<section class="card fx-av" aria-label="Avisos">
+      <div class="fx-avh"><h2>${ic("alert", 18)}Avisos <span class="n">${vis.length}</span></h2></div>
+      ${vis.length ? `<div class="fx-flt" role="group" aria-label="Filtrar avisos"><button data-act="fx-avf" data-v="todos" aria-pressed="${S.fxAvF === "todos"}" style="--k:var(--accent)">Todos <b>${vis.length}</b></button>${ORDEN.filter(cnt).map(k => `<button data-act="fx-avf" data-v="${k}" aria-pressed="${S.fxAvF === k}" style="--k:${NIV[k][1]}"><i></i>${NIV[k][0]} <b>${cnt(k)}</b></button>`).join("")}</div>` : ""}
+      ${task}
+      ${L.length ? `<div class="fx-list">${body}</div>` : `<div class="fx-empty">${ic("check", 18)}Sin avisos. Todo en orden.</div>`}
+      ${(corto || S.fxAvAll || hid.length) ? `<div class="fx-avf">${corto ? `<button class="lnk" data-act="fx-avall">Ver los ${total} avisos</button>` : S.fxAvAll ? `<button class="lnk" data-act="fx-avall">Ver menos</button>` : ""}<span class="spacer"></span>${hid.length ? `<button class="lnk" data-act="av-tog">${S.avShow ? "Ocultar los quitados" : `${hid.length} quitado${hid.length > 1 ? "s" : ""} · Ver`}</button>` : ""}</div>` : ""}
+    </section>`;
+  }
+  function tarea() {
+    const fb = document.querySelector("#main .fincbox"); if (!fb) return;
+    const txt = fb.querySelector("b") ? fb.querySelector("b").textContent : "Fichas incompletas"; const b = fb.querySelector("button");
+    S.fxFinc = `<div class="fx-task">${ic("note", 18)}<span class="tx"><b>${esc(txt)}</b> · primero las que tienen sesión antes</span>${b ? b.outerHTML : ""}</div>`;
+    fb.remove();
+  }
+  const pintarAvisos = function () { const ae = $("#alerts"); if (!ae) return; tarea(); ae.innerHTML = avisosHtml(); };
+  renderBoard = (function (prev) { const inner = function () { prev(); pintarAvisos(); }; return window.DMscope ? DMscope(inner) : inner; })(renderBoard);
+  viewPanel = (function (prev) { return function () { S.fxFinc = ""; return prev(); }; })(viewPanel);
+  A["fx-avf"] = el => { S.fxAvF = el.dataset.v; S.fxAvAll = false; renderBoard(); };
+  A["fx-avall"] = () => { S.fxAvAll = !S.fxAvAll; renderBoard(); };
+
+  /* ---------- 4 · ficha: cabecera de identidad ---------- */
+  clientHead = (function (prev) {
+    return function (c) {
+      let h = prev(c).replace('<button class="btn ghost" data-act="nav" data-v="panel">← Dashboard</button>', "");
+      const fc = c.tipo === "canjeo" ? "var(--ph-F2)" : faseColor(c.fase), pc = c.tipo === "canjeo" ? "var(--ph-F2)" : c.perfil === "READ" ? "var(--pain)" : "var(--accent)";
+      FASES.forEach(f => { h = h.replace(`<span>${esc(f.largo)}</span>`, `<span class="fx-fase" style="--fc:var(--ph-${f.id})">${esc(f.largo)}</span>`); });
+      const conds = (c.condiciones || []).filter(Boolean);
+      const meta = [c.entrenador ? `<span title="Entrenador titular">${ic("user", 14)}${esc(c.entrenador)}</span>` : "",
+        c.tipo === "sustitucion" && c.sustitucion && c.sustitucion.titular ? `<span>${ic("swap", 14)}Titular: ${esc(c.sustitucion.titular)}</span>` : "",
+        ...conds.slice(0, 4).map(x => `<span class="cond">${esc(x)}</span>`), conds.length > 4 ? `<span>+${conds.length - 4}</span>` : ""].filter(Boolean).join("");
+      h = h.replace('<div class="head">', `<div class="head fx-id" style="--fc:${fc};--pc:${pc}"><span class="fx-avatar" aria-hidden="true">${esc(iniciales(c.nombre))}</span>`);
+      // la fila de metadatos va justo después de la línea de perfil y fase
+      if (meta) { const i = h.indexOf('<div class="row small muted"');
+        if (i >= 0) { let depth = 0, k = i; for (; k < h.length; k++) { if (h.startsWith("<div", k)) depth++; else if (h.startsWith("</div>", k)) { depth--; if (!depth) { k += 6; break; } } } h = h.slice(0, k) + `<div class="fx-meta">${meta}</div>` + h.slice(k); } }
+      return h;
+    };
+  })(clientHead);
+
+  /* ---------- 5 · ficha: pestañas y bloques ---------- */
+  const SUB = { semana: "Lo que ha hecho esta semana", estimulos: "Patrones y músculos trabajados", diario: "Notas y observaciones por fecha", sesiones: "Historial y próximas sesiones",
+    drive: "Historial anterior importado", resumen: "Visión global del caso", criterios: "Qué le falta para subir de fase", evolucion: "Valoraciones, tests y métricas",
+    contexto: "Datos personales, objetivo y limitaciones", niveles: "Niveles AMMMA y banderas rojas", sust: "Cliente que cubres de un compañero", canjeo: "Sesiones de PT a canjear" };
+  fcard = (function (prev) {
+    return function (id, ...r) { const h = prev(id, ...r); const m = (FCARDS[id] || {}).t; if (!m || !SUB[id]) return h;
+      return h.replace(`<h2>${esc(m)}</h2>`, `<div class="fx-tt"><h2>${esc(m)}</h2><small>${esc(SUB[id])}</small></div>`); };
+  })(fcard);
+
+  const TABS = [["res", "Resumen", "grid"], ["ses", "Sesiones", "calendar"], ["evo", "Evolución", "trend"], ["fic", "Ficha", "user"]];
+  const CARD_TAB = { semana: "res", resumen: "res", criterios: "res", sust: "res", sesiones: "ses", estimulos: "ses", diario: "ses", evolucion: "evo", contexto: "fic", niveles: "fic", drive: "fic" };
+  function tabDe(el) {
+    if (el.classList.contains("head") || el.classList.contains("info") || el.classList.contains("fx-tabs")) return null;
+    if (el.classList.contains("tendc")) return "evo";
+    if (el.querySelector && el.querySelector('[data-f="activo"]')) return "fic";
+    return "res";
+  }
+  function aplicar(m) {
+    const t = S.fxTab || "res";
+    [...m.children].forEach(el => { if (el.classList.contains("fgrid")) return; const k = tabDe(el); if (k) el.classList.toggle("fx-off", k !== t); });
+    const g = m.querySelector(".fgrid");
+    if (g) {
+      const c = S.draft && S.draft.data; const sinResumen = !(c && (c.resumenes || []).length); // el resumen se generaba con IA: si no hay ninguno guardado, el bloque no aporta nada
+      g.querySelectorAll(".fcard[data-card]").forEach(cd => cd.classList.toggle("fx-off", (CARD_TAB[cd.dataset.card] || "res") !== t || (cd.dataset.card === "resumen" && sinResumen)));
+      const cols = [...g.querySelectorAll(".fcol")]; const llenas = cols.filter(cl => [...cl.children].some(x => !x.classList.contains("fx-off")));
+      g.classList.toggle("fx-one", llenas.length < 2);
+      g.classList.toggle("fx-off", !llenas.length);
+    }
+    m.querySelectorAll(".fx-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === t)));
+  }
+  function pestanas() {
+    const m = $("#main"); if (!m || S.view !== "cliente" || !S.draft || S.draft.scope !== "client") return;
+    const c = S.draft.data;
+    if (c.tipo === "canjeo" || !m.querySelector(".fgrid")) { m.querySelectorAll(".fx-off").forEach(x => x.classList.remove("fx-off")); return; } // PT canjeo tiene su propia ficha corta
+    if (S.fxCid !== c.id) { S.fxCid = c.id; S.fxTab = "res"; }
+    if (!m.querySelector(".fx-tabs")) {
+      const done = sessionsOf(c.id).filter(s => s.estado === "hecha").length;
+      let tests = 0; try { tests = Object.keys(testSeries(c.id)).length; } catch (e) {}
+      let pct = null; try { pct = fichaPct(c); } catch (e) {}
+      const extra = { ses: done || "", evo: tests || "", fic: pct !== null && pct < 100 ? pct + " %" : "" };
+      const bar = document.createElement("div"); bar.className = "fx-tabs"; bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", "Secciones de la ficha");
+      bar.innerHTML = TABS.map(([v, l, i]) => `<button role="tab" data-act="fx-tab" data-v="${v}">${ic(i, 17)}${l}${extra[v] !== undefined && extra[v] !== "" ? `<small>${extra[v]}</small>` : ""}</button>`).join("");
+      const ancla = m.querySelector(".info") || m.querySelector(".head"); if (ancla) ancla.after(bar); else m.prepend(bar);
+    }
+    aplicar(m);
+  }
+  A["fx-tab"] = el => { S.fxTab = el.dataset.v; const m = $("#main"); if (m) aplicar(m); const bar = m && m.querySelector(".fx-tabs"); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: "start" }); };
+
+  /* ---------- enganche ---------- */
+  render = (function (prev) {
+    return function (...a) { const r = prev.apply(this, a); try { logo(); pestanas(); } catch (e) { console.error(e); } return r; };
+  })(render);
+})();
