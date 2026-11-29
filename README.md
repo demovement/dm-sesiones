@@ -35,6 +35,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Con el selector **«Clientes de»** se puede abrir el dashboard de un compañero o de todo el equipo.
 - **Histórico**: sesiones hechas agrupadas por entrenador titular; si la dio un sustituto, aparece «Dada por…».
 - **Sustituciones**: cada entrenador tiene sus fechas de vacaciones y sus clientes a cubrir. El sustituto ve esos clientes en su Dashboard y en Hoy, y en «Sustituyo a…».
+- Móvil (`movil.js`): zonas táctiles de 40-44 px, ventanas como hojas desde abajo (se cierran deslizando), barra de fases en el Dashboard y ajustes para pantallas de 320 px.
 - Dashboard y ficha (`ficha.js`): el logo vuelve al Dashboard, botón «Nuevo» (cliente o sustitución), avisos en una tarjeta por prioridad, cabecera de identidad del cliente y bloques en pestañas (Resumen, Sesiones, Evolución, Ficha).
 - Guía visual (`guia.js`): recorrido de un día, temas en tarjetas y pasos cortos con muestras de pantalla.
 - Interfaz (`ui.js`): barra de pestañas con iconos (abajo en el móvil), menú de cuenta con Histórico, Sustituciones, Plantillas, Guía, Equipo y Cerrar sesión; iconos de línea en lugar de emojis; Guía actualizada.

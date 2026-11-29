@@ -2474,7 +2474,7 @@ function viewPlantillas(){
   const groups = {}; list.forEach(t=>{ (groups[t.tipo||"OTRA"] ||= []).push(t); });
   return `<div class="row"><h1>Plantillas</h1><span class="spacer"></span><button class="btn primary" data-act="new-template">+ Plantilla</button></div>
   ${loadingNote()}
-  <p class="muted" style="max-width:70ch">Cada sesión nueva copia una plantilla. Cambiar una plantilla no toca las sesiones ya creadas. Claude puede crear plantillas nuevas (por ejemplo, READ por lesión) y aparecerán aquí.</p>
+  <p class="muted" style="max-width:70ch">Cada sesión nueva copia una plantilla. Cambiar una plantilla no toca las sesiones ya creadas. Duplica una para crear variantes (por ejemplo, READ por lesión).</p>
   ${!list.length?`<div class="card empty">No hay plantillas todavía.</div>`:""}
   ${TIPOS.filter(t=>groups[t]).map(t=>`<section style="margin-top:18px"><div class="row"><span class="pill t-${t}">${t}</span><span class="small muted">${groups[t].length} plantilla${groups[t].length>1?"s":""}</span></div>
     <div class="tgrid">${groups[t].map(p=>`<button class="tcard" data-act="open-template" data-id="${esc(p.id)}">
@@ -7522,5 +7522,6 @@ boot();
 <script src="ui.js"></script>
 <script src="guia.js"></script>
 <script src="ficha.js"></script>
+<script src="movil.js"></script>
 </body>
 </html>
