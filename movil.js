@@ -51,6 +51,15 @@
     .head.fx-id > div[style]{min-width:0!important}
     .head.fx-id > .row:last-child{grid-column:1/-1;margin-top:4px}
     .head.fx-id .fx-avatar{width:56px;height:56px;font-size:20px;align-self:start}
+    /* chips de objetivos del plan del mes: que el texto largo salte de línea */
+    .objchip{max-width:100%;white-space:normal!important;flex-wrap:wrap;min-width:0;border-radius:14px!important}
+    .objchips{min-width:0}
+    /* cabecera del cliente en 320 px: perfil, fase y edad en una sola línea si caben */
+    .head.fx-id .row.small{flex-wrap:wrap;gap:6px}
+    /* columnas de bloques y filas de sesiones: que nunca empujen la pantalla hacia los lados */
+    .fgrid > .fcol,.fcard,.fcard .fb{min-width:0}
+    .srow{grid-template-columns:62px minmax(0,1fr) auto!important}
+    .srow .t,.srow .t *{overflow-wrap:anywhere}
     /* textos mínimos */
     .hv-pf,.mbadge,.htag,.tag{font-size:11.5px!important}
     /* tarjetas de cliente del Dashboard algo más compactas */

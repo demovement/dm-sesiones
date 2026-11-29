@@ -99,7 +99,23 @@
   .fx-tt small{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.3}
   .fcard .fb{padding:0 16px 16px}
   .fcard.pleg{background:var(--surface-2);border-style:dashed}
-  .fcard.pleg .ficon{opacity:.75}`;
+  .fcard.pleg .ficon{opacity:.75}
+  .fcard .fh{cursor:pointer}
+  .fcard.pleg{background:var(--surface);border-style:solid}
+  .fcard.pleg .fh{border-radius:18px}
+  .fcard.pleg .fh:hover{background:var(--surface-2)}
+  .fx-edit{flex:none!important;position:relative;color:var(--muted)}
+  .fx-edit i{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10.5px;font-style:normal;font-weight:800;display:grid;place-items:center;padding:0 4px}
+  @media (max-width:640px){.fx-edit span{display:none}}
+  .fx-vacio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 16px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+  .fx-vacio b{color:var(--ink)}.fx-vacio .btn{margin-top:6px}
+  .fx-blsheet h2{margin:0}
+  .fx-blg{margin-top:12px}
+  .fx-blg h3{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .fx-bl{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:56px}
+  .fx-bl:last-child{border-bottom:0}
+  .fx-bl .ficon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--cc);color:#fff;flex:none}
+  .fx-bl .tx{flex:1;min-width:0}.fx-bl b{display:block;font-size:15px}.fx-bl small{display:block;font-size:12.5px;color:var(--muted)}`;
   document.head.appendChild(st);
 
   /* ---------- 1 · logo → Dashboard ---------- */
@@ -196,7 +212,7 @@
   const TABS = [["res", "Resumen", "grid"], ["ses", "Sesiones", "calendar"], ["evo", "Evolución", "trend"], ["fic", "Ficha", "user"]];
   const CARD_TAB = { semana: "res", resumen: "res", criterios: "res", sust: "res", sesiones: "ses", estimulos: "ses", diario: "ses", evolucion: "evo", contexto: "fic", niveles: "fic", drive: "fic" };
   function tabDe(el) {
-    if (el.classList.contains("head") || el.classList.contains("info") || el.classList.contains("fx-tabs")) return null;
+    if (el.classList.contains("head") || el.classList.contains("info") || el.classList.contains("fx-tabs") || el.classList.contains("fx-vacio")) return null;
     if (el.classList.contains("tendc")) return "evo";
     if (el.querySelector && el.querySelector('[data-f="activo"]')) return "fic";
     return "res";
@@ -207,10 +223,16 @@
     const g = m.querySelector(".fgrid");
     if (g) {
       const c = S.draft && S.draft.data; const sinResumen = !(c && (c.resumenes || []).length); // el resumen se generaba con IA: si no hay ninguno guardado, el bloque no aporta nada
-      g.querySelectorAll(".fcard[data-card]").forEach(cd => cd.classList.toggle("fx-off", (CARD_TAB[cd.dataset.card] || "res") !== t || (cd.dataset.card === "resumen" && sinResumen)));
+      const ocultos = (c && c.bloquesOcultos) || {};
+      g.querySelectorAll(".fcard[data-card]").forEach(cd => cd.classList.toggle("fx-off", (CARD_TAB[cd.dataset.card] || "res") !== t || (cd.dataset.card === "resumen" && sinResumen) || !!ocultos[cd.dataset.card]));
       const cols = [...g.querySelectorAll(".fcol")]; const llenas = cols.filter(cl => [...cl.children].some(x => !x.classList.contains("fx-off")));
       g.classList.toggle("fx-one", llenas.length < 2);
       g.classList.toggle("fx-off", !llenas.length);
+      let vac = m.querySelector(".fx-vacio");
+      if (!llenas.length) {
+        if (!vac) { vac = document.createElement("div"); vac.className = "fx-vacio"; g.after(vac); }
+        vac.innerHTML = `${ic("sliders", 22)}<b>No hay bloques en esta pestaña</b><span>Los has quitado de la ficha de este cliente.</span><button class="btn sm" data-act="fx-blq">Añadir bloques</button>`;
+      } else if (vac) vac.remove();
     }
     m.querySelectorAll(".fx-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === t)));
   }
@@ -225,12 +247,71 @@
       let pct = null; try { pct = fichaPct(c); } catch (e) {}
       const extra = { ses: done || "", evo: tests || "", fic: pct !== null && pct < 100 ? pct + " %" : "" };
       const bar = document.createElement("div"); bar.className = "fx-tabs"; bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", "Secciones de la ficha");
-      bar.innerHTML = TABS.map(([v, l, i]) => `<button role="tab" data-act="fx-tab" data-v="${v}">${ic(i, 17)}${l}${extra[v] !== undefined && extra[v] !== "" ? `<small>${extra[v]}</small>` : ""}</button>`).join("");
+      const nOc = Object.keys(c.bloquesOcultos || {}).filter(k => c.bloquesOcultos[k]).length;
+      bar.innerHTML = TABS.map(([v, l, i]) => `<button role="tab" data-act="fx-tab" data-v="${v}">${ic(i, 17)}${l}${extra[v] !== undefined && extra[v] !== "" ? `<small>${extra[v]}</small>` : ""}</button>`).join("")
+        + `<button class="fx-edit" data-act="fx-blq" aria-label="Añadir o quitar bloques${nOc ? ` (${nOc} quitados)` : ""}" title="Añadir o quitar bloques">${ic("sliders", 17)}<span>Bloques</span>${nOc ? `<i>${nOc}</i>` : ""}</button>`;
       const ancla = m.querySelector(".info") || m.querySelector(".head"); if (ancla) ancla.after(bar); else m.prepend(bar);
     }
     aplicar(m);
   }
   A["fx-tab"] = el => { S.fxTab = el.dataset.v; const m = $("#main"); if (m) aplicar(m); const bar = m && m.querySelector(".fx-tabs"); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: "start" }); };
+
+  /* ---------- 6 · bloques plegados al entrar ----------
+     Antes el plegado se guardaba para todas las fichas. Ahora cada vez que entras en un cliente
+     todo aparece plegado y tú despliegas lo que necesitas (solo durante esa visita). */
+  S.fxOpen = new Set();
+  layout = (function (prev) {
+    return function () { const l = prev(); if (S.view === "cliente") { const p = {}; [...l.izq, ...l.der].forEach(k => { p[k] = !S.fxOpen.has(k); }); l.plegadas = p; } return l; };
+  })(layout);
+  const goPrev = go;
+  go = function (view, opts) { if (view === "cliente") S.fxOpen = new Set(); return goPrev(view, opts); };
+  const foldBase = A["card-fold"];
+  A["card-fold"] = el => { if (S.view !== "cliente") return foldBase(el); const k = el.dataset.v; S.fxOpen.has(k) ? S.fxOpen.delete(k) : S.fxOpen.add(k); render(); };
+  const openBase = A["card-open"];
+  if (openBase) A["card-open"] = el => { const k = el.dataset.v; S.fxOpen.add(k); if (CARD_TAB[k]) S.fxTab = CARD_TAB[k]; return openBase(el); };
+  // toda la cabecera del bloque sirve para plegar y desplegar
+  document.addEventListener("click", e => {
+    if (S.view !== "cliente") return; const fh = e.target.closest && e.target.closest(".fcard .fh"); if (!fh) return;
+    if (e.target.closest("button,a,input,select,textarea,label,.cdrag")) return;
+    const b = fh.querySelector('[data-act="card-fold"]'); if (b) b.click();
+  });
+
+  /* ---------- 7 · añadir o quitar bloques de cada cliente ---------- */
+  const GRUPOS = [["res", "Resumen"], ["ses", "Sesiones"], ["evo", "Evolución"], ["fic", "Ficha"]];
+  function bloquesDe(c) {
+    const l = layout(); const ids = [...l.izq, ...l.der].filter(k => FCARDS[k]);
+    return ids.filter(k => !(k === "resumen" && !(c.resumenes || []).length));
+  }
+  function hojaBloques() {
+    const c = S.draft && S.draft.data; if (!c) return;
+    const oc = c.bloquesOcultos || {}; const ids = bloquesDe(c);
+    const fila = k => { const m = FCARDS[k]; return `<label class="fx-bl" style="--cc:${m.c}"><span class="ficon">${typeof ICO !== "undefined" && ICO[k] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>` : ""}</span>
+      <span class="tx"><b>${esc(m.t)}</b><small>${esc(SUB[k] || "")}</small></span>
+      <span class="switch"><input type="checkbox" data-blq="${k}" ${oc[k] ? "" : "checked"} aria-label="Mostrar ${esc(m.t)}"><span></span></span></label>`; };
+    modal(`<div class="fx-blsheet"><h2>Bloques de ${esc(duoShort ? duoShort(c.nombre) : c.nombre)}</h2>
+      <p class="small muted" style="margin:2px 0 6px">Activa los bloques que quieres ver en su ficha. Los datos no se borran: si vuelves a activar un bloque, todo sigue ahí.</p>
+      ${GRUPOS.map(([g, t]) => { const L = ids.filter(k => (CARD_TAB[k] || "res") === g); return L.length ? `<div class="fx-blg"><h3>${t}</h3>${L.map(fila).join("")}</div>` : ""; }).join("")}
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="fx-blq-all">Usar en todos mis clientes</button><span class="spacer"></span><button class="btn primary" data-act="modal-close">Listo</button></div></div>`);
+  }
+  A["fx-blq"] = () => hojaBloques();
+  document.addEventListener("change", e => {
+    const i = e.target; if (!i || !i.dataset || !i.dataset.blq) return;
+    const d = S.draft; if (!d || d.scope !== "client") return;
+    const oc = { ...(d.data.bloquesOcultos || {}) };
+    if (i.checked) delete oc[i.dataset.blq]; else oc[i.dataset.blq] = true;
+    d.data.bloquesOcultos = oc; queueSave(); render();
+  });
+  A["fx-blq-all"] = () => {
+    const c = S.draft && S.draft.data; if (!c) return; const oc = { ...(c.bloquesOcultos || {}) };
+    const yo = window.dmYo ? dmYo() : ""; const nrm = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+    const L = Object.values(S.clients).filter(x => x.id !== c.id && x.activo !== false && x.tipo !== "canjeo" && (!x.entrenador || nrm(x.entrenador) === nrm(yo)));
+    const quitados = Object.keys(oc).map(k => (FCARDS[k] || {}).t).filter(Boolean);
+    confirmBox(`¿Usar esta selección en tus otros ${L.length} clientes?`, "Aplicar", async () => {
+      flush(); let n = 0;
+      for (const x of L) { const c2 = clone(x); c2.bloquesOcultos = { ...oc }; try { await saveClientObj(c2); n++; } catch (e) {} }
+      render(); toast(`Listo: ${n} cliente${n === 1 ? "" : "s"} ${quitados.length ? `sin «${quitados.join("», «")}»` : "con todos los bloques"}`);
+    });
+  };
 
   /* ---------- enganche ---------- */
   render = (function (prev) {
