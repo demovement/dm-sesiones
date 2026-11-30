@@ -47,3 +47,9 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Desde la ficha, **Consultar al equipo** abre un caso ya enlazado a ese cliente (el número indica cuántas consultas tiene).
 - Los datos van en la tabla `docs`: colección `foro` (consultas) y `foromsg` (una fila por respuesta). No hace falta tocar la base de datos.
 - El punto rojo de la pestaña cuenta lo que no has leído en este dispositivo.
+
+## Pulido visual (`pulido.js`)
+- Se carga el último y solo corrige espacios: nada debe salirse de su tarjeta ni pisarse.
+- Dashboard: la etiqueta READ/AFS/CANJEO va en la fila de etiquetas y el nombre usa todo el ancho.
+- Diseñar (iPad y móvil): el número del ejercicio y los botones van en su franja, sin tapar Categoría y Patrón.
+- Hoy, «Favoritos que caducan» y móviles de 320 px: los textos saltan de línea en vez de salirse.

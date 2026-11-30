@@ -16,6 +16,10 @@
   const alerta = (c, t, s) => `<span class="gx-al" style="--c:${c}"><b>${t}</b><small>${s}</small></span>`;
   const tabbar = act => `<span class="gx-tabbar">${[["grid", "Dashboard"], ["users", "Clientes"], ["today", "Hoy"], ["chat", "Comunidad"]].map(([i, l]) => `<span class="${l === act ? "on" : ""}">${ic(i, 18)}<small>${l}</small></span>`).join("")}</span>`;
   const avatar = () => `<span class="gx-av">${((window.DM && DM.me && DM.me.nombre) || "D")[0].toUpperCase()}</span>`;
+  const circ = (t, c) => `<span class="gx-circ" style="--c:${c || "var(--pain)"}">${t}</span>`;
+  const sw = on => `<span class="gx-sw${on ? " on" : ""}"><i></i></span>`;
+  const fold = (t, sub, c) => `<span class="gx-fold" style="--c:${c}"><span><b>${t}</b><small>${sub}</small></span>${ic("chevron", 16)}</span>`;
+  const segs = (on, ...x) => `<span class="gx-seg">${x.map(l => `<span${l === on ? ' class="on"' : ""}>${l}</span>`).join("")}</span>`;
   const menu = items => `<span class="gx-menu">${items.map(([i, l, red]) => `<span class="${red ? "red" : ""}">${ic(i, 16)}${l}</span>`).join("")}</span>`;
   const eva = () => `<span class="gx-eva"><span></span><small>0</small><small>10</small></span>`;
   const select = t => `<span class="gx-sel">${t}${ic("chevron", 14)}</span>`;
@@ -25,38 +29,46 @@
   /* ---------- contenido ---------- */
   const T = [
     { id: "mover", g: "Empezar", ic: "sparkle", c: "var(--accent)", t: "Moverte por la app", s: "Dónde está cada cosa", go: "panel", cta: "Ir al Dashboard", p: [
-      { t: "Arriba tienes las tres secciones del día a día.", v: tabbar("Dashboard") },
+      { t: "Arriba tienes las cuatro secciones: Dashboard, Clientes, Hoy y Comunidad.", v: tabbar("Dashboard") },
+      { t: "Toca el logo para volver al Dashboard desde cualquier pantalla.", v: row(`<span class="gx-logo">DE MOVEMENT <b>book</b></span>`, `<span class="gx-arrow">→</span>`, pill("Dashboard", "var(--accent)")) },
       { t: "El círculo con tu inicial abre el menú.", v: row(avatar(), menu([["history", "Histórico"], ["swap", "Sustituciones"], ["clipboard", "Plantillas"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
       { t: "En el móvil, las secciones pasan a la barra de abajo.", v: `<span class="gx-phone">${tabbar("Hoy")}</span>` },
       { t: "Instálala: Safari → Compartir → «Añadir a pantalla de inicio».", v: row(`<span class="gx-appicon"></span>`, chip("DM book")) }
     ] },
     { id: "dash", g: "Empezar", ic: "grid", c: "var(--ph-F3)", t: "Dashboard", s: "Tus clientes por fase y sus avisos", go: "panel", cta: "Ir al Dashboard", p: [
       { t: "Cada columna es una fase AMMMA.", v: row(pill("Valoración", "var(--ph-F1)"), pill("Aprender", "var(--ph-F2)"), pill("Fijar", "var(--ph-F3)"), pill("Retar", "var(--ph-F4)"), pill("Híbrido", "var(--ph-HIB)"), pill("Smart Ticket", "var(--ph-SMART)")) },
-      { t: "Los avisos van por color: rojo es urgente.", v: row(alerta("var(--bad)", "Dolor repetido", "2 de 3 sesiones"), alerta("var(--warn)", "18 días", "sin sesión"), alerta("var(--ok)", "Listo ↑", "cumple criterios")) },
+      { t: "Los avisos van por gravedad: rojo es urgente.", v: row(alerta("var(--bad)", "Dolor repetido", "2 de 3 sesiones"), alerta("var(--warn)", "18 días", "sin sesión"), alerta("var(--ok)", "Listo ↑", "cumple criterios")) },
+      { t: "Filtra los avisos por nivel.", v: segs("Todos", "Todos", "Urgente", "Atención", "Listo para subir") },
+      { t: "¿Ya lo has visto? Quítalo con la ✕ (en el móvil, deslízalo). «Ver quitados» lo recupera.", v: row(alerta("var(--warn)", "18 días", "sin sesión"), `<span class="gx-x">✕</span>`) },
       { t: "Filtra por perfil o busca por nombre.", v: row(`<span class="gx-seg"><span class="on">Todos</span><span>READ</span><span>AFS</span><span>Canjeos</span></span>`) },
       { t: "Cambia a los clientes de un compañero.", v: row(`<span class="gx-lab">Clientes de</span>`, select("Mis clientes")) }
     ] },
     { id: "cliente", g: "Empezar", ic: "user", c: "var(--ph-F2)", t: "Crear un cliente", s: "En menos de un minuto", go: "panel", cta: "Ir al Dashboard", p: [
-      { t: "Pulsa «+ Cliente».", v: btn("+ Cliente") },
+      { t: "Pulsa «Nuevo» y elige «Cliente».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Cliente"), chip("Sustitución")) },
       { t: "Nombre, perfil y fase. Nada más para empezar.", v: row(chip("NOMBRE"), pill("READ", "var(--pain)"), pill("AFS", "var(--accent)"), pill("Fase 1", "var(--ph-F1)")) },
       { t: "Queda a tu nombre. Puedes pasárselo a otro entrenador.", v: row(`<span class="gx-lab">Entrenador</span>`, select("David")) }
     ] },
     { id: "ficha", g: "Empezar", ic: "note", c: "var(--ph-HIB)", t: "La ficha", s: "Todo sobre el cliente", go: "cliente", cta: "Abrir un cliente", p: [
-      { t: "Perfil y fase, arriba. Cada cambio queda guardado en el historial.", v: row(pill("READ", "var(--pain)"), pill("Fase 3 · Fijar", "var(--ph-F3)")) },
-      { t: "Ordena los bloques arrastrándolos y pliega los que no uses.", v: `<span class="gx-blocks"><span>⋮⋮ Diario</span><span>⋮⋮ Sesiones</span><span>⋮⋮ Evolución</span></span>` },
+      { t: "Arriba ves quién es: sus iniciales, perfil, fase y entrenador.", v: row(circ("AM"), pill("READ", "var(--pain)"), pill("Fase 3 · Fijar", "var(--ph-F3)"), chip("David")) },
+      { t: "La información va por pestañas.", v: segs("Resumen", "Resumen", "Sesiones", "Evolución", "Ficha") },
+      { t: "Al entrar, todos los bloques salen plegados. Toca su título para abrirlo.", v: `<span class="gx-folds">${fold("Diario", "Notas y observaciones por fecha", "var(--accent)")}${fold("Criterios", "Qué le falta para subir de fase", "var(--ok)")}</span>` },
+      { t: "Con «Bloques» quitas o añades bloques en cada cliente. No se borra nada.", v: row(btn(`${ic("sliders", 15)} Bloques`), `<span class="gx-lab">Diario</span>`, sw(1), `<span class="gx-lab">Niveles</span>`, sw(0)) },
+      { t: "En el ordenador, arrastra los bloques para cambiar el orden.", v: `<span class="gx-blocks"><span>⋮⋮ Diario</span><span>⋮⋮ Sesiones</span><span>⋮⋮ Evolución</span></span>` },
       { t: "Se guarda solo. Mira el punto de arriba.", v: row(`<span class="gx-save"><i></i>Guardado</span>`) }
     ] },
     { id: "sesion", g: "En sala", ic: "clipboard", c: "var(--ph-F4)", t: "Crear una sesión", s: "Desde una plantilla", go: "cliente", cta: "Abrir un cliente", p: [
       { t: "En la ficha, pulsa «+ Desde plantilla».", v: btn("+ Desde plantilla", 1) },
       { t: "Elige una de las sugeridas para su perfil y fase.", v: row(chip("READ base"), chip("HIGH · A1"), chip("FAST · B2")) },
       { t: "Marca «partir de la última» para progresar sin reescribir.", v: check("Partir de la última") },
-      { t: "Ajusta ejercicios, series, reps y carga.", v: `<span class="gx-ex"><b>Sentadilla goblet</b><span>3 × 8</span><span>16 kg</span><span>RPE 7</span></span>` }
+      { t: "Ajusta ejercicios, series, reps y carga.", v: `<span class="gx-ex"><b>Sentadilla goblet</b><span>3 × 8</span><span>16 kg</span><span>RPE 7</span></span>` },
+      { t: "Para volver a su ficha, toca el círculo del cliente.", v: row(circ("AM"), `<span class="gx-lab">Volver a la ficha</span>`) }
     ] },
     { id: "registrar", g: "En sala", ic: "check", c: "var(--ok)", t: "Registrar en sala", s: "Con el móvil o el iPad", go: "hoy", cta: "Ir a Hoy", p: [
       { t: "Cómo llega: EVA, cansancio y sueño.", v: eva() },
       { t: "Toca cada ejercicio hecho y apunta lo real.", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
-      { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) }
+      { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) },
+      { t: "¿Dudas con el cliente? Pregúntalo en Comunidad desde su ficha.", v: btn(`${ic("chat", 15)} Consultar al equipo`) }
     ] },
     { id: "hoy", g: "En sala", ic: "today", c: "var(--ph-F2)", t: "Hoy", s: "Tu pantalla en sala", go: "hoy", cta: "Ir a Hoy", p: [
       { t: "Las sesiones de hoy, arriba.", v: `<span class="gx-list"><span><b>ALEJO</b><small>FAST · A1</small></span><span><b>ESTRELLA</b><small>READ base</small></span></span>` },
@@ -84,6 +96,7 @@
       { t: "«+ Añadir cliente» y elige quién lo cubre.", v: row(btn("+ Añadir cliente"), chip("Marina", "var(--accent)")) },
       { t: "Rellena la ficha y envíala por WhatsApp.", v: btn(`${ic("send", 16)} Ficha al sustituto`, 1) },
       { t: "Tu compañero lo ve en su Dashboard y en Hoy.", v: pill("Sustitución · titular David", "var(--accent)") },
+      { t: "Si cubres a alguien fuera de la lista: «Nuevo» → «Sustitución».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Sustitución")) },
       { t: "Al volver, lee el registro de vuelta y quítalo.", v: btn("Quitar de sustituciones") }
     ] },
     { id: "comunidad", g: "Equipo", ic: "chat", c: "var(--pain)", t: "Comunidad", s: "Pregunta y aprende del equipo", go: "comunidad", cta: "Ir a Comunidad", p: [
@@ -99,7 +112,7 @@
       { t: "Descarga una copia de los datos de vez en cuando.", v: btn("Exportar copia") }
     ] }
   ];
-  const DIA = [["today", "Abre Hoy", "hoy"], ["check", "Registra en sala", "registrar"], ["grid", "Revisa los avisos", "dash"], ["history", "Mira el histórico", "historico"]];
+  const DIA = [["today", "Abre Hoy", "hoy"], ["check", "Registra en sala", "registrar"], ["grid", "Revisa los avisos", "dash"], ["history", "Mira el histórico", "historico"], ["chat", "Consulta al equipo", "comunidad"]];
   const temas = () => T.filter(x => !x.admin || (window.DM && DM.me && DM.me.rol === "admin"));
 
   /* ---------- estilos ---------- */
@@ -108,7 +121,7 @@
   .gx{max-width:980px}
   .gx-hero{margin:16px 0 6px;padding:20px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),var(--surface));border:1px solid var(--line)}
   .gx-hero h2{font-size:20px;margin:0 0 14px}
-  .gx-day{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:d}
+  .gx-day{display:grid;grid-template-columns:repeat(${DIA.length},minmax(0,1fr));gap:10px;counter-reset:d}
   .gx-dstep{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer;padding:6px 4px;border-radius:14px}
   .gx-dstep:hover{background:var(--surface-2)}
   .gx-dstep .c{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
@@ -164,8 +177,28 @@
   .gx-seg{display:inline-flex;background:var(--surface-2);border-radius:9px;padding:3px;gap:2px}
   .gx-seg span{padding:4px 10px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted)}
   .gx-seg span.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  /* maquetas con 4 opciones: que nunca se salgan en un móvil estrecho */
+  .gx-seg{flex-wrap:wrap;max-width:100%}
+  .gx-tabbar{max-width:100%}
+  .gx-tabbar span{min-width:0;flex:0 1 auto}
+  .gx-tabbar small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gx-phone{width:220px;max-width:100%}
+  .gx-phone .gx-tabbar small{font-size:9.5px}
+  /* en el móvil y dentro del teléfono de muestra, solo la pestaña activa lleva texto (como en la app en pantallas medianas) */
+  .gx-phone .gx-tabbar span:not(.on){flex:0 0 auto;padding:4px 8px}.gx-phone .gx-tabbar span:not(.on) small{display:none}.gx-phone .gx-tabbar span.on{flex:1 1 auto}
+  @media (max-width:640px){.gx-tabbar{display:flex;width:100%}.gx-tabbar span:not(.on){flex:0 0 auto;padding:6px 10px}.gx-tabbar span:not(.on) small{display:none}.gx-tabbar span.on{flex:1 1 auto}}
   .gx-lab{font-size:13px;font-weight:600;color:var(--muted)}
   .gx-sel{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13.5px}
+  .gx-circ{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-family:var(--f-display);font-weight:800;font-size:14px;box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--ph-F3) 55%,transparent)}
+  .gx-sw{display:inline-block;width:38px;height:23px;border-radius:12px;background:var(--line);position:relative}
+  .gx-sw i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .gx-sw.on{background:var(--ok)}.gx-sw.on i{left:17px}
+  .gx-folds{display:flex;flex-direction:column;gap:6px;max-width:300px;width:100%}
+  .gx-fold{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--surface);border-radius:12px;padding:8px 12px;color:var(--muted)}
+  .gx-fold > span{flex:1;min-width:0;display:flex;flex-direction:column}
+  .gx-fold b{color:var(--ink);font-size:14px}.gx-fold small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gx-logo{font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:-.01em;color:var(--ink)}.gx-logo b{color:var(--accent)}
+  .gx-x{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700}
   .gx-blocks{display:flex;flex-direction:column;gap:5px;max-width:240px}
   .gx-blocks span{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-weight:700;font-size:13.5px;color:var(--ink)}
   .gx-blocks span:nth-child(2){transform:translateX(10px) rotate(-1.5deg);box-shadow:0 8px 18px rgba(29,29,27,.15);border-color:var(--accent)}
@@ -190,7 +223,8 @@
   .gx-team i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-style:normal;font-weight:800;display:grid;place-items:center}
   @media (max-width:640px){
     .gx-day{grid-template-columns:1fr 1fr;row-gap:16px}
-    .gx-dstep:nth-child(2)::after{display:none}
+    .gx-dstep:nth-child(2n)::after{display:none}
+    .gx-dstep:last-child:nth-child(odd){grid-column:1/-1}
     .gx-step{grid-template-columns:30px 1fr;padding:12px}
     .gx-n{width:28px;height:28px}
     .gx-head .gx-tile{width:50px;height:50px}

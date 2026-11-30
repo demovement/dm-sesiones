@@ -254,7 +254,7 @@
       const nOc = Object.keys(c.bloquesOcultos || {}).filter(k => c.bloquesOcultos[k]).length;
       bar.innerHTML = TABS.map(([v, l, i]) => `<button role="tab" data-act="fx-tab" data-v="${v}">${ic(i, 17)}${l}${extra[v] !== undefined && extra[v] !== "" ? `<small>${extra[v]}</small>` : ""}</button>`).join("")
         + `<button class="fx-edit" data-act="fx-blq" aria-label="Añadir o quitar bloques${nOc ? ` (${nOc} quitados)` : ""}" title="Añadir o quitar bloques">${ic("sliders", 17)}<span>Bloques</span>${nOc ? `<i>${nOc}</i>` : ""}</button>`;
-      const ancla = m.querySelector(".info") || m.querySelector(".head"); if (ancla) ancla.after(bar); else m.prepend(bar);
+      const ancla = m.querySelector(":scope > .info") || m.querySelector(":scope > .head"); if (ancla) ancla.after(bar); else m.prepend(bar); // solo los avisos de primer nivel, no los que hay dentro de un bloque
     }
     aplicar(m);
   }
