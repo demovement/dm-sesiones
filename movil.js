@@ -60,6 +60,8 @@
     .fgrid > .fcol,.fcard,.fcard .fb{min-width:0}
     .srow{grid-template-columns:62px minmax(0,1fr) auto!important}
     .srow .t,.srow .t *{overflow-wrap:anywhere}
+    /* «Cómo llega hoy»: título y botones saltan de línea en vez de cortarse */
+    .llega > .row{flex-wrap:wrap;row-gap:6px}
     /* textos mínimos */
     .hv-pf,.mbadge,.htag,.tag{font-size:11.5px!important}
     /* tarjetas de cliente del Dashboard algo más compactas */

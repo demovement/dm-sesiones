@@ -323,8 +323,32 @@
     return function (c) { if (!c.historialDrive && !(typeof MCP !== "undefined" && MCP)) return `<p class="small muted" style="margin:0">Este cliente no tiene historial previo. Aquí se guardaba lo importado de la antigua hoja de Drive.</p>`; return prev(c); };
   })(driveBody);
 
+  /* ---------- 8 · sesión y valoración: volver a la ficha tocando el círculo del cliente ---------- */
+  const stB = document.createElement("style");
+  stB.textContent = `
+  .fx-back{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:4px 10px 4px 4px;border-radius:999px;cursor:pointer;font:inherit;color:var(--ink);max-width:260px;flex:none;align-self:flex-start;transition:background .15s}
+  .fx-back:hover{background:color-mix(in srgb,var(--pc) 10%,transparent)}
+  .fx-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .fx-back .fx-avatar{width:46px;height:46px;font-size:17px;box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--fc) 55%,transparent)}
+  .fx-back .tx{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15;text-align:left}
+  .fx-back .tx small{font-size:11.5px;color:var(--muted);font-weight:600}
+  .fx-back .tx b{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+  @media (max-width:640px){.fx-back{padding:2px}.fx-back .tx{display:none}.fx-back .fx-avatar{width:42px;height:42px;font-size:15px}}`;
+  document.head.appendChild(stB);
+  function botonVolver() {
+    if (S.view === "cliente" || !S.draft || !S.draft.data) return;
+    document.querySelectorAll('#main button[data-act="back-client"],#main button[data-act="back-client-val"]').forEach(b => {
+      if (b.classList.contains("fx-back")) return;
+      const c = S.clients[S.draft.data.clientId]; if (!c) return;
+      const fc = c.tipo === "canjeo" ? "var(--ph-F2)" : faseColor(c.fase), pc = c.tipo === "canjeo" ? "var(--ph-F2)" : c.perfil === "READ" ? "var(--pain)" : "var(--accent)";
+      b.className = "fx-back"; b.style.setProperty("--fc", fc); b.style.setProperty("--pc", pc);
+      b.title = "Volver a la ficha de " + c.nombre; b.setAttribute("aria-label", b.title);
+      b.innerHTML = `<span class="fx-avatar" aria-hidden="true">${esc(iniciales(c.nombre))}</span><span class="tx"><small>Volver a la ficha</small><b>${esc(duoShort ? duoShort(c.nombre) : c.nombre)}</b></span>`;
+    });
+  }
+
   /* ---------- enganche ---------- */
   render = (function (prev) {
-    return function (...a) { const r = prev.apply(this, a); try { logo(); pestanas(); } catch (e) { console.error(e); } return r; };
+    return function (...a) { const r = prev.apply(this, a); try { logo(); pestanas(); botonVolver(); } catch (e) { console.error(e); } return r; };
   })(render);
 })();
