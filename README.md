@@ -40,3 +40,10 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Guía visual (`guia.js`): recorrido de un día, temas en tarjetas y pasos cortos con muestras de pantalla.
 - Interfaz (`ui.js`): barra de pestañas con iconos (abajo en el móvil), menú de cuenta con Histórico, Sustituciones, Plantillas, Guía, Equipo y Cerrar sesión; iconos de línea en lugar de emojis; Guía actualizada.
 - El nombre de cada persona en **Equipo** debe coincidir con el usado en las fichas (p. ej. «David»).
+
+## Comunidad (`comunidad.js`)
+- Pestaña **Comunidad**: el equipo abre consultas de tipo *Caso de cliente*, *Pregunta* o *Idea o recurso* y las demás personas responden.
+- Cada respuesta se puede marcar como **Útil**; quien abrió la consulta elige la **respuesta clave** y la da por **resuelta**.
+- Desde la ficha, **Consultar al equipo** abre un caso ya enlazado a ese cliente (el número indica cuántas consultas tiene).
+- Los datos van en la tabla `docs`: colección `foro` (consultas) y `foromsg` (una fila por respuesta). No hace falta tocar la base de datos.
+- El punto rojo de la pestaña cuenta lo que no has leído en este dispositivo.

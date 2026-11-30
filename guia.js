@@ -14,7 +14,7 @@
   const dot = (cls, t) => `<span class="gx-dotl"><span class="dot ${cls}"></span>${t}</span>`;
   const row = (...x) => `<div class="gx-row">${x.join("")}</div>`;
   const alerta = (c, t, s) => `<span class="gx-al" style="--c:${c}"><b>${t}</b><small>${s}</small></span>`;
-  const tabbar = act => `<span class="gx-tabbar">${[["grid", "Dashboard"], ["users", "Clientes"], ["today", "Hoy"]].map(([i, l]) => `<span class="${l === act ? "on" : ""}">${ic(i, 18)}<small>${l}</small></span>`).join("")}</span>`;
+  const tabbar = act => `<span class="gx-tabbar">${[["grid", "Dashboard"], ["users", "Clientes"], ["today", "Hoy"], ["chat", "Comunidad"]].map(([i, l]) => `<span class="${l === act ? "on" : ""}">${ic(i, 18)}<small>${l}</small></span>`).join("")}</span>`;
   const avatar = () => `<span class="gx-av">${((window.DM && DM.me && DM.me.nombre) || "D")[0].toUpperCase()}</span>`;
   const menu = items => `<span class="gx-menu">${items.map(([i, l, red]) => `<span class="${red ? "red" : ""}">${ic(i, 16)}${l}</span>`).join("")}</span>`;
   const eva = () => `<span class="gx-eva"><span></span><small>0</small><small>10</small></span>`;
@@ -85,6 +85,12 @@
       { t: "Rellena la ficha y envíala por WhatsApp.", v: btn(`${ic("send", 16)} Ficha al sustituto`, 1) },
       { t: "Tu compañero lo ve en su Dashboard y en Hoy.", v: pill("Sustitución · titular David", "var(--accent)") },
       { t: "Al volver, lee el registro de vuelta y quítalo.", v: btn("Quitar de sustituciones") }
+    ] },
+    { id: "comunidad", g: "Equipo", ic: "chat", c: "var(--pain)", t: "Comunidad", s: "Pregunta y aprende del equipo", go: "comunidad", cta: "Ir a Comunidad", p: [
+      { t: "Pulsa «Nueva consulta» y elige el tipo.", v: row(pill("Caso de cliente", "var(--pain)"), pill("Pregunta", "var(--accent)"), pill("Idea o recurso", "var(--ph-F3)")) },
+      { t: "Desde la ficha, «Consultar al equipo» abre un caso ya enlazado a ese cliente.", v: btn("Consultar al equipo") },
+      { t: "Responde, marca lo que te sirve como «Útil» y quien preguntó elige la respuesta clave.", v: row(chip("Útil · 3"), chip("✓ Respuesta clave")) },
+      { t: "El punto rojo de la pestaña te avisa de lo que no has leído.", v: `<span class="gx-phone">${tabbar("Comunidad")}</span>` }
     ] },
     { id: "equipo", g: "Equipo", ic: "users", c: "var(--bad)", t: "Equipo", s: "Solo admins", admin: true, p: [
       { t: "El número rojo dice cuántos esperan aprobación.", v: `<span class="gx-team">${ic("users", 16)}Equipo<i>1</i></span>` },
