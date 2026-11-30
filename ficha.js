@@ -217,14 +217,18 @@
     if (el.querySelector && el.querySelector('[data-f="activo"]')) return "fic";
     return "res";
   }
+  /* Bloques que salen quitados de serie. «Historial previo (Drive)» se rellenaba con Claude + Google Drive desde el artefacto;
+     en la web no se puede importar, así que solo se muestra en los clientes que ya tienen ese historial guardado.
+     En bloquesOcultos: true = quitado, false = puesto a mano aunque de serie esté quitado. */
+  const DE_SERIE_OFF = { drive: c => !(c && c.historialDrive) };
+  function oculto(c, k) { const oc = (c && c.bloquesOcultos) || {}; if (k in oc) return !!oc[k]; return !!(DE_SERIE_OFF[k] && DE_SERIE_OFF[k](c)); }
   function aplicar(m) {
     const t = S.fxTab || "res";
     [...m.children].forEach(el => { if (el.classList.contains("fgrid")) return; const k = tabDe(el); if (k) el.classList.toggle("fx-off", k !== t); });
     const g = m.querySelector(".fgrid");
     if (g) {
       const c = S.draft && S.draft.data; const sinResumen = !(c && (c.resumenes || []).length); // el resumen se generaba con IA: si no hay ninguno guardado, el bloque no aporta nada
-      const ocultos = (c && c.bloquesOcultos) || {};
-      g.querySelectorAll(".fcard[data-card]").forEach(cd => cd.classList.toggle("fx-off", (CARD_TAB[cd.dataset.card] || "res") !== t || (cd.dataset.card === "resumen" && sinResumen) || !!ocultos[cd.dataset.card]));
+      g.querySelectorAll(".fcard[data-card]").forEach(cd => cd.classList.toggle("fx-off", (CARD_TAB[cd.dataset.card] || "res") !== t || (cd.dataset.card === "resumen" && sinResumen) || oculto(c, cd.dataset.card)));
       const cols = [...g.querySelectorAll(".fcol")]; const llenas = cols.filter(cl => [...cl.children].some(x => !x.classList.contains("fx-off")));
       g.classList.toggle("fx-one", llenas.length < 2);
       g.classList.toggle("fx-off", !llenas.length);
@@ -284,10 +288,10 @@
   }
   function hojaBloques() {
     const c = S.draft && S.draft.data; if (!c) return;
-    const oc = c.bloquesOcultos || {}; const ids = bloquesDe(c);
+    const ids = bloquesDe(c);
     const fila = k => { const m = FCARDS[k]; return `<label class="fx-bl" style="--cc:${m.c}"><span class="ficon">${typeof ICO !== "undefined" && ICO[k] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>` : ""}</span>
       <span class="tx"><b>${esc(m.t)}</b><small>${esc(SUB[k] || "")}</small></span>
-      <span class="switch"><input type="checkbox" data-blq="${k}" ${oc[k] ? "" : "checked"} aria-label="Mostrar ${esc(m.t)}"><span></span></span></label>`; };
+      <span class="switch"><input type="checkbox" data-blq="${k}" ${oculto(c, k) ? "" : "checked"} aria-label="Mostrar ${esc(m.t)}"><span></span></span></label>`; };
     modal(`<div class="fx-blsheet"><h2>Bloques de ${esc(duoShort ? duoShort(c.nombre) : c.nombre)}</h2>
       <p class="small muted" style="margin:2px 0 6px">Activa los bloques que quieres ver en su ficha. Los datos no se borran: si vuelves a activar un bloque, todo sigue ahí.</p>
       ${GRUPOS.map(([g, t]) => { const L = ids.filter(k => (CARD_TAB[k] || "res") === g); return L.length ? `<div class="fx-blg"><h3>${t}</h3>${L.map(fila).join("")}</div>` : ""; }).join("")}
@@ -298,20 +302,26 @@
     const i = e.target; if (!i || !i.dataset || !i.dataset.blq) return;
     const d = S.draft; if (!d || d.scope !== "client") return;
     const oc = { ...(d.data.bloquesOcultos || {}) };
-    if (i.checked) delete oc[i.dataset.blq]; else oc[i.dataset.blq] = true;
+    const k = i.dataset.blq; oc[k] = !i.checked;
+    if (oc[k] === !!(DE_SERIE_OFF[k] && DE_SERIE_OFF[k](d.data))) delete oc[k]; // igual que de serie: no hace falta guardarlo
     d.data.bloquesOcultos = oc; queueSave(); render();
   });
   A["fx-blq-all"] = () => {
     const c = S.draft && S.draft.data; if (!c) return; const oc = { ...(c.bloquesOcultos || {}) };
     const yo = window.dmYo ? dmYo() : ""; const nrm = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
     const L = Object.values(S.clients).filter(x => x.id !== c.id && x.activo !== false && x.tipo !== "canjeo" && (!x.entrenador || nrm(x.entrenador) === nrm(yo)));
-    const quitados = Object.keys(oc).map(k => (FCARDS[k] || {}).t).filter(Boolean);
+    const quitados = Object.keys(oc).filter(k => oc[k]).map(k => (FCARDS[k] || {}).t).filter(Boolean);
     confirmBox(`¿Usar esta selección en tus otros ${L.length} clientes?`, "Aplicar", async () => {
       flush(); let n = 0;
       for (const x of L) { const c2 = clone(x); c2.bloquesOcultos = { ...oc }; try { await saveClientObj(c2); n++; } catch (e) {} }
       render(); toast(`Listo: ${n} cliente${n === 1 ? "" : "s"} ${quitados.length ? `sin «${quitados.join("», «")}»` : "con todos los bloques"}`);
     });
   };
+
+  // sin historial guardado, el bloque ya no ofrece importar (en la web no hay Drive ni Claude)
+  if (typeof driveBody === "function") driveBody = (function (prev) {
+    return function (c) { if (!c.historialDrive && !(typeof MCP !== "undefined" && MCP)) return `<p class="small muted" style="margin:0">Este cliente no tiene historial previo. Aquí se guardaba lo importado de la antigua hoja de Drive.</p>`; return prev(c); };
+  })(driveBody);
 
   /* ---------- enganche ---------- */
   render = (function (prev) {
