@@ -68,6 +68,8 @@
       { t: "Toca cada ejercicio hecho y apunta lo real.", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
       { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) },
+      { t: "¿Te ha contado algo importante? Lápiz → «Conversación». Te lo recordará en su ficha y en sus sesiones hasta que pulses «Hecho».", v: row(segs("Conversación", "Nota de la sesión", "Tendencia articular", "Conversación")) },
+      { t: "¿No encuentras la tendencia? «＋ Añadir tendencia» la crea para todo el equipo.", v: row(chip("Valgo de rodilla"), chip("＋ Añadir tendencia")) },
       { t: "¿Dudas con el cliente? Pregúntalo en Comunidad desde su ficha.", v: btn(`${ic("chat", 15)} Consultar al equipo`) }
     ] },
     { id: "hoy", g: "En sala", ic: "today", c: "var(--ph-F2)", t: "Hoy", s: "Tu pantalla en sala", go: "hoy", cta: "Ir a Hoy", p: [

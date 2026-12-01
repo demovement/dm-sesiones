@@ -53,3 +53,8 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Dashboard: la etiqueta READ/AFS/CANJEO va en la fila de etiquetas y el nombre usa todo el ancho.
 - Diseñar (iPad y móvil): el número del ejercicio y los botones van en su franja, sin tapar Categoría y Patrón.
 - Hoy, «Favoritos que caducan» y móviles de 320 px: los textos saltan de línea en vez de salirse.
+
+## Mejoras (`mejoras.js`)
+- **Conversación** (Registrar → lápiz → «Conversación»): lo que te cuenta el cliente y no quieres olvidar. Sale como recuadro «Para no olvidar» en su ficha y en sus sesiones, y como aviso en el Dashboard, hasta que pulsas «Hecho».
+- **＋ Añadir tendencia**: crea frases de tendencia articular propias, compartidas por todo el equipo (✕ para quitarlas).
+- **Rotación tibial** en Patrones › Articulación.
