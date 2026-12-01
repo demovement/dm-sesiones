@@ -1,4 +1,4 @@
-/* DE MOVEMENT book · pulido visual
+/* DE MOVEMENT book · pulido visual y pequeños arreglos
    Arreglos de espacios: nada se sale de su tarjeta ni se pisa con lo de al lado.
    - Dashboard: la etiqueta READ/AFS/CANJEO pasa a la fila de etiquetas y el nombre usa todo el ancho. */
 (function () {
@@ -56,5 +56,24 @@
 
   renderBoard = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { tarjetas($("#board")); } catch (e) { console.error(e); } return r; }; })(renderBoard);
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { tarjetas($("#main")); } catch (e) { console.error(e); } return r; }; })(render);
+  /* ---------- superseries: borrar un ejercicio no deja enganches sueltos ----------
+     Cada ejercicio con «ss» está unido al siguiente. Si borras el último de una superserie, el anterior
+     se quedaba unido al ejercicio de después (que nunca estuvo en ella) y el botón de juntar parecía no funcionar. */
+  A["del-item"] = (function (prev) {
+    return function (el) {
+      const d = S.draft, bi = +el.dataset.b, ii = +el.dataset.i; const blk = d && d.data && (d.data.bloques || [])[bi]; const items = blk && blk.items;
+      let suelto = null;
+      if (items && items[ii] && ii > 0 && items[ii - 1] && items[ii - 1].ss && (!items[ii].ss || ii === items.length - 1)) { suelto = items[ii - 1]; suelto.ss = false; }
+      const tu = toastUndo;
+      toastUndo = (msg, fn, ms) => tu(msg, () => { fn(); if (suelto && S.draft === d) { suelto.ss = true; queueSave(); render(); } }, ms);
+      try { prev(el); } finally { toastUndo = tu; }
+      if (items && items.length && items[items.length - 1].ss) { items[items.length - 1].ss = false; queueSave(); render(); } // el último nunca va unido a nada
+    };
+  })(A["del-item"]);
+
+  /* ---------- cliente nuevo: sin el paso «Antes de empezar» (importar de Drive / precargar con Claude) ----------
+     Todos los datos de los clientes nuevos se rellenan con los pasos de DE MOVEMENT book. */
+  try { const pre = WZ.find(x => x.id === "pre"); if (pre) pre.when = () => false; } catch (e) {}
+
   window.DMpulido = { tarjetas };
 })();
