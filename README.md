@@ -58,3 +58,9 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Conversación** (Registrar → lápiz → «Conversación»): lo que te cuenta el cliente y no quieres olvidar. Sale como recuadro «Para no olvidar» en su ficha y en sus sesiones, y como aviso en el Dashboard, hasta que pulsas «Hecho».
 - **＋ Añadir tendencia**: crea frases de tendencia articular propias, compartidas por todo el equipo (✕ para quitarlas).
 - **Rotación tibial** en Patrones › Articulación.
+
+## Arrastrar ejercicios (`arrastre.js`)
+- En Diseñar y Registrar, al coger un ejercicio por su asa (⠿) el bloque se pliega en una lista compacta: una línea por ejercicio.
+- El ejercicio sigue al dedo o al ratón, los demás se apartan y la página se desplaza sola cerca de los bordes.
+- Superseries: si lo sacas del grupo se suelta; si lo sueltas dentro de un grupo, se une.
+- «Deshacer» tras cada cambio. En el ordenador: con el asa seleccionada, ↑ / ↓ lo mueven; Esc cancela.
