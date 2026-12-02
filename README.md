@@ -88,3 +88,8 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Dashboard ligero (`dashboard.js`)
 - Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.
 - En el móvil, el botón flotante **«Registrar»** deja sitio debajo de las listas y se encoge a un círculo al bajar.
+
+## Registrar en sala (`sala.js`)
+- **«Antes de empezar»**: una línea plegable con Recuerda, Objetivo de hoy, zonas afectadas, la nota de la última sesión y el aviso 🎉 de logros. Dice lo que hay dentro sin abrirla; un toque la abre. «Cómo llega hoy» sale en la primera mitad de la pantalla del móvil.
+- «Incidencia» y «Anular sesión» siguen a la vista, en una fila más baja. «Para no olvidar» (conversaciones) y la barra DUO no se pliegan.
+- En móvil y tablet todo lo que se toca en Registrar mide al menos 44 px, y los botones que borran (quitar nota, borrar valor, quitar zona) quedan separados.

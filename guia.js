@@ -65,6 +65,7 @@
       { t: "Para volver a su ficha, toca el círculo del cliente.", v: row(circ("AM"), `<span class="gx-lab">Volver a la ficha</span>`) }
     ] },
     { id: "registrar", g: "En sala", ic: "check", c: "var(--ok)", t: "Registrar en sala", s: "Con el móvil o el iPad", go: "hoy", cta: "Ir a Hoy", p: [
+      { t: "Arriba, «Antes de empezar» agrupa Recuerda, el objetivo de hoy, sus zonas, la nota de la última sesión y los logros. Tócalo para leerlo antes de empezar.", v: btn("Antes de empezar · Recuerda 3 · Objetivo · Cervical") },
       { t: "Cómo llega: EVA, cansancio y sueño.", v: eva() },
       { t: "Toca cada ejercicio hecho y apunta lo real.", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
