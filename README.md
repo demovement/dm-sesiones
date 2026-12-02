@@ -68,7 +68,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Incidencias (`incidencias.js`)
 - Botón **«⚠ Incidencia»** en Registrar (debajo de la cabecera) y en la ficha del cliente: cliente y fecha ya puestos, una línea opcional de qué ha pasado.
 - Queda **pendiente de pasar a Notion**: tarjeta roja arriba del Dashboard, aviso en la ficha y número rojo en la pestaña Dashboard.
-- **Copiar y abrir Notion** copia el texto con los campos de la base del mes (Cliente, Fecha de apertura, Servicio, Apertura incidencia, Encargado, Estado) y la abre; **Ya está en Notion** cierra el aviso.
+- **Copiar y abrir Notion** copia el texto con los campos de la base del mes (Cliente, Fecha de apertura, Servicio, Apertura incidencia, Encargado, Estado) y la abre; **Hecho · ya en Notion** cierra el aviso.
 - Los viernes recuerda actualizar las incidencias abiertas. Los admins ven las del equipo y pueden cambiar el enlace del mes.
 
 ## Comunidad › App: mejoras y errores
@@ -93,3 +93,11 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **«Antes de empezar»**: una línea plegable con Recuerda, Objetivo de hoy, zonas afectadas, la nota de la última sesión y el aviso 🎉 de logros. Dice lo que hay dentro sin abrirla; un toque la abre. «Cómo llega hoy» sale en la primera mitad de la pantalla del móvil.
 - «Incidencia» y «Anular sesión» siguen a la vista, en una fila más baja. «Para no olvidar» (conversaciones) y la barra DUO no se pliegan.
 - En móvil y tablet todo lo que se toca en Registrar mide al menos 44 px, y los botones que borran (quitar nota, borrar valor, quitar zona) quedan separados.
+
+## Un solo estilo (`estilo.js`)
+- **Letra:** cinco tamaños en toda la app (13 · 15 · 17 · 20 · 26 px) y nada por debajo de 13 px.
+- **Colores de aviso:** rojo = actuar ya, ámbar = atención, verde = algo bueno; lo neutro en gris o azul. «Recuerda» y las zonas afectadas pasan a ámbar; «Cómo llega hoy» queda neutro.
+- **Mismos nombres:** «Nuevo» también en Clientes; «Anular sesión» también en Diseñar (si no está hecha); «Hecho · ya en Notion» en incidencias.
+- **Cabecera del móvil:** el tema claro/oscuro está en el menú de cuenta y «Guardado» solo aparece mientras guarda.
+- **Clientes:** nombre en negro con su etiqueta READ/AFS. **Ficha:** «AFS ▾», «Bloques» y las ✕ con 44 px.
+- Si algo se viera raro, quitar `estilo.js` de `index.html` lo deja como estaba.

@@ -2,7 +2,7 @@
    - Botón «⚠ Incidencia» en Registrar (debajo de la cabecera de la sesión) y en la ficha del cliente.
      Un toque abre una hoja corta: cliente y fecha ya puestos; una línea de qué ha pasado (opcional).
    - Queda «pendiente de pasar a Notion»: tarjeta roja arriba del Dashboard, aviso en la ficha y número
-     rojo en la pestaña Dashboard, hasta que se pulsa «Ya está en Notion».
+     rojo en la pestaña Dashboard, hasta que se pulsa «Hecho · ya en Notion».
    - «Copiar y abrir Notion»: copia el texto con los campos de la base del mes (Cliente, Fecha de apertura,
      Servicio, Apertura incidencia, Encargado, Estado) y abre la base de incidencias del mes (o la página del año si no hay enlace).
    - Los viernes, recordatorio de la actualización semanal. Los admins ven las pendientes de todo el equipo.
@@ -108,7 +108,7 @@
   function filaHtml(x, conAutor) {
     return `<li><div class="t"><b>${esc(capi(x.cliente))}</b><small>${esc(fmt(x.fecha))}${conAutor ? ` · ${esc(x.autor || "")}` : ""}</small></div>
       <div class="tx${x.texto ? "" : " vacio"}">${x.texto ? esc(x.texto) : "Sin descripción: complétala en Notion"}</div>
-      <div class="ac"><button type="button" class="btn sm primary" data-act="inc-notion" data-id="${esc(x.id)}">${ic("link", 15)} Copiar y abrir Notion</button><button type="button" class="btn sm" data-act="inc-hecha" data-id="${esc(x.id)}">${ic("check", 15)} Ya está en Notion</button>${mio(x) || esAdmin() ? `<button type="button" class="btn sm ghost" data-act="inc-del" data-id="${esc(x.id)}" aria-label="Borrar incidencia de ${esc(capi(x.cliente))}">${ic("trash", 15)}</button>` : ""}</div></li>`;
+      <div class="ac"><button type="button" class="btn sm primary" data-act="inc-notion" data-id="${esc(x.id)}">${ic("link", 15)} Copiar y abrir Notion</button><button type="button" class="btn sm" data-act="inc-hecha" data-id="${esc(x.id)}">${ic("check", 15)} Hecho · ya en Notion</button>${mio(x) || esAdmin() ? `<button type="button" class="btn sm ghost" data-act="inc-del" data-id="${esc(x.id)}" aria-label="Borrar incidencia de ${esc(capi(x.cliente))}">${ic("trash", 15)}</button>` : ""}</div></li>`;
   }
   function tarjetaDashboard() {
     const todo = esAdmin() && S.inc.todo; const L = pendientes(todo); const mias = pendientes(false).length; const eq = pendientes(true).length;
