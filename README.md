@@ -84,3 +84,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Antigüedad y logros (`hitos.js`)
 - En la ficha: **«X meses · Y entrenos»** desde la fecha de alta.
 - Cada **2 meses**, aviso 🎉 en el Dashboard, la ficha y sus sesiones con lo conseguido y un **mensaje listo** para el cliente (copiar o WhatsApp). «Hecho» lo quita.
+
+## Dashboard ligero (`dashboard.js`)
+- Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.
+- En el móvil, el botón flotante **«Registrar»** deja sitio debajo de las listas y se encoge a un círculo al bajar.
