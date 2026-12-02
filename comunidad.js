@@ -1,5 +1,8 @@
 /* DE MOVEMENT book · Comunidad (inteligencia colectiva del equipo)
-   - Pestaña «Comunidad»: hilos de tipo Caso de cliente, Pregunta o Idea.
+   - Pestaña «Comunidad»: hilos de tipo Caso de cliente, Pregunta o Idea (espacio «Equipo»).
+   - Espacio «App: mejoras y errores»: tipos «mejora» y «error», con pantalla, dispositivo (automático), votos
+     («A mí también») y estado que marcan los admins (Nueva, En estudio, En marcha, Hecha, Descartada).
+     Atajo en el menú de cuenta: «Mejora o error de la app» (rellena la pantalla en la que estás).
    - Cada hilo tiene respuestas; se puede marcar una respuesta como «útil» y el autor elige la «clave» y lo da por resuelto.
    - Un caso puede enlazar a la ficha de un cliente; desde la ficha, «Consultar al equipo» abre un caso ya enlazado.
    - Datos en la tabla docs: colección «foro» (hilos) y «foromsg» (una fila por respuesta, para que dos personas
@@ -10,12 +13,32 @@
   const TIPOS = {
     caso: { t: "Caso de cliente", c: "var(--pain)", i: "user", ph: "Contexto del cliente · qué has probado · qué duda tienes" },
     pregunta: { t: "Pregunta", c: "var(--accent)", i: "help", ph: "Cuéntalo con el detalle que necesites para que el equipo pueda ayudarte" },
-    idea: { t: "Idea o recurso", c: "var(--ph-F3)", i: "sparkle", ph: "Un ejercicio, un paper, una progresión que te funciona…" }
+    idea: { t: "Idea o recurso", c: "var(--ph-F3)", i: "sparkle", ph: "Un ejercicio, un paper, una progresión que te funciona…" },
+    // espacio «App»: mejoras y errores de DE MOVEMENT book
+    mejora: { t: "Idea de mejora", c: "var(--ph-SMART)", i: "trend", app: true, tt: "Ej.: poder duplicar un bloque entero", ph: "Qué te gustaría que hiciera la app y para qué te serviría en tu día a día" },
+    error: { t: "Error de la app", c: "var(--bad)", i: "alert", app: true, tt: "Ej.: al borrar un ejercicio no puedo hacer superserie", ph: "Qué estabas haciendo, qué esperabas que pasara y qué ha pasado. Si se repite, cuenta los pasos." }
   };
+  const APP = k => !!(TIPOS[k] && TIPOS[k].app);
   const FILTROS = [["todo", "Todo"], ["abiertos", "Sin resolver"], ["caso", "Casos"], ["pregunta", "Preguntas"], ["idea", "Ideas"], ["mios", "Míos"]];
+  const FILTROS_APP = [["todo", "Todo"], ["error", "Errores"], ["mejora", "Ideas de mejora"], ["abiertos", "Pendientes"], ["hechas", "Hechas"], ["mios", "Míos"]];
+  const ESTADOS = [["nueva", "Nueva", "var(--muted)"], ["estudio", "En estudio", "var(--warn)"], ["marcha", "En marcha", "var(--accent)"], ["hecha", "Hecha", "var(--ok)"], ["descartada", "Descartada", "var(--muted)"]];
+  const estadoDe = h => ESTADOS.find(e => e[0] === (h.estado || "nueva")) || ESTADOS[0];
+  const cerrada = h => APP(h.tipo) ? ["hecha", "descartada"].includes(h.estado) : !!h.resuelto;
+  const DONDE = ["Dashboard", "Clientes", "Hoy", "Ficha del cliente", "Diseñar", "Registrar", "Valoración", "Comunidad", "Plantillas", "Histórico", "Sustituciones", "Guía", "Incidencias", "Otro"];
+  function dondeAhora() {
+    const v = S.view; if (v === "sesion") return S.mode === "registrar" ? "Registrar" : "Diseñar";
+    return { panel: "Dashboard", clientes: "Clientes", hoy: "Hoy", cliente: "Ficha del cliente", valoracion: "Valoración", comunidad: "Comunidad", plantillas: "Plantillas", plantilla: "Plantillas", historico: "Histórico", relevos: "Sustituciones", guia: "Guía" }[v] || "";
+  }
+  function dispositivo() {
+    const u = navigator.userAgent || "";
+    const so = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "Otro";
+    const nav = /Edg/.test(u) ? "Edge" : /CriOS|Chrome/.test(u) ? "Chrome" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "navegador";
+    const inst = (matchMedia("(display-mode: standalone)").matches || navigator.standalone) ? " · app instalada" : "";
+    return `${so} · ${nav} · ${innerWidth} px${inst}`;
+  }
   const H = {}, M = {}; // hilos y respuestas (id → datos)
   let db = null, listo = false;
-  S.fo = S.fo || { f: "todo", q: "", id: null, draft: {} };
+  S.fo = S.fo || { f: "todo", q: "", id: null, draft: {}, esp: "equipo" };
 
   /* ---------- utilidades ---------- */
   const yo = () => (window.dmYo ? dmYo() : "") || "Yo";
@@ -84,6 +107,7 @@
   .fo-body a{color:var(--accent)}
   .fo-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .fo-acts .spacer{flex:1}
+  .fo-acts[hidden]{display:none}
   .fo-rs{margin:18px 0 8px;font-size:13px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
   .fo-msgs{display:grid;gap:10px}
   .fo-msg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px}
@@ -102,6 +126,23 @@
   .fo-comp .row{display:flex;align-items:center;gap:10px}
   .fo-comp .row small{color:var(--muted);flex:1}
   @media (hover:none){.fo-comp .row small{visibility:hidden}}
+  /* espacios: Equipo / App */
+  .fo-esp{display:inline-flex;gap:2px;background:var(--surface-2);border-radius:14px;padding:4px;margin-bottom:14px;max-width:100%}
+  .fo-esp button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;border-radius:10px;padding:8px 14px;min-height:40px;font:inherit;font-size:14.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .fo-esp button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(29,29,27,.06),0 3px 10px rgba(29,29,27,.07)}
+  .fo-esp button i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:inline-grid;place-items:center}
+  .fo-est{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:750;border-radius:999px;padding:2px 9px;color:var(--ec);background:color-mix(in srgb,var(--ec) 13%,transparent);border:1px solid color-mix(in srgb,var(--ec) 30%,transparent)}
+  .fo-est::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ec)}
+  .fo-votos{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--ink)}
+  .fo-dev{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .fo-dev span{background:var(--surface-2);border-radius:999px;padding:3px 10px}
+  .fo-estsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .fo-estsel small{color:var(--muted);font-weight:650;margin-right:2px}
+  .fo-estsel button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;min-height:34px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
+  .fo-estsel button[aria-pressed="true"]{color:#fff;background:var(--ec);border-color:var(--ec)}
+  .btn.fo-vote[aria-pressed="true"]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+  .fo-tps.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (max-width:420px){.fo-esp{display:flex}.fo-esp button{flex:1 1 0;justify-content:center;padding:8px 8px;font-size:13.5px;white-space:normal;text-align:center;line-height:1.15}}
   /* nuevo hilo */
   .fo-tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
   .fo-tp{display:grid;justify-items:center;gap:4px;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 6px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;text-align:center}
@@ -152,15 +193,22 @@
     return boton ? `<button class="fo-cli" data-act="fo-cli" data-id="${esc(cid)}" title="Abrir la ficha">${inner}</button>` : `<span class="fo-cli">${inner}</span>`;
   }
   function filtrar() {
-    const f = S.fo.f, q = nrm(S.fo.q);
-    return hilos().filter(h => {
-      if (f === "abiertos" && h.resuelto) return false;
+    const f = S.fo.f, q = nrm(S.fo.q); const app = S.fo.esp === "app";
+    const L = hilos().filter(h => {
+      if (APP(h.tipo) !== app) return false;
+      if (f === "abiertos" && cerrada(h)) return false;
+      if (f === "hechas" && h.estado !== "hecha") return false;
       if (TIPOS[f] && h.tipo !== f) return false;
       if (f === "mios" && nrm(h.autor) !== nrm(yo()) && !msgsDe(h.id).some(m => nrm(m.autor) === nrm(yo()))) return false;
-      if (q) { const c = h.clientId && S.clients[h.clientId]; const txt = nrm([h.titulo, h.texto, h.autor, c && c.nombre, ...msgsDe(h.id).map(m => m.texto)].join(" ")); if (!q.split(/\s+/).every(w => txt.includes(w))) return false; }
+      if (q) { const c = h.clientId && S.clients[h.clientId]; const txt = nrm([h.titulo, h.texto, h.autor, h.donde, c && c.nombre, ...msgsDe(h.id).map(m => m.texto)].join(" ")); if (!q.split(/\s+/).every(w => txt.includes(w))) return false; }
       return true;
     });
+    // mejoras y errores: primero lo pendiente con más votos
+    if (app) L.sort((a, b) => (cerrada(a) - cerrada(b)) || (nVotos(b) - nVotos(a)) || String(b.creado).localeCompare(String(a.creado)));
+    return L;
   }
+  const nVotos = h => Object.keys(h.votos || {}).filter(k => h.votos[k]).length;
+  const estChip = h => { const e = estadoDe(h); return `<span class="fo-est" style="--ec:${e[2]}">${e[1]}</span>`; };
   function tarjeta(h) {
     const T = TIPOS[h.tipo] || TIPOS.pregunta; const n = msgsDe(h.id).length; const u = ultima(h);
     return `<button class="fo-card${sinLeer(h) ? " new" : ""}" data-act="fo-open" data-id="${esc(h.id)}" style="--tc:${T.c}">
@@ -173,22 +221,29 @@
           ${cliChip(h.clientId)}
           <span>${ic("chat", 14)} ${n} ${n === 1 ? "respuesta" : "respuestas"}</span>
           ${n ? `<span>Última: ${esc(u.por)} ${hace(u.t)}</span>` : ""}
-          ${h.resuelto ? `<span class="fo-ok">${ic("check", 13)}Resuelto</span>` : ""}</span>
+          ${APP(h.tipo) ? `${estChip(h)}${nVotos(h) ? `<span class="fo-votos" title="A ${nVotos(h)} les pasa o les interesa">＋${nVotos(h)}</span>` : ""}${h.donde ? `<span>${esc(h.donde)}</span>` : ""}` : h.resuelto ? `<span class="fo-ok">${ic("check", 13)}Resuelto</span>` : ""}</span>
       </span></button>`;
   }
   function listaHtml() {
     if (!listo) return `<p class="muted">Cargando…</p>`;
     const L = filtrar();
-    if (!Object.keys(H).length) return `<div class="fo-empty">${ic("chat", 34)}<b>Todavía no hay nada</b>Abre el primer caso o pregunta: el equipo lo verá al momento.<div style="margin-top:14px"><button class="btn primary" data-act="fo-new">Nueva consulta</button></div></div>`;
+    const app = S.fo.esp === "app";
+    if (!hilos().some(h => APP(h.tipo) === app)) return app
+      ? `<div class="fo-empty">${ic("sparkle", 34)}<b>Aún no hay ideas ni errores</b>¿Algo que mejorarías o que no funciona bien? Cuéntalo aquí y lo vemos.<div style="margin-top:14px"><button class="btn primary" data-act="fo-new">Nueva propuesta</button></div></div>`
+      : `<div class="fo-empty">${ic("chat", 34)}<b>Todavía no hay nada</b>Abre el primer caso o pregunta: el equipo lo verá al momento.<div style="margin-top:14px"><button class="btn primary" data-act="fo-new">Nueva consulta</button></div></div>`;
     if (!L.length) return `<div class="fo-empty">${ic("help", 30)}<b>Nada con este filtro</b>Prueba con «Todo» o con otra búsqueda.</div>`;
     return L.map(tarjeta).join("");
   }
   function viewLista() {
-    const nAb = hilos().filter(h => !h.resuelto).length;
-    return `<div class="fo-head"><div style="flex:1;min-width:200px"><h1>Comunidad</h1><p>Consulta, pregunta y comparte casos con el equipo. ${nAb ? `${nAb} sin resolver.` : ""}</p></div>
-      <button class="btn primary" data-act="fo-new">${ic("note", 16)} Nueva consulta</button></div>
-      <div class="fo-tools"><div class="fo-flt" role="group" aria-label="Filtrar">${FILTROS.map(([v, l]) => `<button data-act="fo-f" data-v="${v}" aria-pressed="${S.fo.f === v}">${l}</button>`).join("")}</div>
-      <input class="fo-q" id="fo-q" type="search" placeholder="Buscar por palabra, cliente o entrenador" value="${esc(S.fo.q)}"></div>
+    const app = S.fo.esp === "app"; const deEsp = hilos().filter(h => APP(h.tipo) === app); const nAb = deEsp.filter(h => !cerrada(h)).length;
+    const nuevos = e => hilos().filter(h => APP(h.tipo) === (e === "app") && sinLeer(h)).length;
+    const esp = ["equipo", "app"].map(e => { const n = nuevos(e); return `<button type="button" data-act="fo-esp" data-v="${e}" aria-pressed="${S.fo.esp === e}">${ic(e === "app" ? "sliders" : "users", 16)}${e === "app" ? "App: mejoras y errores" : "Equipo"}${n && S.fo.esp !== e ? `<i>${n}</i>` : ""}</button>`; }).join("");
+    const F = app ? FILTROS_APP : FILTROS; if (!F.some(([v]) => v === S.fo.f)) S.fo.f = "todo";
+    return `<div class="fo-head"><div style="flex:1;min-width:200px"><h1>Comunidad</h1><p>${app ? `Ideas para mejorar DE MOVEMENT book y errores que encuentres. Pulsa «A mí también» en lo que te pase o te interese: así sabemos qué hacer primero. ${nAb ? `${nAb} pendiente${nAb > 1 ? "s" : ""}.` : ""}` : `Consulta, pregunta y comparte casos con el equipo. ${nAb ? `${nAb} sin resolver.` : ""}`}</p></div>
+      <button class="btn primary" data-act="fo-new">${ic("note", 16)} ${app ? "Nueva propuesta" : "Nueva consulta"}</button></div>
+      <div class="fo-esp" role="group" aria-label="Espacio">${esp}</div>
+      <div class="fo-tools"><div class="fo-flt" role="group" aria-label="Filtrar">${F.map(([v, l]) => `<button data-act="fo-f" data-v="${v}" aria-pressed="${S.fo.f === v}">${l}</button>`).join("")}</div>
+      <input class="fo-q" id="fo-q" type="search" placeholder="${app ? "Buscar por palabra, pantalla o persona" : "Buscar por palabra, cliente o entrenador"}" value="${esc(S.fo.q)}"></div>
       <div class="fo-list" id="fo-list">${listaHtml()}</div>`;
   }
   function msgHtml(m, h) {
@@ -208,12 +263,16 @@
     const T = TIPOS[h.tipo] || TIPOS.pregunta; const mio = nrm(h.autor) === nrm(yo()); const n = msgsDe(h.id).length;
     return `<button class="fo-back" data-act="fo-back">${ic("chevron", 16).replace("<svg", '<svg style="transform:rotate(90deg)"')}Comunidad</button>
       <article class="fo-post" style="--tc:${T.c}">
-        <span class="fo-tipo">${ic(T.i, 14)}${T.t}</span>${h.resuelto ? ` <span class="fo-ok">${ic("check", 13)}Resuelto</span>` : ""}
+        <span class="fo-tipo">${ic(T.i, 14)}${T.t}</span>${APP(h.tipo) ? ` ${estChip(h)}` : h.resuelto ? ` <span class="fo-ok">${ic("check", 13)}Resuelto</span>` : ""}
         <h1>${esc(h.titulo)}</h1>
         <div class="fo-by">${av(h.autor, 38)}<span><b>${esc(h.autor)}</b><br>${hace(h.creado)}</span></div>
         ${h.clientId && S.clients[h.clientId] ? `<div style="margin-top:12px">${cliChip(h.clientId, true)}</div>` : ""}
         <div class="fo-body">${texto(h.texto)}</div>
-        <div class="fo-acts">${mio || esAdmin() ? `<button class="btn sm${h.resuelto ? "" : " primary"}" data-act="fo-res">${ic("check", 15)} ${h.resuelto ? "Reabrir" : "Marcar como resuelto"}</button>` : ""}
+        ${APP(h.tipo) && (h.donde || h.dispositivo) ? `<div class="fo-dev">${h.donde ? `<span>Pantalla: ${esc(h.donde)}</span>` : ""}${h.dispositivo ? `<span>${esc(h.dispositivo)}</span>` : ""}</div>` : ""}
+        ${APP(h.tipo) ? (() => { const v = Object.keys(h.votos || {}).filter(k => h.votos[k]); const yoV = v.some(k => nrm(k) === nrm(yo()));
+          return `<div class="fo-acts"><button class="btn sm fo-vote" data-act="fo-voto" aria-pressed="${yoV}" ${mio ? "disabled title=\"Es tuya: ya cuenta\"" : ""}>${ic("check", 15)} ${h.tipo === "error" ? "A mí también me pasa" : "A mí también me interesa"}${v.length ? ` · ${v.length}` : ""}</button>${v.length ? `<span class="small muted" style="align-self:center">${esc(v.join(", "))}</span>` : ""}<span class="spacer"></span>${mio || esAdmin() ? `<button class="btn sm ghost" data-act="fo-del">${ic("trash", 15)} Borrar</button>` : ""}</div>
+          ${esAdmin() ? `<div class="fo-estsel" role="group" aria-label="Estado"><small>Estado</small>${ESTADOS.map(([k, l, c]) => `<button type="button" data-act="fo-est" data-v="${k}" style="--ec:${c === "var(--muted)" ? "#6b6b76" : c}" aria-pressed="${(h.estado || "nueva") === k}">${l}</button>`).join("")}</div>` : ""}`; })() : ""}
+        <div class="fo-acts"${APP(h.tipo) ? " hidden" : ""}>${mio || esAdmin() ? `<button class="btn sm${h.resuelto ? "" : " primary"}" data-act="fo-res">${ic("check", 15)} ${h.resuelto ? "Reabrir" : "Marcar como resuelto"}</button>` : ""}
           <span class="spacer"></span>${mio || esAdmin() ? `<button class="btn sm ghost" data-act="fo-del">${ic("trash", 15)} Borrar</button>` : ""}</div>
       </article>
       <div class="fo-rs" id="fo-rs">${n} ${n === 1 ? "respuesta" : "respuestas"}</div>
@@ -260,6 +319,12 @@
     // nombre visible al pasar el ratón y para lectores de pantalla cuando solo se ve el icono
     tabs.querySelectorAll("button[data-v]").forEach(x => { const t = x.textContent.trim(); if (t && !x.title) x.title = t; });
   }
+  function atajoMenu() {
+    const pop = $("#mnupop"); if (!pop || pop.querySelector('[data-act="fo-app-new"]')) return;
+    const ref = pop.querySelector('[data-v="guia"]'); if (!ref) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = ref.className; b.dataset.act = "fo-app-new"; b.setAttribute("role", ref.getAttribute("role") || "menuitem");
+    b.innerHTML = `${ic("alert", 18)}Mejora o error de la app`; ref.after(b);
+  }
   function botonFicha() {
     if (S.view !== "cliente" || !S.draft || S.draft.scope !== "client") return;
     const head = document.querySelector("#main .head.fx-id"); if (!head || head.querySelector(".fo-fx")) return;
@@ -276,32 +341,39 @@
     const op = c => `<option value="${esc(c.id)}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)}${c.entrenador && nrm(c.entrenador) !== nrm(yo()) ? ` · ${esc(c.entrenador)}` : ""}</option>`;
     return `<option value="">Sin cliente</option>${mios.length ? `<optgroup label="Mis clientes">${mios.map(op).join("")}</optgroup>` : ""}${otros.length ? `<optgroup label="Del equipo">${otros.map(op).join("")}</optgroup>` : ""}`;
   }
-  function nuevo(tipo, cid) {
-    S.fo.nt = tipo;
-    modal(`<div class="fo-new"><h2>Nueva consulta</h2>
-      <div class="fo-tps" role="group" aria-label="Tipo">${Object.entries(TIPOS).map(([k, T]) => `<button type="button" class="fo-tp" data-act="fo-tp" data-v="${k}" style="--tc:${T.c}" aria-pressed="${k === tipo}">${ic(T.i, 20)}${T.t}</button>`).join("")}</div>
-      <label class="f">Título<input type="text" id="fo-nt" maxlength="120" placeholder="Resúmelo en una frase"></label>
-      <label class="f" id="fo-nc-l">Cliente (opcional)<select id="fo-nc">${opcionesCliente(cid)}</select></label>
+  function nuevo(tipo, cid, donde) {
+    S.fo.nt = tipo; const app = APP(tipo); const L = Object.entries(TIPOS).filter(([, T]) => !!T.app === app);
+    modal(`<div class="fo-new"><h2>${app ? "Mejora o error de la app" : "Nueva consulta"}</h2>
+      <div class="fo-tps${app ? " dos" : ""}" role="group" aria-label="Tipo">${L.map(([k, T]) => `<button type="button" class="fo-tp" data-act="fo-tp" data-v="${k}" style="--tc:${T.c}" aria-pressed="${k === tipo}">${ic(T.i, 20)}${T.t}</button>`).join("")}</div>
+      <label class="f">Título<input type="text" id="fo-nt" maxlength="120" placeholder="${esc(app ? TIPOS[tipo].tt : "Resúmelo en una frase")}"></label>
+      ${app ? `<label class="f">¿En qué pantalla?<select id="fo-nd"><option value="">No lo sé / en general</option>${DONDE.map(d => `<option ${d === donde ? "selected" : ""}>${esc(d)}</option>`).join("")}</select></label>`
+        : `<label class="f" id="fo-nc-l">Cliente (opcional)<select id="fo-nc">${opcionesCliente(cid)}</select></label>`}
       <label class="f">Detalle<textarea id="fo-nx" placeholder="${esc(TIPOS[tipo].ph)}"></textarea></label>
-      <p class="small muted" style="margin:0">Lo verá todo el equipo al momento. Son datos de salud: compártelos solo aquí, nunca por WhatsApp.</p>
+      <p class="small muted" style="margin:0">${app ? `Lo verá todo el equipo. Se añade solo tu dispositivo (${esc(dispositivo())}) para poder reproducir el error.` : "Lo verá todo el equipo al momento. Son datos de salud: compártelos solo aquí, nunca por WhatsApp."}</p>
       <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="fo-pub">${ic("send", 15)} Publicar</button></div></div>`);
     setTimeout(() => { const t = $("#fo-nt"); if (t) t.focus(); }, 60);
   }
-  A["fo-new"] = () => nuevo("pregunta", "");
+  A["fo-new"] = () => S.fo.esp === "app" ? nuevo("error", "", "") : nuevo("pregunta", "");
+  A["fo-app-new"] = () => { const p = $("#mnupop"); if (p) p.hidden = true; flush(); nuevo("error", "", dondeAhora()); };
   A["fo-new-cli"] = () => { const c = S.draft && S.draft.data; flush(); nuevo("caso", c ? c.id : ""); };
-  A["fo-tp"] = el => { S.fo.nt = el.dataset.v; document.querySelectorAll(".fo-tp").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.fo.nt))); const x = $("#fo-nx"); if (x) x.placeholder = TIPOS[S.fo.nt].ph; };
+  A["fo-tp"] = el => { S.fo.nt = el.dataset.v; document.querySelectorAll(".fo-tp").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.fo.nt))); const x = $("#fo-nx"); if (x) x.placeholder = TIPOS[S.fo.nt].ph; const t = $("#fo-nt"); if (t && TIPOS[S.fo.nt].tt) t.placeholder = TIPOS[S.fo.nt].tt; };
   A["fo-pub"] = async () => {
     const t = $("#fo-nt"), x = $("#fo-nx"); const titulo = t.value.trim(), tx = x.value.trim();
     if (!titulo) { t.focus(); toast("Ponle un título"); return; }
-    const id = "h_" + rid(); const h = { tipo: S.fo.nt || "pregunta", titulo, texto: tx, autor: yo(), autorId: yoId(), creado: new Date().toISOString(), clientId: $("#fo-nc").value || "", resuelto: false };
+    const tipo = S.fo.nt || "pregunta"; const id = "h_" + rid();
+    const h = { tipo, titulo, texto: tx, autor: yo(), autorId: yoId(), creado: new Date().toISOString(), clientId: ($("#fo-nc") || {}).value || "", resuelto: false };
+    if (APP(tipo)) Object.assign(h, { donde: ($("#fo-nd") || {}).value || "", dispositivo: dispositivo(), estado: "nueva", votos: {} });
     const b = document.querySelector('[data-act="fo-pub"]'); if (b) b.disabled = true;
-    if (await escribir("foro/" + id, h)) { closeModal(); visto[id] = h.creado; guardarVisto(); S.fo.id = id; go("comunidad"); toast("Publicado. El equipo ya lo ve."); }
+    if (await escribir("foro/" + id, h)) { closeModal(); visto[id] = h.creado; guardarVisto(); S.fo.id = id; S.fo.esp = APP(tipo) ? "app" : "equipo"; go("comunidad"); toast(APP(tipo) ? "Gracias. Queda apuntado para revisarlo." : "Publicado. El equipo ya lo ve."); }
     else if (b) b.disabled = false;
   };
 
   /* ---------- acciones ---------- */
   A["fo-f"] = el => { S.fo.f = el.dataset.v; pintar(); };
-  A["fo-open"] = el => { S.fo.id = el.dataset.id; pintar(); window.scrollTo(0, 0); };
+  A["fo-esp"] = el => { S.fo.esp = el.dataset.v; S.fo.f = "todo"; pintar(); };
+  A["fo-voto"] = async () => { const h = H[S.fo.id]; if (!h || nrm(h.autor) === nrm(yo())) return; const v = { ...(h.votos || {}) }; const k = Object.keys(v).find(x => nrm(x) === nrm(yo())) || yo(); if (v[k]) delete v[k]; else v[k] = true; await escribir("foro/" + S.fo.id, { ...h, votos: v }); };
+  A["fo-est"] = async el => { if (!esAdmin()) return; const h = H[S.fo.id]; if (!h) return; const e = el.dataset.v; await escribir("foro/" + S.fo.id, { ...h, estado: e, resuelto: ["hecha", "descartada"].includes(e), estadoPor: yo(), estadoFecha: today() }); toast(`Estado: ${(ESTADOS.find(x => x[0] === e) || [])[1] || e}`); };
+  A["fo-open"] = el => { S.fo.id = el.dataset.id; const h = H[S.fo.id]; if (h) S.fo.esp = APP(h.tipo) ? "app" : "equipo"; pintar(); window.scrollTo(0, 0); };
   A["fo-back"] = () => { S.fo.id = null; pintar(); };
   A["fo-cli"] = el => { if (S.clients[el.dataset.id]) go("cliente", { id: el.dataset.id }); };
   A["fo-send"] = async () => {
@@ -337,7 +409,7 @@
       try {
         pestana(); insignia();
         if (S.view === "comunidad" && !S.noDb && !S.err && S.db) { pintar(); insignia(); document.body.classList.toggle("bk-tb", true); }
-        botonFicha();
+        botonFicha(); atajoMenu();
       } catch (e) { console.error(e); }
       return r;
     };

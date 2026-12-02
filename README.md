@@ -70,3 +70,9 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Queda **pendiente de pasar a Notion**: tarjeta roja arriba del Dashboard, aviso en la ficha y número rojo en la pestaña Dashboard.
 - **Copiar y abrir Notion** copia el texto con los campos de la base del mes (Cliente, Fecha de apertura, Servicio, Apertura incidencia, Encargado, Estado) y la abre; **Ya está en Notion** cierra el aviso.
 - Los viernes recuerda actualizar las incidencias abiertas. Los admins ven las del equipo y pueden cambiar el enlace del mes.
+
+## Comunidad › App: mejoras y errores
+- Segundo espacio dentro de Comunidad para **ideas de mejora** y **errores** de DE MOVEMENT book.
+- Al crear uno se indica la pantalla y se añade solo el dispositivo (p. ej. «iPhone · Safari · 390 px»).
+- **A mí también**: votos para priorizar. Los admins cambian el estado (Nueva, En estudio, En marcha, Hecha, Descartada).
+- Atajo desde cualquier pantalla: menú de cuenta → **Mejora o error de la app** (rellena la pantalla en la que estás).

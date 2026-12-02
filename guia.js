@@ -111,7 +111,9 @@
       { t: "Pulsa «Nueva consulta» y elige el tipo.", v: row(pill("Caso de cliente", "var(--pain)"), pill("Pregunta", "var(--accent)"), pill("Idea o recurso", "var(--ph-F3)")) },
       { t: "Desde la ficha, «Consultar al equipo» abre un caso ya enlazado a ese cliente.", v: btn("Consultar al equipo") },
       { t: "Responde, marca lo que te sirve como «Útil» y quien preguntó elige la respuesta clave.", v: row(chip("Útil · 3"), chip("✓ Respuesta clave")) },
-      { t: "El punto rojo de la pestaña te avisa de lo que no has leído.", v: `<span class="gx-phone">${tabbar("Comunidad")}</span>` }
+      { t: "El punto rojo de la pestaña te avisa de lo que no has leído.", v: `<span class="gx-phone">${tabbar("Comunidad")}</span>` },
+      { t: "¿Algo de la app que mejorarías o que falla? Espacio «App: mejoras y errores», o desde el menú → «Mejora o error de la app».", v: row(pill("Idea de mejora", "var(--ph-SMART)"), pill("Error de la app", "var(--bad)")) },
+      { t: "Pulsa «A mí también» en lo que te pase o te interese: así se decide qué hacer primero.", v: row(chip("A mí también · 3"), chip("En marcha")) }
     ] },
     { id: "equipo", g: "Equipo", ic: "users", c: "var(--bad)", t: "Equipo", s: "Solo admins", admin: true, p: [
       { t: "El número rojo dice cuántos esperan aprobación.", v: `<span class="gx-team">${ic("users", 16)}Equipo<i>1</i></span>` },
