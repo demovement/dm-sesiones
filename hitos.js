@@ -75,7 +75,10 @@
   .hi-rows{display:grid;gap:8px;margin-top:10px}
   .hi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
   .hi-row b{font-size:15px}
-  .hi-row small{color:var(--muted);flex:1;min-width:140px}`;
+  .hi-row{flex-wrap:nowrap}
+  .hi-row small{color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hi-row .btn{flex:none}
+  .hi-rows{gap:6px}`;
   document.head.appendChild(st);
 
   /* ---------- piezas ---------- */
