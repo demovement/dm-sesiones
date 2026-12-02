@@ -6,6 +6,9 @@
    - «Copiar y abrir Notion»: copia el texto con los campos de la base del mes (Cliente, Fecha de apertura,
      Servicio, Apertura incidencia, Encargado, Estado) y abre la base de incidencias del mes (o la página del año si no hay enlace).
    - Los viernes, recordatorio de la actualización semanal. Los admins ven las pendientes de todo el equipo.
+   - Enlace con el cierre de la sesión (Registrar → Finalizar sesión): casilla «Esto es una incidencia» junto a las
+     notas (la app la sugiere si el texto suena a incidencia) y botón «Abrir incidencia» en el aviso «Última sesión»
+     que sale arriba en las siguientes sesiones (Diseñar y Registrar).
    Datos: colección «incidencias» de la tabla docs (una fila por incidencia). Enlace del mes: config.notionIncidencias. */
 (function () {
   "use strict";
@@ -65,6 +68,17 @@
   .inc-new .inc-ctx{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
   .inc-new .inc-ctx span{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:650}
   .inc-new textarea{width:100%;min-height:90px}
+  .inc-fin{margin:10px 0 2px;border:1.5px dashed color-mix(in srgb,var(--bad) 45%,var(--line));border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--bad) 5%,var(--surface))}
+  .inc-fin.sug{border-style:solid;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+  .inc-fin label{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;font-weight:700;color:var(--bad);cursor:pointer;line-height:1.35}
+  .inc-fin input{width:22px;height:22px;flex:none;margin-top:0;accent-color:var(--bad)}
+  .inc-fin p{margin:6px 0 0 32px;font-size:13px;color:var(--ink)}
+  .inc-fin p[hidden]{display:none}
+  .inc-fin .ya{color:var(--ok);font-weight:700;font-size:14px;margin:0}
+  .znote .inc-mini{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:1px solid color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 7%,var(--surface));color:var(--bad);border-radius:999px;padding:5px 12px;min-height:34px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .znote .inc-mini.sutil{border:0;background:none;color:var(--muted);padding:2px 0;min-height:30px;font-weight:600;font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
+  .znote .inc-mini.sutil .bki{color:var(--bad)}
+  .znote .inc-ok{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--bad)}
   #tabs button[data-v="panel"]{position:relative}
   #tabs button[data-v="panel"] .inc-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
   @media (max-width:760px){#tabs button[data-v="panel"] .inc-badge{top:0;right:calc(50% - 22px)}}
@@ -146,15 +160,15 @@
       const caja = cajaCliente(c.id); if (caja && head) head.insertAdjacentHTML("afterend", caja);
     }
   }
-  function refrescar() { if (S.db && !S.rendering) { try { pintar(); } catch (e) { console.error(e); } } }
+  function refrescar() { if (S.db && !S.rendering) { try { pintar(); botonAviso(); } catch (e) { console.error(e); } } }
 
   /* ---------- acciones ---------- */
   A["inc-nueva"] = el => {
-    const cid = el.dataset.c; const c = S.clients[cid] || (S.draft && S.draft.data && S.draft.data.id === cid ? S.draft.data : null); if (!c) return;
+    const cid = el.dataset.c; S.inc.origen = el.dataset.o || ""; const c = S.clients[cid] || (S.draft && S.draft.data && S.draft.data.id === cid ? S.draft.data : null); if (!c) return;
     S.inc.cid = cid;
     modal(`<div class="inc-new"><h2>${ic("alert", 20)} Nueva incidencia</h2>
       <div class="inc-ctx"><span>${esc(capi(c.nombre))}</span><span>${esc(fmt(today()))}</span><span>${esc(yo())}</span></div>
-      <label class="f">¿Qué ha pasado? <span class="muted">(opcional)</span><textarea id="inc-txt" maxlength="400" placeholder="Ej.: se opera el día 15 y estará 3 semanas sin venir"></textarea></label>
+      <label class="f">¿Qué ha pasado? <span class="muted">(opcional)</span><textarea id="inc-txt" maxlength="400" placeholder="Ej.: se opera el día 15 y estará 3 semanas sin venir">${esc(el.dataset.t || "")}</textarea></label>
       <p class="small muted" style="margin:4px 0 0">Te lo recordaremos en el Dashboard hasta que la registres en Notion.</p>
       <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="inc-guardar">Guardar incidencia</button></div></div>`);
     setTimeout(() => { const t = $("#inc-txt"); if (t && !matchMedia("(pointer:coarse)").matches) t.focus(); }, 60);
@@ -162,7 +176,8 @@
   A["inc-guardar"] = async () => {
     const cid = S.inc.cid; const c = S.clients[cid] || (S.draft && S.draft.data && S.draft.data.id === cid ? S.draft.data : null); if (!c || !db) return;
     const b = document.querySelector('[data-act="inc-guardar"]'); if (b) b.disabled = true;
-    const x = { clientId: cid, cliente: c.nombre || "", fecha: today(), texto: (($("#inc-txt") || {}).value || "").trim(), autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid: S.draft && S.draft.scope === "session" ? S.draft.data.id : "" };
+    const x = { clientId: cid, cliente: c.nombre || "", fecha: today(), texto: (($("#inc-txt") || {}).value || "").trim(), autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid: S.draft && S.draft.scope === "session" ? S.draft.data.id : "", origen: S.inc.origen || "boton" };
+    S.inc.origen = "";
     if (await guardar("i_" + rid(), x)) { closeModal(); render(); toast("Incidencia guardada. Pásala hoy a Notion desde el Dashboard."); }
     else if (b) b.disabled = false;
   };
@@ -197,7 +212,59 @@
     if (ok) { closeModal(); render(); toast(v ? "Enlace del mes guardado para todo el equipo" : "Se abrirá la página del año"); }
   };
 
+  /* ---------- enlace con el cierre de la sesión y con el aviso «Última sesión» ---------- */
+  // palabras que suelen indicar una incidencia según el procedimiento (continuidad, salud, situación personal)
+  const PISTAS = [["operación", /\bopera(ci[oó]n|r|n|rse|do|da)?\b|cirug|intervenci|quir[oó]f/], ["hospital", /hospital|urgencias|ingres/], ["baja", /\bbaja\b|darse de baja|dejar el centro|dejar de venir|deja de venir/],
+    ["embarazo", /embaraz/], ["lesión nueva", /lesi[oó]n nueva|nueva lesi[oó]n|reca[ií]da|se ha lesionado|rotura|fractura|esguince/], ["enfermedad", /enferm|covid|gripe|neumon|c[aá]ncer|tratamiento m[eé]dico/],
+    ["fallecimiento", /falleci|muri[oó]|luto|duelo/], ["viaje o pausa", /\bviaj|vacacion|se va (fuera|de viaje)|pausa|parar unas semanas|no (va a|puede) venir|semanas sin venir/],
+    ["horario", /cambi[oa] de (horario|turno|trabajo)|horario|turno de trabajo/], ["pago", /\bpag(o|ar)\b|precio|cuota|dinero/], ["dudas", /no sabe si (sigue|seguir|continuar)|duda(s)? de seguir|se lo est[aá] pensando/]];
+  const pista = t => { const x = String(t || "").toLowerCase(); const p = PISTAS.find(([, re]) => re.test(x)); return p ? p[0] : ""; };
+  const textosCierre = () => ["#fin-nota", "#fin-fb", "#fin-tn"].map(q => (($(q) || {}).value || "").trim()).filter(Boolean);
+  const deSesion = sid => pendientes(true).filter(x => x.sid === sid);
+  function cajaCierre() {
+    const m = $("#modal .modal"); if (!m || m.querySelector(".inc-fin") || !S.draft || S.draft.scope !== "session") return;
+    const anchor = m.querySelector("#fin-nota") && m.querySelector("#fin-nota").closest("label"); if (!anchor) return;
+    const ya = deSesion(S.draft.data.id).length;
+    anchor.insertAdjacentHTML("afterend", ya ? `<div class="inc-fin"><p class="ya">${ic("check", 15)} Ya hay una incidencia abierta desde esta sesión. La verás en el Dashboard hasta pasarla a Notion.</p></div>`
+      : `<div class="inc-fin" id="inc-fin"><label><input type="checkbox" id="fin-inc"> ${ic("alert", 17)} Esto es una incidencia: avisarme para pasarla a Notion</label><p id="fin-inc-hint" hidden></p></div>`);
+    sugerir();
+  }
+  function sugerir() {
+    const box = $("#inc-fin"), h = $("#fin-inc-hint"); if (!box || !h) return;
+    const k = textosCierre().map(pista).find(Boolean) || "";
+    box.classList.toggle("sug", !!k); h.hidden = !k;
+    if (k) h.textContent = `Parece una incidencia (${k}): si afecta a su continuidad, márcala para no olvidarte de Notion.`;
+  }
+  document.addEventListener("input", e => { const t = e.target; if (t && ["fin-nota", "fin-fb", "fin-tn"].includes(t.id)) sugerir(); });
+  A["fin-ses"] = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { cajaCierre(); } catch (e) { console.error(e); } return r; }; })(A["fin-ses"]);
+  A["fin-go"] = (function (prev) {
+    return async function (...a) {
+      const chk = $("#fin-inc"); const crear = !!(chk && chk.checked); const txt = textosCierre()[0] || "";
+      const s = S.draft && S.draft.data; const cid = s && s.clientId; const sid = s && s.id; const c = cid && S.clients[cid];
+      const r = await prev.apply(this, a);
+      if (crear && c && db) {
+        const x = { clientId: cid, cliente: c.nombre || "", fecha: today(), texto: txt, autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid, origen: "cierre" };
+        if (await guardar("i_" + rid(), x)) { render(); setTimeout(() => toast("Incidencia guardada: pásala a Notion desde el Dashboard"), 1200); }
+      }
+      return r;
+    };
+  })(A["fin-go"]);
+  // aviso «Última sesión · 📌 …» en las siguientes sesiones: botón para abrir la incidencia con esa nota
+  function botonAviso() {
+    let cid = ""; if (S.view === "sesion" && S.draft && S.draft.scope === "session") cid = S.draft.data.clientId; else if (S.view === "cliente" && S.draft && S.draft.scope === "client") cid = S.draft.data.id;
+    if (!cid) return;
+    document.querySelectorAll("#main .znote").forEach(n => {
+      n.querySelectorAll(".inc-mini,.inc-ok").forEach(x => x.remove());
+      const ps = [...n.querySelectorAll(":scope > p")].map(p => p.textContent.replace(/^📌\s*/, "").trim()).filter(Boolean);
+      const t = ps.join(" · "); if (!t) return;
+      const abierta = delCliente(cid).some(x => x.texto && (t.includes(x.texto) || x.texto.includes(ps[0] || "")));
+      n.insertAdjacentHTML("beforeend", abierta ? `<span class="inc-ok">${ic("alert", 14)} Incidencia abierta: pendiente de pasar a Notion</span>`
+        : pista(t) ? `<button type="button" class="inc-mini" data-act="inc-nueva" data-c="${esc(cid)}" data-o="aviso" data-t="${esc(t.slice(0, 400))}">${ic("alert", 14)} Parece una incidencia (${esc(pista(t))}): abrirla</button>`
+        : `<button type="button" class="inc-mini sutil" data-act="inc-nueva" data-c="${esc(cid)}" data-o="aviso" data-t="${esc(t.slice(0, 400))}">${ic("alert", 13)} Abrir como incidencia</button>`);
+    });
+  }
+
   /* ---------- enganche ---------- */
-  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); } catch (e) { console.error(e); } return r; }; })(render);
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); botonAviso(); } catch (e) { console.error(e); } return r; }; })(render);
   window.DMinc = { I, pendientes, textoNotion };
 })();

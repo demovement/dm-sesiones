@@ -105,6 +105,8 @@
       { t: "¿El cliente te cuenta algo que afecta a su continuidad? En Registrar o en su ficha, pulsa «⚠ Incidencia».", v: btn(`${ic("alert", 15)} Incidencia`) },
       { t: "Escribe una línea de qué ha pasado (o déjalo para Notion) y guarda.", v: row(chip("ANDREA"), chip("2 dic"), chip("David")) },
       { t: "Te sale arriba del Dashboard hasta que la pases a Notion. «Copiar y abrir Notion» te deja el texto listo para pegar.", v: row(btn("Copiar y abrir Notion", 1), btn("Ya está en Notion ✓")) },
+      { t: "Al finalizar la sesión, marca «Esto es una incidencia» junto a las notas. Si la nota suena a incidencia (operación, baja, viaje…), la app te lo sugiere.", v: row(check("Esto es una incidencia"), chip("Notas para las próximas sesiones")) },
+      { t: "Si se te pasó, en la siguiente sesión el aviso «Última sesión» te deja abrirla con la nota ya escrita.", v: row(chip("📌 Se va de viaje 3 semanas"), btn("Abrir incidencia")) },
       { t: "Los viernes te recuerda actualizar tus incidencias abiertas.", v: row(pill("Viernes", "var(--warn)"), chip("Actualizaciones")) }
     ] },
     { id: "comunidad", g: "Equipo", ic: "chat", c: "var(--pain)", t: "Comunidad", s: "Pregunta y aprende del equipo", go: "comunidad", cta: "Ir a Comunidad", p: [

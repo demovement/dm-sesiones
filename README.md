@@ -76,3 +76,4 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Al crear uno se indica la pantalla y se añade solo el dispositivo (p. ej. «iPhone · Safari · 390 px»).
 - **A mí también**: votos para priorizar. Los admins cambian el estado (Nueva, En estudio, En marcha, Hecha, Descartada).
 - Atajo desde cualquier pantalla: menú de cuenta → **Mejora o error de la app** (rellena la pantalla en la que estás).
+- **Enlace con el cierre de la sesión:** en «Finalizar sesión», casilla **«Esto es una incidencia»** junto a las notas (la app la sugiere si el texto suena a incidencia: operación, baja, viaje, cambio de horario…). Y en el aviso **«Última sesión»** de las siguientes sesiones, botón para abrirla con la nota ya escrita.
