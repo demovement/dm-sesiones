@@ -77,3 +77,10 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **A mí también**: votos para priorizar. Los admins cambian el estado (Nueva, En estudio, En marcha, Hecha, Descartada).
 - Atajo desde cualquier pantalla: menú de cuenta → **Mejora o error de la app** (rellena la pantalla en la que estás).
 - **Enlace con el cierre de la sesión:** en «Finalizar sesión», casilla **«Esto es una incidencia»** junto a las notas (la app la sugiere si el texto suena a incidencia: operación, baja, viaje, cambio de horario…). Y en el aviso **«Última sesión»** de las siguientes sesiones, botón para abrirla con la nota ya escrita.
+
+## Anular sesión (`anular.js`)
+- En Registrar, botón **«Anular sesión»** arriba (solo en sesiones sin hacer). Pide el motivo y si se **pasa a otro día** o se **elimina**. El motivo queda guardado; si encaja, ofrece abrir una incidencia. Con «Deshacer».
+
+## Antigüedad y logros (`hitos.js`)
+- En la ficha: **«X meses · Y entrenos»** desde la fecha de alta.
+- Cada **2 meses**, aviso 🎉 en el Dashboard, la ficha y sus sesiones con lo conseguido y un **mensaje listo** para el cliente (copiar o WhatsApp). «Hecho» lo quita.

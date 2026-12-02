@@ -54,6 +54,7 @@
       { t: "Al entrar, todos los bloques salen plegados. Toca su título para abrirlo.", v: `<span class="gx-folds">${fold("Diario", "Notas y observaciones por fecha", "var(--accent)")}${fold("Criterios", "Qué le falta para subir de fase", "var(--ok)")}</span>` },
       { t: "Con «Bloques» quitas o añades bloques en cada cliente. No se borra nada.", v: row(btn(`${ic("sliders", 15)} Bloques`), `<span class="gx-lab">Diario</span>`, sw(1), `<span class="gx-lab">Niveles</span>`, sw(0)) },
       { t: "En el ordenador, arrastra los bloques para cambiar el orden.", v: `<span class="gx-blocks"><span>⋮⋮ Diario</span><span>⋮⋮ Sesiones</span><span>⋮⋮ Evolución</span></span>` },
+      { t: "Arriba ves cuántos meses lleva y cuántos entrenos. Cada 2 meses te avisa con sus logros y un mensaje para enviarle.", v: row(chip("4 meses · 32 entrenos"), pill("🎉 Para celebrar", "var(--ok)")) },
       { t: "Se guarda solo. Mira el punto de arriba.", v: row(`<span class="gx-save"><i></i>Guardado</span>`) }
     ] },
     { id: "sesion", g: "En sala", ic: "clipboard", c: "var(--ph-F4)", t: "Crear una sesión", s: "Desde una plantilla", go: "cliente", cta: "Abrir un cliente", p: [
@@ -68,6 +69,7 @@
       { t: "Toca cada ejercicio hecho y apunta lo real.", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
       { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) },
+      { t: "¿No se hace hoy? «Anular sesión», arriba: eliges el motivo y la pasas a otro día o la eliminas.", v: row(btn("Anular sesión"), chip("No viene"), chip("Cambio de estímulo")) },
       { t: "¿Te ha contado algo importante? Lápiz → «Conversación». Te lo recordará en su ficha y en sus sesiones hasta que pulses «Hecho».", v: row(segs("Conversación", "Nota de la sesión", "Tendencia articular", "Conversación")) },
       { t: "¿No encuentras la tendencia? «＋ Añadir tendencia» la crea para todo el equipo.", v: row(chip("Valgo de rodilla"), chip("＋ Añadir tendencia")) },
       { t: "¿Dudas con el cliente? Pregúntalo en Comunidad desde su ficha.", v: btn(`${ic("chat", 15)} Consultar al equipo`) }
