@@ -213,7 +213,7 @@
   const CARD_TAB = { semana: "res", resumen: "res", criterios: "res", sust: "res", sesiones: "ses", estimulos: "ses", diario: "ses", evolucion: "evo", contexto: "fic", niveles: "fic", drive: "fic" };
   function tabDe(el) {
     if (el.classList.contains("head") || el.classList.contains("info") || el.classList.contains("fx-tabs") || el.classList.contains("fx-vacio")) return null;
-    if (el.classList.contains("tendc")) return "evo";
+    if (el.classList.contains("tendc")) return "res"; // tendencias articulares: a la vista al abrir la ficha
     if (el.querySelector && el.querySelector('[data-f="activo"]')) return "fic";
     return "res";
   }

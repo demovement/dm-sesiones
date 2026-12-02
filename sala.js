@@ -2,6 +2,7 @@
    - «Antes de empezar»: Recuerda, Objetivo de hoy, la caja de zonas afectadas + nota de la última sesión, el aviso 🎉 de hitos y los eventos del calendario se pliegan
      en una sola línea que dice lo que hay (p. ej. «Recuerda 3 · Objetivo · Cervical · Última sesión»). Un toque la abre.
      Así «Cómo llega hoy» sale en la primera pantalla del móvil. El recuadro «Para no olvidar» (conversaciones) sigue siempre a la vista.
+   - El botón del lápiz lleva su nombre, «Nota · Tendencia», para que se encuentre dónde anotar tendencias articulares.
    - Incidencia y Anular siguen a la vista pero en una fila más baja (en el móvil se quita el texto de ayuda).
    - Todo lo que se toca en Registrar mide al menos 44 px en móvil y tablet, y los botones que borran
      (quitar nota, borrar valor, quitar zona) quedan separados de lo que guardan.
@@ -35,6 +36,11 @@
   .sala-pre[aria-expanded="true"] .sp-c{transform:rotate(180deg)}
   .sala-pre[aria-expanded="true"]{margin-bottom:8px}
   .sala-off{display:none!important}
+  /* lápiz de anotación rápida: con nombre, para que se encuentren las notas y las tendencias */
+  #qbfab.sala-qb{width:auto;height:52px;border-radius:26px;padding:0 18px 0 15px;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:750;white-space:nowrap}
+  #qbfab.sala-qb svg{width:20px;height:20px;flex:none}
+  #qbfab.sala-qb .qbk{top:-6px;right:-4px}
+  body.sala-on #main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   @media (prefers-reduced-motion:reduce){.sala-pre .sp-c{transition:none}}
 
   /* Incidencia y Anular: una fila baja */
@@ -98,9 +104,16 @@
     items.forEach(x => { if (x.el.classList.contains("sala-off") === abierto) x.el.classList.toggle("sala-off", !abierto); });
   }
 
+  function lapiz() {
+    const f = document.getElementById("qbfab"); if (!f) return;
+    f.classList.add("sala-qb");
+    if (!f.querySelector(".sala-ql")) { const k = f.querySelector(".qbk"); const sp = document.createElement("span"); sp.className = "sala-ql"; sp.textContent = "Nota · Tendencia"; if (k) k.before(sp); else f.appendChild(sp); }
+    f.setAttribute("aria-label", "Anotación rápida: nota de la sesión, tendencia articular o conversación");
+  }
+
   A["sala-pre"] = () => { const sid = S.sessionId || ""; S.sala.abiertas[sid] = !S.sala.abiertas[sid]; aplicar(); };
 
-  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error(e); } return r; }; })(render);
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); lapiz(); } catch (e) { console.error(e); } return r; }; })(render);
   const main = document.getElementById("main");
   if (main) new MutationObserver(() => { try { aplicar(); } catch (e) {} }).observe(main, { childList: true });
   window.DMsala = { aplicar };

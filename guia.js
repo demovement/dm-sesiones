@@ -73,7 +73,8 @@
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
       { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) },
       { t: "¿No se hace hoy? «Anular sesión», arriba: eliges el motivo y la pasas a otro día o la eliminas.", v: row(btn("Anular sesión"), chip("No viene"), chip("Cambio de estímulo")) },
-      { t: "¿Te ha contado algo importante? Lápiz → «Conversación». Te lo recordará en su ficha y en sus sesiones hasta que pulses «Hecho».", v: row(segs("Conversación", "Nota de la sesión", "Tendencia articular", "Conversación")) },
+      { t: "¿Ves una tendencia articular? Botón «Nota · Tendencia» (abajo a la derecha) → «Tendencia articular». También en su ficha, pestaña Resumen.", v: row(segs("Tendencia articular", "Nota de la sesión", "Tendencia articular", "Conversación")) },
+      { t: "¿Te ha contado algo importante? «Nota · Tendencia» → «Conversación». Te lo recordará en su ficha y en sus sesiones hasta que pulses «Hecho».", v: row(segs("Conversación", "Nota de la sesión", "Tendencia articular", "Conversación")) },
       { t: "¿No encuentras la tendencia? «＋ Añadir tendencia» la crea para todo el equipo.", v: row(chip("Valgo de rodilla"), chip("＋ Añadir tendencia")) },
       { t: "¿Dudas con el cliente? Pregúntalo en Comunidad desde su ficha.", v: btn(`${ic("chat", 15)} Consultar al equipo`) }
     ] },
