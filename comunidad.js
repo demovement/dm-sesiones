@@ -127,10 +127,22 @@
   .fo-comp .row small{color:var(--muted);flex:1}
   @media (hover:none){.fo-comp .row small{visibility:hidden}}
   /* espacios: Equipo / App */
-  .fo-esp{display:inline-flex;gap:2px;background:var(--surface-2);border-radius:14px;padding:4px;margin-bottom:14px;max-width:100%}
-  .fo-esp button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;border-radius:10px;padding:8px 14px;min-height:40px;font:inherit;font-size:14.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
-  .fo-esp button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(29,29,27,.06),0 3px 10px rgba(29,29,27,.07)}
-  .fo-esp button i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:inline-grid;place-items:center}
+  .fo-esp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 16px}
+  .fo-esp button{--ec:var(--accent);display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;min-height:64px;font:inherit;color:var(--ink);cursor:pointer;position:relative;min-width:0;transition:border-color .15s,background .15s,box-shadow .15s,transform .08s}
+  .fo-esp button[data-v="app"]{--ec:var(--ph-SMART)}
+  .fo-esp button:hover{border-color:color-mix(in srgb,var(--ec) 55%,var(--line))}
+  .fo-esp button:active{transform:scale(.98)}
+  .fo-esp .ei{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ec) 14%,var(--surface));color:var(--ec)}
+  .fo-esp .ei .bki{width:21px;height:21px}
+  .fo-esp .et{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+  .fo-esp .et b{font-size:15.5px;font-weight:800}
+  .fo-esp .et small{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .fo-esp button[aria-pressed="true"]{border-color:var(--ec);background:color-mix(in srgb,var(--ec) 9%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--ec) 16%,transparent)}
+  .fo-esp button[aria-pressed="true"] .ei{background:var(--ec);color:#fff}
+  .fo-esp button[aria-pressed="true"] .et b{color:var(--ec)}
+  .fo-esp button:has(i){padding-right:34px}
+  .fo-esp button i{position:absolute;top:8px;right:8px;font-style:normal;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+  @media (max-width:420px){.fo-esp{gap:8px}.fo-esp button{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;min-height:0}.fo-esp .et small{font-size:12px}}
   .fo-est{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:750;border-radius:999px;padding:2px 9px;color:var(--ec);background:color-mix(in srgb,var(--ec) 13%,transparent);border:1px solid color-mix(in srgb,var(--ec) 30%,transparent)}
   .fo-est::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ec)}
   .fo-votos{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--ink)}
@@ -142,7 +154,6 @@
   .fo-estsel button[aria-pressed="true"]{color:#fff;background:var(--ec);border-color:var(--ec)}
   .btn.fo-vote[aria-pressed="true"]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
   .fo-tps.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
-  @media (max-width:420px){.fo-esp{display:flex}.fo-esp button{flex:1 1 0;justify-content:center;padding:8px 8px;font-size:13.5px;white-space:normal;text-align:center;line-height:1.15}}
   /* nuevo hilo */
   .fo-tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
   .fo-tp{display:grid;justify-items:center;gap:4px;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 6px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;text-align:center}
@@ -237,7 +248,8 @@
   function viewLista() {
     const app = S.fo.esp === "app"; const deEsp = hilos().filter(h => APP(h.tipo) === app); const nAb = deEsp.filter(h => !cerrada(h)).length;
     const nuevos = e => hilos().filter(h => APP(h.tipo) === (e === "app") && sinLeer(h)).length;
-    const esp = ["equipo", "app"].map(e => { const n = nuevos(e); return `<button type="button" data-act="fo-esp" data-v="${e}" aria-pressed="${S.fo.esp === e}">${ic(e === "app" ? "sliders" : "users", 16)}${e === "app" ? "App: mejoras y errores" : "Equipo"}${n && S.fo.esp !== e ? `<i>${n}</i>` : ""}</button>`; }).join("");
+    const ESP = { equipo: ["users", "Equipo", "Casos, preguntas e ideas"], app: ["sliders", "App", "Mejoras y errores"] };
+    const esp = ["equipo", "app"].map(e => { const n = nuevos(e); const [i, t, sub] = ESP[e]; return `<button type="button" data-act="fo-esp" data-v="${e}" aria-pressed="${S.fo.esp === e}"><span class="ei">${ic(i, 21)}</span><span class="et"><b>${t}</b><small>${sub}</small></span>${n && S.fo.esp !== e ? `<i title="${n} sin leer">${n}</i>` : ""}</button>`; }).join("");
     const F = app ? FILTROS_APP : FILTROS; if (!F.some(([v]) => v === S.fo.f)) S.fo.f = "todo";
     return `<div class="fo-head"><div style="flex:1;min-width:200px"><h1>Comunidad</h1><p>${app ? `Ideas para mejorar DE MOVEMENT book y errores que encuentres. Pulsa «A mí también» en lo que te pase o te interese: así sabemos qué hacer primero. ${nAb ? `${nAb} pendiente${nAb > 1 ? "s" : ""}.` : ""}` : `Consulta, pregunta y comparte casos con el equipo. ${nAb ? `${nAb} sin resolver.` : ""}`}</p></div>
       <button class="btn primary" data-act="fo-new">${ic("note", 16)} ${app ? "Nueva propuesta" : "Nueva consulta"}</button></div>
