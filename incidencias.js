@@ -3,8 +3,8 @@
      Un toque abre una hoja corta: cliente y fecha ya puestos; una línea de qué ha pasado (opcional).
    - Queda «pendiente de pasar a Notion»: tarjeta roja arriba del Dashboard, aviso en la ficha y número
      rojo en la pestaña Dashboard, hasta que se pulsa «Ya está en Notion».
-   - «Copiar y abrir Notion»: copia el texto con los campos del procedimiento (Cliente, Fecha, Entrenador,
-     Apertura, Encargado, Estado) y abre la base de incidencias del mes (o la página del año si no hay enlace).
+   - «Copiar y abrir Notion»: copia el texto con los campos de la base del mes (Cliente, Fecha de apertura,
+     Servicio, Apertura incidencia, Encargado, Estado) y abre la base de incidencias del mes (o la página del año si no hay enlace).
    - Los viernes, recordatorio de la actualización semanal. Los admins ven las pendientes de todo el equipo.
    Datos: colección «incidencias» de la tabla docs (una fila por incidencia). Enlace del mes: config.notionIncidencias. */
 (function () {
@@ -81,7 +81,8 @@
 
   /* ---------- texto para Notion ---------- */
   function textoNotion(x) {
-    return [`Cliente: ${capi(x.cliente)}`, `Fecha: ${ddmmaaaa(x.fecha)}`, `Entrenador: ${x.autor || ""}`, `Apertura de incidencia: ${x.texto || ""}`, `Encargado: ${x.autor || ""}`, `Estado: Sin empezar`].join("\n");
+    // mismos nombres de campo que la base del mes en Notion (DICIEMBRE 2026)
+    return [`Cliente: ${capi(x.cliente)}`, `Fecha de apertura: ${ddmmaaaa(x.fecha)}`, `Servicio: PT`, `Apertura incidencia: ${x.texto || ""}`, `Encargado: ${x.autor || ""}`, `Estado: Sin empezar`].join("\n");
   }
   function copiar(txt) {
     try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(() => true, () => copiarViejo(txt)); } catch (e) {}
