@@ -1,5 +1,5 @@
 /* DE MOVEMENT book · Registrar en sala (paso 2 de la auditoría de UX)
-   - «Antes de empezar»: Recuerda, Objetivo de hoy, la caja de zonas afectadas + nota de la última sesión y el aviso 🎉 de hitos se pliegan
+   - «Antes de empezar»: Recuerda, Objetivo de hoy, la caja de zonas afectadas + nota de la última sesión, el aviso 🎉 de hitos y los eventos del calendario se pliegan
      en una sola línea que dice lo que hay (p. ej. «Recuerda 3 · Objetivo · Cervical · Última sesión»). Un toque la abre.
      Así «Cómo llega hoy» sale en la primera pantalla del móvil. El recuadro «Para no olvidar» (conversaciones) sigue siempre a la vista.
    - Incidencia y Anular siguen a la vista pero en una fila más baja (en el móvil se quita el texto de ayuda).
@@ -14,6 +14,7 @@
   const PIEZAS = [
     { k: "hito", sel: "#main > .hi-card",
       txt: el => { const m = (el.textContent || "").match(/(\d+)\s+(mes(?:es)?|años?)/); return "🎉 " + (m ? `${m[1]} ${m[2]}` : "Para celebrar"); } },
+    { k: "agenda", sel: "#main > .ag-ses", txt: el => "📅 " + (el.dataset.res || "Calendario") },
     { k: "recu", sel: "#main > .stack > .callout.recu, #main > .stack > button[data-act='recu-tog']",
       txt: el => { const n = el.querySelectorAll("li").length || +((el.textContent.match(/\((\d+)\)/) || [])[1] || 0); return "Recuerda" + (n ? " " + n : ""); } },
     { k: "obj", sel: "#main > .stack > .objreg, #main > .objreg", txt: () => "Objetivo de hoy" },
@@ -89,7 +90,8 @@
     const ancla = m.querySelector(":scope > .inc-row") || m.querySelector(":scope > .head");
     if (ancla) { if (ancla.nextElementSibling !== bar) ancla.after(bar); }
     else { const primero = items.map(x => x.el).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)[0]; if (bar.nextElementSibling !== primero) primero.before(bar); }
-    const hito = items.find(x => x.k === "hito"); if (hito && hito.el.parentElement === m && bar.nextElementSibling !== hito.el) bar.after(hito.el);
+    // los avisos que otros archivos ponen tras la cabecera van justo debajo de la barra
+    let tras = bar; ["agenda", "hito"].forEach(k => { const x = items.find(y => y.k === k); if (x && x.el.parentElement === m) { if (tras.nextElementSibling !== x.el) tras.after(x.el); tras = x.el; } });
     if (bar.dataset.h !== html) { bar.innerHTML = html; bar.dataset.h = html; }
     bar.setAttribute("aria-expanded", String(abierto));
     bar.setAttribute("aria-label", `Antes de empezar: ${res.join(", ")}. ${abierto ? "Ocultar" : "Mostrar"}`);

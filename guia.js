@@ -55,6 +55,8 @@
       { t: "Con «Bloques» quitas o añades bloques en cada cliente. No se borra nada.", v: row(btn(`${ic("sliders", 15)} Bloques`), `<span class="gx-lab">Diario</span>`, sw(1), `<span class="gx-lab">Niveles</span>`, sw(0)) },
       { t: "En el ordenador, arrastra los bloques para cambiar el orden.", v: `<span class="gx-blocks"><span>⋮⋮ Diario</span><span>⋮⋮ Sesiones</span><span>⋮⋮ Evolución</span></span>` },
       { t: "Arriba ves cuántos meses lleva y cuántos entrenos. Cada 2 meses te avisa con sus logros y un mensaje para enviarle.", v: row(chip("4 meses · 32 entrenos"), pill("🎉 Para celebrar", "var(--ok)")) },
+      { t: "En «Ficha» › Contexto marca todos los deportes que practica. Si falta alguno, «＋ Otro».", v: row(chip("Running", "var(--accent)"), chip("Pádel", "var(--accent)"), chip("Ciclismo"), chip("＋ Otro")) },
+      { t: "En «Resumen», el bloque «Calendario»: toca un día y «＋ Evento» para apuntar una carrera, una cita médica o un viaje. Te avisa la semana antes y en sus sesiones.", v: row(chip("🏃 Carrera"), chip("🩺 Cita médica"), chip("✈️ Viaje"), chip("📌 Otro")) },
       { t: "Se guarda solo. Mira el punto de arriba.", v: row(`<span class="gx-save"><i></i>Guardado</span>`) }
     ] },
     { id: "sesion", g: "En sala", ic: "clipboard", c: "var(--ph-F4)", t: "Crear una sesión", s: "Desde una plantilla", go: "cliente", cta: "Abrir un cliente", p: [

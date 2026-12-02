@@ -85,6 +85,12 @@ La **primera cuenta** que se crea es admin automáticamente.
 - En la ficha: **«X meses · Y entrenos»** desde la fecha de alta.
 - Cada **2 meses**, aviso 🎉 en el Dashboard, la ficha y sus sesiones con lo conseguido y un **mensaje listo** para el cliente (copiar o WhatsApp). «Hecho» lo quita.
 
+## Deportes y calendario de eventos (`agenda.js`)
+- **Deportes:** en «Ficha» › Contexto y en el asistente de ficha se pueden marcar **varios deportes** (y añadir otros con «＋ Otro»). En el asistente también «No practica». Se guardan en `deportes` (y el primero en `deporte`, para lo que ya lo usaba).
+- **Calendario:** bloque «Calendario» en la pestaña Resumen, con el mes, puntos de color por tipo (carrera, cita médica, viaje, otro) y la lista de próximos. Toca un día → «＋ Evento» (título, fecha, hora opcional y nota). Se guardan en `eventos` del cliente.
+- **Avisos:** la semana antes del evento sale en el Dashboard, y en Diseñar y Registrar aparece un recuadro si hay un evento cerca de esa sesión (en Registrar, dentro de «Antes de empezar»).
+- Sustituye al antiguo campo de texto «Calendario o próxima competición» del asistente.
+
 ## Dashboard ligero (`dashboard.js`)
 - Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.
 - En el móvil, el botón flotante **«Registrar»** deja sitio debajo de las listas y se encoge a un círculo al bajar.
