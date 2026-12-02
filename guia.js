@@ -101,6 +101,12 @@
       { t: "Si cubres a alguien fuera de la lista: «Nuevo» → «Sustitución».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Sustitución")) },
       { t: "Al volver, lee el registro de vuelta y quítalo.", v: btn("Quitar de sustituciones") }
     ] },
+    { id: "incid", g: "Equipo", ic: "alert", c: "var(--bad)", t: "Incidencias", s: "Que no se quede sin pasar a Notion", go: "panel", cta: "Ir al Dashboard", p: [
+      { t: "¿El cliente te cuenta algo que afecta a su continuidad? En Registrar o en su ficha, pulsa «⚠ Incidencia».", v: btn(`${ic("alert", 15)} Incidencia`) },
+      { t: "Escribe una línea de qué ha pasado (o déjalo para Notion) y guarda.", v: row(chip("ANDREA"), chip("2 dic"), chip("David")) },
+      { t: "Te sale arriba del Dashboard hasta que la pases a Notion. «Copiar y abrir Notion» te deja el texto listo para pegar.", v: row(btn("Copiar y abrir Notion", 1), btn("Ya está en Notion ✓")) },
+      { t: "Los viernes te recuerda actualizar tus incidencias abiertas.", v: row(pill("Viernes", "var(--warn)"), chip("Actualizaciones")) }
+    ] },
     { id: "comunidad", g: "Equipo", ic: "chat", c: "var(--pain)", t: "Comunidad", s: "Pregunta y aprende del equipo", go: "comunidad", cta: "Ir a Comunidad", p: [
       { t: "Pulsa «Nueva consulta» y elige el tipo.", v: row(pill("Caso de cliente", "var(--pain)"), pill("Pregunta", "var(--accent)"), pill("Idea o recurso", "var(--ph-F3)")) },
       { t: "Desde la ficha, «Consultar al equipo» abre un caso ya enlazado a ese cliente.", v: btn("Consultar al equipo") },

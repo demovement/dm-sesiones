@@ -64,3 +64,9 @@ La **primera cuenta** que se crea es admin automáticamente.
 - El ejercicio sigue al dedo o al ratón, los demás se apartan y la página se desplaza sola cerca de los bordes.
 - Superseries: si lo sacas del grupo se suelta; si lo sueltas dentro de un grupo, se une.
 - «Deshacer» tras cada cambio. En el ordenador: con el asa seleccionada, ↑ / ↓ lo mueven; Esc cancela.
+
+## Incidencias (`incidencias.js`)
+- Botón **«⚠ Incidencia»** en Registrar (debajo de la cabecera) y en la ficha del cliente: cliente y fecha ya puestos, una línea opcional de qué ha pasado.
+- Queda **pendiente de pasar a Notion**: tarjeta roja arriba del Dashboard, aviso en la ficha y número rojo en la pestaña Dashboard.
+- **Copiar y abrir Notion** copia el texto con los campos del procedimiento y abre la base del mes; **Ya está en Notion** cierra el aviso.
+- Los viernes recuerda actualizar las incidencias abiertas. Los admins ven las del equipo y pueden cambiar el enlace del mes.

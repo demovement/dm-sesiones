@@ -1,0 +1,202 @@
+/* DE MOVEMENT book · Incidencias (recordatorio para pasarlas a Notion)
+   - Botón «⚠ Incidencia» en Registrar (debajo de la cabecera de la sesión) y en la ficha del cliente.
+     Un toque abre una hoja corta: cliente y fecha ya puestos; una línea de qué ha pasado (opcional).
+   - Queda «pendiente de pasar a Notion»: tarjeta roja arriba del Dashboard, aviso en la ficha y número
+     rojo en la pestaña Dashboard, hasta que se pulsa «Ya está en Notion».
+   - «Copiar y abrir Notion»: copia el texto con los campos del procedimiento (Cliente, Fecha, Entrenador,
+     Apertura, Encargado, Estado) y abre la base de incidencias del mes (o la página del año si no hay enlace).
+   - Los viernes, recordatorio de la actualización semanal. Los admins ven las pendientes de todo el equipo.
+   Datos: colección «incidencias» de la tabla docs (una fila por incidencia). Enlace del mes: config.notionIncidencias. */
+(function () {
+  "use strict";
+  const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");
+  const NOTION_ANIO = "https://www.notion.so/2e2d86a9538280628368e0aa021b3475"; // INCIDENCIAS 2026 (todas las bases del año)
+  const NOTION_DEF = { mes: "2026-12", url: "https://www.notion.so/426d86a9538280a397c2e600b0690ccf" }; // DICIEMBRE 2026
+  const I = {}; let db = null, listo = false;
+  S.inc = S.inc || { todo: false };
+
+  const yo = () => (window.dmYo ? dmYo() : "") || "";
+  const yoId = () => (window.DM && DM.me && DM.me.id) || "";
+  const esAdmin = () => !!(window.DM && DM.me && DM.me.rol === "admin");
+  const nrm = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+  const mio = x => (x.autorId && x.autorId === yoId()) || nrm(x.autor) === nrm(yo());
+  const capi = s => String(s || "").toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase());
+  const ddmmaaaa = f => { const [a, m, d] = String(f || "").split("-"); return d ? `${d}/${m}/${a}` : f; };
+  const lista = () => Object.entries(I).map(([id, x]) => ({ id, ...x })).sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+  const pendientes = (todo) => lista().filter(x => !x.notion && (todo || mio(x)));
+  const delCliente = cid => pendientes(true).filter(x => x.clientId === cid);
+  function enlace() {
+    const c = (S.config && S.config.notionIncidencias) || NOTION_DEF; const mes = today().slice(0, 7);
+    return c && c.mes === mes && c.url ? { url: c.url, mes: true } : { url: NOTION_ANIO, mes: false };
+  }
+
+  /* ---------- estilos ---------- */
+  const st = document.createElement("style");
+  st.textContent = `
+  .inc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+  .inc-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid color-mix(in srgb,var(--bad) 55%,var(--line));background:color-mix(in srgb,var(--bad) 9%,var(--surface));color:var(--bad);border-radius:999px;padding:8px 16px;min-height:42px;font:inherit;font-weight:750;font-size:14.5px;cursor:pointer;transition:transform .08s,background .15s}
+  .inc-btn:hover{background:color-mix(in srgb,var(--bad) 15%,var(--surface))}
+  .inc-btn:active{transform:scale(.97)}
+  .inc-btn .bki{flex:none}
+  .inc-row .inc-p{font-size:13px;color:var(--muted)}
+  .inc-row .inc-p b{color:var(--bad)}
+  .inc-card{margin:12px 0 16px;border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line));border-left:5px solid var(--bad);border-radius:16px;background:color-mix(in srgb,var(--bad) 7%,var(--surface));padding:12px 14px}
+  .inc-card.vie{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+  .inc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .inc-h h2{margin:0;font-size:16.5px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+  .inc-h h2 .bki{color:var(--bad)}
+  .inc-card.vie .inc-h h2 .bki{color:var(--warn)}
+  .inc-h .spacer{flex:1}
+  .inc-h p{margin:2px 0 0;flex-basis:100%;font-size:13px;color:var(--muted)}
+  .inc-seg{display:inline-flex;gap:2px;background:var(--surface-2);border-radius:999px;padding:3px}
+  .inc-seg button{border:0;background:none;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;min-height:30px}
+  .inc-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .inc-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  .inc-l li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+  .inc-l .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-width:0}
+  .inc-l .t b{font-size:15px;color:var(--ink)}
+  .inc-l .t small{color:var(--muted);font-size:12.5px}
+  .inc-l .tx{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+  .inc-l .tx.vacio{color:var(--muted);font-style:italic}
+  .inc-l .ac{display:flex;gap:8px;flex-wrap:wrap}
+  .inc-l .ac .btn{min-height:38px}
+  .inc-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .inc-foot .lnk{font-size:12.5px}
+  .inc-new .inc-ctx{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+  .inc-new .inc-ctx span{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:650}
+  .inc-new textarea{width:100%;min-height:90px}
+  #tabs button[data-v="panel"]{position:relative}
+  #tabs button[data-v="panel"] .inc-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
+  @media (max-width:760px){#tabs button[data-v="panel"] .inc-badge{top:0;right:calc(50% - 22px)}}
+  @media (max-width:640px){.inc-row .inc-btn{flex:1 1 auto;justify-content:center}}`;
+  document.head.appendChild(st);
+
+  /* ---------- datos ---------- */
+  window.claude.use("db").then(d => {
+    db = d;
+    db.collection("incidencias").onSnapshot(s => { for (const k in I) delete I[k]; s.forEach(x => { I[x.id] = x.data(); }); listo = true; refrescar(); }, () => {});
+  }).catch(() => {});
+  async function guardar(id, data) { try { await db.doc("incidencias/" + id).set(data); I[id] = data; return true; } catch (e) { toast("No se ha podido guardar. Revisa la conexión."); return false; } }
+  async function borrar(id) { try { await db.doc("incidencias/" + id).delete(); delete I[id]; return true; } catch (e) { toast("No se ha podido borrar."); return false; } }
+
+  /* ---------- texto para Notion ---------- */
+  function textoNotion(x) {
+    return [`Cliente: ${capi(x.cliente)}`, `Fecha: ${ddmmaaaa(x.fecha)}`, `Entrenador: ${x.autor || ""}`, `Apertura de incidencia: ${x.texto || ""}`, `Encargado: ${x.autor || ""}`, `Estado: Sin empezar`].join("\n");
+  }
+  function copiar(txt) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(() => true, () => copiarViejo(txt)); } catch (e) {}
+    return Promise.resolve(copiarViejo(txt));
+  }
+  function copiarViejo(txt) { try { const t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; } catch (e) { return false; } }
+
+  /* ---------- piezas de interfaz ---------- */
+  function filaHtml(x, conAutor) {
+    return `<li><div class="t"><b>${esc(capi(x.cliente))}</b><small>${esc(fmt(x.fecha))}${conAutor ? ` · ${esc(x.autor || "")}` : ""}</small></div>
+      <div class="tx${x.texto ? "" : " vacio"}">${x.texto ? esc(x.texto) : "Sin descripción: complétala en Notion"}</div>
+      <div class="ac"><button type="button" class="btn sm primary" data-act="inc-notion" data-id="${esc(x.id)}">${ic("link", 15)} Copiar y abrir Notion</button><button type="button" class="btn sm" data-act="inc-hecha" data-id="${esc(x.id)}">${ic("check", 15)} Ya está en Notion</button>${mio(x) || esAdmin() ? `<button type="button" class="btn sm ghost" data-act="inc-del" data-id="${esc(x.id)}" aria-label="Borrar incidencia de ${esc(capi(x.cliente))}">${ic("trash", 15)}</button>` : ""}</div></li>`;
+  }
+  function tarjetaDashboard() {
+    const todo = esAdmin() && S.inc.todo; const L = pendientes(todo); const mias = pendientes(false).length; const eq = pendientes(true).length;
+    const E = enlace();
+    let h = "";
+    if (L.length || (esAdmin() && eq)) {
+      h += `<section class="inc-card" aria-label="Incidencias pendientes de pasar a Notion"><div class="inc-h"><h2>${ic("alert", 19)}${todo ? `Incidencias del equipo sin pasar a Notion · ${eq}` : `Tienes ${mias} incidencia${mias === 1 ? "" : "s"} por pasar a Notion`}</h2><span class="spacer"></span>
+        ${esAdmin() ? `<span class="inc-seg" role="group" aria-label="Ver"><button type="button" data-act="inc-ver" data-v="mias" aria-pressed="${!todo}">Mías</button><button type="button" data-act="inc-ver" data-v="todo" aria-pressed="${todo}">Equipo${eq ? ` · ${eq}` : ""}</button></span>` : ""}
+        <p>Regístralas hoy en Notion, como pide el procedimiento: copia el texto, pégalo en una entrada nueva y márcala aquí.</p></div>
+        ${L.length ? `<ul class="inc-l">${L.map(x => filaHtml(x, todo)).join("")}</ul>` : `<p class="small muted" style="margin:10px 0 0">No tienes ninguna pendiente.</p>`}
+        <div class="inc-foot"><span>Se abre ${E.mes ? "la base de incidencias de este mes" : "INCIDENCIAS 2026 (elige el mes)"}.</span>${esAdmin() ? `<button type="button" class="lnk linkbtn" data-act="inc-enlace">Cambiar enlace del mes</button>` : ""}</div></section>`;
+    }
+    if (esViernes() && !viernesHecho()) {
+      h += `<section class="inc-card vie" aria-label="Recordatorio de los viernes"><div class="inc-h"><h2>${ic("calendar", 19)}Es viernes: actualiza tus incidencias abiertas</h2>
+        <p>Escribe en «Actualizaciones» qué se ha hecho esta semana (aunque sea «sin cambios») y cambia el estado si toca.</p></div>
+        <div class="inc-foot" style="margin-top:8px"><button type="button" class="btn sm primary" data-act="inc-abrir">${ic("link", 15)} Abrir Notion</button><button type="button" class="btn sm" data-act="inc-viernes">${ic("check", 15)} Hecho esta semana</button></div></section>`;
+    }
+    return h;
+  }
+  const esViernes = () => new Date().getDay() === 5;
+  const KV = "dmbook.inc.viernes";
+  const viernesHecho = () => { try { return localStorage.getItem(KV) === today(); } catch (e) { return false; } };
+  function cajaCliente(cid) {
+    const L = delCliente(cid); if (!L.length) return "";
+    return `<section class="info inc-card" aria-label="Incidencias de este cliente"><div class="inc-h"><h2>${ic("alert", 18)}Incidencia${L.length > 1 ? "s" : ""} pendiente${L.length > 1 ? "s" : ""} de pasar a Notion</h2></div><ul class="inc-l">${L.map(x => filaHtml(x, true)).join("")}</ul></section>`;
+  }
+  function insignia() {
+    const b = document.querySelector('#tabs button[data-v="panel"]'); if (!b) return;
+    const n = listo ? pendientes(false).length : 0; let i = b.querySelector(".inc-badge");
+    if (!n) { if (i) i.remove(); return; }
+    if (!i) { i = document.createElement("span"); i.className = "inc-badge"; b.appendChild(i); }
+    i.textContent = n > 9 ? "9+" : String(n); i.title = `${n} incidencia${n === 1 ? "" : "s"} por pasar a Notion`;
+  }
+
+  function pintar() {
+    insignia(); const m = $("#main"); if (!m) return;
+    m.querySelectorAll(".inc-card,.inc-row").forEach(x => x.remove());
+    if (S.view === "panel") {
+      const h = tarjetaDashboard(); if (!h) return; const a = m.querySelector("#alerts");
+      if (a) a.insertAdjacentHTML("beforebegin", h); else { const r = m.querySelector(":scope > .row"); if (r) r.insertAdjacentHTML("afterend", h); }
+    } else if (S.view === "sesion" && S.mode === "registrar" && S.draft && S.draft.scope === "session") {
+      const s = S.draft.data; const n = delCliente(s.clientId).length; const head = m.querySelector(":scope > .head");
+      const row = `<div class="inc-row"><button type="button" class="inc-btn" data-act="inc-nueva" data-c="${esc(s.clientId)}">${ic("alert", 18)} Incidencia</button>${n ? `<span class="inc-p"><b>${n}</b> pendiente${n > 1 ? "s" : ""} de pasar a Notion</span>` : `<span class="inc-p">¿Te ha contado algo que afecte a su continuidad? Apúntalo con un toque.</span>`}</div>`;
+      if (head) head.insertAdjacentHTML("afterend", row);
+    } else if (S.view === "cliente" && S.draft && S.draft.scope === "client") {
+      const c = S.draft.data; const head = m.querySelector(":scope > .head");
+      const fila = head && head.querySelector(":scope > .row:last-child");
+      if (fila && !fila.querySelector(".inc-btn")) fila.insertAdjacentHTML("afterbegin", `<button type="button" class="inc-btn" data-act="inc-nueva" data-c="${esc(c.id)}" title="Registrar una incidencia de este cliente">${ic("alert", 17)} Incidencia</button>`);
+      const caja = cajaCliente(c.id); if (caja && head) head.insertAdjacentHTML("afterend", caja);
+    }
+  }
+  function refrescar() { if (S.db && !S.rendering) { try { pintar(); } catch (e) { console.error(e); } } }
+
+  /* ---------- acciones ---------- */
+  A["inc-nueva"] = el => {
+    const cid = el.dataset.c; const c = S.clients[cid] || (S.draft && S.draft.data && S.draft.data.id === cid ? S.draft.data : null); if (!c) return;
+    S.inc.cid = cid;
+    modal(`<div class="inc-new"><h2>${ic("alert", 20)} Nueva incidencia</h2>
+      <div class="inc-ctx"><span>${esc(capi(c.nombre))}</span><span>${esc(fmt(today()))}</span><span>${esc(yo())}</span></div>
+      <label class="f">¿Qué ha pasado? <span class="muted">(opcional)</span><textarea id="inc-txt" maxlength="400" placeholder="Ej.: se opera el día 15 y estará 3 semanas sin venir"></textarea></label>
+      <p class="small muted" style="margin:4px 0 0">Te lo recordaremos en el Dashboard hasta que la registres en Notion.</p>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="inc-guardar">Guardar incidencia</button></div></div>`);
+    setTimeout(() => { const t = $("#inc-txt"); if (t && !matchMedia("(pointer:coarse)").matches) t.focus(); }, 60);
+  };
+  A["inc-guardar"] = async () => {
+    const cid = S.inc.cid; const c = S.clients[cid] || (S.draft && S.draft.data && S.draft.data.id === cid ? S.draft.data : null); if (!c || !db) return;
+    const b = document.querySelector('[data-act="inc-guardar"]'); if (b) b.disabled = true;
+    const x = { clientId: cid, cliente: c.nombre || "", fecha: today(), texto: (($("#inc-txt") || {}).value || "").trim(), autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid: S.draft && S.draft.scope === "session" ? S.draft.data.id : "" };
+    if (await guardar("i_" + rid(), x)) { closeModal(); render(); toast("Incidencia guardada. Pásala hoy a Notion desde el Dashboard."); }
+    else if (b) b.disabled = false;
+  };
+  A["inc-notion"] = el => {
+    const x = I[el.dataset.id]; if (!x) return; const E = enlace();
+    const p = copiar(textoNotion({ id: el.dataset.id, ...x }));
+    window.open(E.url, "_blank", "noopener");
+    p.then(ok => toast(ok ? "Texto copiado: pégalo en una entrada nueva de Notion" : "Notion abierto (no se ha podido copiar el texto)"));
+  };
+  A["inc-abrir"] = () => { window.open(enlace().url, "_blank", "noopener"); };
+  A["inc-hecha"] = async el => {
+    const id = el.dataset.id; const x = I[id]; if (!x) return; const antes = { ...x };
+    if (await guardar(id, { ...x, notion: { fecha: today(), por: yo() } })) { render(); toastUndo("Marcada como registrada en Notion", async () => { await guardar(id, antes); render(); }); }
+  };
+  A["inc-del"] = el => {
+    const id = el.dataset.id; const x = I[id]; if (!x) return;
+    confirmBox(`¿Borrar la incidencia de ${capi(x.cliente)}? Úsalo solo si la creaste por error.`, "Borrar", async () => { if (await borrar(id)) { render(); toastUndo("Incidencia borrada", async () => { await guardar(id, x); render(); }); } });
+  };
+  A["inc-ver"] = el => { S.inc.todo = el.dataset.v === "todo"; render(); };
+  A["inc-viernes"] = () => { try { localStorage.setItem(KV, today()); } catch (e) {} render(); };
+  A["inc-enlace"] = () => {
+    const E = enlace(); const c = (S.config && S.config.notionIncidencias) || NOTION_DEF;
+    modal(`<h2>Enlace de incidencias de este mes</h2>
+      <p class="small muted">Cada mes tenéis una base de datos nueva en Notion. Abre la de este mes, copia su enlace (Compartir → Copiar enlace) y pégalo aquí. Si no lo cambias, se abrirá «INCIDENCIAS 2026» y el entrenador elegirá el mes.</p>
+      <label class="f">Enlace de la base de ${esc(new Date().toLocaleDateString("es-ES", { month: "long", year: "numeric" }))}<input id="inc-url" type="url" placeholder="https://www.notion.so/…" value="${E.mes ? esc(c.url) : ""}"></label>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="inc-enlace-ok">Guardar</button></div>`);
+  };
+  A["inc-enlace-ok"] = async () => {
+    const v = (($("#inc-url") || {}).value || "").trim();
+    if (v && !/^https:\/\/([a-z0-9-]+\.)?notion\.(so|site|com)\//i.test(v)) { toast("Pega un enlace de Notion (https://www.notion.so/…)"); return; }
+    const ok = await saveConfig({ notionIncidencias: v ? { mes: today().slice(0, 7), url: v } : null });
+    if (ok) { closeModal(); render(); toast(v ? "Enlace del mes guardado para todo el equipo" : "Se abrirá la página del año"); }
+  };
+
+  /* ---------- enganche ---------- */
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); } catch (e) { console.error(e); } return r; }; })(render);
+  window.DMinc = { I, pendientes, textoNotion };
+})();

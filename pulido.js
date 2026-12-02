@@ -31,6 +31,9 @@
   /* móviles muy estrechos (320-360 px) */
   @media (max-width:360px){
     .item .stp .stpb{flex:0 0 27px}
+  }
+  /* Registrar en el móvil: barra de progreso arriba y botones (Resumen, Siguiente…) debajo, sin salirse */
+  @media (max-width:520px){
     .regtop .rgp{flex-wrap:wrap;row-gap:6px}
     .regtop .rgp .rgbar{flex-basis:100%}
   }
