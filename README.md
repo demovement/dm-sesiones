@@ -91,6 +91,13 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Avisos:** la semana antes del evento sale en el Dashboard, y en Diseñar y Registrar aparece un recuadro si hay un evento cerca de esa sesión (en Registrar, dentro de «Antes de empezar»).
 - Sustituye al antiguo campo de texto «Calendario o próxima competición» del asistente.
 
+## Planificar el mes (`periodo.js`)
+- **«Planificar mes»** (en la tarjeta «Próxima» y en «Plan del mes» de la ficha): se marcan los días habituales (L–V), la **plantilla de cada día** y las fechas. Propone tantas sesiones como su servicio (p. ej. «1:1 · 8 sesiones» → 8), contando las que ya tiene ese mes, y evita los días con un viaje en el Calendario. Crea todas las sesiones de una vez (con «Deshacer»).
+- Cada sesión sale sobre la última con esa plantilla (con sus cargas) o de la plantilla limpia.
+- **Progresión:** al registrar una sesión, las cargas logradas pasan a la siguiente sesión planificada con la misma plantilla. Si no hay ninguna, se crea la copia para el mismo día de la semana siguiente (como antes).
+- Aviso en el Dashboard a partir del día 22 si un cliente que planifica por meses no tiene el mes siguiente.
+- Datos del cliente: `diasEntreno`, `plantillaDia` = {L: plantilla, …}, `baseDia`; en la sesión, `planMes`.
+
 ## Dashboard ligero (`dashboard.js`)
 - Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.
 - En el móvil, el botón flotante **«Registrar»** deja sitio debajo de las listas y se encoge a un círculo al bajar.

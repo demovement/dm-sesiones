@@ -61,6 +61,8 @@
     ] },
     { id: "sesion", g: "En sala", ic: "clipboard", c: "var(--ph-F4)", t: "Crear una sesión", s: "Desde una plantilla", go: "cliente", cta: "Abrir un cliente", p: [
       { t: "En la ficha, pulsa «+ Desde plantilla».", v: btn("+ Desde plantilla", 1) },
+      { t: "¿Quieres dejar el mes hecho? «Planificar mes»: marca sus días, elige la plantilla de cada día y se crean todas las sesiones del mes en sus fechas (tantas como su servicio).", v: row(btn("Planificar mes", 1), chip("Lun · A1"), chip("Jue · A2")) },
+      { t: "Al registrar una sesión, sus cargas pasan solas a la siguiente con la misma plantilla.", v: row(chip("lun 7 · 40 kg"), `<span class=\"gx-arrow\">→</span>`, chip("lun 14 · 40 kg")) },
       { t: "Elige una de las sugeridas para su perfil y fase.", v: row(chip("READ base"), chip("HIGH · A1"), chip("FAST · B2")) },
       { t: "Marca «partir de la última» para progresar sin reescribir.", v: check("Partir de la última") },
       { t: "Ajusta ejercicios, series, reps y carga.", v: `<span class="gx-ex"><b>Sentadilla goblet</b><span>3 × 8</span><span>16 kg</span><span>RPE 7</span></span>` },
