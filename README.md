@@ -92,7 +92,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Sustituye al antiguo campo de texto «Calendario o próxima competición» del asistente.
 
 ## Planificar el mes (`periodo.js`)
-- **«Planificar mes»** (en la tarjeta «Próxima» y en «Plan del mes» de la ficha): se marcan los días habituales (L–V), la **plantilla de cada día** y las fechas. Propone tantas sesiones como su servicio (p. ej. «1:1 · 8 sesiones» → 8), contando las que ya tiene ese mes, y evita los días con un viaje en el Calendario. Crea todas las sesiones de una vez (con «Deshacer»).
+- **«Planificar mes»** (en la tarjeta «Próxima» y en «Plan mes a mes» de la ficha): se marcan los días habituales (L–V), **una plantilla para todo el mes** (progresa sobre ella) **o una por día**, y las fechas. Propone tantas sesiones como su servicio (p. ej. «1:1 · 8 sesiones» → 8), contando las que ya tiene ese mes, y evita los días con un viaje en el Calendario. Crea todas las sesiones de una vez (con «Deshacer»).
 - Cada sesión sale sobre la última con esa plantilla (con sus cargas) o de la plantilla limpia.
 - **Progresión:** al registrar una sesión, las cargas logradas pasan a la siguiente sesión planificada con la misma plantilla. Si no hay ninguna, se crea la copia para el mismo día de la semana siguiente (como antes).
 - Aviso en el Dashboard a partir del día 22 si un cliente que planifica por meses no tiene el mes siguiente.
@@ -104,6 +104,8 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Tira de meses** (desde el alta, hasta 5 atrás, más el siguiente): cada mes con su punto (verde = tiene objetivo primario, ámbar = le falta) y sus sesiones hechas sobre las del servicio.
 - **Cada mes**: objetivo primario y secundarios propios («Copiar los de …» trae los del mes anterior) y una **línea de sesiones** (hechas, la siguiente, planificadas, sin registrar y huecos hasta el servicio) que se abren con un toque. Botón «Planificar mes» y progresión de cargas.
 - Aviso en el Dashboard si el mes en curso no tiene objetivo primario (solo en clientes que ya usan objetivos).
+- **Tocar una sesión** del mes: Diseñar / Registrar, **cambiarla por otra plantilla** (avisa de que se pierde la creada y ofrece pasarla a otro día) o **moverla de día** (si ese día tiene sesión, se intercambian).
+- **Arrastrar**: mantener pulsada una sesión y soltarla sobre otra; las dos intercambian el día. Las hechas no se mueven. Todo con «Deshacer».
 
 ## Dashboard ligero (`dashboard.js`)
 - Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.

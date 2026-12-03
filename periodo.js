@@ -1,5 +1,5 @@
 /* DE MOVEMENT book · Planificar el mes (periodización mensual)
-   - «Planificar mes»: en una sola hoja eliges los días habituales (L–V), qué plantilla va cada día y qué fechas.
+   - «Planificar mes»: en una sola hoja eliges los días habituales (L–V), una plantilla para todo el mes o una por día, y qué fechas.
      Propone tantas sesiones como diga su servicio (p. ej. «1:1 · 8 sesiones» → 8), contando las que ya tiene ese mes.
      Crea todas las sesiones del mes de una vez, cada una sobre la última con esa plantilla (con sus cargas) o desde la plantilla limpia.
    - Progresión más clara: al registrar una sesión, las cargas logradas pasan a la siguiente sesión planificada con la misma
@@ -94,11 +94,14 @@
     const k0 = mesKey();
     const k = mes || (new Date().getDate() >= 22 && !delMes(c, mesSig(k0)).length ? mesSig(k0) : k0);
     const dias = (c.diasEntreno || []).slice();
-    const P = { cid, mes: k, dias, tpl: { ...(c.plantillaDia || {}) }, base: { ...(c.baseDia || {}) }, sel: null };
+    const P = { cid, mes: k, dias, modo: c.planModo === "una" ? "una" : "dia", tpl: { ...(c.plantillaDia || {}) }, base: { ...(c.baseDia || {}) }, sel: null };
+    if (c.plantillaMes && S.templates[c.plantillaMes]) P.tpl["*"] = c.plantillaMes;
     // plantilla por día: la guardada, o la de su última sesión ese día de la semana, o la sugerida
     dias.forEach(d => { if (!P.tpl[d] || !S.templates[P.tpl[d]]) P.tpl[d] = tplDe(c, d); });
+    if (!P.tpl["*"] || !S.templates[P.tpl["*"]]) P.tpl["*"] = P.tpl[dias[0]] || tplDe(c, "*");
     S.pm = P; proponer(); pintar();
   }
+  const kd = (P, d) => (P.modo === "una" ? "*" : d);
   function tplDe(c, d) {
     const s = sessionsOf(c.id).filter(x => x.plantillaId && S.templates[x.plantillaId] && letra(x.fecha) === d && x.estado !== "cancelada").sort(byFechaDesc)[0];
     if (s) return s.plantillaId;
@@ -129,14 +132,15 @@
       <div class="pm-mes" role="group" aria-label="Mes">${meses.map(m => `<button type="button" data-act="pm-mes" data-v="${m}" aria-pressed="${P.mes === m}">${mesNom(m)}</button>`).join("")}</div>
       <div class="pm-h">1 · Días que entrena</div>
       <div class="pm-d" role="group" aria-label="Días habituales">${DS.map(([v, l]) => `<button type="button" data-act="pm-dia" data-v="${v}" aria-pressed="${P.dias.includes(v)}" aria-label="${l}">${l.slice(0, 3)}</button>`).join("")}</div>
-      <div class="pm-h">2 · Qué entrenamiento cada día</div>
-      ${P.dias.length ? `<div class="pm-t">${P.dias.map(d => { const lbl = (DS.find(x => x[0] === d) || [])[1]; const ult = P.tpl[d] && ultimaCon(c, P.tpl[d]); const b = P.base[d] !== "tpl";
-        return `<div class="pm-tr"><b>${lbl}</b><select data-pm-tpl="${d}" aria-label="Plantilla del ${lbl.toLowerCase()}">${opts(P.tpl[d])}</select>
-          ${ult ? `<label><input type="checkbox" data-pm-base="${d}"${b ? " checked" : ""}><span>Sobre la última con esta plantilla, con sus cargas<small>${esc(fmtLong(ult.fecha))}${ult.estado === "hecha" ? "" : " · aún sin registrar"}</small></span></label>` : `<label><span><small>Primera vez con esta plantilla: se crea desde la plantilla limpia.</small></span></label>`}</div>`; }).join("")}</div>`
+      <div class="pm-h">2 · Qué entrenamiento</div>
+      <div class="pm-mes pm-modo" role="group" aria-label="Plantillas"><button type="button" data-act="pm-modo" data-v="una" aria-pressed="${P.modo === "una"}">Una para todo el mes</button><button type="button" data-act="pm-modo" data-v="dia" aria-pressed="${P.modo === "dia"}">Una por día</button></div>
+      ${P.dias.length ? `<div class="pm-t">${(P.modo === "una" ? ["*"] : P.dias).map(d => { const lbl = d === "*" ? "Todas las sesiones del mes" : (DS.find(x => x[0] === d) || [])[1]; const ult = P.tpl[d] && ultimaCon(c, P.tpl[d]); const b = P.base[d] !== "tpl";
+        return `<div class="pm-tr"><b>${lbl}</b><select data-pm-tpl="${d}" aria-label="Plantilla: ${lbl.toLowerCase()}">${opts(P.tpl[d])}</select>
+          ${ult ? `<label><input type="checkbox" data-pm-base="${d}"${b ? " checked" : ""}><span>${d === "*" ? "Progresar sobre la última con esta plantilla, con sus cargas" : "Sobre la última con esta plantilla, con sus cargas"}<small>${esc(fmtLong(ult.fecha))}${ult.estado === "hecha" ? "" : " · aún sin registrar"}</small></span></label>` : `<label><span><small>Primera vez con esta plantilla: se crea desde la plantilla limpia.</small></span></label>`}</div>`; }).join("")}</div>`
         : `<p class="pm-vacio">Marca arriba los días que entrena.</p>`}
       <div class="pm-h">3 · Fechas <small>toca para quitar o añadir</small></div>
       ${F.length ? `<div class="pm-f">${F.map(f => { const s = ya.get(f); if (s) return `<button type="button" class="ya" disabled><span>${esc(corto(f))}</span><small>${s.estado === "hecha" ? "✓ hecha" : "ya tiene"}</small></button>`;
-          const on = P.sel.has(f); const d = letra(f); return `<button type="button" data-act="pm-fecha" data-v="${f}" aria-pressed="${on}"><span>${esc(corto(f))}${via.has(f) ? " ✈️" : ""}</span><small>${esc(nombreTpl(P.tpl[d]) || "—")}</small></button>`; }).join("")}</div>`
+          const on = P.sel.has(f); const d = letra(f); return `<button type="button" data-act="pm-fecha" data-v="${f}" aria-pressed="${on}"><span>${esc(corto(f))}${via.has(f) ? " ✈️" : ""}</span><small>${esc(nombreTpl(P.tpl[kd(P, d)]) || "—")}</small></button>`; }).join("")}</div>`
         : `<p class="pm-vacio">${P.dias.length ? `No quedan ${P.dias.length > 1 ? "esos días" : "ese día"} en ${mesNom(P.mes)}.` : "Sin días, no hay fechas."}</p>`}
       <p class="pm-cnt${n !== null && total > n ? " mal" : ""}">${cnt}</p>
       <div class="row"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="pm-crear"${P.sel.size ? "" : " disabled"}>Crear ${P.sel.size} sesi${P.sel.size === 1 ? "ón" : "ones"}</button></div></div>`;
@@ -155,6 +159,7 @@
     if (P.dias.includes(v) && (!P.tpl[v] || !S.templates[P.tpl[v]])) P.tpl[v] = tplDe(c, v);
     proponer(); pintar();
   };
+  A["pm-modo"] = el => { const P = S.pm; P.modo = el.dataset.v; const { c } = cliente(P.cid); if (P.modo === "dia") P.dias.forEach(d => { if (!P.tpl[d] || !S.templates[P.tpl[d]]) P.tpl[d] = P.tpl["*"] || tplDe(c, d); }); pintar(); };
   A["pm-fecha"] = el => { const P = S.pm; const f = el.dataset.v; if (P.sel.has(f)) P.sel.delete(f); else P.sel.add(f); pintar(); };
   document.addEventListener("change", ev => {
     const t = ev.target; if (!S.pm || !t || !t.closest || !t.closest(".pm")) return;
@@ -177,16 +182,17 @@
   A["pm-crear"] = async () => {
     const P = S.pm; if (!P || !P.sel.size) return;
     const { c, enFicha } = cliente(P.cid); if (!c) return;
-    const sin = P.dias.filter(d => !S.templates[P.tpl[d]]); if (sin.length) { toast("Elige la plantilla de cada día"); return; }
+    const sin = (P.modo === "una" ? ["*"] : P.dias).filter(d => !S.templates[P.tpl[d]]); if (sin.length) { toast("Elige la plantilla"); return; }
     const fechas = [...P.sel].sort(); const nuevas = [];
     // guardar en el cliente: días, plantilla y punto de partida de cada día
     c.diasEntreno = DS.map(x => x[0]).filter(x => P.dias.includes(x));
-    c.plantillaDia = {}; c.baseDia = {}; P.dias.forEach(d => { c.plantillaDia[d] = P.tpl[d]; c.baseDia[d] = P.base[d] === "tpl" ? "tpl" : "ult"; });
+    c.planModo = P.modo; c.plantillaDia = {}; c.baseDia = {}; P.dias.forEach(d => { const q = kd(P, d); c.plantillaDia[d] = P.tpl[q]; c.baseDia[d] = P.base[q] === "tpl" ? "tpl" : "ult"; });
+    if (P.modo === "una") { c.plantillaMes = P.tpl["*"]; c.baseDia["*"] = P.base["*"] === "tpl" ? "tpl" : "ult"; }
     c.ciclo = { ...(c.ciclo || {}), auto: (c.ciclo || {}).auto !== false, desde: (c.ciclo || {}).desde || fechas[0] };
     c.diasPreg = c.diasPreg || hoy();
     const t0 = window.toast; window.toast = () => {}; // sin un aviso de favoritos por cada sesión
     try {
-      for (const f of fechas) { const d = letra(f); const ns = crearUna(c, f, P.tpl[d], P.base[d] !== "tpl"); if (!ns) continue; ns.planMes = P.mes; nuevas.push(ns); }
+      for (const f of fechas) { const d = letra(f); const q = kd(P, d); const ns = crearUna(c, f, P.tpl[q], P.base[q] !== "tpl"); if (!ns) continue; ns.planMes = P.mes; nuevas.push(ns); }
     } finally { window.toast = t0; }
     try {
       for (const ns of nuevas) { await write("sessions/" + ns.id, ns); S.sessions[ns.id] = ns; }
@@ -283,5 +289,5 @@
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { retocar(); } catch (e) { console.error(e); } return r; }; })(render);
   const main = document.getElementById("main");
   if (main) new MutationObserver(() => { try { retocar(); } catch (e) {} }).observe(main, { childList: true });
-  window.DMperiodo = { abrir, cupo, fechasMes, pasarCargas, siguiente };
+  window.DMperiodo = { abrir, cupo, fechasMes, pasarCargas, siguiente, crearUna, tplOrden, ultimaCon };
 })();
