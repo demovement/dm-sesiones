@@ -4500,7 +4500,7 @@ function stimOf(sessions, mode){
   sessions.forEach(s=>{ const e = !sesMarcada(s); let any=false;
     (s.bloques||[]).forEach(b=>(b.items||[]).forEach(it=>{ const k = setsDone(s, b, it, e); if(!k) return; any=true;
       if(mode==="mus"){ const mm = musFor(it); if(!mm){ sinMapa.add(ejName(it)); return; } Object.entries(mm.m).forEach(([g,w])=>{ out[g]=(out[g]||0)+k*Number(w); }); }
-      else { const p = patOf(it); if(!p){ an += k; return; } out[p]=(out[p]||0)+k; } }));
+      else { const c = [...new Set(splitPat(it.patron).map(canonPat).filter(Boolean))]; const ps = c.length>1 ? c : [patOf(it)]; if(!ps[0]){ an += k; return; } ps.forEach(p=>{ out[p]=(out[p]||0)+k; }); } }));
     if(any){ sesN++; if(e) est++; } });
   return {v:out, est, sinMapa:[...sinMapa], n:sesN, an};
 }
@@ -4706,14 +4706,14 @@ itemEditorHtml = (function(prev){ return function(data, scope, b, bi, it, ii){
 A["rm-apply"] = el => { const it = S.draft.data.bloques[+el.dataset.b].items[+el.dataset.i]; it.carga = el.dataset.v; queueSave(); render(); };
 
 /* Selector de patrón / músculos / articulaciones */
-function pkModal(){ const P = S.pk; const b = S.draft.data.bloques[P.bi]; const it = b.items[P.ii]; const multi = P.tab!=="pat";
+function pkModal(){ const P = S.pk; const b = S.draft.data.bloques[P.bi]; const it = b.items[P.ii]; const multi = true;
   const chip = (v, act) => `<button class="pkb" data-act="${act}" data-v="${esc(v)}" aria-pressed="${[...P.sel].some(x=>normName(x)===normName(v))}">${esc(v)}</button>`;
-  const body = P.tab==="pat" ? `<div class="pkc">${PATRONES.map(v=>chip(v,"pk-set")).join("")}</div>`
+  const body = P.tab==="pat" ? `<div class="pkc">${PATRONES.map(v=>chip(v,"pk-tog")).join("")}</div>`
     : P.tab==="art" ? `<div class="pkc">${ARTIC.map(v=>chip(v,"pk-tog")).join("")}</div>`
     : MFINE.map(([g,l])=>`<div class="pkg">${esc(g)}</div><div class="pkc">${l.map(([v])=>chip(v,"pk-tog")).join("")}</div>`).join("");
   const pv = String(it.patron||"").trim(); const sug = pv && !patValid(pv) ? (patOfTxt(pv)||"") : "";
   const selTab = [...P.sel].filter(v=>inKind(P.tab, v));
-  modal(`<h2>${P.tab==="art"?"Articulaciones":P.tab==="mus"?"Músculos":"Patrón"} · <span class="muted" style="font-weight:600">${esc(it.ejercicio||"ejercicio sin nombre")}</span></h2>
+  modal(`<h2>${P.tab==="art"?"Articulaciones":P.tab==="mus"?"Músculos":"Patrones"} · <span class="muted" style="font-weight:600">${esc(it.ejercicio||"ejercicio sin nombre")}</span></h2>
     <div class="seg sm" role="group" aria-label="Lista" style="margin-bottom:10px">${[["pat","Patrones"],["mus","Músculos"],["art","Articulaciones"]].map(([k,l])=>`<button data-act="pk-tab" data-v="${k}" aria-pressed="${P.tab===k}">${l}</button>`).join("")}</div>
     ${pv && !patValid(pv) ? `<p class="small" style="margin:0 0 8px;color:var(--bad)">Valor actual no estándar: «${esc(pv)}»${sug?`. Sugerido: <b>${esc(sug)}</b>`:""}. Elige uno de la lista.</p>` : ""}
     <p class="small muted" style="margin:0 0 8px">${multi?"Puedes marcar varios.":"Toca uno para elegirlo."}</p>
@@ -4724,7 +4724,7 @@ A["pat-pick"] = el => { const bi=+el.dataset.b, ii=+el.dataset.i; const b=S.draf
 A["pk-tab"] = el => { S.pk.tab = el.dataset.v; pkModal(); };
 A["pk-set"] = el => pkSave(el.dataset.v);
 A["pk-tog"] = el => { const P=S.pk; const v=el.dataset.v; const hit=[...P.sel].find(x=>normName(x)===normName(v)); if(hit) P.sel.delete(hit); else P.sel.add(v); const sc=$(".pkbody")?$(".pkbody").scrollTop:0; pkModal(); if($(".pkbody")) $(".pkbody").scrollTop=sc; };
-A["pk-done"] = () => { const P=S.pk; const list = P.tab==="art" ? ARTIC : MFLAT; pkSave(list.filter(v=>[...P.sel].some(x=>normName(x)===normName(v))).join(" + ")); };
+A["pk-done"] = () => { const P=S.pk; const list = P.tab==="art" ? ARTIC : P.tab==="pat" ? PATRONES : MFLAT; pkSave(list.filter(v=>[...P.sel].some(x=>normName(x)===normName(v))).join(" + ")); };
 A["pk-clear"] = () => pkSave("");
 document.addEventListener("change", ev=>{ const t=ev.target; if(!t.matches || !t.matches(".item .c-ej")) return; const row=t.closest(".item[data-b]"); if(!row || !S.draft || !S.draft.data.bloques) return;
   setTimeout(()=>{ const it=(S.draft.data.bloques[+row.dataset.b]||{}).items?.[+row.dataset.i]; if(!it || splitPat(it.patron).length || !it.ejercicio) return; const v=lastPatFor(it.ejercicio); if(v){ it.patron=v; queueSave(); render(); } }, 0); });
