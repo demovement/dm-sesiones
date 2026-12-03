@@ -98,6 +98,13 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Aviso en el Dashboard a partir del día 22 si un cliente que planifica por meses no tiene el mes siguiente.
 - Datos del cliente: `diasEntreno`, `plantillaDia` = {L: plantilla, …}, `baseDia`; en la sesión, `planMes`.
 
+## Plan mes a mes (`plan.js`)
+- Bloque de la pestaña Resumen que sustituye a «Plan de …».
+- **Meta a largo plazo** arriba y aparte: se pone al principio y solo cambia al conseguirla («✓ Conseguida» la pasa a «Conseguidas» con la fecha).
+- **Tira de meses** (desde el alta, hasta 5 atrás, más el siguiente): cada mes con su punto (verde = tiene objetivo primario, ámbar = le falta) y sus sesiones hechas sobre las del servicio.
+- **Cada mes**: objetivo primario y secundarios propios («Copiar los de …» trae los del mes anterior) y una **línea de sesiones** (hechas, la siguiente, planificadas, sin registrar y huecos hasta el servicio) que se abren con un toque. Botón «Planificar mes» y progresión de cargas.
+- Aviso en el Dashboard si el mes en curso no tiene objetivo primario (solo en clientes que ya usan objetivos).
+
 ## Dashboard ligero (`dashboard.js`)
 - Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.
 - En el móvil, el botón flotante **«Registrar»** deja sitio debajo de las listas y se encoge a un círculo al bajar.
