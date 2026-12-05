@@ -82,7 +82,10 @@
     { id: "registrar", g: "En sala", ic: "check", c: "var(--ok)", t: "Registrar en sala", s: "Con el móvil o el iPad", go: "hoy", cta: "Ir a Hoy", p: [
       { t: "Arriba, «Antes de empezar» agrupa Recuerda, el objetivo de hoy, sus zonas, la nota de la última sesión y los logros. Tócalo para leerlo antes de empezar.", v: btn("Antes de empezar · Recuerda 3 · Objetivo · Cervical") },
       { t: "Cómo llega: EVA, cansancio y sueño.", v: eva() },
-      { t: "Toca cada ejercicio hecho y apunta lo real.", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
+      { t: "Arriba ves «X de Y ejercicios» y, en grande, «Ahora»: el ejercicio en curso con una tarjeta por serie. Escribe los kg (la serie se pone verde) y debajo tienes «La última vez».", v: row(chip("S1 ✓ 22 kg"), chip("S2 ✓ 24 kg"), chip("S3 · kg")) },
+      { t: "Debajo, la franja de descanso: «Iniciar», la cuenta atrás, qué viene luego y «Saltar».", v: row(pill("0:44 · luego: Remo", "var(--accent)"), btn("Saltar")) },
+      { t: "Marca el círculo cuando esté hecho: «Ahora» pasa solo al siguiente. En la lista de abajo, ✓ = hecho y círculo vacío = pendiente; toca cualquiera para pasarlo a «Ahora».", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
+      { t: "Abajo, siempre a mano: «Nota» y «Finalizar sesión».", v: row(btn("Nota"), btn("Finalizar sesión", 1)) },
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
       { t: "¿Otro entrenador tiene que seguir o repetir la sesión? Marca «Preparar WhatsApp para otro entrenador» al finalizar: sale con la pauta y lo que se hizo (kg por serie). Si no lo marcas, no se crea; luego puedes abrirlo con «📲 WhatsApp para entrenador».", v: check("Preparar WhatsApp para otro entrenador") },
       { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) },

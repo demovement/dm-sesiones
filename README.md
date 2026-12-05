@@ -144,6 +144,13 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Clientes:** nombre en negro con su etiqueta READ/AFS. **Ficha:** «AFS ▾», «Bloques» y las ✕ con 44 px.
 - Si algo se viera raro, quitar `estilo.js` de `index.html` lo deja como estaba.
 
+## Nueva línea visual y Registrar (`visual.js`)
+- **Base común (toda la app):** fondo blanco o gris muy claro, texto casi negro, índigo como único color de acción, ámbar solo para avisos y verde solo para lo hecho. Letra Inter y números en Space Grotesk. Botón principal relleno en índigo y secundarios con borde fino (44 px al tocar). Sin degradados ni sombras fuertes. Modo oscuro con los mismos criterios.
+- **Registrar, de arriba abajo:** cabecera (cliente, plantilla, fecha y «X de Y ejercicios» con barra fina) → «Ahora» (el ejercicio en curso en grande, series en tarjetas con los kg: verde = hecha, borde discontinuo = la siguiente; «La última vez») → franja de descanso (usa el temporizador de siempre: «Iniciar», cuenta atrás, «luego: …», «Saltar») → lista corta del resto (✓ hechos, círculo pendientes; tocar uno lo pasa a «Ahora») → barra fija «Nota» / «Finalizar sesión».
+- «Improvisar sesión» pasa a la fila de «RPE ⇄» y «+ Test». Los hechos se ven en la lista con ✓.
+- Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
+- Para volver atrás, quitar `visual.js` de `index.html`.
+
 ## Clientes compartidos (`compartir.js`)
 - Ficha › Contexto: **Entrenador titular** y **Compartido con** (uno o varios compañeros; campo `compartidoCon`).
 - El cliente sale en el Dashboard, Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».
