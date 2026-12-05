@@ -2627,7 +2627,7 @@ const A = {
   "save-as-template": () => modal(`<h2>Guardar como plantilla</h2><label class="f">Nombre<input type="text" id="st-nombre" value="${esc((S.draft.data.plantilla||"Plantilla")+" (variante)")}"></label><div class="row"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="do-save-tpl">Guardar</button></div>`),
   "do-save-tpl": async () => { const s=S.draft.data; const id="t_"+rid(); const now=new Date().toISOString(); const t={id, nombre:$("#st-nombre").value.trim()||"Plantilla", tipo:s.tipo||"OTRA", dia:s.dia||"", fase:s.fase||"", rpe:s.rpeObjetivo||"", duracion:s.duracion||60, nota:"", reglas:s.reglas||[], checks:(s.checks||[]).map(x=>x.texto), registroExtra:s.registroExtra||[], bloques:clone(s.bloques).map(b=>({nombre:b.nombre,grupo:b.grupo,min:b.min,activo:b.activo,eva:!!b.eva,nota:b.nota||"",descanso:b.descanso||"",...(b.metodo?{metodo:b.metodo}:{}),items:(b.items||[]).map(it=>({cat:it.cat||"",patron:it.patron||"",ejemplos:it.ejemplos||"",ejercicio:it.ejercicio||"",series:it.series||"",reps:it.reps||"",carga:it.carga||"",rpe:it.rpe||"",descanso:it.descanso||"",cue:it.cue||"",...(it.kpower?{kpower:true}:{}),...(it.kdeltas?{kdeltas:true}:{}),...(it.kmet?{kmet:it.kmet}:{})}))})), creada:now, actualizada:now}; closeModal(); try{ await write("templates/"+id, t); toast("Plantilla guardada"); }catch(e){} },
   "del-session": () => confirmBox("¿Borrar esta sesión?", "Borrar", async ()=>{ const s=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; const cid=s.clientId; try{ await remove("sessions/"+s.id); delete S.sessions[s.id]; setSave("idle"); S.draft=null; if(S.clients[cid]) go("cliente",{id:cid}); else go("panel"); }catch(e){} }),
-  "del-client": () => confirmBox(`¿Borrar a ${S.draft.data.nombre} y sus sesiones?`, "Borrar todo", async ()=>{ const c=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ for(const s of sessionsOf(c.id)) await remove("sessions/"+s.id); for(const m of Object.values(S.metrics).filter(x=>x.clientId===c.id)) await remove("metrics/"+m.id); await remove("clients/"+c.id); delete S.clients[c.id]; setSave("idle"); go("panel"); }catch(e){} }),
+  "del-client": () => !dmAdmin() ? toast("Solo un admin puede borrar clientes. Desmarca «Cliente activo» para darlo de baja.") : confirmBox(`¿Borrar a ${S.draft.data.nombre} y sus sesiones?`, "Borrar todo", async ()=>{ const c=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ for(const s of sessionsOf(c.id)) await remove("sessions/"+s.id); for(const m of Object.values(S.metrics).filter(x=>x.clientId===c.id)) await remove("metrics/"+m.id); await remove("clients/"+c.id); delete S.clients[c.id]; setSave("idle"); go("panel"); }catch(e){} }),
   "add-metric": async () => { const test=$("#m-test").value.trim(), valor=n($("#m-valor").value); if(!test||valor===null){ toast("Pon el test y un valor numérico"); return; } const id="m_"+rid(); const m={id, clientId:S.clientId, fecha:$("#m-fecha").value||today(), test, valor, unidad:$("#m-unidad").value.trim(), creada:new Date().toISOString()}; try{ await write("metrics/"+id, m); S.metrics[id]=m; render(); }catch(e){} },
   "del-metric": async el => { closeModal(); try{ await remove("metrics/"+el.dataset.id); delete S.metrics[el.dataset.id]; render(); toast("Registro eliminado"); }catch(e){} },
   "open-template": el => go("plantilla",{id:el.dataset.id}),
@@ -3445,7 +3445,7 @@ function viewCliente(){
   <section class="card row" style="margin-top:14px">
     <label class="row small" style="gap:8px"><input type="checkbox" data-f="activo" data-re ${c.activo!==false?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)">Cliente activo <span class="muted">(si lo desmarcas pasa a «Clientes antiguos»)</span></label>
     <span class="spacer"></span><button class="btn sm ghost" data-act="layout-reset">Restaurar orden de bloques</button>
-    <button class="btn danger sm" data-act="del-client">Borrar cliente</button>
+    ${dmAdmin()?`<button class="btn danger sm" data-act="del-client">Borrar cliente</button>`:`<span class="small muted">Para borrar un cliente, pídeselo a un admin.</span>`}
   </section>`;
 }
 
@@ -3480,7 +3480,7 @@ function viewCanjeo(c){
   </div>
   <section class="card row" style="margin-top:14px">
     <label class="row small" style="gap:8px"><input type="checkbox" data-f="activo" data-re ${c.activo!==false?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)">Cliente activo <span class="muted">(desmárcalo al terminar el canjeo)</span></label>
-    <span class="spacer"></span><button class="btn danger sm" data-act="del-client">Borrar cliente</button>
+    <span class="spacer"></span>${dmAdmin()?`<button class="btn danger sm" data-act="del-client">Borrar cliente</button>`:""}
   </section>`;
 }
 function canjeoExtra(c, i){
@@ -4265,6 +4265,7 @@ condGuiaHtml = (function(prev){ return function(c){
 }; })(condGuiaHtml);
 
 /* ---------- Registrar: bloques con mejor UX y colores por tipo ---------- */
+const dmAdmin = () => !!(window.DM && DM.me && DM.me.rol==="admin");
 const BLK_LABEL = {movilidad:"Movilidad", activacion:"Activación", potencia:"Plyo + Potencia", fuerza:"Fuerza", complementario:"Complementario", metabolico:"Metabólico", otro:"Otro"};
 function blkProg(b){
   if(b.grupo==="metabolico"){ const r=b.resultado||{}; const ok = !!(r.rondas||r.reps||r.tiempo); return {done: ok?1:0, total:1}; }
@@ -7529,9 +7530,11 @@ boot();
 <script src="incidencias.js"></script>
 <script src="anular.js"></script>
 <script src="hitos.js"></script>
+<script src="whatsapp.js"></script>
 <script src="agenda.js"></script>
 <script src="periodo.js"></script>
 <script src="plan.js"></script>
+<script src="compartir.js"></script>
 <script src="dashboard.js"></script>
 <script src="sala.js"></script>
 <script src="estilo.js"></script>
