@@ -93,7 +93,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 
 ## Planificar el mes (`periodo.js`)
 - **«Planificar mes»** (en la tarjeta «Próxima» y en «Plan mes a mes» de la ficha): se marcan los días habituales (L–V), **una plantilla para todo el mes** (progresa sobre ella) **o una por día**, y las fechas. Propone tantas sesiones como su servicio (p. ej. «1:1 · 8 sesiones» → 8), contando las que ya tiene ese mes, y evita los días con un viaje en el Calendario. Crea todas las sesiones de una vez (con «Deshacer»).
-- Cada sesión sale sobre la última con esa plantilla (con sus cargas) o de la plantilla limpia.
+- Tres pasos numerados (días · plantilla · fechas). La plantilla se elige con dos tarjetas («La misma todo el mes» / «Una distinta cada día») y el punto de partida con otras dos: **«Seguir donde lo dejó»** (copia la última con esa plantilla, con sus cargas) o **«Plantilla limpia»**. Abajo, «Se crearán: …» con las fechas y si las cargas pasarán solas.
 - **Progresión:** al registrar una sesión, las cargas logradas pasan a la siguiente sesión planificada con la misma plantilla. Si no hay ninguna, se crea la copia para el mismo día de la semana siguiente (como antes).
 - Aviso en el Dashboard a partir del día 22 si un cliente que planifica por meses no tiene el mes siguiente.
 - Datos del cliente: `diasEntreno`, `plantillaDia` = {L: plantilla, …}, `baseDia`; en la sesión, `planMes`.
@@ -106,6 +106,15 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Aviso en el Dashboard si el mes en curso no tiene objetivo primario (solo en clientes que ya usan objetivos).
 - **Tocar una sesión** del mes: Diseñar / Registrar, **cambiarla por otra plantilla** (avisa de que se pierde la creada y ofrece pasarla a otro día) o **moverla de día** (si ese día tiene sesión, se intercambian).
 - **Arrastrar**: mantener pulsada una sesión y soltarla sobre otra; las dos intercambian el día. Las hechas no se mueven. Todo con «Deshacer».
+- **Objetivo principal del mes** en una tarjeta verde grande (✎ para editarlo); secundarios como etiquetas con ✓.
+- **«Cómo siguen sus sesiones»** al final: «🔁 Progresar con sus cargas» (al registrar, las cargas pasan a la siguiente con la misma plantilla) o «✋ Las cargas las pongo yo».
+- **«🆕 Empezar un entrenamiento nuevo»**: hoja con la plantilla, la fecha y «Qué va a pasar»; crea la sesión de la plantilla limpia, quita la copia automática si la hay y la abre en Diseñar.
+
+## Resumen en bloques (`resumen.js`)
+- La pestaña Resumen de la ficha es una cuadrícula: dos bloques por fila en tablet y ordenador (media pantalla cada uno, sin huecos), uno debajo de otro en el móvil.
+- Bloques: Próxima sesión, **A tener en cuenta** (bloque propio en ámbar con el número de cosas pendientes; verde si no hay nada), Plan mes a mes, Tendencias articulares, Calendario, Resumen semanal, Criterios, Resumen del caso y Sustitución.
+- Cada bloque se arrastra por su asa ⠿ (ratón, dedo o flechas del teclado). El orden es de cada entrenador (`config.resumenOrden`), vale para todos sus clientes y no cambia el de los demás. «Volver al orden de serie» lo deshace.
+- «Bloques» sigue quitando bloques por cliente.
 
 ## Dashboard ligero (`dashboard.js`)
 - Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.

@@ -84,7 +84,21 @@
   .plancard .pm-row b::first-letter{text-transform:uppercase}
   .plancard .pm-fin{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
   .plancard .pm-fin small{color:var(--muted);font-size:13px}
-  @media (max-width:420px){ .plancard .pm-row{flex-wrap:wrap} .plancard .pm-row .btn{width:100%;justify-content:center} }`;
+  @media (max-width:420px){ .plancard .pm-row{flex-wrap:wrap} .plancard .pm-row .btn{width:100%;justify-content:center} }
+  .pm .pm-n{flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:#fff;font-size:13px;font-weight:800;align-self:center}
+  .pm .pm-h{align-items:center;font-size:17px}
+  .pm .pm-op,.pm .pm-base{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pm .pm-base{margin-top:8px}
+  .pm .pm-op button,.pm .pm-base button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:56px;padding:9px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}
+  .pm .pm-op button b,.pm .pm-base button b{font-size:15px}
+  .pm .pm-op button small,.pm .pm-base button small{font-size:13px;color:var(--muted);line-height:1.3}
+  .pm .pm-op button[aria-checked="true"],.pm .pm-base button[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+  .pm .pm-op button[aria-checked="true"] b::after,.pm .pm-base button[aria-checked="true"] b::after{content:" ✓";color:var(--accent)}
+  .pm .pm-op{margin-bottom:10px}
+  .pm .pm-1a{margin:8px 0 0;font-size:13px;color:var(--muted)}
+  .pm .pm-cnt p{margin:0}
+  .pm .pm-cnt .pm-que{margin-top:6px;font-size:15px}
+  @media (max-width:380px){ .pm .pm-op,.pm .pm-base{grid-template-columns:minmax(0,1fr)} }`;
   document.head.appendChild(st);
 
   /* ---------- hoja «Planificar mes» ---------- */
@@ -128,21 +142,21 @@
       ? `Se crearán <b>${P.sel.size}</b> sesiones${ses.length ? ` (ya tiene ${ses.length} en ${mesNom(P.mes)})` : ""}.`
       : `Su servicio (${esc(c.servicio)}) incluye <b>${n}</b> al mes: ${ses.length ? `ya tiene ${ses.length} + ` : ""}<b>${P.sel.size}</b> nuevas = ${total}${total > n ? " · <b>más de las del servicio</b>" : total < n ? ` · faltan ${n - total}` : " ✓"}.`;
     return `<div class="pm"><h2>Planificar mes · ${esc(capi(nom1(c)))}</h2>
-      <p class="pm-sub">Crea de una vez las sesiones del mes en sus días habituales. Luego puedes diseñar o cambiar cada una.</p>
+      <p class="pm-sub">Crea de una vez todas las sesiones del mes en sus días habituales. Son tres pasos; luego podrás diseñar o cambiar cada sesión tocándola en el «Plan mes a mes».</p>
       <div class="pm-mes" role="group" aria-label="Mes">${meses.map(m => `<button type="button" data-act="pm-mes" data-v="${m}" aria-pressed="${P.mes === m}">${mesNom(m)}</button>`).join("")}</div>
-      <div class="pm-h">1 · Días que entrena</div>
+      <div class="pm-h"><span class="pm-n">1</span>¿Qué días entrena?</div>
       <div class="pm-d" role="group" aria-label="Días habituales">${DS.map(([v, l]) => `<button type="button" data-act="pm-dia" data-v="${v}" aria-pressed="${P.dias.includes(v)}" aria-label="${l}">${l.slice(0, 3)}</button>`).join("")}</div>
-      <div class="pm-h">2 · Qué entrenamiento</div>
-      <div class="pm-mes pm-modo" role="group" aria-label="Plantillas"><button type="button" data-act="pm-modo" data-v="una" aria-pressed="${P.modo === "una"}">Una para todo el mes</button><button type="button" data-act="pm-modo" data-v="dia" aria-pressed="${P.modo === "dia"}">Una por día</button></div>
+      <div class="pm-h"><span class="pm-n">2</span>¿Con qué plantilla?</div>
+      <div class="pm-op" role="radiogroup" aria-label="Plantillas"><button type="button" role="radio" data-act="pm-modo" data-v="una" aria-checked="${P.modo === "una"}"><b>La misma todo el mes</b><small>Todas las sesiones con una plantilla; cada una progresa sobre la anterior.</small></button><button type="button" role="radio" data-act="pm-modo" data-v="dia" aria-checked="${P.modo === "dia"}"><b>Una distinta cada día</b><small>Por ejemplo, lunes A1 y jueves A2.</small></button></div>
       ${P.dias.length ? `<div class="pm-t">${(P.modo === "una" ? ["*"] : P.dias).map(d => { const lbl = d === "*" ? "Todas las sesiones del mes" : (DS.find(x => x[0] === d) || [])[1]; const ult = P.tpl[d] && ultimaCon(c, P.tpl[d]); const b = P.base[d] !== "tpl";
         return `<div class="pm-tr"><b>${lbl}</b><select data-pm-tpl="${d}" aria-label="Plantilla: ${lbl.toLowerCase()}">${opts(P.tpl[d])}</select>
-          ${ult ? `<label><input type="checkbox" data-pm-base="${d}"${b ? " checked" : ""}><span>${d === "*" ? "Progresar sobre la última con esta plantilla, con sus cargas" : "Sobre la última con esta plantilla, con sus cargas"}<small>${esc(fmtLong(ult.fecha))}${ult.estado === "hecha" ? "" : " · aún sin registrar"}</small></span></label>` : `<label><span><small>Primera vez con esta plantilla: se crea desde la plantilla limpia.</small></span></label>`}</div>`; }).join("")}</div>`
+          ${ult ? `<div class="pm-base" role="radiogroup" aria-label="Punto de partida"><button type="button" role="radio" data-act="pm-base" data-d="${d}" data-v="ult" aria-checked="${b}"><b>Seguir donde lo dejó</b><small>Copia la del ${esc(fmt(ult.fecha))}${ult.estado === "hecha" ? " con sus cargas" : " (aún sin registrar)"}</small></button><button type="button" role="radio" data-act="pm-base" data-d="${d}" data-v="tpl" aria-checked="${!b}"><b>Plantilla limpia</b><small>Empieza de cero, sin cargas</small></button></div>` : `<p class="pm-1a">Primera vez con esta plantilla: empieza desde la plantilla limpia.</p>`}</div>`; }).join("")}</div>`
         : `<p class="pm-vacio">Marca arriba los días que entrena.</p>`}
-      <div class="pm-h">3 · Fechas <small>toca para quitar o añadir</small></div>
+      <div class="pm-h"><span class="pm-n">3</span>¿Qué fechas? <small>toca una para quitarla o añadirla</small></div>
       ${F.length ? `<div class="pm-f">${F.map(f => { const s = ya.get(f); if (s) return `<button type="button" class="ya" disabled><span>${esc(corto(f))}</span><small>${s.estado === "hecha" ? "✓ hecha" : "ya tiene"}</small></button>`;
           const on = P.sel.has(f); const d = letra(f); return `<button type="button" data-act="pm-fecha" data-v="${f}" aria-pressed="${on}"><span>${esc(corto(f))}${via.has(f) ? " ✈️" : ""}</span><small>${esc(nombreTpl(P.tpl[kd(P, d)]) || "—")}</small></button>`; }).join("")}</div>`
         : `<p class="pm-vacio">${P.dias.length ? `No quedan ${P.dias.length > 1 ? "esos días" : "ese día"} en ${mesNom(P.mes)}.` : "Sin días, no hay fechas."}</p>`}
-      <p class="pm-cnt${n !== null && total > n ? " mal" : ""}">${cnt}</p>
+      <div class="pm-cnt${n !== null && total > n ? " mal" : ""}"><p>${cnt}</p>${P.sel.size ? `<p class="pm-que">Se crearán: <b>${[...P.sel].sort().map(f => esc(corto(f))).join(", ")}</b>${P.modo === "una" && nombreTpl(P.tpl["*"]) ? ` con <b>${esc(nombreTpl(P.tpl["*"]))}</b>` : ""}.</p><p class="pm-que">${(c.ciclo || {}).auto !== false ? "Al registrar cada una, sus cargas pasan solas a la siguiente con la misma plantilla." : "Las cargas no se pasan solas: las pones tú en cada sesión."}</p>` : ""}</div>
       <div class="row"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="pm-crear"${P.sel.size ? "" : " disabled"}>Crear ${P.sel.size} sesi${P.sel.size === 1 ? "ón" : "ones"}</button></div></div>`;
   }
   function pintar() {
@@ -160,6 +174,7 @@
     proponer(); pintar();
   };
   A["pm-modo"] = el => { const P = S.pm; P.modo = el.dataset.v; const { c } = cliente(P.cid); if (P.modo === "dia") P.dias.forEach(d => { if (!P.tpl[d] || !S.templates[P.tpl[d]]) P.tpl[d] = P.tpl["*"] || tplDe(c, d); }); pintar(); };
+  A["pm-base"] = el => { const P = S.pm; P.base[el.dataset.d] = el.dataset.v; pintar(); };
   A["pm-fecha"] = el => { const P = S.pm; const f = el.dataset.v; if (P.sel.has(f)) P.sel.delete(f); else P.sel.add(f); pintar(); };
   document.addEventListener("change", ev => {
     const t = ev.target; if (!S.pm || !t || !t.closest || !t.closest(".pm")) return;

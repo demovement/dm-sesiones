@@ -8,7 +8,10 @@
      Dice por dónde va («Sesión 3 de 8 · próxima: jue 10») y cada sesión se abre con un toque.
    - Tocar una sesión del mes: Diseñar / Registrar, cambiarla por otra plantilla (avisa de que se pierde la creada y ofrece pasarla
      a otro día) o moverla de día. Mantener pulsada y arrastrarla sobre otra: las dos intercambian el día. Todo con «Deshacer».
-   - «Planificar mes», los días habituales y la progresión de cargas siguen igual (periodo.js), aquí solo se muestran.
+   - Objetivo principal del mes en grande (se cambia con ✎); meta a largo plazo en una línea.
+   - «Cómo siguen sus sesiones»: «Progresar con sus cargas» o «Las cargas las pongo yo» (ciclo.auto) y «Empezar un entrenamiento nuevo»
+     con una hoja que deja elegir plantilla y fecha y explica qué va a pasar (sustituye a la pregunta de ciclo-fin).
+   - «Planificar mes» y los días habituales están en periodo.js.
    Sustituye a la tarjeta «Plan de …» de index.html. Datos: objetivos.mes[AAAA-MM] = {primario, secundarios},
    objetivos.largo = [texto], objetivos.largoLogrados = [{txt, fecha}]. */
 (function () {
@@ -25,6 +28,7 @@
   const delMes = (c, k) => sessionsOf(c.id).filter(s => s.fecha && s.fecha.slice(0, 7) === k && s.estado !== "cancelada" && !s.cancelada).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const corto = t => String(t || "").replace(/^[A-ZÁÉÍÓÚ]+\s*·\s*/, "");
   S.pmv = S.pmv || {};
+  S.pmvEd = S.pmvEd || {}; // objetivo principal en edición (solo mientras la app está abierta)
 
   const st = document.createElement("style");
   st.textContent = `
@@ -101,7 +105,54 @@
   .pmv-foot .pm-row > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .pmv-foot small{color:var(--muted);font-size:13px}
   .pmv-foot .pm-fin{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-  @media (max-width:420px){ .pmv{padding:14px 12px} .pmv-sh .btn{width:100%;justify-content:center} .pmv-lpi{flex-wrap:wrap} .pmv-lpi b{flex-basis:100%} }`;
+  @media (max-width:420px){ .pmv{padding:14px 12px} .pmv-sh .btn{width:100%;justify-content:center} .pmv-lpi{flex-wrap:wrap} .pmv-lpi b{flex-basis:100%} }
+  /* v2: meta compacta, objetivos con presencia y «cómo siguen sus sesiones» */
+  .pmv .pmv-lp{padding:8px 12px;margin-bottom:12px}
+  .pmv .pmv-lpi{flex-wrap:wrap;gap:6px 10px}
+  .pmv .pmv-lpk{flex:none;font-size:13px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.03em}
+  .pmv .pmv-lpi b{font-size:15px;flex:1 1 140px}
+  .pmv .pmv-lpi input{flex:1 1 180px;width:auto}
+  .pmv .pmv-lp details{margin-top:2px}
+  .pmv-ms .pmv-m{min-width:58px;padding:6px 6px 5px}
+  .pmv-goal{display:flex;align-items:flex-start;gap:12px;padding:14px 12px 14px 14px;border-radius:16px;background:linear-gradient(135deg,var(--ok),color-mix(in srgb,var(--ok) 70%,var(--accent)));color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--ok) 25%,transparent)}
+  .pmv-gi{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:22px}
+  .pmv-gt{flex:1;min-width:0}
+  .pmv-gt small{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.9}
+  .pmv-gt p{margin:2px 0 0;font-size:20px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .pmv-ged{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}
+  .pmv-ged:hover{background:rgba(255,255,255,.3)}
+  .pmv-pra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .pmv-pra:empty{display:none}
+  .pmv-pri .pmv-cp{margin-top:0}
+  .pmv-chip{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:color-mix(in srgb,var(--accent) 35%,var(--line));font-weight:650}
+  .pmv-chip i{font-style:normal;color:var(--accent);font-weight:800;margin-right:4px}
+  .pmv-sec input.pmv-add{border-style:dashed}
+  .pmv-fh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .pmv-modo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .pmv-modo button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:64px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}
+  .pmv-modo button b{font-size:15px}
+  .pmv-modo button small{font-size:13px;color:var(--muted);line-height:1.3}
+  .pmv-modo button[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+  .pmv-modo button[aria-checked="true"] b::after{content:" ✓";color:var(--accent)}
+  .pmv-nuevo{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;background:transparent;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .pmv-nuevo:hover{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+  .pmv-ni{flex:none;font-size:22px}
+  .pmv-nuevo b{display:block;font-size:15px;color:var(--accent)}
+  .pmv-nuevo small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+  .pmv-ngo{margin-left:auto;font-size:22px;color:var(--muted)}
+  /* hoja «Empezar un entrenamiento nuevo» */
+  .nv h2{margin:0 0 4px}
+  .nv .nv-p{margin:0 0 12px;font-size:15px;color:var(--muted);line-height:1.4}
+  .nv .nv-h{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 6px}
+  .nv .nv-tp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:min(38vh,300px);overflow:auto;padding:2px}
+  .nv .nv-tp button{min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-size:15px;font-weight:650;color:var(--ink);text-align:left;padding:6px 10px;cursor:pointer;line-height:1.25}
+  .nv .nv-tp button small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+  .nv .nv-tp button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+  .nv input[type=date]{min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+  .nv .nv-res{margin:14px 0 12px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:15px;line-height:1.45}
+  .nv .nv-res li{margin:2px 0}
+  .nv .nv-res ul{margin:4px 0 0;padding-left:18px}
+  @media (max-width:420px){ .pmv-gt p{font-size:17px} }`;
   document.head.appendChild(st);
 
   /* meses que se ven en la tira: desde el alta (máx. 5 atrás) hasta el siguiente */
@@ -142,30 +193,35 @@
     const auto = (c.ciclo || {}).auto !== false;
     return `<section class="card pmv" aria-label="Plan mes a mes">
       <div class="pmv-top"><h2>Plan mes a mes</h2></div>
-      <div class="pmv-lp"><div class="pmv-lp-h">🏁 Meta a largo plazo <small>se cambia al conseguirla</small></div>
-        ${lp.map((t, i) => `<div class="pmv-lpi"><b>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</b><button type="button" class="btn sm" data-act="pmv-lp-ok" data-i="${i}">✓ Conseguida</button><button type="button" class="pmv-x" data-act="pmv-lp-del" data-i="${i}" aria-label="Quitar meta">✕</button></div>`).join("")}
-        ${lp.length ? "" : `<input type="text" class="pmv-add" data-k="lp" placeholder="¿Qué quiere conseguir a largo plazo?" aria-label="Meta a largo plazo">`}
-        ${ok.length ? `<details><summary>${ok.length} conseguida${ok.length > 1 ? "s" : ""} 🎉</summary><ul>${ok.map(x => `<li>${esc(x.txt)} <small>· ${esc(fmt(x.fecha))}</small></li>`).join("")}</ul></details>` : ""}
+      <div class="pmv-lp">${lp.map((t, i) => `<div class="pmv-lpi"><span class="pmv-lpk">🏁 Meta</span><b>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</b><button type="button" class="btn sm" data-act="pmv-lp-ok" data-i="${i}" title="Meta conseguida">✓ Conseguida</button><button type="button" class="pmv-x" data-act="pmv-lp-del" data-i="${i}" aria-label="Quitar meta">✕</button></div>`).join("")}
+        ${lp.length ? "" : `<div class="pmv-lpi"><span class="pmv-lpk">🏁 Meta</span><input type="text" class="pmv-add" data-k="lp" placeholder="¿Qué quiere conseguir a largo plazo?" aria-label="Meta a largo plazo"></div>`}
+        ${ok.length ? `<details><summary>${ok.length} meta${ok.length > 1 ? "s" : ""} conseguida${ok.length > 1 ? "s" : ""} 🎉</summary><ul>${ok.map(x => `<li>${esc(x.txt)} <small>· ${esc(fmt(x.fecha))}</small></li>`).join("")}</ul></details>` : ""}
       </div>
       <div class="pmv-ms" role="group" aria-label="Meses">${tira}</div>
       <div class="pmv-mh"><h3>${esc(nomMes(k))} ${k.slice(0, 4)}</h3><small>${pasado ? "mes pasado" : futuro ? "mes siguiente" : "mes actual"}</small></div>
       <div class="pmv-obj">
-        <div class="pmv-pri${(M.primario || "").trim() ? "" : " vacio"}"><label for="pmv-pri-${k}">🎯 Objetivo primario de ${esc(nomMes(k))}</label>
+        ${(M.primario || "").trim() && !S.pmvEd[c.id + k]
+          ? `<div class="pmv-goal"><span class="pmv-gi" aria-hidden="true">🎯</span><div class="pmv-gt"><small>Objetivo principal · ${esc(nomMes(k))}</small><p>${(typeof capFmt === "function" ? capFmt(M.primario) : esc(M.primario))}</p></div><button type="button" class="pmv-ged" data-act="pmv-pri-ed" data-k="${k}" aria-label="Cambiar el objetivo principal">✎</button></div>`
+          : `<div class="pmv-pri${(M.primario || "").trim() ? "" : " vacio"}"><label for="pmv-pri-${k}">🎯 Objetivo principal de ${esc(nomMes(k))}</label>
           <textarea id="pmv-pri-${k}" rows="2" data-f="objetivos.mes.${k}.primario" placeholder="Lo que tiene que conseguir este mes">${esc(M.primario || "")}</textarea>
-          ${!(M.primario || "").trim() && (prev.primario || (prev.secundarios || []).length) ? `<button type="button" class="linkbtn pmv-cp" data-act="pmv-copiar" data-m="${k}">Copiar los de ${esc(nomMes(mesMas(k, -1)))}</button>` : ""}</div>
+          <div class="pmv-pra">${(M.primario || "").trim() ? `<button type="button" class="btn sm primary" data-act="pmv-pri-ok" data-k="${k}">Listo</button>` : ""}${!(M.primario || "").trim() && (prev.primario || (prev.secundarios || []).length) ? `<button type="button" class="linkbtn pmv-cp" data-act="pmv-copiar" data-m="${k}">Copiar los de ${esc(nomMes(mesMas(k, -1)))}</button>` : ""}</div></div>`}
         <div class="pmv-sec"><div class="h">Objetivos secundarios</div>
-          ${(M.secundarios || []).length ? `<div class="pmv-chips">${M.secundarios.map((t, i) => `<span class="pmv-chip"><span>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</span><button type="button" data-act="pmv-sec-del" data-m="${k}" data-i="${i}" aria-label="Quitar">✕</button></span>`).join("")}</div>` : ""}
-          <input type="text" class="pmv-add" data-k="sec" data-m="${k}" placeholder="Añadir objetivo secundario…" aria-label="Añadir objetivo secundario"></div>
+          ${(M.secundarios || []).length ? `<div class="pmv-chips">${M.secundarios.map((t, i) => `<span class="pmv-chip"><i aria-hidden="true">✓</i><span>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</span><button type="button" data-act="pmv-sec-del" data-m="${k}" data-i="${i}" aria-label="Quitar">✕</button></span>`).join("")}</div>` : ""}
+          <input type="text" class="pmv-add" data-k="sec" data-m="${k}" placeholder="＋ Añadir objetivo secundario" aria-label="Añadir objetivo secundario"></div>
       </div>
       <div class="pmv-ses">
         <div class="pmv-sh"><div><b>Sesiones de ${esc(nomMes(k))}</b><small>${posTxt}</small></div>${pasado ? "" : `<button type="button" class="btn sm primary" data-act="pm-open" data-c="${esc(c.id)}" data-m="${k}">Planificar mes</button>`}</div>
-        ${ses.length || huecos ? `<div class="pmv-prog" aria-hidden="true">${prog}</div><div class="pmv-tl">${tl}</div>
-        <div class="pmv-ley" aria-hidden="true"><span><i style="background:var(--ok)"></i>Hecha</span><span><i style="background:var(--accent)"></i>Siguiente</span><span><i style="background:color-mix(in srgb,var(--accent) 55%,transparent)"></i>Planificada</span><span><i style="background:var(--bad)"></i>Sin registrar</span>${huecos ? `<span><i style="border:1.5px dashed var(--muted)"></i>Falta planificar</span>` : ""}</div>${ses.some(s => s.estado !== "hecha") ? `<p class="pmv-tip">Toca una sesión para abrirla, cambiarla de plantilla o de día. Mantén pulsada y arrástrala sobre otra para intercambiar los días.</p>` : ""}` : ""}
+        ${ses.length || huecos ? `<div class="pmv-tl">${tl}</div>
+        <div class="pmv-ley" aria-hidden="true">${ses.some(s => estado(s) === "h") ? `<span><i style="background:var(--ok)"></i>Hecha</span>` : ""}${sig ? `<span><i style="background:var(--accent)"></i>Siguiente</span>` : ""}${ses.some(s => estado(s) === "p" && s !== sig) ? `<span><i style="background:color-mix(in srgb,var(--accent) 55%,transparent)"></i>Planificada</span>` : ""}${ses.some(s => estado(s) === "r") ? `<span><i style="background:var(--bad)"></i>Sin registrar</span>` : ""}${huecos ? `<span><i style="border:1.5px dashed var(--muted)"></i>Falta planificar</span>` : ""}</div>${ses.some(s => s.estado !== "hecha") ? `<p class="pmv-tip">Toca una sesión para cambiarla. Mantén pulsada y suéltala sobre otra para intercambiar los días.</p>` : ""}` : ""}
         <div class="pmv-dias">${dias.length ? (c.planModo === "una" && c.plantillaMes && S.templates[c.plantillaMes] ? `Entrena: <b>${(c.diasEntreno || []).map(d => DN[d]).join(" · ")}</b> · todo el mes con <b>${esc(corto(S.templates[c.plantillaMes].nombre))}</b>` : `Entrena: <b>${dias.join(" · ")}</b>`) : "Sin días habituales: márcalos en «Planificar mes»."}</div>
       </div>
       <div class="pmv-foot">
-        <div class="pm-row"><div><b>Pasar las cargas a la siguiente sesión</b><small>Al registrar una sesión, las cargas logradas pasan a la próxima con la misma plantilla. Si no hay ninguna planificada, se crea una para el mismo día de la semana siguiente.</small></div><button type="button" class="iosw" role="switch" aria-checked="${auto}" data-act="ciclo-auto" aria-label="Pasar las cargas a la siguiente sesión"><span class="iost" aria-hidden="true"><span class="iosk"></span></span></button></div>
-        ${(c.diasEntreno || []).length ? `<div class="pm-fin"><button type="button" class="linkbtn" data-act="ciclo-fin">Empezar un entrenamiento nuevo</button><small>Cambia de ciclo: la siguiente sesión sale de la plantilla limpia (solo se mantienen los ★ del mes).</small></div>` : ""}
+        <div class="pmv-fh">Cómo siguen sus sesiones</div>
+        <div class="pmv-modo" role="radiogroup" aria-label="Cómo siguen sus sesiones">
+          <button type="button" role="radio" aria-checked="${auto}" data-act="pmv-auto" data-v="1"><b>🔁 Progresar con sus cargas</b><small>Al registrar una sesión, sus kg pasan solos a la siguiente con la misma plantilla.</small></button>
+          <button type="button" role="radio" aria-checked="${!auto}" data-act="pmv-auto" data-v="0"><b>✋ Las cargas las pongo yo</b><small>Cada sesión se queda como está diseñada; no se copia nada.</small></button>
+        </div>
+        <button type="button" class="pmv-nuevo" data-act="ciclo-fin"><span class="pmv-ni" aria-hidden="true">🆕</span><span><b>Empezar un entrenamiento nuevo</b><small>Para cambiar de plantilla o de bloque: eliges la plantilla y la fecha, y empieza limpia.</small></span><span class="pmv-ngo" aria-hidden="true">›</span></button>
       </div>
     </section>`;
   }
@@ -345,5 +401,56 @@
   document.addEventListener("pointercancel", () => limpiar());
   document.addEventListener("click", e => { if (suprimir && e.target.closest && e.target.closest(".pmv-s")) { e.stopImmediatePropagation(); e.preventDefault(); suprimir = false; } }, true);
 
+
+  /* objetivo principal: se ve en grande y se edita con ✎ */
+  A["pmv-pri-ed"] = el => { const c = C(); if (!c) return; S.pmvEd[c.id + el.dataset.k] = true; pintar(); setTimeout(() => { const t = document.getElementById("pmv-pri-" + el.dataset.k); if (t) { t.focus(); const n = t.value.length; try { t.setSelectionRange(n, n); } catch (e) {} } }, 30); };
+  A["pmv-pri-ok"] = el => { const c = C(); if (!c) return; delete S.pmvEd[c.id + el.dataset.k]; queueSave(); pintar(); };
+  document.addEventListener("focusout", ev => { const t = ev.target; if (!t || !t.id || !t.id.startsWith("pmv-pri-")) return; const c = C(); if (!c || !t.value.trim()) return;
+    setTimeout(() => { if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".pmv-pri")) return; delete S.pmvEd[c.id + t.id.slice(8)]; pintar(); }, 150); });
+  /* cómo siguen sus sesiones */
+  A["pmv-auto"] = el => { const c = C(); if (!c) return; const quiere = el.dataset.v === "1"; const ahora = (c.ciclo || {}).auto !== false; if (quiere !== ahora && A["ciclo-auto"]) A["ciclo-auto"](el); };
+
+  /* empezar un entrenamiento nuevo: hoja clara en vez de una pregunta suelta */
+  function nvHtml() {
+    const N = S.nv; const c = S.clients[N.cid] || C(); if (!c) return "";
+    const L = window.DMperiodo && DMperiodo.tplOrden ? DMperiodo.tplOrden(c) : Object.values(S.templates || {});
+    const autos = sessionsOf(c.id).filter(x => x.autoCiclo && x.estado === "plan" && !(x.registro || {}).registrada);
+    const despues = sessionsOf(c.id).filter(x => x.estado !== "hecha" && x.fecha > N.fecha && !autos.includes(x));
+    const t = S.templates[N.tpl];
+    return `<div class="nv"><h2>Empezar un entrenamiento nuevo</h2>
+      <p class="nv-p">Úsalo cuando cambiáis de plantilla o de bloque. La nueva sesión sale de la plantilla limpia: no arrastra las cargas de antes (sí los ★ favoritos del mes). Desde ahí, las siguientes progresan sobre ella.</p>
+      <div class="nv-h">1 · Plantilla</div>
+      <div class="nv-tp">${L.map(x => `<button type="button" data-act="nv-tpl" data-v="${esc(x.id)}" aria-pressed="${x.id === N.tpl}">${esc(x.nombre)}${x.dia ? `<small>${esc(x.tipo || "")} · ${esc(x.dia)}</small>` : ""}</button>`).join("") || `<p class="small muted">No hay plantillas.</p>`}</div>
+      <div class="nv-h">2 · Fecha</div>
+      <input type="date" id="nv-fecha" value="${esc(N.fecha)}" aria-label="Fecha de la nueva sesión">
+      <div class="nv-res"><b>Qué va a pasar</b><ul>
+        <li>Se crea la sesión del <b>${esc(fmtLong(N.fecha))}</b>${t ? ` con <b>${esc(t.nombre)}</b>` : ""} y se abre para diseñarla.</li>
+        ${autos.length ? `<li>Se quita la copia automática del ${esc(fmt(autos[0].fecha))}.</li>` : ""}
+        ${despues.length ? `<li>Las ${despues.length} sesiones ya planificadas después siguen con su plantilla; puedes cambiarlas tocándolas en el plan.</li>` : ""}
+        <li>A partir de ahora, sus cargas pasan a la siguiente al registrar (progresar con sus cargas).</li></ul></div>
+      <div class="row"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="nv-crear"${t ? "" : " disabled"}>Crear y diseñar</button></div></div>`;
+  }
+  function nvPintar() { const box = document.querySelector("#modal .modal"); if (box && box.querySelector(".nv")) { const y = box.scrollTop; box.innerHTML = nvHtml(); box.scrollTop = y; } else modal(nvHtml()); }
+  A["ciclo-fin"] = () => {
+    const c = (typeof wzC === "function" && wzC()) || C(); if (!c) return;
+    const autos = sessionsOf(c.id).filter(x => x.autoCiclo && x.estado === "plan" && !(x.registro || {}).registrada);
+    const last = sessionsOf(c.id).filter(x => x.estado === "hecha").sort(byFechaDesc)[0]; const TL = Object.values(S.templates || {});
+    const tpl = S.templates[(last || {}).plantillaId] || (last && (TL.find(t => t.tipo === last.tipo && t.dia === last.dia) || TL.find(t => t.tipo === last.tipo))) || S.templates[suggestedTipo(c)] || TL[0] || null;
+    const fecha = autos.length ? autos.sort((a, b) => a.fecha.localeCompare(b.fecha))[0].fecha : ((typeof nextTrainDay === "function" && nextTrainDay(c, today())) || today());
+    S.nv = { cid: c.id, tpl: tpl ? tpl.id : "", fecha }; nvPintar();
+  };
+  A["nv-tpl"] = el => { S.nv.tpl = el.dataset.v; nvPintar(); };
+  document.addEventListener("change", ev => { if (ev.target && ev.target.id === "nv-fecha" && S.nv && ev.target.value) { S.nv.fecha = ev.target.value; nvPintar(); } });
+  A["nv-crear"] = async () => {
+    const N = S.nv; const c = S.clients[N.cid]; const tpl = S.templates[N.tpl]; if (!c || !tpl) return;
+    const d = C(); const cc = d && d.id === c.id ? d : c;
+    const autos = sessionsOf(c.id).filter(x => x.autoCiclo && x.estado === "plan" && !(x.registro || {}).registrada);
+    closeModal();
+    for (const x of autos) { try { await remove("sessions/" + x.id); delete S.sessions[x.id]; } catch (e) {} }
+    const ns = sessionFromBlocks(cc, tpl, N.fecha, { plantillaId: tpl.id, plantilla: tpl.nombre, tipo: tpl.tipo, dia: tpl.dia, rpe: tpl.rpe, duracion: tpl.duracion, reglas: tpl.reglas, checks: tpl.checks, registroExtra: tpl.registroExtra });
+    cc.ciclo = { ...(cc.ciclo || {}), auto: true, desde: N.fecha };
+    if (cc === d) { queueSave(); if (typeof flush === "function") flush(); } else await saveClientObj(dmClone(cc));
+    try { await write("sessions/" + ns.id, ns); S.sessions[ns.id] = ns; go("sesion", { id: ns.id, mode: "disenar" }); toast(`Entrenamiento nuevo con ${tpl.nombre}: diséñalo y las siguientes progresarán sobre él`); } catch (e) {}
+  };
   window.DMplan = { html, meses, mover };
 })();
