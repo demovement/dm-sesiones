@@ -113,7 +113,18 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Resumen en bloques (`resumen.js`)
 - La pestaña Resumen de la ficha es una cuadrícula: dos bloques por fila en tablet y ordenador (media pantalla cada uno, sin huecos), uno debajo de otro en el móvil.
 - Bloques: Próxima sesión, **A tener en cuenta** (bloque propio en ámbar con el número de cosas pendientes; verde si no hay nada), Plan mes a mes, Tendencias articulares, Calendario, Resumen semanal, Criterios, Resumen del caso y Sustitución.
-- Cada bloque se arrastra por su asa ⠿ (ratón, dedo o flechas del teclado). El orden es de cada entrenador (`config.resumenOrden`), vale para todos sus clientes y no cambia el de los demás. «Volver al orden de serie» lo deshace.
+- **Dos columnas independientes.** Cada bloque se arrastra por su asa ⠿: el bloque sigue al dedo, un hueco marca dónde caerá y los demás no cambian de columna (con el teclado: ↑/↓ en su columna, ←/→ a la otra). El orden es de cada entrenador (`config.resumenOrden` = {c0, c1}), vale para todos sus clientes y no cambia el de los demás. «Volver al orden de serie» lo deshace.
+- **Tendencias articulares** en un bloque propio (morado, con número de activas y leyenda de los puntos). Los bloques plegados enseñan lo importante en su cabecera: próximo evento, sesiones de la semana, criterios cumplidos con barra, versión del resumen del caso. El calendario es más compacto y pone «Próximos» arriba.
+
+## Evolución (`evolucion.js`)
+- Cuatro cifras clave con su tendencia (últimas 4 sesiones frente a las 4 anteriores): entrenos, dolor (EVA), esfuerzo (RPE) y bienestar al llegar.
+- Gráficas grandes: dolor y esfuerzo por sesión (EVA al empezar, al terminar y RPE; la leyenda las oculta) y bienestar al llegar en barras de colores. Escala, fechas y valor de cada punto. Rango 8 / 16 / todas.
+- Zonas con dolor (sesiones y EVA primera → última), tendencias articulares, Fuerza (RM), Tests y Valoraciones en tarjetas. El bloque ya no se pliega.
+
+## Alta de clientes (`alta.js`)
+- **Nuevo cliente** por pasos: nombre, qué necesita (READ / AFS / PT canjeo explicados), fase y nacimiento opcional; «Qué pasa después»; «Crear y completar ficha» abre el asistente.
+- **Cliente de sustitución** por pasos: a quién cubres y de quién es, cuándo (atajos de semana), nº de sesiones, perfil y fase, informe del titular.
+- **Página Sustituciones:** «Me voy de vacaciones» (pasos 1-2-3 que se marcan solos + lo de siempre) o «Cubro a un compañero» (tus sustituciones actuales, las anteriores plegadas y el botón para crear una).
 - «Bloques» sigue quitando bloques por cliente.
 
 ## Dashboard ligero (`dashboard.js`)

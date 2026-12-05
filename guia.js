@@ -45,7 +45,8 @@
     ] },
     { id: "cliente", g: "Empezar", ic: "user", c: "var(--ph-F2)", t: "Crear un cliente", s: "En menos de un minuto", go: "panel", cta: "Ir al Dashboard", p: [
       { t: "Pulsa «Nuevo» y elige «Cliente».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Cliente"), chip("Sustitución")) },
-      { t: "Nombre, perfil y fase. Nada más para empezar.", v: row(chip("NOMBRE"), pill("READ", "var(--pain)"), pill("AFS", "var(--accent)"), pill("Fase 1", "var(--ph-F1)")) },
+      { t: "Tres pasos: su nombre, qué necesita (READ si viene por lesión o dolor, AFS si es entrenamiento sin patología, o PT canjeo) y en qué fase empieza (casi siempre Fase 1).", v: row(chip("NOMBRE"), pill("🩹 READ", "var(--pain)"), pill("💪 AFS", "var(--accent)"), pill("Fase 1", "var(--ph-F1)")) },
+      { t: "«Crear y completar ficha» abre el asistente con preguntas cortas. Puedes dejarlo a medias y seguir luego.", v: row(btn("Solo crear"), btn("Crear y completar ficha", 1)) },
       { t: "Queda a tu nombre. Puedes pasárselo a otro entrenador.", v: row(`<span class="gx-lab">Entrenador</span>`, select("David")) },
       { t: "¿Lo lleváis entre dos? En Ficha › Contexto marca «Compartido con»: lo veréis los dos en el Dashboard y, al diseñar, verás lo último que hizo tu compañero.", v: row(`<span class="gx-lab">Compartido con</span>`, chip("Marina")) }
     ] },
@@ -54,7 +55,10 @@
       { t: "La información va por pestañas.", v: segs("Resumen", "Resumen", "Sesiones", "Evolución", "Ficha") },
       { t: "Al entrar, todos los bloques salen plegados. Toca su título para abrirlo.", v: `<span class="gx-folds">${fold("Diario", "Notas y observaciones por fecha", "var(--accent)")}${fold("Criterios", "Qué le falta para subir de fase", "var(--ok)")}</span>` },
       { t: "Con «Bloques» quitas o añades bloques en cada cliente. No se borra nada.", v: row(btn(`${ic("sliders", 15)} Bloques`), `<span class="gx-lab">Diario</span>`, sw(1), `<span class="gx-lab">Niveles</span>`, sw(0)) },
-      { t: "En «Resumen» los bloques van de dos en dos (en el móvil, uno debajo de otro). Arrastra el asa ⠿ de cada bloque para ponerlos a tu gusto: tu orden vale para todos tus clientes y no cambia el de los demás.", v: `<span class="gx-blocks"><span>⠿ Próxima sesión</span><span>⠿ A tener en cuenta</span><span>⠿ Plan mes a mes</span></span>` },
+      { t: "En «Resumen» los bloques van en dos columnas (en el móvil, uno debajo de otro). Arrastra el asa ⠿ de un bloque: un hueco marca dónde caerá y los demás no se mueven de columna. Tu orden vale para todos tus clientes y no cambia el de los demás.", v: `<span class="gx-blocks"><span>⠿ Próxima sesión</span><span>⠿ A tener en cuenta</span><span>⠿ Plan mes a mes</span></span>` },
+      { t: "«Tendencias articulares» tiene su propio bloque morado: lo que se repite en sala, con puntos de las últimas sesiones (verde = controlada, rojo = aparece).", v: row(pill("Rodilla en valgo al bajar", "#4341EC"), `<span class="gx-lab">●●●</span>`) },
+      { t: "Los bloques plegados ya dicen lo importante sin abrirlos: próximo evento, sesiones de la semana, criterios cumplidos…", v: row(chip("Calendario · 10K en 7 días"), chip("Criterios · 3 de 4")) },
+      { t: "«Evolución»: arriba, entrenos, dolor (EVA), esfuerzo (RPE) y bienestar con su tendencia (verde = va a mejor). Debajo, gráficas por sesión (toca la leyenda para ocultar una línea), zonas con dolor, tendencias, fuerza (RM), tests y valoraciones.", v: row(chip("Dolor 2,5 ↓"), chip("RPE 6"), chip("Bienestar 12 ↑")) },
       { t: "«A tener en cuenta» (en ámbar) junta lo pendiente para la próxima sesión: zonas afectadas, favoritos que caducan y avisos. Si está en verde, no hay nada pendiente.", v: row(pill("A tener en cuenta · 2", "var(--warn)"), pill("Nada pendiente", "var(--ok)")) },
       { t: "«Plan mes a mes»: arriba su meta a largo plazo (se marca «✓ Conseguida» al lograrla). Debajo, cada mes con su objetivo principal en grande (✎ para cambiarlo), los secundarios y sus sesiones: hechas, la siguiente y las que faltan.", v: row(chip("🏁 Completar 10K", "var(--accent)"), pill("🎯 Correr 5 km sin dolor", "var(--ok)"), chip("Dic 3/8", "var(--accent)")) },
       { t: "Al final del plan, «Cómo siguen sus sesiones»: «Progresar con sus cargas» (al registrar, sus kg pasan solos a la siguiente con la misma plantilla) o «Las cargas las pongo yo».", v: row(pill("🔁 Progresar con sus cargas", "var(--accent)"), chip("✋ Las cargas las pongo yo")) },
@@ -110,11 +114,12 @@
       { t: "Son del equipo. Cambiarlas no toca sesiones ya creadas.", v: row(ic("users", 22)) }
     ] },
     { id: "sust", g: "Equipo", ic: "swap", c: "var(--ph-F4)", t: "Sustituciones", s: "Cuando te vas de vacaciones", go: "relevos", cta: "Ir a Sustituciones", p: [
-      { t: "Menú → Sustituciones. Pon tus fechas.", v: row(`<span class="gx-lab">Del</span>`, chip("20 dic"), `<span class="gx-lab">al</span>`, chip("6 ene")) },
+      { t: "Menú → Sustituciones. Elige: «Me voy de vacaciones» o «Cubro a un compañero».", v: row(chip("🏖 Me voy de vacaciones", "var(--accent)"), chip("🤝 Cubro a un compañero")) },
+      { t: "Si te vas: sigue los 3 pasos, que se marcan ✓ solos. Primero, pon tus fechas.", v: row(`<span class="gx-lab">Del</span>`, chip("20 dic"), `<span class="gx-lab">al</span>`, chip("6 ene")) },
       { t: "«+ Añadir cliente» y elige quién lo cubre.", v: row(btn("+ Añadir cliente"), chip("Marina", "var(--accent)")) },
       { t: "Rellena la ficha y envíala por WhatsApp.", v: btn(`${ic("send", 16)} Ficha al sustituto`, 1) },
       { t: "Tu compañero lo ve en su Dashboard y en Hoy.", v: pill("Sustitución · titular David", "var(--accent)") },
-      { t: "Si cubres a alguien fuera de la lista: «Nuevo» → «Sustitución».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Sustitución")) },
+      { t: "Si cubres a alguien: «Cubro a un compañero» → «＋ Cliente de sustitución» (o «Nuevo» → «Sustitución»). Nombre, de quién es, cuándo (con atajos de semana), cómo es y el informe del titular.", v: row(btn("＋ Cliente de sustitución", 1), chip("Semana del 7 dic")) },
       { t: "Al volver, lee el registro de vuelta y quítalo.", v: btn("Quitar de sustituciones") }
     ] },
     { id: "incid", g: "Equipo", ic: "alert", c: "var(--bad)", t: "Incidencias", s: "Que no se quede sin pasar a Notion", go: "panel", cta: "Ir al Dashboard", p: [
