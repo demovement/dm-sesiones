@@ -75,9 +75,10 @@ drop policy if exists "equipo edita" on public.docs;
 create policy "equipo edita" on public.docs for update to authenticated
   using (public.mi_rol() in ('admin','entrenador'))
   with check (public.mi_rol() in ('admin','entrenador'));
+-- borrar: los admins todo; los entrenadores todo menos clientes (los dan de baja desmarcando «Cliente activo»)
 drop policy if exists "equipo borra" on public.docs;
 create policy "equipo borra" on public.docs for delete to authenticated
-  using (public.mi_rol() in ('admin','entrenador'));
+  using (public.mi_rol() = 'admin' or (public.mi_rol() = 'entrenador' and collection <> 'clients'));
 
 -- 6) Tiempo real (los cambios de un compañero aparecen al momento)
 do $$ begin
