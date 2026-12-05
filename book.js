@@ -1,6 +1,6 @@
 /* DE MOVEMENT book · equipo
    Se carga después del código principal de la app y añade:
-   - Clientes por entrenador: cada uno ve los suyos por defecto y puede abrir el dashboard de un compañero.
+   - Clientes por entrenador: cada uno ve los suyos (y los compartidos con él: `compartidoCon`) por defecto y puede abrir el dashboard de un compañero.
    - Pestaña «Histórico»: sesiones hechas agrupadas por entrenador, con quién la dio si fue un sustituto.
    - Sustituciones por entrenador: mis vacaciones (clientes que dejo) y a quién sustituyo yo. */
 (function () {
@@ -53,7 +53,7 @@
   function esDe(c, quien) {
     if (quien === TODOS) return true;
     if (!titular(c)) return true; // sin entrenador asignado: visible para todos hasta que alguien lo asigne
-    return same(titular(c), quien) || !!(c.relevo && same(c.relevo.sustituto, quien));
+    return same(titular(c), quien) || !!(c.relevo && same(c.relevo.sustituto, quien)) || (c.compartidoCon || []).some(n => same(n, quien));
   }
   function conClientes(pred, fn) {
     return function (...a) {
@@ -77,7 +77,8 @@
     return function (c) {
       const h = prev(c); let tag = "";
       if (c.relevo && c.relevo.sustituto && same(c.relevo.sustituto, ver()) && !same(titular(c), ver())) tag = `<span class="bkown sub">Sustitución · titular ${esc(titular(c))}</span>`;
-      else if (ver() === TODOS) tag = `<span class="bkown">${esc(titular(c) || "Sin entrenador")}</span>`;
+      else if (ver() === TODOS) tag = `<span class="bkown">${esc([titular(c) || "Sin entrenador", ...(c.compartidoCon || [])].join(" + "))}</span>`;
+      else if ((c.compartidoCon || []).length) { const otros = [titular(c), ...(c.compartidoCon || [])].filter(n => n && !same(n, ver())); if (otros.length) tag = `<span class="bkown sub">👥 Compartido con ${esc(otros.join(", "))}</span>`; }
       if (!tag) return h;
       const i = h.lastIndexOf("</button>"); return h.slice(0, i) + `<div>${tag}</div>` + h.slice(i);
     };

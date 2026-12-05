@@ -1,6 +1,6 @@
 /* DE MOVEMENT book · Antigüedad y logros del cliente
    - Contador en la cabecera de la ficha: «4 meses · 32 entrenos» (desde la fecha de alta: campo `inicio`).
-   - Cada 2 meses de antigüedad (2, 4, 6…) aparece un aviso 🎉 para el entrenador durante 3 semanas:
+   - Cada 3 meses de antigüedad (3, 6, 9…) aparece un aviso 🎉 para el entrenador durante 3 semanas:
      en el Dashboard («Para celebrar»), en la ficha y en sus sesiones. Resume lo que ha conseguido
      (entrenos, constancia, fase, EVA, zonas y tendencias superadas) y trae un mensaje listo para el cliente
      (copiar o abrir WhatsApp). «Hecho» lo guarda en la ficha (`hitos` = {meses: fecha}) y deja de salir. */
@@ -24,10 +24,10 @@
   function primera(c) { const L = sessionsOf(c.id).filter(x => x.estado === "hecha").map(x => String(x.fecha)).sort(); return L[0] || ""; }
   function completo(c) { const a = alta(c), p = primera(c); if (!a || !p) return true; return (toD(p) - toD(a)) / 864e5 <= 45; }
   function contador(c) { const a = alta(c); return { a, meses: mesesDesde(a), entrenos: hechas(c).length, completo: completo(c), desde: primera(c) }; }
-  // hito activo: múltiplo de 2 meses cumplido hace menos de VENTANA días y no marcado como hecho
+  // hito activo: múltiplo de 3 meses cumplido hace menos de VENTANA días y no marcado como hecho
   function hito(c) {
     if (!c || c.activo === false || c.tipo === "canjeo") return null; const a = alta(c); if (!a) return null;
-    const m = mesesDesde(a); if (m < 2) return null; const h = m - (m % 2); const f = sumarMeses(a, h);
+    const m = mesesDesde(a); if (m < 3) return null; const h = m - (m % 3); const f = sumarMeses(a, h);
     const dias = Math.round((toD(today()) - toD(f)) / 864e5); if (dias < 0 || dias > VENTANA) return null;
     if ((c.hitos || {})[h]) return null; return { meses: h, fecha: f };
   }
@@ -55,8 +55,8 @@
   const logros = c => logrosDet(c).map(x => x.t);
   function mensaje(c, h) {
     const n = nombre1(c); const M = logrosDet(c).map(x => x.m).filter(Boolean).slice(0, 3);
-    const cuerpo = M.length ? ` En este tiempo ${lista(M)}.` : "";
-    return `¡${n}! 🎉 Ya son ${tiempo(h.meses)} entrenando en DE MOVEMENT.${cuerpo} Gracias por tu constancia y tu confianza: ¡a por los siguientes meses! 💪`;
+    const cuerpo = M.length ? `\n\nEn este tiempo:\n${M.map(x => `• ${x.charAt(0).toUpperCase() + x.slice(1)}`).join("\n")}` : "";
+    return `¡Enhorabuena, ${n}! 🎉\nYa son *${tiempo(h.meses)}* entrenando en DE MOVEMENT.${cuerpo}\n\nGracias por tu constancia y tu confianza.\n¡A por los siguientes meses! 💪`;
   }
 
   /* ---------- estilos ---------- */
@@ -86,7 +86,7 @@
     const L = logros(c);
     return `<section class="info hi-card" aria-label="Logro de ${esc(nombre1(c))}"><div class="hi-h"><span class="em" aria-hidden="true">🎉</span><h2>${esc(nombre1(c))} cumple ${tiempo(h.meses)} entrenando</h2><p>Aprovecha la próxima sesión para recordárselo: motiva mucho ver lo conseguido.</p></div>
       <ul class="hi-l">${L.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul>
-      <div class="hi-msg" id="hi-msg-${esc(c.id)}">${esc(mensaje(c, h))}</div>
+      <div class="hi-msg" id="hi-msg-${esc(c.id)}">${typeof waFmt === "function" ? waFmt(mensaje(c, h)) : esc(mensaje(c, h))}</div>
       <div class="hi-ac"><button type="button" class="btn sm primary" data-act="hi-copiar" data-c="${esc(c.id)}">${ic("clipboard", 15)} Copiar mensaje</button><button type="button" class="btn sm" data-act="hi-wa" data-c="${esc(c.id)}">${ic("send", 15)} WhatsApp</button><button type="button" class="btn sm ghost" data-act="hi-hecho" data-c="${esc(c.id)}" data-m="${h.meses}">${ic("check", 15)} Hecho</button></div></section>`;
   }
   function tarjetaDashboard() {

@@ -46,7 +46,8 @@
     { id: "cliente", g: "Empezar", ic: "user", c: "var(--ph-F2)", t: "Crear un cliente", s: "En menos de un minuto", go: "panel", cta: "Ir al Dashboard", p: [
       { t: "Pulsa «Nuevo» y elige «Cliente».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Cliente"), chip("Sustitución")) },
       { t: "Nombre, perfil y fase. Nada más para empezar.", v: row(chip("NOMBRE"), pill("READ", "var(--pain)"), pill("AFS", "var(--accent)"), pill("Fase 1", "var(--ph-F1)")) },
-      { t: "Queda a tu nombre. Puedes pasárselo a otro entrenador.", v: row(`<span class="gx-lab">Entrenador</span>`, select("David")) }
+      { t: "Queda a tu nombre. Puedes pasárselo a otro entrenador.", v: row(`<span class="gx-lab">Entrenador</span>`, select("David")) },
+      { t: "¿Lo lleváis entre dos? En Ficha › Contexto marca «Compartido con»: lo veréis los dos en el Dashboard y, al diseñar, verás lo último que hizo tu compañero.", v: row(`<span class="gx-lab">Compartido con</span>`, chip("Marina")) }
     ] },
     { id: "ficha", g: "Empezar", ic: "note", c: "var(--ph-HIB)", t: "La ficha", s: "Todo sobre el cliente", go: "cliente", cta: "Abrir un cliente", p: [
       { t: "Arriba ves quién es: sus iniciales, perfil, fase y entrenador.", v: row(circ("AM"), pill("READ", "var(--pain)"), pill("Fase 3 · Fijar", "var(--ph-F3)"), chip("David")) },
@@ -55,7 +56,7 @@
       { t: "Con «Bloques» quitas o añades bloques en cada cliente. No se borra nada.", v: row(btn(`${ic("sliders", 15)} Bloques`), `<span class="gx-lab">Diario</span>`, sw(1), `<span class="gx-lab">Niveles</span>`, sw(0)) },
       { t: "En el ordenador, arrastra los bloques para cambiar el orden.", v: `<span class="gx-blocks"><span>⋮⋮ Diario</span><span>⋮⋮ Sesiones</span><span>⋮⋮ Evolución</span></span>` },
       { t: "«Plan mes a mes»: arriba su meta a largo plazo (se marca «✓ Conseguida» al lograrla). Debajo, cada mes con su objetivo primario y secundarios, y sus sesiones: hechas, la siguiente y las que faltan.", v: row(chip("🏁 Completar 10K", "var(--accent)"), chip("Nov 8/8"), chip("Dic 3/8", "var(--accent)"), chip("Ene 0/8")) },
-      { t: "Arriba ves cuántos meses lleva y cuántos entrenos. Cada 2 meses te avisa con sus logros y un mensaje para enviarle.", v: row(chip("4 meses · 32 entrenos"), pill("🎉 Para celebrar", "var(--ok)")) },
+      { t: "Arriba ves cuántos meses lleva y cuántos entrenos. Cada 3 meses te avisa con sus logros y un mensaje para enviarle.", v: row(chip("4 meses · 32 entrenos"), pill("🎉 Para celebrar", "var(--ok)")) },
       { t: "En «Ficha» › Contexto marca todos los deportes que practica. Si falta alguno, «＋ Otro».", v: row(chip("Running", "var(--accent)"), chip("Pádel", "var(--accent)"), chip("Ciclismo"), chip("＋ Otro")) },
       { t: "En «Resumen», el bloque «Calendario»: toca un día y «＋ Evento» para apuntar una carrera, una cita médica o un viaje. Te avisa la semana antes y en sus sesiones.", v: row(chip("🏃 Carrera"), chip("🩺 Cita médica"), chip("✈️ Viaje"), chip("📌 Otro")) },
       { t: "Se guarda solo. Mira el punto de arriba.", v: row(`<span class="gx-save"><i></i>Guardado</span>`) }

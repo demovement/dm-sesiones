@@ -83,7 +83,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 
 ## Antigüedad y logros (`hitos.js`)
 - En la ficha: **«X meses · Y entrenos»** desde la fecha de alta.
-- Cada **2 meses**, aviso 🎉 en el Dashboard, la ficha y sus sesiones con lo conseguido y un **mensaje listo** para el cliente (copiar o WhatsApp). «Hecho» lo quita.
+- Cada **3 meses**, aviso 🎉 en el Dashboard, la ficha y sus sesiones con lo conseguido y un **mensaje listo** para el cliente (copiar o WhatsApp). «Hecho» lo quita.
 
 ## Deportes y calendario de eventos (`agenda.js`)
 - **Deportes:** en «Ficha» › Contexto y en el asistente de ficha se pueden marcar **varios deportes** (y añadir otros con «＋ Otro»). En el asistente también «No practica». Se guardan en `deportes` (y el primero en `deporte`, para lo que ya lo usaba).
@@ -123,3 +123,18 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Cabecera del móvil:** el tema claro/oscuro está en el menú de cuenta y «Guardado» solo aparece mientras guarda.
 - **Clientes:** nombre en negro con su etiqueta READ/AFS. **Ficha:** «AFS ▾», «Bloques» y las ✕ con 44 px.
 - Si algo se viera raro, quitar `estilo.js` de `index.html` lo deja como estaba.
+
+## Clientes compartidos (`compartir.js`)
+- Ficha › Contexto: **Entrenador titular** y **Compartido con** (uno o varios compañeros; campo `compartidoCon`).
+- El cliente sale en el Dashboard, Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».
+- En **Diseñar**, recuadro «Compartido con X · lo último»: la última sesión hecha por el otro entrenador (ejercicios, cargas, notas y «Para la próxima») y acceso a las anteriores. Se puede plegar.
+
+## Textos de WhatsApp (`whatsapp.js`)
+- Resumen para el cliente: saludo con su nombre, «Lo mejor de hoy» (RM y mejoras), un apartado por bloque con su emoji, ejercicios en minúscula normal y cierre con la próxima sesión.
+- Sesión para otro entrenador: datos clave arriba, separadores entre bloques y la pauta de cada ejercicio en la línea de debajo.
+- Ficha de sustitución: cada apartado en su párrafo (misma numeración que Notion).
+- Mensaje de hito: en líneas cortas con los logros en lista.
+
+## Borrar clientes
+- Solo los **admins** ven «Borrar cliente». Los entrenadores dan de baja desmarcando «Cliente activo» (pasa a «Clientes antiguos»).
+
