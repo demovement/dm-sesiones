@@ -139,7 +139,8 @@ La **primera cuenta** que se crea es admin automáticamente.
 - En **Diseñar**, recuadro «Compartido con X · lo último»: la última sesión hecha por el otro entrenador (ejercicios, cargas, notas y «Para la próxima») y acceso a las anteriores. Se puede plegar.
 
 ## Textos de WhatsApp (`whatsapp.js`)
-- Resumen para el cliente: saludo con su nombre, «Lo mejor de hoy» (RM y mejoras), un apartado por bloque con su emoji, ejercicios en minúscula normal y cierre con la próxima sesión.
+- **Al finalizar una sesión ya no se abre solo el WhatsApp.** En «Finalizar sesión» hay una casilla (desmarcada) «Preparar WhatsApp para otro entrenador». Si no se marca y quedan sesiones hoy, sale «Sesión registrada ✓» con la siguiente. En una sesión hecha, «📲 WhatsApp para entrenador» lo abre cuando se quiera.
+- **Ese WhatsApp es para otro entrenador, no para el cliente:** cómo fue (RPE, estado, EVA final), ojo con (zonas), «Para la próxima», y cada bloque con cada ejercicio: pauta, lo **hecho** de verdad (kg por serie), alternativas usadas, notas y lo que no se hizo; al final, notas del entrenador y cómo lo vivió el cliente. Los textos editados antes (pensados para el cliente) ya no se usan.
 - Sesión para otro entrenador: datos clave arriba, separadores entre bloques y la pauta de cada ejercicio en la línea de debajo.
 - Ficha de sustitución: cada apartado en su párrafo (misma numeración que Notion).
 - Mensaje de hito: en líneas cortas con los logros en lista.

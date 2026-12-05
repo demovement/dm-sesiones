@@ -1,6 +1,8 @@
 /* DE MOVEMENT book · Textos de WhatsApp más claros y con aire
-   - Resumen para el cliente (Registrar → «📲 Resumen WhatsApp»): saludo con su nombre, logros arriba (🏆 RM, 📈 mejoras),
-     un apartado por bloque con su emoji, ejercicios en minúscula normal (con «•», sin ✅ en cada línea) y cierre con la próxima sesión.
+   - Al finalizar una sesión ya NO se abre solo el WhatsApp: en «Finalizar sesión» hay una casilla «Preparar WhatsApp para otro
+     entrenador» (desmarcada). En una sesión hecha, «📲 WhatsApp para entrenador» lo abre cuando se quiera.
+   - Ese WhatsApp va dirigido a otro entrenador, no al cliente: cómo fue (RPE, estado, EVA, zonas), lo que hay que tener en cuenta
+     y cada ejercicio con su pauta y lo que se hizo de verdad (kg por serie, alternativas, notas) para poder repetirla o seguirla.
    - Sesión para otro entrenador (Diseñar → WhatsApp): datos clave arriba, separador, cada ejercicio en su línea y la pauta debajo.
    - Ficha de sustitución de vacaciones: cada apartado en su párrafo (misma numeración que la plantilla de Notion: 1–5 y 7).
    Si algo no gustara, quitar este archivo de index.html deja los textos como estaban. */
@@ -112,6 +114,93 @@
       return L.join("\n");
     };
   }
+
+  /* ---------- 4 · al finalizar: WhatsApp para otro entrenador, solo si se pide ---------- */
+  const real = it => { try { return typeof realTxt === "function" ? realTxt(it) : []; } catch (e) { return []; } };
+  waResumen = function (s) {
+    const c = S.clients[s.clientId] || {}; const r = s.registro || {}; const L = [];
+    L.push(`✅ *SESIÓN HECHA · ${limpio(c.nombre).toUpperCase()}*`);
+    L.push(`📅 ${[fechaLarga(s.fecha), s.duracion ? `${s.duracion} min` : ""].filter(Boolean).join(" · ")}`);
+    try { L.push(`🏷️ ${sesTitle(s)}`); } catch (e) {}
+    let eva = ""; try { eva = (r.zonas || []).length && typeof zonaEvaTxt === "function" ? zonaEvaTxt(r) : ""; } catch (e) {}
+    if (!eva && r.evaFin !== null && r.evaFin !== undefined && r.evaFin !== "") eva = String(r.evaFin);
+    const como = [r.rpe !== null && r.rpe !== undefined && r.rpe !== "" ? `RPE ${r.rpe}` : "", r.semaforo ? semLabel(r.semaforo) : "", eva ? `EVA final ${eva}` : ""].filter(Boolean);
+    if (como.length) L.push(`📊 *Cómo fue:* ${como.join(" · ")}`);
+    if (s.objetivo) L.push(`🎯 *Objetivo:* ${limpio(s.objetivo)}`);
+    if (s.improvisada) L.push(`🔄 *Sesión adaptada a cómo venía*${s.improvisada.enfoque ? `: ${limpio(s.improvisada.enfoque)}` : ""}`);
+    const ojo = (r.zonasAfectadas || []).length ? r.zonasAfectadas : (typeof zAct === "function" ? zAct(c).map(z => z.zona) : []);
+    if (ojo.length || r.notaProxima) L.push("");
+    if (ojo.length) L.push(`⚠️ *Ojo con:* ${ojo.join(", ")}`);
+    if (r.notaProxima) L.push(`📌 *Para la próxima:* ${limpio(r.notaProxima)}`);
+    const nr = []; let k = 0;
+    (s.bloques || []).forEach(b => {
+      if (b.activo === false) return; const tit = titBloque(b);
+      if (b.noRealizado) { nr.push(tit); return; }
+      const items = (b.items || []).filter(it => it.ejercicio || it.alt || it.ejemplos || it.cat);
+      if (!items.length && b.grupo !== "metabolico") return;
+      k++;
+      const met = b.grupo === "metabolico" && typeof metodoTxt === "function" ? metodoTxt(b) : "";
+      const rest = (typeof blkRest === "function" && b.grupo !== "metabolico") ? blkRest(b) : 0;
+      const extra = [b.min ? `${b.min} min` : "", met, rest ? `descanso ${waSecs(rest)}` : ""].filter(Boolean).join(" · ");
+      L.push("", SEP, `${EMO[b.grupo] || "▪️"} *${k}. ${tit.toUpperCase()}*`); if (extra) L.push(`_${extra}_`); L.push("");
+      const NU = b.grupo !== "metabolico" ? ssNums(b.items || []) : null; const G = NU ? ssGroups(b.items || []) : [];
+      (b.items || []).forEach((it, i) => {
+        const base = it.ejercicio || it.ejemplos || it.cat; const name = it.alt ? `${limpio(it.alt)} _(en lugar de ${limpio(base)})_` : limpio(base);
+        if (!base && !it.alt) return;
+        if (G[i] && G[i].pos === "first") L.push(`🔗 _Superserie ${NU[i].n} (alternar)_`);
+        const pauta = [it.series && it.reps ? `${it.series}×${it.reps}` : (it.series || it.reps || ""), it.carga, it.rpe ? `RPE ${it.rpe}` : "", it.rir ? `RIR ${it.rir}` : ""].filter(Boolean).join(" · ");
+        const hecho = real(it); const hTxt = hecho.length ? hecho.join(" / ") : (it.real ? limpio(it.real) : "");
+        L.push(`${NU ? NU[i].lab + "." : "•"} ${name}${!it.hecho && b.grupo !== "metabolico" && !hTxt ? "  _(no se hizo)_" : ""}`);
+        if (pauta) L.push(`      Pauta: ${pauta}`);
+        if (hTxt) L.push(`      Hecho: *${hTxt}*`);
+        if (it.cue) L.push(`      📝 _${limpio(it.cue)}_`);
+        if (it.nota && it.nota.trim()) L.push(`      💬 _${limpio(it.nota)}_`);
+      });
+      if (b.notaBloque && b.notaBloque.trim()) L.push(`📝 _${limpio(b.notaBloque)}_`);
+    });
+    if (nr.length) L.push("", `⏭️ *No se hizo:* ${nr.join(", ")}`);
+    if (r.nota || r.feedback) L.push("");
+    if (r.nota) L.push(`🗒️ *Notas del entrenador:* ${limpio(r.nota)}`);
+    if (r.feedback) L.push(`💬 *Cómo lo vivió:* ${limpio(r.feedback)}`);
+    L.push("", SEP, "_DE MOVEMENT_");
+    return L.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  };
+  // los textos guardados antes eran para el cliente: solo se respetan los editados con el formato nuevo
+  waText = function () { const s = S.draft.data; const r = s.registro || {}; return (r.resumenWA && r.waEnt) ? r.resumenWA : waResumen(s); };
+  A["wa-save"] = () => { const ta = $("#wa-ta"); if (ta) { const r = (S.draft.data.registro ||= {}); const v = ta.value.trim(); const auto = waResumen(S.draft.data); r.resumenWA = v && v !== auto ? v : ""; r.waEnt = !!r.resumenWA; queueSave(); } waModal(false); };
+  let sinWa = 0; // momento en que se finalizó sin pedir WhatsApp
+  waModal = (function (prev) { return function (edit) {
+    if (sinWa && Date.now() - sinWa < 2500) { sinWa = 0;
+      // sin WhatsApp: si quedan sesiones hoy, se ofrece pasar a la siguiente (como antes, pero sin el resumen)
+      try { const d = S.draft && S.draft.data; if (!edit && d && typeof nextSes === "function" && nextSes(d).length) modal(`<h2>Sesión registrada ✓</h2>${nextListHtml(d)}<div class="row" style="margin-top:12px"><button class="btn sm" data-act="wa-open">📲 WhatsApp para entrenador</button><span class="spacer"></span><button class="btn ghost" data-act="modal-close">Cerrar</button></div>`); } catch (e) {}
+      return; }
+    const r = prev(edit);
+    const m = $("#modal .modal"); if (m) {
+      const h = m.querySelector("h2"); if (h) h.textContent = "WhatsApp para otro entrenador";
+      const p = h && h.nextElementSibling; if (p && p.tagName === "P") { const c = S.clients[S.draft.data.clientId] || {}; p.textContent = `${c.nombre || ""} · lo que se hizo, con cargas, para que otro entrenador pueda seguirla o repetirla.`; }
+    }
+    return r; }; })(waModal);
+  A["wa-open"] = () => { sinWa = 0; waModal(false); };
+  finNow = (function (prev) { return function (...a) { if (!S._finWa) sinWa = Date.now(); S._finWa = false; return prev.apply(this, a); }; })(finNow);
+  A["fin-go"] = (function (prev) { return function (...a) { const ch = $("#fin-wa"); S._finWa = !!(ch && ch.checked); return prev.apply(this, a); }; })(A["fin-go"]);
+  A["fin-ses"] = (function (prev) { return function (...a) {
+    const r = prev.apply(this, a);
+    try {
+      const m = $("#modal .modal"); const s = S.draft && S.draft.data;
+      if (m && s && s.estado !== "hecha" && !m.querySelector("#fin-wa") && m.querySelector('[data-act="fin-go"]')) {
+        const fila = m.querySelector('[data-act="fin-go"]').closest(".row");
+        fila.insertAdjacentHTML("beforebegin", `<label class="fin-wa"><input type="checkbox" id="fin-wa"><span><b>Preparar WhatsApp para otro entrenador</b><small>Con lo que se ha hecho y las cargas, por si otro tiene que seguir o repetir la sesión. Si no lo marcas, no se crea.</small></span></label>`);
+      }
+    } catch (e) { console.error(e); }
+    return r; }; })(A["fin-ses"]);
+  if (typeof regNavHtml === "function") regNavHtml = (function (prev) { return function (...a) { return String(prev.apply(this, a)).replace('data-act="wa-open">📲 Resumen</button>', 'data-act="wa-open" title="WhatsApp para otro entrenador">📲 WhatsApp</button>'); }; })(regNavHtml);
+  registerView = (function (prev) { return function (...a) { return prev.apply(this, a).split("📲 Resumen WhatsApp").join("📲 WhatsApp para entrenador"); }; })(registerView);
+  const st = document.createElement("style");
+  st.textContent = `.fin-wa{display:flex;gap:10px;align-items:flex-start;margin:12px 0 2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;line-height:1.35}
+  .fin-wa input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
+  .fin-wa span{display:grid;gap:2px;min-width:0}.fin-wa b{font-size:15px}.fin-wa small{font-size:13px;color:var(--muted)}
+  .fin-wa:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}`;
+  document.head.appendChild(st);
 
   window.DMwa = { frase, fechaLarga };
 })();

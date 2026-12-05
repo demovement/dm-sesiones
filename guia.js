@@ -80,6 +80,7 @@
       { t: "Cómo llega: EVA, cansancio y sueño.", v: eva() },
       { t: "Toca cada ejercicio hecho y apunta lo real.", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
+      { t: "¿Otro entrenador tiene que seguir o repetir la sesión? Marca «Preparar WhatsApp para otro entrenador» al finalizar: sale con la pauta y lo que se hizo (kg por serie). Si no lo marcas, no se crea; luego puedes abrirlo con «📲 WhatsApp para entrenador».", v: check("Preparar WhatsApp para otro entrenador") },
       { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) },
       { t: "¿No se hace hoy? «Anular sesión», arriba: eliges el motivo y la pasas a otro día o la eliminas.", v: row(btn("Anular sesión"), chip("No viene"), chip("Cambio de estímulo")) },
       { t: "¿Ves una tendencia articular? Botón «Nota · Tendencia» (abajo a la derecha) → «Tendencia articular». También en su ficha, pestaña Resumen.", v: row(segs("Tendencia articular", "Nota de la sesión", "Tendencia articular", "Conversación")) },
