@@ -22,8 +22,8 @@
   document.head.appendChild(lk);
 
   /* ---------- tokens claro / oscuro ---------- */
-  const DARK = `--bg:#0f1014;--surface:#181a20;--surface-2:#20232b;--ink:#ecedf1;--muted:#9a9eab;--line:#2a2d36;--grey:#4a4e5a;
-    --accent:#8a91ff;--accent-ink:#0f1014;--accent-soft:#23264a;--ok:#4ade80;--ok-soft:#13261a;--warn:#e0a84a;--warn-soft:#2b2414;
+  const DARK = `--bg:#0f1014;--surface:#181a20;--surface-2:#20232b;--ink:#ecedf1;--muted:#9a9eab;--line:#2a2d36;--grey:#5c6170;
+    --accent:#8a91ff;--accent-ink:#0f1014;--accent-soft:#23264a;--ok:#2fa866;--ok-soft:#13261a;--warn:#e0a84a;--warn-soft:#2b2414;
     --vis-acc-fill:#4f46e5;--vis-acc-fill-ink:#fff;--shadow:none;color-scheme:dark;`;
   const css = `
   html.vis{--bg:#f6f6f8;--surface:#fff;--surface-2:#f1f1f5;--ink:#14151a;--muted:#6b6f7b;--line:#e7e8ec;--grey:#c3c5cc;
@@ -39,7 +39,7 @@
   html.vis .num{font-family:var(--f-num)}
 
   /* superficies: bordes finos, sin sombras fuertes ni cristal */
-  html.vis .card{box-shadow:none;border:1px solid var(--line);background:var(--surface)}
+  html.vis .card{box-shadow:none;border:1px solid var(--line)}
   html.vis body.lg{background:var(--bg)!important}
   html.vis body.lg .card,html.vis body.lg .rblk{background:var(--surface);border:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:16px}
   html.vis body.lg .rblk{border-left:1px solid var(--line)}

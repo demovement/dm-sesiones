@@ -151,6 +151,15 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual.js` de `index.html`.
 
+## Diseñar con la nueva línea visual (`visual-disenar.js`)
+- Se carga justo después de `visual.js` y usa su misma base (colores, letra, botones).
+- **De arriba abajo:** cabecera (cliente, plantilla, fecha, duración y fase; «Vista previa» a la derecha, junto a «Convertir en DUO») → un solo aviso ámbar «Ojo» que junta zonas, última sesión, pendientes, eventos del calendario, conversaciones, logros y la última sesión de otro entrenador (plegable; si está vacío no sale) → bloques con punto de color por tipo, minutos y descanso en gris → **una línea por ejercicio** (etiqueta A1/B2, nombre, indicación y la pauta en etiquetas: series×reps, carga en índigo, RPE/RIR, descanso y «últ.» = última carga registrada) → «+ Añadir ejercicio» como enlace → barra fija «Listo para sala» con Plantilla, WhatsApp para entrenador y Anular en pequeño.
+- Tocar una línea abre su edición de siempre en el mismo sitio, con «Listo» para cerrarla. Los ejercicios nuevos o vacíos salen ya abiertos.
+- Superseries: línea índigo fina a la izquierda (el botón de cadena entre ejercicios sigue uniendo y separando).
+- Se mantiene «Bloque a bloque» / «Ver todo», el arrastre, los selectores, el bloque metabólico (sin cambios), DUO, plantillas, duplicar y copiar texto (recuadro del final).
+- Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
+- Para volver atrás, quitar `visual-disenar.js` de `index.html`.
+
 ## Clientes compartidos (`compartir.js`)
 - Ficha › Contexto: **Entrenador titular** y **Compartido con** (uno o varios compañeros; campo `compartidoCon`).
 - El cliente sale en el Dashboard, Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».

@@ -1,0 +1,273 @@
+/* visual-disenar.js — FASE 2 de la nueva línea visual: pantalla Diseñar (se carga justo después de visual.js).
+   Solo cambia el aspecto y la colocación: no toca datos, campos ni base de datos.
+   Quitar su <script> de index.html deja Diseñar como estaba (con la base de visual.js).
+
+   De arriba abajo: cabecera (cliente, fecha, plantilla, duración, fase y «Vista previa») · UN SOLO AVISO ámbar
+   que reúne zonas, última sesión, calendario, pendientes, compartido y logros (plegable) · bloques con punto de
+   color, minutos y descanso · UNA LÍNEA por ejercicio (A1 · nombre · indicación · pauta en etiquetas); al tocarla
+   se abre su edición en el mismo sitio (las casillas de siempre) · superseries con línea índigo · «+ Añadir
+   ejercicio» como enlace · barra fija con «Listo para sala» y acciones secundarias. */
+(function () {
+  "use strict";
+  if (!document.documentElement.classList.contains("vis")) return; // necesita la base de visual.js
+
+  const DOT = { movilidad: "#8b93ff", activacion: "#38bdf8", potencia: "#a78bfa", fuerza: "#f59e0b", complementario: "#14b8a6", metabolico: "#22a06b", otro: "#9ca3af" };
+  const css = `
+  body.vis-dis{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.vis-dis #qbfab{bottom:calc(92px + env(safe-area-inset-bottom))}
+
+  /* cabecera */
+  .vd-cn{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
+  body.vis-dis #main > .head h1{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0;line-height:1.3;margin-top:1px}
+  body.vis-dis #main > .head .fx-back .tx{display:none}
+  .vd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
+  .vd-tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+  .vd-tag.a{background:var(--accent-soft);color:var(--accent)}
+  .vd-prev{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;min-height:36px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  @media (pointer:coarse){.vd-prev{min-height:44px}}
+
+  /* un solo aviso */
+  .vd-av{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:14px;overflow:hidden}
+  .vd-avh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:12px 14px;min-height:48px;cursor:pointer}
+  .vd-avh b{color:var(--warn);font-size:15px}
+  .vd-avh span{font-size:13px;color:var(--muted);min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vd-avh svg{flex:none;transition:transform .2s;color:var(--muted)}
+  .vd-av.open .vd-avh svg{transform:rotate(180deg)}
+  .vd-avb{display:none;padding:0 14px 12px;flex-direction:column;gap:10px}
+  .vd-av.open .vd-avb{display:flex}
+  .vd-avb > *{margin:0!important;box-shadow:none!important;border-radius:10px!important;background:color-mix(in srgb,var(--surface) 70%,transparent)!important;border:1px solid color-mix(in srgb,var(--warn) 14%,transparent)!important}
+  .vd-avb > .zalert{border-left:0!important}
+  .vd-avb > .pendc,.vd-avb > .pendc *{color:var(--ink)}
+  .vd-avb > .pendc .muted,.vd-avb > .pendc .small{color:var(--muted)!important}
+
+  /* bloques */
+  body.vis-dis #blocks .blk{border-left:1px solid var(--line)!important;box-shadow:none}
+  body.vis-dis #blocks .blk-h{background:none!important;border-bottom:1px solid var(--line)}
+  body.vis-dis #blocks .blk-h .bname{font-size:15px!important;font-weight:700;border-color:transparent;background:transparent;padding-left:4px}
+  body.vis-dis #blocks .blk-h .bname:focus{border-color:var(--accent);background:var(--surface)}
+  body.vis-dis #blocks .blk-h .bnwrap{position:relative;padding-left:14px}
+  body.vis-dis #blocks .blk-h .bnwrap::before{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-radius:50%;transform:translateY(-50%);background:var(--vd-dot,#9ca3af)}
+  body.vis-dis #blocks .blk-h input.num{border-color:transparent;background:transparent;color:var(--muted)}
+  .vd-bm{font-size:13px;color:var(--muted);white-space:nowrap}
+  body.vis-dis #blocks .blk-note > input{border-color:transparent;background:var(--surface-2);font-size:13px;color:var(--muted)}
+
+  /* una línea por ejercicio */
+  body.vis-dis .items .item.vd-c{display:flex!important;align-items:center;gap:8px;padding:0!important;border-bottom:1px solid var(--line);min-height:56px;grid-template-columns:none!important}
+  body.vis-dis .items .item.vd-c > :not(.n):not(.vd-sum){display:none!important}
+  body.vis-dis .items .item.vd-c > .n{flex:none;display:flex;align-items:center;width:auto;position:static!important;inset:auto!important}
+  body.vis-dis #blocks .items{gap:0!important}
+  body.vis-dis #blocks .items .item.vd-c{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;margin:0!important;box-shadow:none!important;background:none!important}
+  body.vis-dis #blocks .items .item.vd-e{margin:8px 0!important}
+  body.vis-dis .items .item.vd-c > .n .ssbadge{display:none}
+  body.vis-dis .items .ihead.vd-off{display:none!important}
+  .vd-sum{flex:1;min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:2px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 4px 10px 0;cursor:pointer;min-height:56px}
+  .vd-sum:hover .vd-nm b{color:var(--accent)}
+  .vd-sum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+  .vd-lab{font-family:var(--f-num);font-size:13px;font-weight:600;color:var(--muted)}
+  .vd-nm{min-width:0;display:flex;flex-direction:column}
+  .vd-nm b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:break-word}
+  .vd-nm b.vd-none{color:var(--muted);font-weight:500;font-style:italic}
+  .vd-nm small{font-size:13px;color:var(--muted);line-height:1.35}
+  .vd-rx{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .vd-rx span{font-family:var(--f-num);font-size:13px;font-weight:500;background:var(--surface-2);color:var(--ink);padding:3px 8px;border-radius:8px;white-space:nowrap}
+  .vd-rx span.k{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .vd-rx span.e{background:transparent;border:1px dashed var(--grey);color:var(--muted)}
+  .vd-rx span.h{background:transparent;color:var(--muted);padding-left:2px;padding-right:2px}
+  @media (max-width:600px){ .vd-sum{grid-template-columns:28px minmax(0,1fr)} .vd-rx{grid-column:2;justify-content:flex-start} }
+
+  /* ejercicio en edición (las casillas de siempre) */
+  body.vis-dis .items .item.vd-e{background:color-mix(in srgb,var(--accent-soft) 45%,transparent);border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--accent);margin:6px 0}
+  .vd-ok{border:1px solid var(--accent)!important;color:var(--accent)!important;background:var(--surface)!important;border-radius:10px;font-weight:700;font-size:13px;padding:0 10px;min-height:36px;cursor:pointer;font-family:inherit}
+  @media (pointer:coarse){.vd-ok{min-height:44px}}
+
+  /* superseries: línea fina índigo a la izquierda */
+  body.vis-dis .items .item.vd-c::before,body.vis-dis .items .item.vd-c::after{display:none!important}
+  body.vis-dis .items .item.vd-c > .n .vd-off{display:none}
+  body.vis-dis #blocks .items .item.vd-c.ss-on{border-left:2px solid var(--accent)!important;padding-left:6px!important;margin-left:-8px!important}
+  body.vis-dis .items .sslinkrow{min-height:0!important;height:auto;margin:0!important;padding:0!important}
+  body.vis-dis #blocks .items .sslinkrow.on{border-left:2px solid var(--accent)!important;margin-left:-8px!important}
+  body.vis-dis .items .sslinkrow .sslink{opacity:.55;transform:scale(.85)}
+  body.vis-dis .items .sslinkrow .sslink:hover,body.vis-dis .items .sslinkrow .sslink:focus-visible,body.vis-dis .items .sslinkrow.on .sslink{opacity:1}
+
+  /* + Añadir ejercicio como enlace */
+  body.vis-dis .items > div > .btn[data-act="add-item"]{width:auto!important;border:0!important;background:none!important;color:var(--accent)!important;font-weight:600;font-size:15px;padding:0 4px!important;justify-content:flex-start;min-height:44px}
+  body.vis-dis .items > div > .btn[data-act="add-item"]:hover{text-decoration:underline}
+
+  /* barra fija abajo */
+  .vd-foot{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .vd-foot .btn{min-height:48px;white-space:nowrap;padding:0 14px}
+  .vd-foot .btn.primary{flex:1;max-width:320px}
+  .vd-foot .vd-sec{display:flex;gap:6px}
+  .vd-foot .vd-sec .btn{min-height:44px;font-size:13px;padding:0 10px}
+  @media (max-width:560px){ .vd-foot .vd-sec .btn span{display:none} .vd-foot .vd-sec .btn{width:44px;padding:0;justify-content:center} }
+  .vd-foot .vd-sec svg{width:18px;height:18px;flex:none}
+  .vd-foot .vd-sec .btn{display:inline-flex;align-items:center;gap:6px}
+  body.vis-dis .dacts .dreg{display:none} body.vis-dis .dacts{grid-template-columns:minmax(0,1fr)!important} body.vis-dis .dacts > *{grid-column:1/-1}
+  body.vis-dis .dtools .btn.wa{display:none}
+  body.vis-dis .dtools{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+  body.vis-dis .dtools .vd-prev{margin-left:0}
+
+  /* vista previa */
+  .vd-pv{white-space:pre-wrap;font-family:var(--f-body);font-size:15px;line-height:1.5;background:var(--surface-2);border-radius:12px;padding:14px;max-height:60vh;overflow:auto;margin:10px 0 0}
+  `;
+  const st = document.createElement("style"); st.id = "vis-dis-css"; st.textContent = css; document.head.appendChild(st);
+
+  const I = {
+    tpl: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+    wa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>`,
+    anu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 14l4 4M14 14l-4 4"/></svg>`,
+    chev: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`
+  };
+
+  S.vdEd = S.vdEd || {};   // ejercicio abierto para editar, por sesión (no se guarda)
+  S.vdAv = S.vdAv || {};   // aviso desplegado, por sesión (no se guarda)
+  const on = () => S.view === "sesion" && S.mode === "disenar" && S.draft && S.draft.scope === "session" && S.draft.data && !S.noDb && !S.err;
+  const LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  function quitar() {
+    document.body.classList.remove("vis-dis");
+    const f = document.getElementById("vd-foot"); if (f) f.remove();
+  }
+
+  /* cabecera */
+  function cabecera(s) {
+    const head = document.querySelector("#main > .head"); if (!head || head.dataset.vd) return;
+    head.dataset.vd = "1";
+    const c = S.clients && S.clients[s.clientId];
+    const h1 = head.querySelector("h1");
+    if (h1 && c) h1.insertAdjacentHTML("beforebegin", `<div class="vd-cn">${esc(c.nombre || "")}</div>`);
+    const meta = head.querySelector(":scope > div > .row.small.muted");
+    const fase = c && FASES.find(f => f.id === c.fase);
+    const box = document.createElement("div"); box.className = "vd-meta";
+    box.innerHTML = `${s.duracion ? `<span class="vd-tag num">${esc(s.duracion)} min</span>` : ""}${fase ? `<span class="vd-tag a">${esc(fase.largo)}</span>` : ""}`;
+    const prev = `<button type="button" class="vd-prev" data-act="vd-prev">Vista previa</button>`;
+    const dt = document.querySelector("#main > .dtools");
+    if (dt) dt.insertAdjacentHTML("afterbegin", prev); else box.insertAdjacentHTML("beforeend", prev);
+    if (meta) { meta.style.display = "flex"; meta.style.flexWrap = "wrap"; meta.style.alignItems = "center"; meta.style.gap = "6px"; meta.after(box); }
+    else if (h1) h1.after(box);
+  }
+
+  /* un solo aviso */
+  const AV_SEL = [".zalert", ".ag-ses", ".cmp-box", ".pendc", ".conv-box", ".pno", ".hi-card"];
+  function aviso(s) {
+    const main = document.getElementById("main"); const stack = main.querySelector(":scope > .stack"); if (!stack) return;
+    const piezas = [];
+    AV_SEL.forEach(sel => main.querySelectorAll(`:scope > ${sel}, :scope > .stack > ${sel}`).forEach(el => { if (!piezas.includes(el)) piezas.push(el); }));
+    if (!piezas.length) return;
+    const nombres = piezas.map(el => {
+      if (el.matches(".zalert")) { const z = el.querySelectorAll(".ztag").length; const u = el.querySelector(".znote"); return [z ? `${z} zona${z > 1 ? "s" : ""}` : "", u ? "última sesión" : ""].filter(Boolean).join(" · "); }
+      if (el.matches(".ag-ses")) return "calendario";
+      if (el.matches(".cmp-box")) return "compartido";
+      if (el.matches(".pendc")) return "pendientes";
+      if (el.matches(".hi-card")) return "logro";
+      return "nota";
+    }).filter(Boolean);
+    const open = S.vdAv[s.id] !== undefined ? S.vdAv[s.id] : piezas.length <= (innerWidth <= 600 ? 1 : 2);
+    const av = document.createElement("section");
+    av.className = "vd-av" + (open ? " open" : ""); av.id = "vd-av";
+    av.innerHTML = `<button type="button" class="vd-avh" data-act="vd-av" aria-expanded="${open}"><b>Ojo</b><span>${esc(nombres.join(" · "))}</span>${I.chev}</button><div class="vd-avb"></div>`;
+    const body = av.querySelector(".vd-avb");
+    const first = piezas[0]; first.before(av);
+    piezas.forEach(el => body.appendChild(el));
+  }
+  A["vd-av"] = el => { const av = el.closest(".vd-av"); const o = !av.classList.contains("open"); av.classList.toggle("open", o); el.setAttribute("aria-expanded", o); S.vdAv[S.draft.data.id] = o; };
+
+  /* pauta en etiquetas */
+  function pauta(it) {
+    const p = [];
+    const sr = it.series && it.reps ? `${it.series}×${it.reps}` : (it.series ? `${it.series} series` : (it.reps || ""));
+    if (sr) p.push(`<span>${esc(sr)}</span>`);
+    if (it.carga) p.push(`<span class="k">${esc(it.carga)}</span>`);
+    if (it.rpe) p.push(`<span>${String(it.escala || "").toUpperCase() === "RIR" ? "RIR" : "RPE"} ${esc(it.rpe)}</span>`);
+    if (it.descanso) p.push(`<span>desc. ${esc(it.descanso)}</span>`);
+    return p.join("");
+  }
+
+  /* bloques y ejercicios */
+  function bloques(s) {
+    const blocks = document.getElementById("blocks"); if (!blocks) return;
+    const ed = S.vdEd[s.id] || "";
+    let letra = 0;
+    (s.bloques || []).forEach((b, bi) => {
+      const sec = blocks.querySelector(`section.blk .items .item[data-b="${bi}"]`)?.closest("section.blk") || [...blocks.querySelectorAll(":scope > section.blk")][bi];
+      const activo = b.activo !== false;
+      const L = activo ? LET[letra++ % 26] : "";
+      if (!sec) return;
+      sec.style.setProperty("--vd-dot", DOT[b.grupo] || DOT.otro);
+      /* minutos y descanso en gris junto al título */
+      const hd = sec.querySelector(".blk-h");
+      if (hd && !hd.querySelector(".vd-bm") && b.descanso && b.grupo !== "metabolico") {
+        const lab = hd.querySelector("input.num")?.closest("label");
+        if (lab) lab.insertAdjacentHTML("afterend", `<span class="vd-bm">desc. ${esc(b.descanso)}</span>`);
+      }
+      if (b.grupo === "metabolico") return;
+      const items = b.items || [];
+      let editando = false;
+      sec.querySelectorAll(".items .item[data-i]").forEach(row => {
+        if (row.querySelector(".vd-sum")) return;
+        const ii = +row.dataset.i; const it = items[ii]; if (!it) return;
+        const vacio = !it.ejercicio && !it.cat && !it.ejemplos;
+        if (ed === `${bi}.${ii}` || vacio) {
+          editando = true; row.classList.add("vd-e");
+          const acts = row.querySelector(".acts");
+          if (acts && !acts.querySelector(".vd-ok")) acts.insertAdjacentHTML("afterbegin", `<button type="button" class="vd-ok" data-act="vd-ed" data-k="">Listo</button>`);
+          return;
+        }
+        row.classList.add("vd-c");
+        const nn = row.querySelector(".n");
+        if (nn) [...nn.childNodes].forEach(t => { if (t.nodeType === 3 && t.textContent.trim()) { const sp = document.createElement("span"); sp.className = "vd-off"; sp.textContent = t.textContent; t.replaceWith(sp); } });
+        const nm = it.ejercicio ? `<b>${esc(it.ejercicio)}</b>` : `<b class="vd-none">${esc(it.cat || it.ejemplos || "Sin elegir")}</b>`;
+        const sub = it.cue ? `<small>${esc(it.cue)}</small>` : (!it.ejercicio && it.ejemplos && it.cat ? `<small>Ejemplos: ${esc(it.ejemplos)}</small>` : "");
+        const hk = row.querySelector(".hist .hk");
+        const rx = pauta(it) + (hk ? `<span class="h" title="Última carga registrada">últ. ${esc(hk.textContent.split("·").pop().trim())}</span>` : "") + (!it.ejercicio ? `<span class="e">Elegir</span>` : "");
+        row.insertAdjacentHTML("beforeend", `<button type="button" class="vd-sum" data-act="vd-ed" data-k="${bi}.${ii}" aria-label="Editar ${esc(it.ejercicio || it.cat || "ejercicio")}"><span class="vd-lab">${L}${ii + 1}</span><span class="vd-nm">${nm}${sub}</span><span class="vd-rx">${rx}</span></button>`);
+      });
+      const ih = sec.querySelector(".items .ihead"); if (ih) ih.classList.toggle("vd-off", !editando);
+      const add = sec.querySelector('.items > div > .btn[data-act="add-item"]'); if (add && /^\+\s*Ejercicio$/.test(add.textContent.trim())) add.textContent = "+ Añadir ejercicio";
+    });
+  }
+  A["vd-ed"] = el => {
+    const s = S.draft.data; const k = el.dataset.k || "";
+    S.vdEd[s.id] = k; render();
+    if (k) setTimeout(() => { const [bi, ii] = k.split("."); const row = document.querySelector(`.items .item[data-b="${bi}"][data-i="${ii}"]`); if (row) { const r = row.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 100) row.scrollIntoView({ block: "center", behavior: "smooth" }); const inp = row.querySelector(".c-ej"); if (inp && matchMedia("(pointer:fine)").matches) inp.focus({ preventScroll: true }); } }, 40);
+  };
+  /* al añadir un ejercicio, se abre para editarlo */
+  if (A["add-item"]) A["add-item"] = (function (prev) { return function (el, ...x) {
+    const s = S.draft && S.draft.data; const bi = +el.dataset.b; const n0 = s && s.bloques[bi] ? (s.bloques[bi].items || []).length : 0;
+    const r = prev.call(this, el, ...x);
+    try { const n1 = (s.bloques[bi].items || []).length; if (n1 > n0) { S.vdEd[s.id] = `${bi}.${n1 - 1}`; render(); } } catch (e) {}
+    return r; }; })(A["add-item"]);
+  /* al arrastrar o reordenar, se cierra la edición (cambian los números) */
+  document.addEventListener("pointerdown", ev => { if (on() && ev.target.closest && ev.target.closest(".items .item .drag")) S.vdEd[S.draft.data.id] = ""; }, true);
+
+  /* vista previa: la sesión tal como se copia o se envía */
+  A["vd-prev"] = () => {
+    let t = ""; try { t = sessionText(S.draft.data); } catch (e) { t = "No se ha podido preparar la vista previa."; }
+    modal(`<h2>Vista previa</h2><p class="small muted">Así queda la sesión (es el mismo texto que «Copiar texto»).</p><div class="vd-pv">${esc(t)}</div><div class="row" style="margin-top:14px"><button class="btn" data-act="copy-text">Copiar texto</button><span class="spacer"></span><button class="btn primary" data-act="close-modal">Cerrar</button></div>`);
+  };
+  if (!A["close-modal"]) A["close-modal"] = () => closeModal();
+
+  /* barra fija abajo */
+  function pie(s) {
+    let f = document.getElementById("vd-foot");
+    if (!f) { f = document.createElement("div"); f.id = "vd-foot"; f.className = "vd-foot"; document.body.appendChild(f); }
+    const hecha = s.estado === "hecha";
+    f.innerHTML = `<div class="vd-sec">
+        <button type="button" class="btn" data-act="save-as-template" aria-label="Guardar como plantilla" title="Guardar como plantilla">${I.tpl}<span>Plantilla</span></button>
+        <button type="button" class="btn" data-act="ses-wa" aria-label="WhatsApp para entrenador" title="WhatsApp para entrenador">${I.wa}<span>WhatsApp</span></button>
+        ${hecha ? "" : `<button type="button" class="btn" data-act="anu-open" aria-label="Anular sesión" title="Anular sesión">${I.anu}<span>Anular</span></button>`}
+      </div><button type="button" class="btn primary" data-act="mode" data-v="registrar">${hecha ? "Ver registro" : "Listo para sala"}</button>`;
+  }
+
+  function aplicar() {
+    if (!on()) { quitar(); return; }
+    const s = S.draft.data;
+    if (!document.querySelector("#main #blocks")) { quitar(); return; }
+    document.body.classList.add("vis-dis");
+    cabecera(s); aviso(s); bloques(s); pie(s);
+  }
+
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-disenar.js", e); } return r; }; })(render);
+  window.DMvisDis = { aplicar };
+})();
