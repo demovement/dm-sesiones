@@ -1,0 +1,198 @@
+/* visual-ficha.js — FASE 3 de la nueva línea visual: la FICHA DEL CLIENTE (se carga justo después de visual-disenar.js).
+   Solo cambia el aspecto y la colocación: no toca datos, campos ni base de datos.
+   Quitar su <script> de index.html deja la ficha como estaba (con la base de visual.js).
+
+   Cabecera: iniciales en círculo, nombre, etiquetas (READ/AFS, fase, entrenador, compartido) y una fila de cifras
+   en grande (meses con nosotros, entrenos, objetivo principal del mes); botones a la derecha (debajo en móvil).
+   Pestañas limpias (la activa subrayada). Resumen con menos bordes, «A tener en cuenta» en ámbar suave y el
+   objetivo del mes en verde. Sesiones como lista. Evolución con índigo y gris. Ficha en una columna tranquila con
+   campos de 16 px. Avisos con los tres colores (rojo actuar, ámbar atención, verde bueno), sin cajas dentro de cajas. */
+(function () {
+  "use strict";
+  if (!document.documentElement.classList.contains("vis")) return; // necesita la base de visual.js
+
+  const css = `
+  html.vis{--vf-bad:#b42318;--vf-bad-soft:#fdf0ef}
+  @media (prefers-color-scheme:dark){html.vis:not([data-theme="light"]){--vf-bad:#f97066;--vf-bad-soft:#2c1715}}
+  html.vis[data-theme="dark"]{--vf-bad:#f97066;--vf-bad-soft:#2c1715}
+
+  /* ---------- cabecera ---------- */
+  body.vis-fic #main > .head.fx-id{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:6px 18px;
+    background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;padding:20px!important}
+  body.vis-fic #main > .head.fx-id::before,body.vis-fic #main > .head.fx-id::after{display:none!important}
+  body.vis-fic .head.fx-id .fx-avatar{width:56px!important;height:56px!important;border-radius:50%!important;background:var(--accent-soft)!important;color:var(--accent)!important;
+    border:0!important;box-shadow:none!important;font-family:var(--f-num);font-size:20px!important;font-weight:600;display:grid;place-items:center;outline:0!important}
+  body.vis-fic .head.fx-id h1{margin:0 0 6px!important}
+  body.vis-fic .head.fx-id h1 input{font-family:var(--f-display)!important;font-size:24px!important;font-weight:650!important;letter-spacing:-.02em;line-height:1.2;padding:0!important;min-height:0!important}
+  body.vis-fic .head.fx-id .row.small.muted,body.vis-fic .head.fx-id .fx-meta{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px!important;margin:0 0 6px!important}
+  body.vis-fic .head.fx-id .fx-meta > *,body.vis-fic .head.fx-id .fx-fase,body.vis-fic .head.fx-id .pillbtn,body.vis-fic .vf-tag{
+    font-size:13px!important;font-weight:600!important;border-radius:999px!important;padding:3px 10px!important;min-height:0!important;line-height:1.5;
+    background:var(--surface-2)!important;color:var(--muted)!important;border:0!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:5px}
+  body.vis-fic .head.fx-id .fx-fase,body.vis-fic .head.fx-id .pillbtn{background:var(--accent-soft)!important;color:var(--accent)!important}
+  body.vis-fic .head.fx-id .fx-fase::before{display:none!important}
+  body.vis-fic .head.fx-id .fx-meta .cond{background:var(--warn-soft)!important;color:var(--warn)!important}
+  body.vis-fic .head.fx-id .wzbtn{background:var(--surface)!important;color:var(--accent)!important;border:1px solid var(--line)!important;font-size:13px!important;
+    min-height:30px!important;padding:2px 10px 2px 4px!important;border-radius:999px!important;box-shadow:none!important}
+  body.vis-fic .head.fx-id .hi-chip{display:none!important}
+  /* cifras clave */
+  .vf-kpis{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+  .vf-k{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .vf-k .v{font-family:var(--f-num);font-size:28px;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+  .vf-k .v small{font-size:15px;color:var(--muted);font-weight:500;margin-left:3px}
+  .vf-k .l{font-size:13px;color:var(--muted);font-weight:500}
+  .vf-k.obj{flex:1 1 220px;max-width:460px}
+  .vf-k.obj .v{font-family:var(--f-body);font-size:17px;font-weight:600;line-height:1.3;color:var(--ok);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vf-k.obj.vacio .v{color:var(--muted);font-weight:500}
+  /* botones */
+  body.vis-fic #main > .head.fx-id > .row{grid-column:3;grid-row:1;display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:8px!important;margin:0!important}
+  body.vis-fic .head.fx-id > .row .btn[data-act="new-session"]{background:var(--vis-acc-fill)!important;color:var(--vis-acc-fill-ink)!important;border-color:var(--vis-acc-fill)!important}
+  body.vis-fic .head.fx-id > .row .fo-fx{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+  body.vis-fic .head.fx-id > .row .inc-btn{background:var(--surface)!important;color:var(--vf-bad)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+  @media (max-width:900px){
+    body.vis-fic #main > .head.fx-id{grid-template-columns:auto minmax(0,1fr);padding:16px!important}
+    body.vis-fic .head.fx-id .fx-avatar{width:48px!important;height:48px!important;font-size:17px!important}
+    body.vis-fic #main > .head.fx-id > .row{grid-column:1/-1;grid-row:auto;justify-content:stretch}
+    body.vis-fic .head.fx-id > .row > *{flex:1 1 auto;justify-content:center}
+    .vf-kpis{grid-column:1/-1;gap:10px 22px}
+    .vf-k .v{font-size:24px}
+  }
+
+  /* ---------- pestañas ---------- */
+  body.vis-fic .fx-tabs{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;
+    padding:0!important;gap:4px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.vis-fic .fx-tabs button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;
+    font-weight:600!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;min-height:44px}
+  body.vis-fic .fx-tabs button[aria-selected="true"]{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+  body.vis-fic .fx-tabs button small{background:var(--surface-2)!important;color:var(--muted)!important;font-family:var(--f-num)}
+  body.vis-fic .fx-tabs button[aria-selected="true"] small{background:var(--accent-soft)!important;color:var(--accent)!important}
+  html.vis body.vis-fic .fx-tabs{background:var(--bg)!important}
+
+  /* ---------- tarjetas (Resumen y bloques) ---------- */
+  body.vis-fic #main .card{border-radius:16px!important;box-shadow:none!important;border:1px solid var(--line)!important}
+  body.vis-fic #main .hwm > .wm{display:none!important}
+  body.vis-fic #main .rz h2,body.vis-fic #main .fcard .fx-tt h2{font-size:17px!important;font-weight:650!important;letter-spacing:-.01em}
+  body.vis-fic #main .fcard .fh .fx-tt,body.vis-fic #main .fcard .fh > h2{flex:1 1 auto;min-width:0}
+  body.vis-fic #main .fcard .fh .spacer{flex:0 0 0!important;min-width:0!important}
+  body.vis-fic #main .tendc .rz-th h2,body.vis-fic #main .tendc h2{flex:1 1 auto;min-width:0}
+  body.vis-fic #main .tendc .tdh .spacer{flex:0 0 0!important;min-width:0!important}
+  body.vis-fic #main .tendc .tdh .rz-th{flex:1 1 auto!important}
+  body.vis-fic #main .fcard .fx-tt small{color:var(--muted)!important;font-weight:500!important}
+  body.vis-fic #main .fcard .ficon{background:var(--surface-2)!important;color:var(--muted)!important;box-shadow:none!important}
+  body.vis-fic #main .fcard .ficon svg{color:var(--muted)!important}
+  body.vis-fic #main .fcard .fmeta{background:var(--surface-2)!important;color:var(--muted)!important;font-family:var(--f-num)}
+  @media (max-width:900px){
+    body.vis-fic #main .fcard .fh .ficon,body.vis-fic #main .tendc .rz-th > span:first-child{display:none!important}
+    body.vis-fic #main .fcard .fh{gap:6px!important}
+    body.vis-fic #main .fcard .fh > h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+    body.vis-fic #main .fcard .fh .fold,body.vis-fic #main .fcard .fh .rz-grip{flex:none!important}
+    body.vis-fic #main .fcard .fh .btn.sm{padding-left:10px!important;padding-right:10px!important}
+  }
+  body.vis-fic #main .rz-grip,body.vis-fic #main .cdrag{opacity:.45;color:var(--muted)!important}
+  body.vis-fic #main .rz-grip:hover,body.vis-fic #main .cdrag:hover,body.vis-fic #main .rz-grip:focus-visible{opacity:1}
+  /* Próxima sesión */
+  body.vis-fic #main .card.now{background:var(--surface)!important}
+  body.vis-fic #main .card.now .btn.ghost{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+  body.vis-fic #main .card.now .btn.dangertxt{color:var(--vf-bad)!important;border:0!important;background:none!important}
+  /* A tener en cuenta: ámbar suave, sin cajas dentro */
+  body.vis-fic #main .rz-aten{background:var(--warn-soft)!important;border-color:transparent!important}
+  body.vis-fic #main .rz-aten .rz-ah .i{background:transparent!important;color:var(--warn)!important;box-shadow:none!important}
+  body.vis-fic #main .rz-aten .rz-ah .n{background:var(--warn)!important;color:#fff!important;font-family:var(--f-num)}
+  body.vis-fic #main .rz-aten .rz-ab > :not(.nk){background:transparent!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--warn) 22%,transparent)!important;
+    border-radius:0!important;box-shadow:none!important;padding:12px 0!important;margin:0!important}
+  body.vis-fic #main .rz-aten .rz-ab > :not(.nk):first-of-type{border-top:0!important}
+  body.vis-fic #main .rz-aten .zalert{color:var(--ink)}
+  /* Tendencias articulares: tarjeta normal */
+  body.vis-fic #main .tendc{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important}
+  body.vis-fic #main .tendc::before{display:none!important}
+  body.vis-fic #main .tendc .tch-i,body.vis-fic #main .tendc .rz-th > span:first-child{background:var(--surface-2)!important;color:var(--muted)!important}
+  /* Plan mes a mes: objetivo del mes en verde */
+  body.vis-fic #main .pmv-lp{background:var(--surface-2)!important;border:0!important}
+  body.vis-fic #main .pmv-pri{border-left:3px solid var(--ok)!important;background:var(--ok-soft)!important}
+  body.vis-fic #main .pmv-pri.vacio{border-left-color:var(--warn)!important;background:var(--warn-soft)!important}
+  body.vis-fic #main .pmv-pri label{color:var(--ok)!important}
+  body.vis-fic #main .pmv-pri.vacio label{color:var(--warn)!important}
+  body.vis-fic #main .pmv-goal{background:var(--ok-soft)!important;color:var(--ink)!important;box-shadow:none!important;border-left:3px solid var(--ok)}
+  body.vis-fic #main .pmv-goal :is(small,span,b,p,div,h3,label){color:inherit}
+  body.vis-fic #main .pmv-goal :is(.pmv-gi,svg){color:var(--ok)!important}
+  body.vis-fic #main .pmv-goal button{color:var(--ok)!important;background:transparent!important;border-color:color-mix(in srgb,var(--ok) 35%,transparent)!important}
+  body.vis-fic #main .pmv-ses{background:var(--surface-2)!important;border:0!important;box-shadow:none!important}
+
+  /* ---------- Sesiones: lista limpia ---------- */
+  body.vis-fic #main .srowx{border-bottom:1px solid var(--line)}
+  body.vis-fic #main .srowx:last-child{border-bottom:0}
+  body.vis-fic #main .srow{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:12px 4px!important}
+  body.vis-fic #main .srow .d{font-family:var(--f-num)!important;font-weight:600!important;color:var(--ink)}
+  body.vis-fic #main .srow .t small{font-family:var(--f-num);color:var(--muted)!important}
+  body.vis-fic #main .srow .pill{background:transparent!important;border:0!important;padding:0!important;color:var(--muted)!important;font-weight:600}
+  body.vis-fic #main .srow .pill.hecha,body.vis-fic #main .srow .pill.ok{color:var(--ok)!important}
+  body.vis-fic #main .srow .dot{width:8px!important;height:8px!important}
+
+  /* ---------- Evolución: índigo y gris ---------- */
+  body.vis-fic #main .ev-k{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+  body.vis-fic #main .ev-k .v{font-family:var(--f-num)!important;font-weight:600!important}
+  body.vis-fic #main .ev-c{box-shadow:none!important;border:1px solid var(--line)!important;background:var(--surface)!important}
+  body.vis-fic #main .ev-ch:has(.ev-pt),body.vis-fic #main .ev-c:has(.ev-pt) .ev-leg{--pain:var(--grey);--bad:var(--muted)}
+  body.vis-fic #main .ev-ch:has(.ev-bar){--ok:var(--accent)}
+  body.vis-fic #main .trow .tv{text-align:right;font-variant-numeric:tabular-nums}
+  body.vis-fic #main .ev-yl,body.vis-fic #main .ev-xl{font-family:var(--f-num)}
+  body.vis-fic #main .ev-c table td:not(:first-child),body.vis-fic #main .ev-c table th:not(:first-child){text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+  /* ---------- Ficha: una columna tranquila ---------- */
+  body.vis-fic[data-vft="fic"] #main .grid2.fgrid{display:block!important;max-width:760px;margin-left:auto;margin-right:auto}
+  body.vis-fic[data-vft="fic"] #main .grid2.fgrid > .fcol{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}
+  body.vis-fic[data-vft="fic"] #main > section.card.row{max-width:760px;margin-left:auto;margin-right:auto}
+  body.vis-fic[data-vft="fic"] #main .fcard .fields{grid-template-columns:minmax(0,1fr)!important}
+  body.vis-fic[data-vft="fic"] #main .fcard :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:44px}
+  body.vis-fic[data-vft="fic"] #main .fcard textarea{min-height:88px}
+  body.vis-fic[data-vft="fic"] #main .fcard label.f > span:first-child,body.vis-fic[data-vft="fic"] #main .fcard .fields label > span:first-child{font-size:13px!important;font-weight:600!important;color:var(--muted)!important}
+  body.vis-fic[data-vft="fic"] #main .cmp-f{background:var(--surface-2)!important;border:0!important}
+
+  /* ---------- avisos de la ficha: verde bueno, ámbar atención, rojo actuar ---------- */
+  body.vis-fic #main > .info{border:0!important;border-radius:16px!important;box-shadow:none!important}
+  body.vis-fic #main > .hi-card{background:var(--ok-soft)!important;color:var(--ink)!important}
+  body.vis-fic #main > .hi-card :is(h2,.hi-h h2){color:var(--ink)!important}
+  body.vis-fic #main > .hi-card .hi-msg{background:var(--surface)!important;border:0!important;box-shadow:none!important}
+  body.vis-fic #main > .cv-box{background:var(--warn-soft)!important}
+  body.vis-fic #main > .cv-box .cv-h svg{color:var(--warn)!important}
+  body.vis-fic #main > .inc-card{background:var(--vf-bad-soft)!important}
+  body.vis-fic #main > .inc-card .inc-h h2{color:var(--vf-bad)!important}
+  body.vis-fic #main > :is(.cv-box,.inc-card,.hi-card) :is(li,.cv-i,.inc-row){background:transparent!important;border:0!important;box-shadow:none!important}
+  `;
+  const st = document.createElement("style"); st.id = "vis-fic-css"; st.textContent = css; document.head.appendChild(st);
+
+  const on = () => S.view === "cliente" && S.draft && S.draft.scope === "client" && S.draft.data;
+  const mesHoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+
+  function cabecera(c) {
+    const head = document.querySelector("#main > .head.fx-id"); if (!head || head.dataset.vf) return;
+    head.dataset.vf = "1";
+    const meta = head.querySelector(".fx-meta");
+    // compartido
+    const comp = (c.compartidoCon || []).filter(Boolean);
+    if (meta && comp.length && !meta.querySelector(".vf-comp")) meta.insertAdjacentHTML("beforeend", `<span class="vf-tag vf-comp" title="Cliente compartido">Compartido con ${esc(comp.join(", "))}</span>`);
+    // cifras clave
+    let C = null; try { C = window.DMhitos && DMhitos.contador(c); } catch (e) {}
+    const om = (((c.objetivos || {}).mes || {})[mesHoy()] || {}).primario || "";
+    const k = [];
+    if (C && C.a) k.push(`<div class="vf-k" title="Desde el alta: ${esc(fmt(C.a))}"><span class="v num">${C.meses || "<1"}</span><span class="l">${C.meses === 1 ? "mes" : "meses"} con nosotros</span></div>`);
+    if (C) k.push(`<div class="vf-k"${C.completo ? "" : ` title="Entrenos registrados en la app desde el ${esc(fmt(C.desde))}"`}><span class="v num">${C.entrenos}</span><span class="l">${C.entrenos === 1 ? "entreno" : "entrenos"}${C.completo ? "" : " en la app"}</span></div>`);
+    k.push(`<div class="vf-k obj${om ? "" : " vacio"}"><span class="v">${om ? esc(om) : "Sin objetivo este mes"}</span><span class="l">Objetivo principal del mes</span></div>`);
+    if (!head.querySelector(".vf-kpis")) head.insertAdjacentHTML("beforeend", `<div class="vf-kpis">${k.join("")}</div>`);
+  }
+
+  function aplicar() {
+    const B = document.body;
+    if (!on()) { B.classList.remove("vis-fic"); delete B.dataset.vft; return; }
+    B.classList.add("vis-fic"); B.dataset.vft = S.fxTab || "res";
+    cabecera(S.draft.data);
+    // campos de 16 px en la pestaña Ficha (estilo.js reescribe los px de las hojas de estilo, así que va en línea)
+    document.querySelectorAll('#main .fcard:is([data-card="contexto"],[data-card="niveles"],[data-card="drive"]) :is(input:not([type=checkbox]):not([type=radio]),select,textarea)')
+      .forEach(x => { if (x.style.fontSize !== "16px") x.style.setProperty("font-size", "16px", "important"); });
+  }
+
+  const tabPrev = A["fx-tab"];
+  if (tabPrev) A["fx-tab"] = function (el) { const r = tabPrev.apply(this, arguments); try { document.body.dataset.vft = S.fxTab || "res"; } catch (e) {} return r; };
+
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-ficha.js", e); } return r; }; })(render);
+  window.DMvisFic = { aplicar };
+})();

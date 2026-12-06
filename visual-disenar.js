@@ -149,7 +149,7 @@
   }
 
   /* un solo aviso */
-  const AV_SEL = [".zalert", ".ag-ses", ".cmp-box", ".pendc", ".conv-box", ".pno", ".hi-card"];
+  const AV_SEL = [".zalert", ".ag-ses", ".cmp-box", ".pendc", ".conv-box", ".cv-box", ".pno", ".hi-card"];
   function aviso(s) {
     const main = document.getElementById("main"); const stack = main.querySelector(":scope > .stack"); if (!stack) return;
     const piezas = [];

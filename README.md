@@ -160,6 +160,16 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-disenar.js` de `index.html`.
 
+## Ficha del cliente con la nueva línea visual (`visual-ficha.js`)
+- Se carga justo después de `visual-disenar.js` y usa la misma base de `visual.js`.
+- **Cabecera:** iniciales en círculo, nombre, etiquetas (READ/AFS, fase, entrenador, condiciones y «Compartido con…») y una fila de cifras en grande: meses con nosotros, entrenos (o «en la app» si no tiene todas sus sesiones) y el objetivo principal del mes en verde. «Desde plantilla» es el botón principal; en el móvil los botones van debajo.
+- **Pestañas** sin cajas, la activa subrayada en índigo.
+- **Resumen:** la misma cuadrícula ordenable por entrenador, con menos bordes y sombras; «A tener en cuenta» en ámbar suave sin cajas dentro; objetivo del mes en verde; «Tendencias articulares» como tarjeta normal.
+- **Sesiones** como lista; **Evolución** con RPE e índigo como color principal y gris para lo secundario (los avisos de bienestar bajo siguen en rojo/ámbar), números alineados a la derecha; **Ficha** en una sola columna con campos de 16 px.
+- **Avisos:** logros en verde, «Para no olvidar» en ámbar e incidencias en rojo, sin bordes ni cajas repetidas.
+- Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
+- Para volver atrás, quitar `visual-ficha.js` de `index.html`.
+
 ## Clientes compartidos (`compartir.js`)
 - Ficha › Contexto: **Entrenador titular** y **Compartido con** (uno o varios compañeros; campo `compartidoCon`).
 - El cliente sale en el Dashboard, Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».
