@@ -154,7 +154,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Diseñar con la nueva línea visual (`visual-disenar.js`)
 - Se carga justo después de `visual.js` y usa su misma base (colores, letra, botones).
 - **De arriba abajo:** cabecera (cliente, plantilla, fecha, duración y fase; «Vista previa» a la derecha, junto a «Convertir en DUO») → un solo aviso ámbar «Ojo» que junta zonas, última sesión, pendientes, eventos del calendario, conversaciones, logros y la última sesión de otro entrenador (plegable; si está vacío no sale) → bloques con punto de color por tipo, minutos y descanso en gris → **una línea por ejercicio** (etiqueta A1/B2, nombre, indicación y la pauta en etiquetas: series×reps, carga en índigo, RPE/RIR, descanso y «últ.» = última carga registrada) → «+ Añadir ejercicio» como enlace → barra fija «Listo para sala» con Plantilla, WhatsApp para entrenador y Anular en pequeño.
-- Tocar una línea abre su edición de siempre en el mismo sitio, con «Listo» para cerrarla. Los ejercicios nuevos o vacíos salen ya abiertos.
+- Tocar una línea abre su edición de siempre en el mismo sitio, con «Hecho» para cerrarla. Los ejercicios nuevos o vacíos salen ya abiertos.
 - Superseries: línea índigo fina a la izquierda (el botón de cadena entre ejercicios sigue uniendo y separando).
 - Se mantiene «Bloque a bloque» / «Ver todo», el arrastre, los selectores, el bloque metabólico (sin cambios), DUO, plantillas, duplicar y copiar texto (recuadro del final).
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
@@ -179,6 +179,17 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Botón flotante «Registrar» con el nuevo estilo; se sigue encogiendo al bajar.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-dash.js` de `index.html`.
+
+## El resto de pantallas con la nueva línea visual (`visual-resto.js`)
+- Se carga justo después de `visual-dash.js` y usa la misma base de `visual.js`.
+- **Comunidad:** hilos en una lista con líneas finas (tipo, título, autor, respuestas, «Resuelto» en verde); el hilo abierto como conversación tranquila; en «App: mejoras y errores» los estados son etiquetas finas con punto de color.
+- **Guía:** sin degradados, iconos suaves y tarjetas y pasos con borde fino (también «Trabajar en DUO»).
+- **Clientes:** lista limpia con nombre en negro, READ/AFS y un dato (fase y última sesión); las condiciones siguen en la ficha.
+- **Histórico, Sustituciones, Plantillas (lista y editor) y Equipo:** listas y tarjetas con borde fino, sin sombras; cifras en la tipografía de números. El editor de plantillas mantiene su forma por columnas.
+- **Común:** pestañas, menú de cuenta, buscador (Ctrl+K), avisos emergentes, ventanas y hojas desde abajo (mismo título, misma fila de botones abajo, asa en el móvil), pantalla de entrada con el logo y «Cargando…».
+- **Textos de botones unificados** (solo lo que se lee): Listo/OK → Hecho; Eliminar → Borrar; + Cliente / + Plantilla / + Sustitución → Nuevo cliente / Nueva plantilla / Nueva sustitución; «＋» → «+».
+- Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
+- Para volver atrás, quitar `visual-resto.js` de `index.html`.
 
 ## Entrenamientos DUO (`duo.js`)
 - Un DUO son dos sesiones enlazadas (A y B), una en la ficha de cada cliente. A lleva lo común (ejercicios, series, reps) y B lo copia solo.

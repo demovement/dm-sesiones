@@ -83,7 +83,7 @@
       { t: "Elige una de las sugeridas para su perfil y fase.", v: row(chip("READ base"), chip("HIGH · A1"), chip("FAST · B2")) },
       { t: "Marca «partir de la última» para progresar sin reescribir.", v: check("Partir de la última") },
       { t: "En Diseñar, arriba tienes la cabecera (cliente, fecha, duración y fase) y un solo aviso ámbar «Ojo» con sus zonas, la última sesión, pendientes y eventos. Tócalo para abrirlo o plegarlo.", v: btn("Ojo · 1 zona · última sesión") },
-      { t: "Cada ejercicio es una línea: nombre, indicación y su pauta (series × reps, carga en índigo, RPE). Tócala para editarla ahí mismo y pulsa «Listo» al terminar.", v: `<span class="gx-ex"><b>Sentadilla goblet</b><span>3 × 8</span><span>16 kg</span><span>RPE 7</span></span>` },
+      { t: "Cada ejercicio es una línea: nombre, indicación y su pauta (series × reps, carga en índigo, RPE). Tócala para editarla ahí mismo y pulsa «Hecho» al terminar.", v: `<span class="gx-ex"><b>Sentadilla goblet</b><span>3 × 8</span><span>16 kg</span><span>RPE 7</span></span>` },
       { t: "Las superseries llevan una línea índigo a la izquierda; únelas o sepáralas con el botón de cadena entre dos ejercicios. Para añadir, «+ Añadir ejercicio» al final del bloque.", v: row(chip("C1 · Zercher lunge"), chip("C2 · Remo"), btn("+ Añadir ejercicio")) },
       { t: "Abajo, siempre a mano: «Listo para sala» (pasa a Registrar) y, en pequeño, Plantilla, WhatsApp para entrenador y Anular. «Vista previa», arriba a la derecha, muestra el texto de la sesión.", v: row(btn("Plantilla"), btn("WhatsApp"), btn("Listo para sala", 1)) },
       { t: "Para volver a su ficha, toca el círculo del cliente.", v: row(circ("AM"), `<span class="gx-lab">Volver a la ficha</span>`) }
