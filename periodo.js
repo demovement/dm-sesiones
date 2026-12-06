@@ -240,7 +240,7 @@
     return async function (s) {
       try {
         const c = s && S.clients[s.clientId];
-        if (c && !s.improvisada && !s.duo && c.tipo !== "canjeo" && c.tipo !== "sustitucion" && (c.ciclo || {}).auto !== false) {
+        if (c && !s.improvisada && c.tipo !== "canjeo" && c.tipo !== "sustitucion" && (c.ciclo || {}).auto !== false) {
           const sig = siguiente(s);
           if (sig) {
             const n = pasarCargas(s, sig);

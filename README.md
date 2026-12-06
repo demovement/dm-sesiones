@@ -180,6 +180,17 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-dash.js` de `index.html`.
 
+## Entrenamientos DUO (`duo.js`)
+- Un DUO son dos sesiones enlazadas (A y B), una en la ficha de cada cliente. A lleva lo común (ejercicios, series, reps) y B lo copia solo.
+- **Crear:** en Diseñar, «👥 Convertir en DUO» y elegir con quién. Arreglado: a veces la sesión de A se quedaba sin enlazar.
+- **Diseñar:** bajo cada ejercicio, una fila con los dos clientes (A índigo, B naranja). Al tocar uno se abre su hoja: «Última vez», carga, variante y nota solo para esa persona (campos `carga`, `varYo`, `cueYo`; no se copian al otro). Si algo cambia entre los dos sale «Distinto para cada uno».
+- **Registrar:** selector fijo con los dos y su avance («5/17 hechos» o «✓ Cerrada»); un toque cambia de cliente sin perder el bloque. La variante y la nota de cada uno salen en su ejercicio.
+- **Cierre:** cada uno el suyo (RPE, EVA, zonas, notas). Al cerrar uno, la app ofrece «Cerrar la de…» o «Revisar antes sus cargas» y avisa si tiene ejercicios con carga prevista marcados sin apuntar kg. Ya no se toca la sesión del compañero si está cerrada o no vino.
+- **Cargas:** al cerrar una sesión DUO, sus cargas pasan a la siguiente sesión de ese cliente con la misma plantilla (antes no pasaban).
+- **Hoy:** salen los dos con «DUO con…», aunque el compañero sea cliente de otro entrenador. **WhatsApp:** botón «👥 Con…» para mandar las dos sesiones juntas.
+- Las sesiones DUO que ya existían se abren igual; no hace falta convertir nada.
+- Para volver atrás, quitar `duo.js` de `index.html` (y el cambio de una línea en `periodo.js`).
+
 ## Clientes compartidos (`compartir.js`)
 - Ficha › Contexto: **Entrenador titular** y **Compartido con** (uno o varios compañeros; campo `compartidoCon`).
 - El cliente sale en el Dashboard, Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».

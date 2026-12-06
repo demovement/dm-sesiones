@@ -104,6 +104,20 @@
       { t: "¿No encuentras la tendencia? «＋ Añadir tendencia» la crea para todo el equipo.", v: row(chip("Valgo de rodilla"), chip("＋ Añadir tendencia")) },
       { t: "¿Dudas con el cliente? Pregúntalo en Comunidad desde su ficha.", v: btn(`${ic("chat", 15)} Consultar al equipo`) }
     ] },
+    { id: "duo", g: "En sala", ic: "users", c: "#E0712C", t: "Trabajar en DUO", s: "Dos clientes en la misma sesión", go: "hoy", cta: "Ir a Hoy", p: [
+      { t: "Un DUO son dos sesiones enlazadas, una en la ficha de cada cliente: así las cargas, el cierre y la «última vez» de cada uno quedan en su ficha. La primera es A (lleva lo común) y la segunda, B.", v: row(`<span class="gx-chip" style="--cc:#4341EC">A · Julio</span>`, `<span class="gx-arrow">⇄</span>`, `<span class="gx-chip" style="--cc:#E0712C">B · Amaya</span>`) },
+      { t: "Para crearlo, crea la sesión del primer cliente como siempre (desde plantilla). En Diseñar, pulsa «👥 Convertir en DUO» y elige con quién: se crea la de la otra persona con la misma fecha y estructura.", v: row(btn("👥 Convertir en DUO"), `<span class="gx-arrow">→</span>`, select("¿Con quién?")) },
+      { t: "Diseña la sesión una sola vez, en la de A: ejercicios, series y reps se copian solos a B («Lo común se copia a…»).", v: row(check("Lo común se copia a Amaya")) },
+      { t: "Bajo cada ejercicio verás a los dos. Toca A o B para poner su carga, una variante (otro ejercicio solo para esa persona) o una nota suya. Si algo no es igual, sale «Distinto para cada uno».", v: row(`<span class="gx-chip" style="--cc:#4341EC">A · Julio · 25 kg</span>`, `<span class="gx-chip" style="--cc:#E0712C">B · Amaya · 12 kg · ↺ mancuerna</span>`, pill("Distinto para cada uno", "#E0712C")) },
+      { t: "Al tocar A o B ves su «Última vez» en ese ejercicio. Lo que guardes ahí es solo de esa persona: la otra no cambia.", v: `<span class="gx-ex"><b>Amaya · Viking jerk</b><span>Última vez</span><span>12 kg</span></span>` },
+      { t: "¿Uno no hace un bloque? En el bloque, «En este bloque» → toca su nombre para quitárselo.", v: row(`<span class="gx-lab">En este bloque:</span>`, chip("A · Julio ✓"), chip("B · Amaya —")) },
+      { t: "En Registrar, arriba tienes los dos con su avance. Un toque cambia de cliente y te quedas en el mismo bloque. Cada uno con sus series, cargas y «La última vez».", v: row(`<span class="gx-chip" style="--cc:#4341EC"><b>A · Julio</b> 6/17</span>`, `<span class="gx-chip" style="--cc:#E0712C"><b>B · Amaya</b> 5/17</span>`) },
+      { t: "«Marcar los ejercicios también a…» marca el hecho en los dos. Las cargas de cada uno se apuntan en su sesión.", v: check("Marcar los ejercicios también a Amaya") },
+      { t: "Si a uno le toca una variante o una nota suya, sale en su ejercicio con su color.", v: alerta("#E0712C", "Para Amaya:", "variante Jerk con mancuerna") },
+      { t: "Cierre por cliente: «Finalizar sesión» cierra la de quien estás viendo (su RPE, EVA, zonas y notas). Al terminar, la app te ofrece «Cerrar la de…» para hacer el del otro.", v: row(btn("Finalizar sesión", 1), `<span class="gx-arrow">→</span>`, btn("Cerrar la de Amaya", 1)) },
+      { t: "¿Uno no ha venido? «… no ha venido»: su sesión queda cancelada y la otra sigue como 1:1. ¿Ya no entrenan juntos? «Separar», en Diseñar.", v: row(btn("Amaya no ha venido"), btn("Separar")) },
+      { t: "En Hoy salen los dos («DUO con…»), aunque uno sea cliente de otro entrenador. El WhatsApp para entrenador puede llevar las dos sesiones: «👥 Con…».", v: `<span class="gx-list"><span><b>JULIO</b><small>HIGH · A2 · DUO con Amaya</small></span><span><b>AMAYA</b><small>HIGH · A2 · DUO con Julio</small></span></span>` }
+    ] },
     { id: "hoy", g: "En sala", ic: "today", c: "var(--ph-F2)", t: "Hoy", s: "Tu pantalla en sala", go: "hoy", cta: "Ir a Hoy", p: [
       { t: "Las sesiones de hoy, arriba.", v: `<span class="gx-list"><span><b>ALEJO</b><small>FAST · A1</small></span><span><b>ESTRELLA</b><small>READ base</small></span></span>` },
       { t: "Debajo, las pasadas que faltan por registrar.", v: alerta("var(--pain)", "Pasadas sin registrar", "2 sesiones") },
