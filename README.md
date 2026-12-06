@@ -170,6 +170,16 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-ficha.js` de `index.html`.
 
+## Dashboard y Hoy con la nueva línea visual (`visual-dash.js`)
+- Se carga justo después de `visual-ficha.js` y usa la misma base de `visual.js`.
+- **Dashboard:** título «Dashboard», «Clientes de» y «Nuevo» (botón principal) en una línea. La tarjeta «Hoy» muestra Avisos, Celebrar, Incidencias, Viernes y Cumpleaños como etiquetas con su número, en rojo solo si hay algo urgente; al abrir una se pliegan las demás.
+- **Filtros** (Todos, READ, AFS, Canjeos) y saltos a cada fase como etiquetas finas; columnas de fase con punto de color, título y número de clientes.
+- **Tarjetas de cliente:** punto de estado, nombre, READ/AFS y un solo dato (por orden: aviso «revisar», sustitución, canjeo, cumpleaños o última sesión). Las condiciones y el anillo de «ficha completa» no se ven aquí (siguen en la ficha). Los compartidos llevan un icono de personas con el nombre al pasar el ratón.
+- **Hoy:** lista como la de Registrar con círculo de estado (✓ verde hecha, vacío pendiente, ámbar sin registrar), orden del día, nombre, READ/AFS, fase y plantilla. Sin sesiones: mensaje tranquilo y botón «Ir a mis clientes».
+- Botón flotante «Registrar» con el nuevo estilo; se sigue encogiendo al bajar.
+- Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
+- Para volver atrás, quitar `visual-dash.js` de `index.html`.
+
 ## Clientes compartidos (`compartir.js`)
 - Ficha › Contexto: **Entrenador titular** y **Compartido con** (uno o varios compañeros; campo `compartidoCon`).
 - El cliente sale en el Dashboard, Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».

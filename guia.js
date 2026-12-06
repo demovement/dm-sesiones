@@ -41,7 +41,10 @@
       { t: "Filtra los avisos por nivel.", v: segs("Todos", "Todos", "Urgente", "Atención", "Listo para subir") },
       { t: "¿Ya lo has visto? Quítalo con la ✕ (en el móvil, deslízalo). «Ver quitados» lo recupera.", v: row(alerta("var(--warn)", "18 días", "sin sesión"), `<span class="gx-x">✕</span>`) },
       { t: "Filtra por perfil o busca por nombre.", v: row(`<span class="gx-seg"><span class="on">Todos</span><span>READ</span><span>AFS</span><span>Canjeos</span></span>`) },
-      { t: "Cambia a los clientes de un compañero.", v: row(`<span class="gx-lab">Clientes de</span>`, select("Mis clientes")) }
+      { t: "Cambia a los clientes de un compañero.", v: row(`<span class="gx-lab">Clientes de</span>`, select("Mis clientes")) },
+      { t: "Arriba, «Hoy» resume lo del día en etiquetas con su número: Avisos, Celebrar, Incidencias, Viernes, Cumpleaños. En rojo solo si es urgente. Toca una para abrirla.", v: row(pill("Avisos 13 · 1 urgente", "var(--bad)"), pill("Celebrar 2", "var(--muted)")) },
+      { t: "Cada tarjeta dice lo justo: punto de estado, nombre, READ/AFS y un dato (el aviso más importante o la última sesión). Las condiciones y lo demás, en la ficha.", v: `<span class="gx-list"><span><b>● CARMEN</b><small>READ · Última 26 nov</small></span></span>` },
+      { t: "El icono de personas junto al nombre indica un cliente compartido; pasa el ratón para ver con quién.", v: row(chip("👥 Compartido")) }
     ] },
     { id: "cliente", g: "Empezar", ic: "user", c: "var(--ph-F2)", t: "Crear un cliente", s: "En menos de un minuto", go: "panel", cta: "Ir al Dashboard", p: [
       { t: "Pulsa «Nuevo» y elige «Cliente».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Cliente"), chip("Sustitución")) },
@@ -104,6 +107,8 @@
     { id: "hoy", g: "En sala", ic: "today", c: "var(--ph-F2)", t: "Hoy", s: "Tu pantalla en sala", go: "hoy", cta: "Ir a Hoy", p: [
       { t: "Las sesiones de hoy, arriba.", v: `<span class="gx-list"><span><b>ALEJO</b><small>FAST · A1</small></span><span><b>ESTRELLA</b><small>READ base</small></span></span>` },
       { t: "Debajo, las pasadas que faltan por registrar.", v: alerta("var(--pain)", "Pasadas sin registrar", "2 sesiones") },
+      { t: "El círculo de la izquierda dice cómo va: ✓ verde hecha, vacío pendiente, ámbar sin registrar. El número (1º, 2º…) es tu orden del día.", v: row(pill("✓ Hecha", "var(--ok)"), pill("○ Pendiente", "var(--muted)"), pill("! Sin registrar", "var(--warn)")) },
+      { t: "Toca una sesión para registrarla. Si hoy no hay ninguna, «Ir a mis clientes» te lleva a planificarlas desde la ficha.", v: btn("Ir a mis clientes") },
       { t: "En el móvil, el botón azul abre la siguiente.", v: `<span class="gx-fab"><small>Registrar</small><b>Alejo</b> →</span>` }
     ] },
     { id: "historico", g: "Seguimiento", ic: "history", c: "var(--accent)", t: "Histórico", s: "Todo lo registrado", go: "historico", cta: "Ver el histórico", p: [
