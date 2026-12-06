@@ -50,6 +50,7 @@
     const zr = (c.zonasAct || []).filter(z => z.hasta).map(z => String(z.zona).toLowerCase()); if (zr.length) out.push({ k: "zona", t: `molestias superadas: ${lista(zr)}`, m: `has dejado atrás las molestias de ${lista(zr)}` });
     const tr = (c.tendencias || []).filter(t => t.hasta); if (tr.length) out.push({ k: "tend", t: `${tr.length} tendencia${tr.length > 1 ? "s" : ""} articular${tr.length > 1 ? "es" : ""} corregida${tr.length > 1 ? "s" : ""}`, m: `has corregido ${tr.length > 1 ? `${tr.length} tendencias de movimiento` : "una tendencia de movimiento que traías"}` });
     const ob = L.reduce((n, s) => n + (s.checks || []).filter(q => q.src === "objetivo" && (q.r === "si" || q.ok)).length, 0); if (ob) out.push({ k: "obj", t: `${ob} objetivo${ob > 1 ? "s" : ""} de sesión cumplido${ob > 1 ? "s" : ""}`, m: `has cumplido ${ob} objetivo${ob > 1 ? "s" : ""} de sesión` });
+    try { const rm = window.DMmarcas && DMmarcas.logroHito(c); if (rm) out.push(rm); } catch (e) {}
     return out;
   }
   const logros = c => logrosDet(c).map(x => x.t);

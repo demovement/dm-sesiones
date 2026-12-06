@@ -136,6 +136,18 @@
       { t: "Los criterios te dicen cuándo subir de fase.", v: row(check("Criterio cumplido"), pill("Listo para Fase 4", "var(--ok)")) },
       { t: "Más detalle en la pestaña «Valoración inicial» de arriba.", v: `<span class="gx-seg"><span>Uso de la app</span><span class="on">Valoración inicial</span></span>` }
     ] },
+    { id: "marcas", g: "Seguimiento", ic: "trend", c: "var(--accent)", t: "Calculadora de RM y marcas", s: "1RM, cargas y su historial", go: "cliente", cta: "Abrir un cliente", p: [
+      { t: "La calculadora está en Registrar (en cada ejercicio), en Diseñar («Calcular carga»), en la ficha (bloque «Marcas») y en el menú de tu cuenta.", v: row(btn("Calcular carga"), btn("Marcas")) },
+      { t: "Cuatro formas de calcular: A, perfil K-Power (cargas y velocidades); B, por RIR (kg, reps y repeticiones en reserva); C, otros patrones a partir de una marca; D, asimetría izquierda/derecha.", v: row(segs("A · K-Power", "A · K-Power", "B · RIR", "C · Otros", "D · Asimetría")) },
+      { t: "Desde Registrar se abre con los datos de la sesión ya puestos (cargas y velocidades de cada serie). Revisa y pulsa «Calcular».", v: `<span class="gx-ex"><b>Back squat · K-Power</b><span>40 · 60 · 80 · 95 kg</span><span>1RM 115 kg · R² 0,999</span></span>` },
+      { t: "¿Paciente clínico? Márcalo a mano cada vez: siempre sale sin marcar.", v: check("Paciente clínico") },
+      { t: "Con el resultado: «Usar en la sesión» pone la carga de la tabla en la serie, y «Guardar como marca» la apunta en su historial (fecha, método, lado y nota).", v: row(btn("Usar en la sesión"), btn("Guardar como marca", 1)) },
+      { t: "La fecha es hoy o la de la sesión; nunca futura. Puedes pedir un recordatorio para volver a medir en 4, 6 u 8 semanas.", v: row(chip("4 sem"), chip("6 sem"), chip("8 sem")) },
+      { t: "¿Ya sabes el RM? «Entrada rápida» la apunta sin calcular (RM real o por RIR).", v: btn("Entrada rápida") },
+      { t: "🏆 = récord del ejercicio; 📈 = mejora sobre la anterior comparable. Toca un ejercicio para ver su gráfica, la tabla de cargas, el historial y la asimetría. «Copiar resumen» lo deja listo para pegar.", v: row(pill("🏆 Récord", "var(--ok)"), pill("📈 Mejora", "var(--accent)"), btn("Copiar resumen")) },
+      { t: "¿El ejercicio no está? «＋ Crear» lo añade para todo el equipo con su patrón y, si la conoces, su velocidad mínima (MVT). Si luego se corrige la MVT, las marcas antiguas guardan la que usaron.", v: row(chip("＋ Crear"), select("Patrón: sentadilla")) },
+      { t: "Las marcas salen en el WhatsApp para entrenador, en la ficha de sustitución y, las de todo el equipo, en Histórico.", v: row(btn("📲 WhatsApp para entrenador"), btn("Histórico")) }
+    ] },
     { id: "plantillas", g: "Seguimiento", ic: "clipboard", c: "var(--ph-F1)", t: "Plantillas", s: "Las bases de cada sesión", go: "plantillas", cta: "Ver plantillas", p: [
       { t: "Están en el menú.", v: menu([["clipboard", "Plantillas"]]) },
       { t: "Edítalas o duplícalas para crear variantes.", v: row(chip("READ base"), `<span class="gx-arrow">→</span>`, chip("READ lumbar")) },

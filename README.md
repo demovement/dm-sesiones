@@ -217,3 +217,14 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Borrar clientes
 - Solo los **admins** ven «Borrar cliente». Los entrenadores dan de baja desmarcando «Cliente activo» (pasa a «Clientes antiguos»).
 
+
+## Calculadora de RM y marcas (`marcas.js`)
+- Se carga justo antes de `arrastre.js`. Es la calculadora «K-Power · 1RM y cargas por velocidad» con sus mismas fórmulas, umbrales, avisos y referencias: **A** perfil K-Power (cargas y velocidades, R², confianza), **B** por RIR, **C** otros patrones a partir de una marca, **D** asimetría izquierda/derecha. Casilla «Paciente clínico» siempre sin marcar al abrir.
+- Se abre desde Registrar (cada ejercicio, con las cargas y velocidades de la sesión ya puestas), Diseñar («Calcular carga»), la ficha (bloque «Marcas» en Evolución y en Resumen) y el menú de la cuenta.
+- «Usar en la sesión» pone la carga en la serie (Registrar) o en la pauta (Diseñar). «Guardar como marca» la apunta. «Entrada rápida» para un RM real o por RIR sin calcular.
+- **Dónde se guarda:** en la colección `metrics` de siempre (`testId: "RM"`), así los RM antiguos siguen igual y no cambia la base de datos. Campos nuevos: `metodo` (kp-perfil, kp-2p, rir, real, transf), `pts`, `mvt`, `mcr`, `inc`, `r2`, `conf`, `lado` (bi/izq/der), `clinico`, `por`, `registrado`, `editado`, `editadoPor`, `recordar` (semanas), `recordarHecho`, `perfil`, `grupo`, `asim`, `base`, `e1rmMax`. En las calculadas, `kg` = 1RM y `reps` = 1.
+- **Ejercicios propios:** `config.marcasEjercicios` (nombre, patrón, MVT propia si se conoce, quién lo creó, archivado). Todos editan; archiva quien lo creó o un admin. Las marcas nunca se borran; si se corrige la MVT, las marcas antiguas guardan la que usaron (con aviso).
+- **Fechas:** hoy o la de la sesión, nunca futura; aviso si es anterior al alta. Recordatorio para volver a medir a las 4, 6 u 8 semanas (aviso en el Dashboard).
+- 🏆 récord y 📈 mejora frente a marcas comparables; editar y borrar con Deshacer. Detalle por ejercicio con gráfica del perfil, tabla de cargas, historial (izquierda y derecha por separado) y asimetría; «Copiar resumen».
+- Las marcas del día salen en el WhatsApp para entrenador y las clave en la ficha de sustitución; las de todo el equipo, en Histórico. El aviso de hitos las incluye como logro.
+- Para volver atrás, quitar `marcas.js` de `index.html` (y la línea de `DMmarcas` en `hitos.js`). Las marcas guardadas siguen en `metrics`.
