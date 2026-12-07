@@ -137,7 +137,8 @@
       { t: "Más detalle en la pestaña «Valoración inicial» de arriba.", v: `<span class="gx-seg"><span>Uso de la app</span><span class="on">Valoración inicial</span></span>` }
     ] },
     { id: "marcas", g: "Seguimiento", ic: "trend", c: "var(--accent)", t: "Calculadora de RM y marcas", s: "1RM, cargas y su historial", go: "cliente", cta: "Abrir un cliente", p: [
-      { t: "La calculadora está en Registrar (en cada ejercicio), en Diseñar («Calcular carga»), en la ficha (bloque «Marcas») y en el menú de tu cuenta.", v: row(btn("Calcular carga"), btn("Marcas")) },
+      { t: "En la ficha, el bloque «Marcas» empieza con el botón grande «Calcular 1RM» (también «1RM» en su cabecera aunque esté plegado). Debajo, «Medir otra vez» abre la calculadora con ese ejercicio ya puesto. También está en Registrar (cada ejercicio), en Diseñar («Calcular carga») y en el menú de tu cuenta.", v: row(btn("Calcular 1RM"), btn("Medir otra vez")) },
+      { t: "Cada marca muestra una mini gráfica con su evolución. En el móvil, mientras rellenas los datos, el 1RM se ve abajo en una barra fija con «Guardar».", v: row(btn("Guardar")) },
       { t: "Cuatro formas de calcular: A, perfil K-Power (cargas y velocidades); B, por RIR (kg, reps y repeticiones en reserva); C, otros patrones a partir de una marca; D, asimetría izquierda/derecha.", v: row(segs("A · Perfil K-Power", "A · Perfil K-Power", "B · RIR", "C · Otros patrones", "D · Asimetría")) },
       { t: "Desde Registrar («Calcular 1RM», en el ejercicio) se abre con los datos de la sesión ya puestos (cargas y velocidades de cada serie). El resultado sale al momento: revisa los datos.", v: `<span class="gx-ex"><b>Back squat · K-Power</b><span>40 · 60 · 80 · 95 kg</span><span>1RM 115 kg · R² 0,999</span></span>` },
       { t: "¿Paciente clínico? Márcalo a mano cada vez: siempre sale sin marcar.", v: check("Paciente clínico") },

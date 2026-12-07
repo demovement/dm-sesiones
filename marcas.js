@@ -361,11 +361,21 @@
         <ul class="mc-msgs" id="mc-msgs"></ul></div></div>
       ${st.modo === "a" ? `<h3 class="mc-h">Tabla de prescripción</h3><p class="mk-note">${esc(NOTA_TABLA)}</p><div class="mk-scroll"><table class="mc-t" id="mc-t"><thead><tr><th>%1RM</th><th>Carga (kg)</th><th>MV objetivo</th><th>Ventana (m/s)</th></tr></thead><tbody></tbody></table></div>${sesion() && st.bi != null ? `<p class="mk-note">Toca una fila para elegir la carga de «Usar en la sesión».</p>` : ""}` : ""}
       ${guardarCampos(st)}
-      <p class="mc-ref">${esc(REFS)}</p></div>`);
+      <p class="mc-ref">${esc(REFS)}</p>
+      <div class="mc-stk" id="mc-stk" aria-live="polite"><span class="mc-stk-l">${res}</span><b class="num" id="mc-stk-v">–</b>${st.modo === "c" || st.modo === "d" ? "" : `<button type="button" class="btn primary" data-act="mc-save">Guardar</button>`}</div></div>`);
     prepModal(); calcular();
   }
+  // copia el resultado grande en la barra fija de abajo
+  function stk() { const b = q("#mc-big"), v = q("#mc-stk-v"); if (b && v) v.innerHTML = b.innerHTML; }
+  { const calc0 = calcular; calcular = function () { const r = calc0.apply(this, arguments); try { stk(); } catch (e) {} return r; }; }
+  let stkIO = null;
   function prepModal() {
     const md = q("#modal .modal"); if (md) md.classList.add("mc-modal");
+    // la barra de abajo solo sale cuando no se ven ni el resultado grande ni los botones del final
+    try { if (stkIO) stkIO.disconnect(); const bar = q("#mc-stk"), res = q("#mc .mc-res"), acts = q("#mc .mc-acts");
+      if (bar && md && "IntersectionObserver" in window) { const vis = new Map();
+        stkIO = new IntersectionObserver(en => { en.forEach(e => vis.set(e.target, e.isIntersecting)); bar.classList.toggle("off", [...vis.values()].some(Boolean)); }, { root: md, threshold: 0.35 });
+        [res, acts].filter(Boolean).forEach(x => stkIO.observe(x)); } } catch (e) {}
     try { if (matchMedia("(pointer:coarse)").matches && document.activeElement) document.activeElement.blur(); } catch (e) {}
   }
   function leer() {
@@ -657,6 +667,15 @@
     return L.filter(m => (!k || m._k.includes(k)) && (!f.met || m._met === f.met) && (!f.lado || m._lado === f.lado) && (!d || m.fecha >= d) && (!h || m.fecha <= h));
   }
   function porEjercicio(L) { const g = {}; L.forEach(m => (g[m._k] ||= []).push(m)); return Object.values(g).sort((a, b) => ordenM(b[b.length - 1], a[a.length - 1])); }
+  // mini gráfica de la evolución (mismo tipo de método y lado que la última)
+  function spark(L) {
+    const v = L.slice(-8).map(x => x._e); if (v.length < 2) return "";
+    const W = 84, H = 26, mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1;
+    const pts = v.map((y, i) => [Math.round(i / (v.length - 1) * (W - 6) + 3), Math.round(H - 4 - (y - mn) / r * (H - 8))]);
+    const u = pts[pts.length - 1];
+    return `<svg class="mk-sp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${u[0]}" cy="${u[1]}" r="3.2" fill="currentColor"/></svg>`;
+  }
+  const metaFila = m => `<span class="mk-m1"><i class="mk-dot" style="--mc:${MET[m._met].c}"></i>${esc(MET[m._met].t)}</span> · ${esc(fechaL(m.fecha))}${m._conf === "baja" ? ` · <span class="mk-cb">conf. baja</span>` : ""}`;
   function filaEj(a, todas) {
     const last = a[a.length - 1]; const best = a.filter(x => MET[x._met].g === MET[last._met].g && x._lado === last._lado).reduce((p, x) => !p || x._e > p._e ? x : p, null);
     const v = variacion(todas, last); const ins = insignia(todas, last);
@@ -664,12 +683,12 @@
     const otro = last._lado !== "bi" ? a.filter(x => x._lado === (last._lado === "izq" ? "der" : "izq") && (x.grupo && x.grupo === last.grupo || x.fecha === last.fecha)).pop() : null;
     if (otro) { const iz = last._lado === "izq" ? last : otro, de = last._lado === "izq" ? otro : last; const A_ = asiDe(iz._e, de._e);
       return `<button type="button" class="mk-row" data-act="md-open" data-cid="${esc(last.clientId)}" data-k="${esc(last._k)}">
-      <span class="mk-rn"><b>${esc(last.ejercicio)} <small>· izq. / der.</small></b><small><i class="mk-dot" style="--mc:${MET[last._met].c}"></i>${esc(MET[last._met].t)} · conf. ${last._conf} · ${esc(fechaL(last.fecha))}</small></span>
+      <span class="mk-rn"><b>${esc(last.ejercicio)} <small>· izq. / der.</small></b><small>${metaFila(last)}</small></span>
       <span class="mk-rv"><b class="num">${esc(f1(Math.round(iz._e * 10) / 10))} / ${esc(f1(Math.round(de._e * 10) / 10))}<small> kg</small></b><span class="mk-var" style="color:var(--mk-${A_.col})">Asimetría ${f1(A_.asi)} %</span></span></button>`; }
     return `<button type="button" class="mk-row" data-act="md-open" data-cid="${esc(last.clientId)}" data-k="${esc(last._k)}">
-      <span class="mk-rn"><b>${esc(last.ejercicio)}${last._lado !== "bi" ? ` <small>· ${LADO[last._lado]}</small>` : ""}</b><small><i class="mk-dot" style="--mc:${MET[last._met].c}"></i>${esc(MET[last._met].t)} · conf. ${last._conf} · ${esc(fechaL(last.fecha))}</small>
+      <span class="mk-rn"><b>${esc(last.ejercicio)}${last._lado !== "bi" ? ` <small>· ${LADO[last._lado]}</small>` : ""}</b><small>${metaFila(last)}</small>
         ${best && best.id !== last.id ? `<small class="mk-best">🏆 Mejor: ${esc(kgTxt(best._e))} · ${esc(fechaL(best.fecha))}</small>` : ""}</span>
-      <span class="mk-rv"><b class="num">${esc(f1(Math.round(last._e * 10) / 10))}<small> kg</small></b>${ins === "rec" ? `<span class="mk-rec">🏆 Récord</span>` : ins === "mej" ? `<span class="mk-mej">📈 Mejora</span>` : ""}${vt}</span></button>`;
+      <span class="mk-rv"><b class="num">${esc(f1(Math.round(last._e * 10) / 10))}<small> kg</small></b>${spark(a.filter(x => MET[x._met].g === MET[last._met].g && x._lado === last._lado))}${ins === "rec" ? `<span class="mk-rec">🏆 Récord</span>` : ins === "mej" ? `<span class="mk-mej">📈 Mejora</span>` : ""}${vt}</span></button>`;
   }
   function retests(cid) {
     const L = marcas(cid); const out = [];
@@ -680,6 +699,15 @@
     });
     return out.sort((a, b) => a.f.localeCompare(b.f));
   }
+  const CALC_I = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/></svg>`;
+  // botón grande «Calcular 1RM» + «+ Marca» y, debajo, «Medir otra vez» con los últimos ejercicios (abre la calculadora ya preparada)
+  function lanzador(c, todas) {
+    const vistos = []; for (let i = todas.length - 1; i >= 0 && vistos.length < 4; i--) { const m = todas[i]; if (MET[m._met].g === "transf" || vistos.some(x => x._k === m._k)) continue; vistos.push(m); }
+    const rep = vistos.length ? `<div class="mk-rep"><span>Medir otra vez</span>${vistos.map(m => `<button type="button" class="mk-rb" data-act="mk-calc-ej" data-cid="${esc(c.id)}" data-ej="${esc(m.ejercicio)}" data-g="${MET[m._met].g}" title="Abrir la calculadora con ${esc(m.ejercicio)} (${esc(MET[m._met].t)})">${esc(m.ejercicio)}<small>${MET[m._met].g === "vel" ? "K-Power" : "RIR"}</small></button>`).join("")}</div>` : "";
+    return `<div class="mk-go"><button type="button" class="mk-calc" data-act="mc-open-c" data-cid="${esc(c.id)}"><span class="mk-ci">${CALC_I}</span><span class="mk-ct"><b>Calcular 1RM</b><small>K-Power, RIR, otros patrones o asimetría</small></span></button>
+      <button type="button" class="btn mk-plus" data-act="mq-new" data-cid="${esc(c.id)}">+ Marca</button></div>${rep}`;
+  }
+  A["mk-calc-ej"] = el => { const d = el.dataset; abrir({ cid: d.cid, ej: d.ej, edit: d.g === "vel" ? null : () => ({ modo: "b" }) }); };
   function marcasBlock(c, donde) {
     const todas = marcas(c.id); const f = filtro(c.id); const full = donde === "evo";
     const L = full ? filtrar(todas, f) : todas; const G = porEjercicio(L);
@@ -694,8 +722,8 @@
     const lista = lim.length ? `<div class="mk-list">${lim.map(a => filaEj(a, todas)).join("")}</div>`
       : `<p class="mk-vacio">${todas.length ? "Ninguna marca con estos filtros." : "Sin marcas todavía. Mide con la calculadora (K-Power, RIR, otros patrones o asimetría) o apunta una con «+ Marca»."}</p>`;
     const mas = !full && G.length > 4 ? `<button type="button" class="linkbtn mk-mas" data-act="fx-tab" data-v="evo">Ver las ${G.length} en Evolución</button>` : "";
-    const head = full ? `<div class="row mk-h"><h3>Marcas</h3><span class="mk-n">${todas.length ? `${todas.length} marca${todas.length === 1 ? "" : "s"}` : ""}</span><span class="spacer"></span><button type="button" class="btn sm" data-act="mc-open-c" data-cid="${esc(c.id)}">Calculadora</button><button type="button" class="btn sm" data-act="mq-new" data-cid="${esc(c.id)}">+ Marca</button></div>` : "";
-    return `<div class="rmsec mk" data-mk="${donde}">${head}${rtH}${fil}<div id="mf-body">${lista}</div>${mas}</div>`;
+    const head = full ? `<div class="row mk-h"><h3>Marcas</h3><span class="mk-n">${todas.length ? `${todas.length} marca${todas.length === 1 ? "" : "s"}` : ""}</span></div>` : "";
+    return `<div class="rmsec mk" data-mk="${donde}">${head}${lanzador(c, todas)}${rtH}${fil}<div id="mf-body">${lista}</div>${mas}</div>`;
   }
   function filtrosLeer(t, cambio) {
     const box = q("#mf"); if (!box) return; const cid = box.dataset.cid; const f = filtro(cid); const v = id => { const el = q("#" + id); return el ? el.value : ""; };
@@ -721,8 +749,11 @@
       const h = prev(); const c = S.draft && S.draft.scope === "client" && S.draft.data; if (!c || c.tipo === "canjeo" || h.indexOf('data-card="marcas"') >= 0) return h;
       let card; try {
         const L = marcas(c.id); const u = L[L.length - 1];
-        const meta = u ? `Última: ${esc(u.ejercicio)} · ${esc(kgTxt(u._e))}` : "Sin marcas";
-        card = fcard("marcas", meta, "", marcasBlock(c, "res") + `<div class="mk-acts mk-racts"><button type="button" class="btn sm" data-act="mc-open-c" data-cid="${esc(c.id)}">Calculadora</button><button type="button" class="btn sm" data-act="mq-new" data-cid="${esc(c.id)}">+ Marca</button></div>`);
+        const nEj = new Set(L.map(m => m._k)).size;
+        const meta = u ? `${nEj} ejercicio${nEj === 1 ? "" : "s"} · última ${esc(fechaL(u.fecha))}` : "Sin marcas";
+        card = fcard("marcas", meta, "", marcasBlock(c, "res"));
+        // botón «1RM» en la cabecera: abre la calculadora sin desplegar el bloque
+        card = card.replace(/(<h2>Marcas<\/h2>[\s\S]*?<span class="spacer"><\/span>)/, `$1<button type="button" class="mk-fhc" data-act="mc-open-c" data-cid="${esc(c.id)}" aria-label="Abrir la calculadora de RM" title="Calculadora de RM">${CALC_I}<span>1RM</span></button>`);
       } catch (e) { console.error(e); return h; }
       const tpl = document.createElement("template"); tpl.innerHTML = h; const g = tpl.content.querySelector(".fgrid"); if (!g) return h + card;
       const l = layout(); const enIzq = l.izq.includes("marcas"); const col = g.querySelectorAll(".fcol")[enIzq ? 0 : 1] || g.querySelector(".fcol");
@@ -1096,9 +1127,51 @@
   .mk-team .mk-scroll{border-top:1px solid var(--line)}
   .mk-team .mc-t th:nth-child(2),.mk-team .mc-t td:nth-child(2),.mk-team .mc-t th:nth-child(3),.mk-team .mc-t td:nth-child(3),.mk-team .mc-t th:nth-child(5),.mk-team .mc-t td:nth-child(5),.mk-team .mc-t th:nth-child(6),.mk-team .mc-t td:nth-child(6){text-align:left}
   .mk-team .mk-vacio{padding:0 16px 14px}
-  @media (max-width:860px){ .mc-grid{grid-template-columns:minmax(0,1fr);gap:14px} .mc-out{order:-1} }
+  @media (max-width:860px){ .mc-grid{grid-template-columns:minmax(0,1fr);gap:14px} }
   @media (max-width:600px){ .mc-res{flex-direction:column;align-items:flex-start} .mc-kv{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));flex:none} .mc-t{font-size:13px} .mc-t th,.mc-t td{padding:6px 4px} .mc-fig{height:240px} .mk-fil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .mk-fil #mf-q{grid-column:1/-1} }
   @media (max-width:480px){ .mc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))} .mc-clin{width:100%} .mc-big{font-size:40px} .mc .mc-acts .btn{flex:1 1 auto} .mk-row{padding:10px 12px;gap:8px} }
+  /* --- tarjeta Marcas más clara y calculadora más a mano --- */
+  .mk-go{display:flex;gap:8px;margin:0 0 10px}
+  .mk-calc{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+  .mk-calc:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+  .mk-calc:active{transform:scale(.99)}
+  .mk-ci{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}
+  .mk-ct{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .mk-ct b{font-size:17px;font-weight:700;color:var(--accent)}
+  .mk-ct small{font-size:13px;color:var(--muted);line-height:1.3}
+  .mk-go .mk-plus{flex:none;min-height:60px!important;border-radius:14px;padding:0 16px}
+  .mk-rep{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+  .mk-rep > span{flex-basis:100%;font-size:13px;font-weight:600;color:var(--muted)}
+  .mk-rb{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mk-rb:hover{border-color:var(--accent);color:var(--accent)}
+  .mk-rb small{font-size:13px;font-weight:600;color:var(--muted)}
+  .mk-sp{display:block;color:var(--accent);margin:2px 0 0}
+  .mk-cb{color:var(--warn);font-weight:600}
+  .mk-rv{gap:0}
+  .mk-rn > small{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
+  [data-card="marcas"] > .fh .mk-fhc{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;margin-right:4px;border-radius:999px;border:0;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer;flex:none}
+  [data-card="marcas"] > .fh .mk-fhc svg{width:18px;height:18px}
+  [data-card="marcas"] > .fh .mk-fhc:hover{background:color-mix(in srgb,var(--accent) 20%,var(--surface))}
+  .mc-stk{display:none}
+  @media (max-width:767px){
+    .mc-stk{display:flex;align-items:center;gap:12px;position:sticky;bottom:-16px;z-index:6;margin:14px -2px -16px;padding:10px 2px calc(16px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 18px -14px rgba(20,21,26,.35)}
+    .mc-stk-l{font-size:13px;color:var(--muted);line-height:1.2;max-width:6.5em}
+    .mc-stk b{font-family:var(--f-num,inherit);font-size:28px;font-weight:700;color:var(--accent);white-space:nowrap}
+    .mc-stk b small{font-size:.5em;color:var(--ink)}
+    .mc-stk .btn{margin-left:auto;min-height:48px;padding:0 20px}
+    .mc-stk{transition:opacity .15s,transform .15s}
+    .mc-stk.off{opacity:0;transform:translateY(8px);pointer-events:none}
+  }
+  [data-card="marcas"] > .fh h2{flex:none;white-space:nowrap}
+  .mk-rep{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:0 2px 2px}
+  .mk-rep::-webkit-scrollbar{display:none}
+  .mk-rep{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
+  .mk-rep > span{flex:none;flex-basis:auto;margin-right:2px}
+  .mk-rb{flex:none;max-width:230px;display:inline-block;line-height:30px;padding:6px 12px}
+  .mk-rb small{margin-left:6px}
+  .mk-m1{white-space:nowrap}
+  @media (max-width:560px){ [data-card="marcas"] > .fh:has(.mk-fhc) .fmeta{display:none} }
+  @media (max-width:420px){ .mk-ct small{display:none} .mk-go .mk-plus{padding:0 12px} }
   `;
   document.head.appendChild(st);
 
