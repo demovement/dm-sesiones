@@ -52,7 +52,7 @@
 
   /* 44 px para el dedo (móvil y tablet o pantallas táctiles) */
   @media (max-width:1024px), (pointer:coarse){
-    body.sala-on #main .btn.sm, body.sala-on #main .inc-btn, body.sala-on #main .anu-btn{min-height:44px}
+    body.sala-on #main .anu-btn{min-height:44px}
     body.sala-on #main .bub5{gap:8px;flex-wrap:wrap}
     body.sala-on #main .bub5 button{width:44px;height:44px}
     body.sala-on #main .rmb{min-height:44px;min-width:46px}
@@ -60,11 +60,8 @@
     body.sala-on #main .rtmini{min-height:44px;padding:4px 12px}
     body.sala-on #main .rxbtn{min-height:44px;display:inline-flex;align-items:center}
     body.sala-on #main .rgrip{min-height:44px;min-width:40px;display:inline-grid;place-items:center}
-    body.sala-on #main .iosw{min-height:44px}
-    body.sala-on #main .rnchip, body.sala-on #main .rdone, body.sala-on #main .zc, body.sala-on #main .zmore,
-    body.sala-on #main [data-act="zona-tog"], body.sala-on #main .linkbtn{min-height:44px}
-    body.sala-on #main .iconbtn{min-width:44px;min-height:44px}
-    body.sala-on #main .ssrg::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+    body.sala-on #main .rnchip, body.sala-on #main .zc, body.sala-on #main .zmore,
+    body.sala-on #main [data-act="zona-tog"]{min-height:44px}
     /* lo que borra, separado y grande */
     body.sala-on #main .rn1{align-items:center;gap:10px}
     body.sala-on #main .rn1 .rn1i{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad)}

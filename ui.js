@@ -120,7 +120,7 @@
     const tabs = $("#tabs"); if (!tabs || tabs.dataset.bk) return;
     tabs.dataset.bk = "1";
     tabs.querySelectorAll('[data-v="relevos"],[data-v="historico"]').forEach(b => b.remove());
-    tabs.querySelectorAll("button[data-v]").forEach(b => { const n = TAB_I[b.dataset.v]; if (n) b.innerHTML = `${icon(n, 18)}<span>${esc(b.textContent.trim())}</span>`; });
+    tabs.querySelectorAll("button[data-v]").forEach(b => { const n = TAB_I[b.dataset.v]; if (!n) return; const badge = b.querySelector(".inc-badge"); const txt = [...b.childNodes].filter(x => x !== badge).map(x => x.textContent).join("").trim(); b.innerHTML = `${icon(n, 18)}<span>${esc(txt)}</span>`; if (badge) b.appendChild(badge); });
     tabs.setAttribute("aria-label", "Secciones");
   }
   // En el móvil la barra va abajo: tiene que colgar de <body> (dentro de la cabecera «fixed» no funciona)

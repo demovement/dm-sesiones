@@ -24,10 +24,10 @@
   /* ---------- tokens claro / oscuro ---------- */
   const DARK = `--bg:#0f1014;--surface:#181a20;--surface-2:#20232b;--ink:#ecedf1;--muted:#9a9eab;--line:#2a2d36;--grey:#5c6170;
     --accent:#8a91ff;--accent-ink:#0f1014;--accent-soft:#23264a;--ok:#2fa866;--ok-soft:#13261a;--warn:#e0a84a;--warn-soft:#2b2414;
-    --vis-acc-fill:#4f46e5;--vis-acc-fill-ink:#fff;--shadow:none;color-scheme:dark;`;
+    --vis-acc-fill:#4f46e5;--vis-acc-fill-ink:#fff;--shadow:none;color-scheme:dark;--pain:#F08A55;--bad:#EE6B6B;`;
   const css = `
-  html.vis{--bg:#f6f6f8;--surface:#fff;--surface-2:#f1f1f5;--ink:#14151a;--muted:#6b6f7b;--line:#e7e8ec;--grey:#c3c5cc;
-    --accent:#4338ca;--accent-ink:#fff;--accent-soft:#eef0ff;--ok:#15803d;--ok-soft:#ecf8f0;--warn:#b7791f;--warn-soft:#fdf6e8;
+  html.vis{--bg:#f6f6f8;--surface:#fff;--surface-2:#f1f1f5;--ink:#14151a;--muted:#5f6370;--line:#e7e8ec;--grey:#c3c5cc;
+    --accent:#4338ca;--accent-ink:#fff;--accent-soft:#eef0ff;--ok:#137038;--ok-soft:#ecf8f0;--warn:#a55a0c;--warn-soft:#fdf6e8;--pain:#a94818;--bad:#b42f2f;
     --vis-acc-fill:#4338ca;--vis-acc-fill-ink:#fff;
     --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
     --f-num:"Space Grotesk","Inter",system-ui,sans-serif;--shadow:0 1px 2px rgba(20,21,26,.04);--r:12px;--r-sm:8px}
@@ -372,5 +372,108 @@
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual.js", e); } return r; }; })(render);
   regProgUpd = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (on()) pintaCabecera(S.draft.data); } catch (e) {} return r; }; })(regProgUpd);
 
-  window.DMvis = { aplicar, actual, progreso };
+  /* ================= FASE 6 · repaso final =================
+     1) contraste: colores de fase, ámbar, rojo y naranja usados como texto o como relleno con letra blanca;
+        se recorre cada hoja de estilo y se añade la versión legible para claro y oscuro (sin tocar las reglas originales).
+     2) toques de 44 px en móvil y tablet (los iconos pequeños crecen solo por dentro, con una zona invisible). */
+  const F6 = document.createElement("style"); F6.id = "vis-f6"; document.head.appendChild(F6);
+  const F6T = document.createElement("style"); F6T.id = "vis-f6-tinta"; document.head.appendChild(F6T);
+  /* tema(sel, oscuro) → reglas para ese tema: elegido a mano (data-theme) o el del sistema (modo automático) */
+  const pre = (sel, t) => sel.split(",").map(x => { x = x.trim(); return /^html\b/.test(x) ? x.replace(/^html(\.vis)?/, "html.vis" + t) : "html.vis" + t + " " + x; }).join(",");
+  const tema = (sel, css, oscuro, media) => { const w = c => media ? "@media " + media + "{" + c + "}" : c;
+    return oscuro ? [w(pre(sel, '[data-theme="dark"]') + "{" + css + "}"), w("@media (prefers-color-scheme:dark){" + pre(sel, ':not([data-theme="light"])') + "{" + css + "}}")]
+                  : [w(pre(sel, '[data-theme="light"]') + "{" + css + "}"), w("@media (prefers-color-scheme:light){" + pre(sel, ':not([data-theme="dark"])') + "{" + css + "}}")]; };
+  const FIJAS = () => { const L = [];
+    const tx = v => `color:color-mix(in srgb,var(${v}) 72%,#000)`;
+    // colores puestos en línea (style="color:var(--ph-…)") y colores por variable de cada sección
+    for (const v of ["--ph-F1", "--ph-F2", "--ph-F4", "--ph-SMART"]) L.push(...tema(`[style^="color:var(${v})"],[style*=";color:var(${v})"],[style*=" color:var(${v})"]`, tx(v) + "!important", false));
+    L.push(...tema(".hsec > h2,.hsec .row h2", "color:color-mix(in srgb,var(--hc) 72%,#000)", false));
+    L.push(...tema(".rz .fcard .fx-tt small b", "color:color-mix(in srgb,var(--cc) 72%,#000)", false));
+    L.push(...tema(".cgk", "color:color-mix(in srgb,var(--gc) 72%,#000)", false));
+    L.push(...tema(".jg.gB", "background:color-mix(in srgb,var(--ph-F2) 76%,#000)", false));
+    L.push(...tema(".tag", "color:color-mix(in srgb,var(--dc,var(--grey)) 45%,var(--ink))", false));
+    L.push(...tema(".gv-cr .r", "color:color-mix(in srgb,var(--k) 60%,var(--ink))", false));
+    L.push(...tema(".blk.g-fuerza.t-FAST .rbk", "color:color-mix(in srgb,#EAB308 45%,var(--ink))", false));
+    L.push(...tema(".jg,.fx-avatar", "color:#0f1014", true));
+    L.push(...tema(".tag", "color:color-mix(in srgb,var(--dc,var(--grey)) 45%,var(--ink))", true));
+    L.push(...tema(".cgk", "color:color-mix(in srgb,var(--gc) 80%,#fff)", true));
+    // «Cómo llega hoy»: «Mostrar»/«Ocultar» como secundarios (el principal de Registrar es «Finalizar sesión»)
+    L.push("html.vis[class] .llegahide,html.vis[class] .llegabar .llegashow{background:var(--surface)!important;color:var(--accent)!important;border:1px solid var(--line)!important;box-shadow:none!important}");
+    L.push(...tema(".thbtn.mnubtn.bkav", "color:#fff!important", true));
+    L.push(...tema(".inc-badge", "background:color-mix(in srgb,var(--bad) 72%,#000)!important", true));
+    L.push(".finmore summary{color:var(--accent)}");
+    L.push(".gx-card:has(> .ok){padding-right:36px}"); // Guía: el ✓ de «visto» no tapa el título
+    return L.join("\n"); };
+  F6.textContent = `
+  /* --- toques de 44 px (móvil y tablet) --- */
+  @media (max-width:1024px),(pointer:coarse){
+    html.vis :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select){min-height:44px!important}
+    html.vis button:is(.btn,.chip,.pkb,.zb,.rvch,.al-chip,.c-pat,.iosw,.linkbtn,.lnk,.gx-back,.ddel,.inc-btn,.srow,.ag-d,.rdone),html.vis .seg>button,html.vis .toolbar .seg button{min-height:44px!important}
+    html.vis button:is(.iconbtn,.drag,.bnmenu,.rgrip,.rz-grip,.sdup,.sldx,.thbtn,.dmx-teambtn,.mnubtn),html.vis button.btn.sm{min-width:44px!important;min-height:44px!important}
+    html.vis button.stpb{min-width:40px!important;min-height:44px!important}
+    html.vis .fx-tabs button{min-width:44px}
+    html.vis label:not([hidden]):has(> input[type=checkbox]),html.vis label:not([hidden]):has(> input[type=radio]){min-height:44px;display:inline-flex;align-items:center}
+    html.vis .brand,html.vis #hdr .brand{min-height:44px}
+    html.vis .bk-phj button,html.vis body.vis-dash .bk-phj button,html.vis .fo-flt button,html.vis .ev-leg button,html.vis :is(.kchips,.scale,.sem,.anu-mot,.qd) button,html.vis button:is(.open,.smetabar,.cdrag,.vd-prev,.si,.no,.fqx),html.vis .dh-c button,html.vis #tabs button,html.vis .mnupop button,html.vis body.vis-fic .head.fx-id .wzbtn{min-height:44px!important}
+    html.vis #main .reg-item .rgrip{min-height:44px!important;align-self:stretch}
+    html.vis :is(.pillbtn,.zx,.fqx,.hgrip,.cdrag){position:relative}
+    html.vis .ssrg::after{content:"";position:absolute;inset:-6px}
+    html.vis .cdrag::after{content:"";position:absolute;top:0;bottom:0;left:-10px;right:-10px}
+    html.vis .sslink::after{content:"";position:absolute;inset:-14px}
+    html.vis .pillbtn::after{content:"";position:absolute;left:-4px;right:-4px;top:-11px;bottom:-11px}
+    html.vis .zx::after{content:"";position:absolute;inset:-11px}
+    html.vis .fqx::after{content:"";position:absolute;top:0;bottom:0;left:-11px;right:-11px}
+    html.vis .hgrip::after{content:"";position:absolute;top:0;bottom:0;left:-7px;right:-7px}
+  }
+  /* --- escala del cierre (RPE, EVA…): en el móvil, dos filas de botones grandes (0–5 / 6–10) --- */
+  @media (max-width:560px){
+    html.vis .finsc{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px!important;flex:1 1 100%!important;width:100%}
+    html.vis .finsc button{width:auto!important;min-width:0!important;height:48px!important;min-height:48px!important;font-size:17px;border-radius:10px}
+  }
+  @media (max-width:560px){ html.vis .item > .c-ser.stp,html.vis .item > .c-rep{grid-column:span 3} html.vis button.stpb{min-width:44px!important} }
+  /* --- un solo botón principal por pantalla: los de las tarjetas pasan a secundarios --- */
+  html.vis :is(.hi-ac,.pmv-sh,.dadd,.card.now .nb) .btn.primary,html.vis .btn.primary[data-act="pc-open"],html.vis body.vis-reg .finend .btn.primary,
+  html.vis #main .btn.primary[data-act="fo-new"]:not(.fo-head *){background:var(--surface);border-color:var(--line);color:var(--ink)}
+  @media (max-width:760px){ html.vis body.con-fab .btn.primary.fx-new{background:var(--surface);border-color:var(--line);color:var(--ink)} }
+  /* --- ámbar = atención (también en DUO) --- */
+  html.vis .duo-tag.dif{color:var(--warn);background:var(--warn-soft)}
+  html.vis .duo-pend .warn{background:var(--warn-soft)}
+  /* --- detalles sueltos --- */
+  html.vis :is(.hv-go,.clgo,.wempty,.msep),html.vis body.vis-hoy .hv-go{color:var(--muted)!important}
+  html.vis .kchips button span{opacity:1}
+  html.vis #vr-now .ssrg{display:none}
+  html.vis .blk-note>input{min-width:0;max-width:100%;flex:1 1 140px}
+  html.vis .blk-note>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+  html.vis .blk-note>label input{flex:1 1 110px;min-width:110px;max-width:100%}
+  ${FIJAS()}
+  `;
+  const PH = ["--ph-F1", "--ph-F2", "--ph-F4", "--ph-SMART", "--ph-HIB", "--ph-F3", "--warn", "--ok", "--bad", "--pain", "--accent"];
+  const blanco = v => /^(#fff|#ffffff|white|rgb\(255, 255, 255\))$/i.test((v || "").trim());
+  const varDe = v => { const m = (v || "").match(/var\((--[\w-]+)\)/); return m && PH.includes(m[1]) ? m[1] : null; };
+  let firma = "";
+  function tinta() {
+    const out = []; let n = 0, k = 0;
+    const visita = (rules, media) => { for (const r of rules) {
+      if (r.cssRules && !r.style) { visita(r.cssRules, r.conditionText ? (media ? media + " and " : "") + "(" + r.conditionText.replace(/^\(|\)$/g, "") + ")" : media); continue; }
+      if (!r.style || !r.selectorText || /::?(before|after|placeholder|selection|-webkit)/.test(r.selectorText)) continue; n++;
+      const bg = r.style.getPropertyValue("background-color") || r.style.getPropertyValue("background"), co = r.style.getPropertyValue("color");
+      const imp = r.style.getPropertyPriority("color") || r.style.getPropertyPriority("background") || r.style.getPropertyPriority("background-color") ? "!important" : "";
+      const vb = varDe(bg), vc = varDe(co), add = (css, osc) => { k++; out.push(...tema(r.selectorText, css + imp, osc, media)); };
+      if (vb && blanco(co)) {           // relleno de color con letra blanca
+        if (/F1|F2|F4|SMART/.test(vb)) add(`background-color:color-mix(in srgb,var(${vb}) 76%,#000)`, false);
+        if (vb === "--accent") add(`background-color:var(--vis-acc-fill)`, true);
+        else if (vb !== "--ph-F3" && vb !== "--ph-HIB" && !/\bbtn\b|button/.test(r.selectorText)) add(`color:#0f1014`, true);
+      } else if (vc && !vb) {           // color de fase como texto
+        if (/F1|F2|F4|SMART/.test(vc)) add(`color:color-mix(in srgb,var(${vc}) 72%,#000)`, false);
+        if (/F3|HIB/.test(vc)) add(`color:color-mix(in srgb,var(${vc}) 62%,#fff)`, true);
+      } } };
+    for (const sh of document.styleSheets) { if (sh.ownerNode === F6T || sh.ownerNode === F6) continue; try { visita(sh.cssRules, ""); } catch (e) {} }
+    const f = n + "·" + k; if (f === firma) return; firma = f;
+    F6T.textContent = out.join("\n");
+  }
+  let tT = 0; const tintaPronto = () => { clearTimeout(tT); tT = setTimeout(() => { try { tinta(); } catch (e) { console.error("visual.js tinta", e); } }, 60); };
+  new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(x => x.tagName === "STYLE" || x.tagName === "LINK"))) tintaPronto(); }).observe(document.head, { childList: true });
+  document.addEventListener("DOMContentLoaded", tintaPronto); window.addEventListener("load", tintaPronto); tintaPronto();
+
+  window.DMvis = { aplicar, actual, progreso, tinta };
 })();

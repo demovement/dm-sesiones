@@ -63,12 +63,9 @@
 
   /* ficha: 44 px para el dedo */
   @media (max-width:1024px), (pointer:coarse){
-    body.es-ficha #main .pillbtn,body.es-ficha #main .zx,body.es-ficha #main [data-act="obj-del"]{position:relative}
-    body.es-ficha #main .pillbtn::after{content:"";position:absolute;left:-4px;right:-4px;top:-11px;bottom:-11px}
-    body.es-ficha #main .zx::after,body.es-ficha #main [data-act="obj-del"]::after{content:"";position:absolute;inset:-11px}
+    body.es-ficha #main [data-act="obj-del"]{position:relative}
+    body.es-ficha #main [data-act="obj-del"]::after{content:"";position:absolute;inset:-11px}
     body.es-ficha #main .fx-edit[data-act="fx-blq"]{min-width:44px;justify-content:center}
-    body.es-ficha #main .btn.sm,body.es-ficha #main .btn,body.es-ficha #main .iconbtn,body.es-ficha #main .linkbtn{min-height:44px}
-    body.es-ficha #main .iconbtn{min-width:44px}
   }`;
   document.head.appendChild(st);
 

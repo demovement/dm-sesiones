@@ -80,6 +80,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 
 ## Anular sesión (`anular.js`)
 - En Registrar, botón **«Anular sesión»** arriba (solo en sesiones sin hacer). Pide el motivo y si se **pasa a otro día** o se **elimina**. El motivo queda guardado; si encaja, ofrece abrir una incidencia. Con «Deshacer».
+- Al pasarla a otro día, si ese día ya tiene otra sesión del cliente, lo avisa (también en el atajo «+1 semana · ya tiene sesión»), ofrece «Primer día libre» (de lunes a viernes) y el botón pasa a «Mover igualmente».
 
 ## Antigüedad y logros (`hitos.js`)
 - En la ficha: **«X meses · Y entrenos»** desde la fecha de alta.
@@ -150,6 +151,13 @@ La **primera cuenta** que se crea es admin automáticamente.
 - «Improvisar sesión» pasa a la fila de «RPE ⇄» y «+ Test». Los hechos se ven en la lista con ✓.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual.js` de `index.html`.
+- **Repaso final (Fase 6), también en `visual.js`:**
+  - Colores con más contraste en claro (gris de texto, verde, ámbar, rojo y los colores de fase cuando van sobre blanco) y en oscuro (texto oscuro sobre rellenos claros). Lo hace una pasada al cargar (`DMvis.tinta`, hoja `#vis-f6-tinta`) más reglas fijas (hoja `#vis-f6`).
+  - Toques de 44 px en móvil y tablet para todo lo que se pulsa (botones, casillas, asas de arrastre, selectores). Las zonas de toque invisibles (asas pequeñas, ✕) se agrandan sin cambiar el dibujo.
+  - Un solo botón principal por pantalla: los de las tarjetas (y «Mostrar» de «Cómo llega hoy») pasan a secundarios. Avisos del DUO en ámbar.
+  - Escala del cierre (RPE, EVA): en el móvil, dos filas de botones grandes (0–5 / 6–10, mínimo 44 × 48 px).
+  - Unificado aquí lo que antes estaba repetido en `sala.js`, `estilo.js`, `visual-disenar.js` y `visual-dash.js` (44 px de botones, interruptores, enlaces, iconos y zonas de toque de la ficha). Se comprobó midiendo todas las pantallas antes y después: mismo tamaño.
+  - Para volver atrás solo el repaso, quitar el bloque «Fase 6» de `visual.js` (las reglas unificadas habría que devolverlas a esos archivos).
 
 ## Diseñar con la nueva línea visual (`visual-disenar.js`)
 - Se carga justo después de `visual.js` y usa su misma base (colores, letra, botones).
@@ -194,7 +202,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Entrenamientos DUO (`duo.js`)
 - Un DUO son dos sesiones enlazadas (A y B), una en la ficha de cada cliente. A lleva lo común (ejercicios, series, reps) y B lo copia solo.
 - **Crear:** en Diseñar, «👥 Convertir en DUO» y elegir con quién. Arreglado: a veces la sesión de A se quedaba sin enlazar.
-- **Diseñar:** bajo cada ejercicio, una fila con los dos clientes (A índigo, B naranja). Al tocar uno se abre su hoja: «Última vez», carga, variante y nota solo para esa persona (campos `carga`, `varYo`, `cueYo`; no se copian al otro). Si algo cambia entre los dos sale «Distinto para cada uno».
+- **Diseñar:** bajo cada ejercicio, una fila con los dos clientes (A índigo, B teja `#B9561A`, más oscuro que el naranja de antes para que se lea bien). Al tocar uno se abre su hoja: «Última vez», carga, variante y nota solo para esa persona (campos `carga`, `varYo`, `cueYo`; no se copian al otro). Si algo cambia entre los dos sale «Distinto para cada uno».
 - **Registrar:** selector fijo con los dos y su avance («5/17 hechos» o «✓ Cerrada»); un toque cambia de cliente sin perder el bloque. La variante y la nota de cada uno salen en su ejercicio.
 - **Cierre:** cada uno el suyo (RPE, EVA, zonas, notas). Al cerrar uno, la app ofrece «Cerrar la de…» o «Revisar antes sus cargas» y avisa si tiene ejercicios con carga prevista marcados sin apuntar kg. Ya no se toca la sesión del compañero si está cerrada o no vino.
 - **Cargas:** al cerrar una sesión DUO, sus cargas pasan a la siguiente sesión de ese cliente con la misma plantilla (antes no pasaban).
@@ -228,3 +236,9 @@ La **primera cuenta** que se crea es admin automáticamente.
 - 🏆 récord y 📈 mejora frente a marcas comparables; editar y borrar con Deshacer. Detalle por ejercicio con gráfica del perfil, tabla de cargas, historial (izquierda y derecha por separado) y asimetría; «Copiar resumen».
 - Las marcas del día salen en el WhatsApp para entrenador y las clave en la ficha de sustitución; las de todo el equipo, en Histórico. El aviso de hitos las incluye como logro.
 - Para volver atrás, quitar `marcas.js` de `index.html` (y la línea de `DMmarcas` en `hitos.js`). Las marcas guardadas siguen en `metrics`.
+
+## Orden de los archivos al final de `index.html`
+`config.js` → `supabase-shim.js` → `book.js` → `ui.js` → `guia.js` → `ficha.js` → `movil.js` → `comunidad.js` → `pulido.js` → `mejoras.js` → `incidencias.js` → `anular.js` → `hitos.js` → `whatsapp.js` → `agenda.js` → `periodo.js` → `plan.js` → `compartir.js` → `dashboard.js` → `sala.js` → `estilo.js` → `visual.js` → `visual-disenar.js` → `visual-ficha.js` → `visual-dash.js` → `visual-resto.js` → `duo.js` → `alta.js` → `resumen.js` → `evolucion.js` → `marcas.js` → `arrastre.js`.
+- Cada archivo envuelve funciones de los anteriores, así que el orden importa: primero los datos y la lógica, después el aspecto (`estilo.js` y las fases `visual*.js`), luego lo que se apoya en todo lo anterior (DUO, alta, resumen, evolución, marcas) y al final `arrastre.js`, que intercepta los arrastres antiguos.
+- No cambies el orden ni toques `arrastre.js` sin revisarlo antes.
+

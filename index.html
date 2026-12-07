@@ -4933,7 +4933,7 @@ contextoClinico = (function(prev){ return function(c){ const t = prev(c); const 
   return L.length ? t + `\n\nNOTAS, FATIGA Y EVA POR BLOQUE (últimas 3 sesiones):\n${L.join("\n")}` : t; }; })(contextoClinico);
 
 /* ---------- v5.25: sesiones DUO (dos sesiones enlazadas) ---------- */
-const DUO_COL = {A:"#4341EC", B:"#E0712C"};
+const DUO_COL = {A:"#4341EC", B:"#B9561A"};
 const duoOf = s => s && s.duo && S.sessions[s.duo.sid] ? s.duo : null;
 const duoName = cid => (S.clients[cid]||{}).nombre || "—";
 const duoShort = nm => String(nm||"").split(/\s+/)[0];

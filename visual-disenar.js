@@ -24,7 +24,6 @@
   .vd-tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
   .vd-tag.a{background:var(--accent-soft);color:var(--accent)}
   .vd-prev{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;min-height:36px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-  @media (pointer:coarse){.vd-prev{min-height:44px}}
 
   /* un solo aviso */
   .vd-av{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:14px;overflow:hidden}

@@ -261,7 +261,7 @@
     const L = sugerencias(txt, soloKp); const ex = L.some(x => key(x.n) === key(txt));
     const src = { kp: "K-Power", propio: "Del equipo", lib: "Biblioteca" };
     return L.map(x => `<button type="button" class="mk-opt" data-act="mc-pick" data-for="${id}" data-n="${esc(x.n)}"><span>${esc(x.n)}</span><small>${src[x.src]}${x.mvt ? ` · MVT ${f2(x.mvt)}` : ""}</small></button>${x.src === "propio" ? `<button type="button" class="mk-opt-ed" data-act="mc-ej-ed" data-id="${esc(x.id)}" aria-label="Editar ${esc(x.n)}">✎</button>` : ""}`).join("")
-      + (String(txt || "").trim() && !ex ? `<button type="button" class="mk-opt mk-new" data-act="mc-crear" data-n="${esc(String(txt).trim())}">＋ Crear «${esc(String(txt).trim())}»</button>` : "");
+      + (String(txt || "").trim() && !ex ? `<button type="button" class="mk-opt mk-new" data-act="mc-crear" data-n="${esc(String(txt).trim())}">+ Crear «${esc(String(txt).trim())}»</button>` : "");
   }
 
   function cabecera(st) {
@@ -286,7 +286,7 @@
     if (!String(nombre || "").trim()) return "";
     if (pf && pf.tipo === "propio") return `<p class="mk-pf">Ejercicio del equipo · ${esc(pf.mvtTxt)}${pf.propio.patron ? ` · ${esc((PATS.find(x => x[0] === pf.propio.patron) || [, ""])[1])}` : ""} <button type="button" class="linkbtn" data-act="mc-ej-ed" data-id="${esc(pf.id)}">Editar</button></p>`;
     if (pf) return "";
-    return `<p class="mk-pf mk-pfw">«${esc(nombre)}» no está en la lista de K-Power: se calcula con la MVT de abajo como «Otro multiarticular». <button type="button" class="linkbtn" data-act="mc-crear" data-n="${esc(nombre)}">＋ Crearlo con su MVT</button></p>`;
+    return `<p class="mk-pf mk-pfw">«${esc(nombre)}» no está en la lista de K-Power: se calcula con la MVT de abajo como «Otro multiarticular». <button type="button" class="linkbtn" data-act="mc-crear" data-n="${esc(nombre)}">+ Crearlo con su MVT</button></p>`;
   }
   function inputsB(st) {
     return `<h3>Serie con RIR</h3><label class="mk-l">Ejercicio</label>${buscador("mc-b-ej", st.b.nombre, false)}

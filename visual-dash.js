@@ -41,7 +41,6 @@
   body.vis-dash .dh-c button[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
   body.vis-dash .dh-c button[aria-expanded="true"] i,body.vis-dash .dh-c button[aria-expanded="true"] small{color:var(--surface)!important;opacity:.8}
   body.vis-dash .dh-ok{font-size:15px}
-  @media (pointer:coarse){body.vis-dash .dh-c button{min-height:44px}}
 
   /* filtros y saltos a fases */
   body.vis-dash .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px}

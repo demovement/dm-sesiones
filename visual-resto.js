@@ -96,7 +96,7 @@
   ${V("clientes")} .clt .htag{display:none!important}
   ${V("clientes")} .clt .pill{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px}
   ${V("clientes")} .clt small{flex-basis:100%;font-size:13px;color:var(--muted)}
-  ${V("clientes")} .clgo{color:var(--grey)}
+  ${V("clientes")} .clgo{color:var(--muted)}
 
   /* ================= HISTÓRICO ================= */
   ${V("historico")} .bkfil select,${V("historico")} .bkfil input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
@@ -206,7 +206,7 @@
     "Listo": "Hecho", "OK": "Hecho",
     "Eliminar": "Borrar", "Eliminar 🗑": "Borrar", "Eliminarla": "Borrarla",
     "+ Cliente": "Nuevo cliente", "+ Plantilla": "Nueva plantilla", "+ Sustitución": "Nueva sustitución",
-    "Volver al dashboard": "Volver al Dashboard", "ver todo": "Ver todo"
+    "Volver al dashboard": "Volver al Dashboard", "ver todo": "Ver todo", "+ Ejercicio": "+ Añadir ejercicio"
   };
   function rotulos(root) {
     (root || document).querySelectorAll("button, .btn").forEach(b => {

@@ -39,7 +39,7 @@
       { t: "Cada columna es una fase AMMMA.", v: row(pill("Valoración", "var(--ph-F1)"), pill("Aprender", "var(--ph-F2)"), pill("Fijar", "var(--ph-F3)"), pill("Retar", "var(--ph-F4)"), pill("Híbrido", "var(--ph-HIB)"), pill("Smart Ticket", "var(--ph-SMART)")) },
       { t: "Los avisos van por gravedad: rojo es urgente.", v: row(alerta("var(--bad)", "Dolor repetido", "2 de 3 sesiones"), alerta("var(--warn)", "18 días", "sin sesión"), alerta("var(--ok)", "Listo ↑", "cumple criterios")) },
       { t: "Filtra los avisos por nivel.", v: segs("Todos", "Todos", "Urgente", "Atención", "Listo para subir") },
-      { t: "¿Ya lo has visto? Quítalo con la ✕ (en el móvil, deslízalo). «Ver quitados» lo recupera.", v: row(alerta("var(--warn)", "18 días", "sin sesión"), `<span class="gx-x">✕</span>`) },
+      { t: "¿Ya lo has visto? Quítalo con la ✕ (en el móvil, deslízalo). «N quitados · Ver» lo recupera.", v: row(alerta("var(--warn)", "18 días", "sin sesión"), `<span class="gx-x">✕</span>`) },
       { t: "Filtra por perfil o busca por nombre.", v: row(`<span class="gx-seg"><span class="on">Todos</span><span>READ</span><span>AFS</span><span>Canjeos</span></span>`) },
       { t: "Cambia a los clientes de un compañero.", v: row(`<span class="gx-lab">Clientes de</span>`, select("Mis clientes")) },
       { t: "Arriba, «Hoy» resume lo del día en etiquetas con su número: Avisos, Celebrar, Incidencias, Viernes, Cumpleaños. En rojo solo si es urgente. Toca una para abrirla.", v: row(pill("Avisos 13 · 1 urgente", "var(--bad)"), pill("Celebrar 2", "var(--muted)")) },
@@ -70,8 +70,8 @@
       { t: "¿Cambiáis de plantilla o de bloque? «Empezar un entrenamiento nuevo»: eliges la plantilla y la fecha, te dice qué va a pasar y abre la sesión para diseñarla.", v: row(btn("🆕 Empezar un entrenamiento nuevo", 1)) },
       { t: "Cada 3 meses te avisa con sus logros y un mensaje para enviarle.", v: row(pill("🎉 Para celebrar", "var(--ok)")) },
       { t: "«Sesiones» es una lista: fecha, plantilla, estado con su punto de color y EVA/RPE. «Ficha» va en una sola columna con campos grandes, fáciles de rellenar.", v: row(chip("26 nov · Hecha", "var(--ok)"), chip("EVA 0→0 · RPE 5")) },
-      { t: "En «Ficha» › Contexto marca todos los deportes que practica. Si falta alguno, «＋ Otro».", v: row(chip("Running", "var(--accent)"), chip("Pádel", "var(--accent)"), chip("Ciclismo"), chip("＋ Otro")) },
-      { t: "En «Resumen», el bloque «Calendario»: toca un día y «＋ Evento» para apuntar una carrera, una cita médica o un viaje. Te avisa la semana antes y en sus sesiones.", v: row(chip("🏃 Carrera"), chip("🩺 Cita médica"), chip("✈️ Viaje"), chip("📌 Otro")) },
+      { t: "En «Ficha» › Contexto marca todos los deportes que practica. Si falta alguno, «+ Otro».", v: row(chip("Running", "var(--accent)"), chip("Pádel", "var(--accent)"), chip("Ciclismo"), chip("+ Otro")) },
+      { t: "En «Resumen», el bloque «Calendario»: toca un día y «+ Evento» para apuntar una carrera, una cita médica o un viaje. Te avisa la semana antes y en sus sesiones.", v: row(chip("🏃 Carrera"), chip("🩺 Cita médica"), chip("✈️ Viaje"), chip("📌 Otro")) },
       { t: "Se guarda solo. Mira el punto de arriba.", v: row(`<span class="gx-save"><i></i>Guardado</span>`) }
     ] },
     { id: "sesion", g: "En sala", ic: "clipboard", c: "var(--ph-F4)", t: "Crear una sesión", s: "Desde una plantilla", go: "cliente", cta: "Abrir un cliente", p: [
@@ -101,19 +101,19 @@
       { t: "¿No se hace hoy? «Anular sesión», arriba: eliges el motivo y la pasas a otro día o la eliminas.", v: row(btn("Anular sesión"), chip("No viene"), chip("Cambio de estímulo")) },
       { t: "¿Ves una tendencia articular? Botón «Nota · Tendencia» (abajo a la derecha) → «Tendencia articular». También en su ficha, pestaña Resumen.", v: row(segs("Tendencia articular", "Nota de la sesión", "Tendencia articular", "Conversación")) },
       { t: "¿Te ha contado algo importante? «Nota · Tendencia» → «Conversación». Te lo recordará en su ficha y en sus sesiones hasta que pulses «Hecho».", v: row(segs("Conversación", "Nota de la sesión", "Tendencia articular", "Conversación")) },
-      { t: "¿No encuentras la tendencia? «＋ Añadir tendencia» la crea para todo el equipo.", v: row(chip("Valgo de rodilla"), chip("＋ Añadir tendencia")) },
+      { t: "¿No encuentras la tendencia? «+ Añadir tendencia» la crea para todo el equipo.", v: row(chip("Valgo de rodilla"), chip("+ Añadir tendencia")) },
       { t: "¿Dudas con el cliente? Pregúntalo en Comunidad desde su ficha.", v: btn(`${ic("chat", 15)} Consultar al equipo`) }
     ] },
-    { id: "duo", g: "En sala", ic: "users", c: "#E0712C", t: "Trabajar en DUO", s: "Dos clientes en la misma sesión", go: "hoy", cta: "Ir a Hoy", p: [
-      { t: "Un DUO son dos sesiones enlazadas, una en la ficha de cada cliente: así las cargas, el cierre y la «última vez» de cada uno quedan en su ficha. La primera es A (lleva lo común) y la segunda, B.", v: row(`<span class="gx-chip" style="--cc:#4341EC">A · Julio</span>`, `<span class="gx-arrow">⇄</span>`, `<span class="gx-chip" style="--cc:#E0712C">B · Amaya</span>`) },
+    { id: "duo", g: "En sala", ic: "users", c: "#B9561A", t: "Trabajar en DUO", s: "Dos clientes en la misma sesión", go: "hoy", cta: "Ir a Hoy", p: [
+      { t: "Un DUO son dos sesiones enlazadas, una en la ficha de cada cliente: así las cargas, el cierre y la «última vez» de cada uno quedan en su ficha. La primera es A (lleva lo común) y la segunda, B.", v: row(`<span class="gx-chip" style="--cc:#4341EC">A · Julio</span>`, `<span class="gx-arrow">⇄</span>`, `<span class="gx-chip" style="--cc:#B9561A">B · Amaya</span>`) },
       { t: "Para crearlo, crea la sesión del primer cliente como siempre (desde plantilla). En Diseñar, pulsa «👥 Convertir en DUO» y elige con quién: se crea la de la otra persona con la misma fecha y estructura.", v: row(btn("👥 Convertir en DUO"), `<span class="gx-arrow">→</span>`, select("¿Con quién?")) },
       { t: "Diseña la sesión una sola vez, en la de A: ejercicios, series y reps se copian solos a B («Lo común se copia a…»).", v: row(check("Lo común se copia a Amaya")) },
-      { t: "Bajo cada ejercicio verás a los dos. Toca A o B para poner su carga, una variante (otro ejercicio solo para esa persona) o una nota suya. Si algo no es igual, sale «Distinto para cada uno».", v: row(`<span class="gx-chip" style="--cc:#4341EC">A · Julio · 25 kg</span>`, `<span class="gx-chip" style="--cc:#E0712C">B · Amaya · 12 kg · ↺ mancuerna</span>`, pill("Distinto para cada uno", "#E0712C")) },
+      { t: "Bajo cada ejercicio verás a los dos. Toca A o B para poner su carga, una variante (otro ejercicio solo para esa persona) o una nota suya. Si algo no es igual, sale «Distinto para cada uno».", v: row(`<span class="gx-chip" style="--cc:#4341EC">A · Julio · 25 kg</span>`, `<span class="gx-chip" style="--cc:#B9561A">B · Amaya · 12 kg · ↺ mancuerna</span>`, pill("Distinto para cada uno", "#B9561A")) },
       { t: "Al tocar A o B ves su «Última vez» en ese ejercicio. Lo que guardes ahí es solo de esa persona: la otra no cambia.", v: `<span class="gx-ex"><b>Amaya · Viking jerk</b><span>Última vez</span><span>12 kg</span></span>` },
       { t: "¿Uno no hace un bloque? En el bloque, «En este bloque» → toca su nombre para quitárselo.", v: row(`<span class="gx-lab">En este bloque:</span>`, chip("A · Julio ✓"), chip("B · Amaya —")) },
-      { t: "En Registrar, arriba tienes los dos con su avance. Un toque cambia de cliente y te quedas en el mismo bloque. Cada uno con sus series, cargas y «La última vez».", v: row(`<span class="gx-chip" style="--cc:#4341EC"><b>A · Julio</b> 6/17</span>`, `<span class="gx-chip" style="--cc:#E0712C"><b>B · Amaya</b> 5/17</span>`) },
+      { t: "En Registrar, arriba tienes los dos con su avance. Un toque cambia de cliente y te quedas en el mismo bloque. Cada uno con sus series, cargas y «La última vez».", v: row(`<span class="gx-chip" style="--cc:#4341EC"><b>A · Julio</b> 6/17</span>`, `<span class="gx-chip" style="--cc:#B9561A"><b>B · Amaya</b> 5/17</span>`) },
       { t: "«Marcar los ejercicios también a…» marca el hecho en los dos. Las cargas de cada uno se apuntan en su sesión.", v: check("Marcar los ejercicios también a Amaya") },
-      { t: "Si a uno le toca una variante o una nota suya, sale en su ejercicio con su color.", v: alerta("#E0712C", "Para Amaya:", "variante Jerk con mancuerna") },
+      { t: "Si a uno le toca una variante o una nota suya, sale en su ejercicio con su color.", v: alerta("#B9561A", "Para Amaya:", "variante Jerk con mancuerna") },
       { t: "Cierre por cliente: «Finalizar sesión» cierra la de quien estás viendo (su RPE, EVA, zonas y notas). Al terminar, la app te ofrece «Cerrar la de…» para hacer el del otro.", v: row(btn("Finalizar sesión", 1), `<span class="gx-arrow">→</span>`, btn("Cerrar la de Amaya", 1)) },
       { t: "¿Uno no ha venido? «… no ha venido»: su sesión queda cancelada y la otra sigue como 1:1. ¿Ya no entrenan juntos? «Separar», en Diseñar.", v: row(btn("Amaya no ha venido"), btn("Separar")) },
       { t: "En Hoy salen los dos («DUO con…»), aunque uno sea cliente de otro entrenador. El WhatsApp para entrenador puede llevar las dos sesiones: «👥 Con…».", v: `<span class="gx-list"><span><b>JULIO</b><small>HIGH · A2 · DUO con Amaya</small></span><span><b>AMAYA</b><small>HIGH · A2 · DUO con Julio</small></span></span>` }
@@ -138,14 +138,14 @@
     ] },
     { id: "marcas", g: "Seguimiento", ic: "trend", c: "var(--accent)", t: "Calculadora de RM y marcas", s: "1RM, cargas y su historial", go: "cliente", cta: "Abrir un cliente", p: [
       { t: "La calculadora está en Registrar (en cada ejercicio), en Diseñar («Calcular carga»), en la ficha (bloque «Marcas») y en el menú de tu cuenta.", v: row(btn("Calcular carga"), btn("Marcas")) },
-      { t: "Cuatro formas de calcular: A, perfil K-Power (cargas y velocidades); B, por RIR (kg, reps y repeticiones en reserva); C, otros patrones a partir de una marca; D, asimetría izquierda/derecha.", v: row(segs("A · K-Power", "A · K-Power", "B · RIR", "C · Otros", "D · Asimetría")) },
-      { t: "Desde Registrar se abre con los datos de la sesión ya puestos (cargas y velocidades de cada serie). Revisa y pulsa «Calcular».", v: `<span class="gx-ex"><b>Back squat · K-Power</b><span>40 · 60 · 80 · 95 kg</span><span>1RM 115 kg · R² 0,999</span></span>` },
+      { t: "Cuatro formas de calcular: A, perfil K-Power (cargas y velocidades); B, por RIR (kg, reps y repeticiones en reserva); C, otros patrones a partir de una marca; D, asimetría izquierda/derecha.", v: row(segs("A · Perfil K-Power", "A · Perfil K-Power", "B · RIR", "C · Otros patrones", "D · Asimetría")) },
+      { t: "Desde Registrar («Calcular 1RM», en el ejercicio) se abre con los datos de la sesión ya puestos (cargas y velocidades de cada serie). El resultado sale al momento: revisa los datos.", v: `<span class="gx-ex"><b>Back squat · K-Power</b><span>40 · 60 · 80 · 95 kg</span><span>1RM 115 kg · R² 0,999</span></span>` },
       { t: "¿Paciente clínico? Márcalo a mano cada vez: siempre sale sin marcar.", v: check("Paciente clínico") },
       { t: "Con el resultado: «Usar en la sesión» pone la carga de la tabla en la serie, y «Guardar como marca» la apunta en su historial (fecha, método, lado y nota).", v: row(btn("Usar en la sesión"), btn("Guardar como marca", 1)) },
       { t: "La fecha es hoy o la de la sesión; nunca futura. Puedes pedir un recordatorio para volver a medir en 4, 6 u 8 semanas.", v: row(chip("4 sem"), chip("6 sem"), chip("8 sem")) },
-      { t: "¿Ya sabes el RM? «Entrada rápida» la apunta sin calcular (RM real o por RIR).", v: btn("Entrada rápida") },
+      { t: "¿Ya sabes el RM? «+ Marca», en el bloque «Marcas», la apunta sin calcular (RM real o por RIR).", v: btn("+ Marca") },
       { t: "🏆 = récord del ejercicio; 📈 = mejora sobre la anterior comparable. Toca un ejercicio para ver su gráfica, la tabla de cargas, el historial y la asimetría. «Copiar resumen» lo deja listo para pegar.", v: row(pill("🏆 Récord", "var(--ok)"), pill("📈 Mejora", "var(--accent)"), btn("Copiar resumen")) },
-      { t: "¿El ejercicio no está? «＋ Crear» lo añade para todo el equipo con su patrón y, si la conoces, su velocidad mínima (MVT). Si luego se corrige la MVT, las marcas antiguas guardan la que usaron.", v: row(chip("＋ Crear"), select("Patrón: sentadilla")) },
+      { t: "¿El ejercicio no está? «+ Crear» lo añade para todo el equipo con su patrón y, si la conoces, su velocidad mínima (MVT). Si luego se corrige la MVT, las marcas antiguas guardan la que usaron.", v: row(chip("+ Crear"), select("Patrón: sentadilla")) },
       { t: "Las marcas salen en el WhatsApp para entrenador, en la ficha de sustitución y, las de todo el equipo, en Histórico.", v: row(btn("📲 WhatsApp para entrenador"), btn("Histórico")) }
     ] },
     { id: "plantillas", g: "Seguimiento", ic: "clipboard", c: "var(--ph-F1)", t: "Plantillas", s: "Las bases de cada sesión", go: "plantillas", cta: "Ver plantillas", p: [
@@ -159,7 +159,7 @@
       { t: "«+ Añadir cliente» y elige quién lo cubre.", v: row(btn("+ Añadir cliente"), chip("Marina", "var(--accent)")) },
       { t: "Rellena la ficha y envíala por WhatsApp.", v: btn(`${ic("send", 16)} Ficha al sustituto`, 1) },
       { t: "Tu compañero lo ve en su Dashboard y en Hoy.", v: pill("Sustitución · titular David", "var(--accent)") },
-      { t: "Si cubres a alguien: «Cubro a un compañero» → «＋ Cliente de sustitución» (o «Nuevo» → «Sustitución»). Nombre, de quién es, cuándo (con atajos de semana), cómo es y el informe del titular.", v: row(btn("＋ Cliente de sustitución", 1), chip("Semana del 7 dic")) },
+      { t: "Si cubres a alguien: «Cubro a un compañero» → «+ Cliente de sustitución» (o «Nuevo» → «Sustitución»). Nombre, de quién es, cuándo (con atajos de semana), cómo es y el informe del titular.", v: row(btn("+ Cliente de sustitución", 1), chip("Semana del 7 dic")) },
       { t: "Al volver, lee el registro de vuelta y quítalo.", v: btn("Quitar de sustituciones") }
     ] },
     { id: "incid", g: "Equipo", ic: "alert", c: "var(--bad)", t: "Incidencias", s: "Que no se quede sin pasar a Notion", go: "panel", cta: "Ir al Dashboard", p: [

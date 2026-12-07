@@ -3,7 +3,8 @@
    - Pregunta el motivo (No viene, Cambio de estímulo, Enfermedad o lesión, Viaje o vacaciones, Cambio de horario,
      Creada por error, Otro + nota) y qué hacer: pasarla a otro día del calendario o eliminarla.
    - El motivo queda guardado: en la sesión movida (`movida`) y, si se elimina, en la ficha del cliente (`anulaciones`).
-   - Si el motivo puede ser una incidencia (no viene, enfermedad, viaje, horario), ofrece abrir una. */
+   - Si el motivo puede ser una incidencia (no viene, enfermedad, viaje, horario), ofrece abrir una.
+   - Al pasarla a otro día, avisa si ese día ya tiene otra sesión del cliente y ofrece el primer día libre (L–V). */
 (function () {
   "use strict";
   const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");
@@ -40,6 +41,11 @@
   .anu-fecha[hidden]{display:none}
   .anu-fecha .qd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .anu-fecha .qd button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 11px;min-height:34px;font:inherit;font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}
+  .anu-oc{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--warn-soft,color-mix(in srgb,var(--warn) 12%,var(--surface)));color:var(--ink);font-size:14px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+  .anu-oc[hidden]{display:none}
+  .anu-oc .bki{color:var(--warn);flex:none;margin-top:1px}
+  .anu-oc button{margin-top:8px}
+  .anu-fecha .qd button small{color:var(--warn);font-weight:700}
   .anu-inc{margin-top:12px;display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:650;color:var(--bad)}
   .anu-inc[hidden]{display:none}
   .anu-inc input{width:20px;height:20px;accent-color:var(--bad);flex:none}
@@ -57,6 +63,25 @@
     else { const head = m.querySelector(":scope > .head"); if (head) head.insertAdjacentHTML("afterend", `<div class="inc-row">${b}</div>`); }
   }
 
+  // otras sesiones del mismo cliente en ese día (sin contar esta ni las canceladas)
+  function ocupadas(fecha) {
+    const s = S.draft && S.draft.data; if (!s || !fecha || typeof sessionsOf !== "function") return [];
+    return sessionsOf(s.clientId).filter(x => x.id !== s.id && x.fecha === fecha && !x.cancelada);
+  }
+  function libreDesde(fecha) { // el siguiente día de lunes a viernes sin sesión
+    let d = fecha; for (let i = 0; i < 60; i++) { d = addDays(d, 1); const w = new Date(d + "T12:00:00").getDay(); if (w > 0 && w < 6 && !ocupadas(d).length) return d; } return "";
+  }
+  function avisoHtml(fecha) {
+    const L = ocupadas(fecha); if (!L.length) return "";
+    const nom = L.map(x => x.plantilla || x.tipo || "otra sesión").join(", "); const lib = libreDesde(fecha);
+    return `${ic("alert", 18)}<div><b>Ese día ya tiene sesión</b> (${esc(nom)}${L[0].estado === "hecha" ? ", ya hecha" : ""}). Puedes moverla igualmente o elegir otro día.${lib ? `<br><button type="button" class="btn sm" data-act="anu-dia" data-v="${lib}">Primer día libre · ${esc(fmt(lib))}</button>` : ""}</div>`;
+  }
+  function pintarAviso() {
+    const d = $("#anu-dia"); const box = $("#anu-oc"); if (!d || !box) return; const h = avisoHtml(d.value);
+    box.innerHTML = h; box.hidden = !h || S.anu.que !== "mover";
+    const go = $("#anu-go"); if (go && S.anu.que === "mover") go.textContent = h ? "Mover igualmente" : "Mover sesión";
+  }
+
   function hoja() {
     const s = S.draft.data; const c = S.clients[s.clientId] || {}; const A_ = S.anu;
     const sug = [["Mañana", addDays(today(), 1)], ["+1 semana", addDays(s.fecha || today(), 7)]];
@@ -70,17 +95,18 @@
         <button type="button" class="anu-op" data-act="anu-que" data-v="borrar" style="--k:var(--bad)" aria-pressed="${A_.que === "borrar"}"><span class="ico">${ic("trash", 20)}</span><b>Eliminarla</b><small>Desaparece; el motivo queda en su ficha</small></button>
       </div>
       <div class="anu-fecha" id="anu-fecha" ${A_.que === "mover" ? "" : "hidden"}><label class="f">Nueva fecha<input type="date" id="anu-dia" value="${esc(A_.dia || addDays(s.fecha || today(), 7))}"></label>
-        <div class="qd">${sug.map(([l, d]) => `<button type="button" data-act="anu-dia" data-v="${d}">${l} · ${esc(fmt(d))}</button>`).join("")}</div></div>
+        <div class="qd">${sug.map(([l, d]) => `<button type="button" data-act="anu-dia" data-v="${d}">${l} · ${esc(fmt(d))}${ocupadas(d).length ? ` <small>· ya tiene sesión</small>` : ""}</button>`).join("")}</div>
+        <div class="anu-oc" id="anu-oc" role="status" hidden></div></div>
       <label class="anu-inc" id="anu-inc" ${INC.includes(A_.mot) ? "" : "hidden"}><input type="checkbox" id="anu-inc-c"> ${ic("alert", 16)} Abrir también una incidencia para pasarla a Notion</label>
       <div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" id="anu-go" data-act="anu-go">${A_.que === "borrar" ? "Eliminar sesión" : "Mover sesión"}</button></div></div>`;
   }
   const guardarNota = () => { const n = $("#anu-nota"); if (n && S.anu) S.anu.nota = n.value; const d = $("#anu-dia"); if (d && S.anu) S.anu.dia = d.value; };
-  function pintarHoja() { guardarNota(); modal(hoja()); }
+  function pintarHoja() { guardarNota(); modal(hoja()); pintarAviso(); }
 
-  A["anu-open"] = () => { if (!S.draft || S.draft.scope !== "session") return; flush(); S.anu = { mot: "", que: "mover", nota: "", dia: "" }; modal(hoja()); };
+  A["anu-open"] = () => { if (!S.draft || S.draft.scope !== "session") return; flush(); S.anu = { mot: "", que: "mover", nota: "", dia: "" }; modal(hoja()); pintarAviso(); };
   A["anu-mot"] = el => { S.anu.mot = S.anu.mot === el.dataset.v ? "" : el.dataset.v; if (S.anu.mot === "error") S.anu.que = "borrar"; pintarHoja(); };
   A["anu-que"] = el => { S.anu.que = el.dataset.v; pintarHoja(); };
-  A["anu-dia"] = el => { const d = $("#anu-dia"); if (d) d.value = el.dataset.v; S.anu.dia = el.dataset.v; };
+  A["anu-dia"] = el => { const d = $("#anu-dia"); if (d) d.value = el.dataset.v; S.anu.dia = el.dataset.v; pintarAviso(); };
   A["anu-go"] = async () => {
     guardarNota(); const Q = S.anu; const d = S.draft; if (!d || d.scope !== "session") return; const s = d.data;
     if (!Q.mot) { toast("Elige el motivo"); return; }
@@ -103,6 +129,7 @@
     if (inc && A["inc-nueva"]) setTimeout(() => A["inc-nueva"]({ dataset: { c: s.clientId, t: txtInc, o: "anular" } }), 350);
   };
   document.addEventListener("input", e => { if (e.target && e.target.id === "anu-nota") guardarNota(); });
+  document.addEventListener("change", e => { if (e.target && e.target.id === "anu-dia" && S.anu) { S.anu.dia = e.target.value; pintarAviso(); } });
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { boton(); } catch (e) { console.error(e); } return r; }; })(render);
   // si «incidencias.js» repinta su fila al llegar datos nuevos, el botón vuelve a su sitio
