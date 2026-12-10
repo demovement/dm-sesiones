@@ -206,7 +206,7 @@
     "Listo": "Hecho", "OK": "Hecho",
     "Eliminar": "Borrar", "Eliminar 🗑": "Borrar", "Eliminarla": "Borrarla",
     "+ Cliente": "Nuevo cliente", "+ Plantilla": "Nueva plantilla", "+ Sustitución": "Nueva sustitución",
-    "Volver al dashboard": "Volver al Dashboard", "ver todo": "Ver todo", "+ Ejercicio": "+ Añadir ejercicio"
+    "Volver al dashboard": "Volver a Fases", "Volver al Dashboard": "Volver a Fases", "ver todo": "Ver todo", "+ Ejercicio": "+ Añadir ejercicio"
   };
   function rotulos(root) {
     (root || document).querySelectorAll("button, .btn").forEach(b => {

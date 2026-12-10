@@ -5,7 +5,7 @@
    - Progresión más clara: al registrar una sesión, las cargas logradas pasan a la siguiente sesión planificada con la misma
      plantilla. Si no hay ninguna, se sigue creando la copia para el mismo día de la semana siguiente (como antes).
    - Tarjeta «Plan del mes» y tarjeta «Próxima» de la ficha: cuántas sesiones lleva el mes y botón «Planificar mes».
-   - Aviso en el Dashboard los últimos días del mes si un cliente que planifica por meses aún no tiene el mes siguiente.
+   - Aviso en Fases los últimos días del mes si un cliente que planifica por meses aún no tiene el mes siguiente.
    Datos del cliente: diasEntreno (ya existía), plantillaDia = {L: id de plantilla, …}, baseDia = {L: "ult" | "tpl"}.
    Sesiones creadas: planMes = "AAAA-MM". */
 (function () {

@@ -1,7 +1,7 @@
 /* DE MOVEMENT book · Antigüedad y logros del cliente
    - Contador en la cabecera de la ficha: «4 meses · 32 entrenos» (desde la fecha de alta: campo `inicio`).
    - Cada 3 meses de antigüedad (3, 6, 9…) aparece un aviso 🎉 para el entrenador durante 3 semanas:
-     en el Dashboard («Para celebrar»), en la ficha y en sus sesiones. Resume lo que ha conseguido
+     en Fases («Para celebrar»), en la ficha y en sus sesiones. Resume lo que ha conseguido
      (entrenos, constancia, fase, EVA, zonas y tendencias superadas) y trae un mensaje listo para el cliente
      (copiar o abrir WhatsApp). «Hecho» lo guarda en la ficha (`hitos` = {meses: fecha}) y deja de salir. */
 (function () {

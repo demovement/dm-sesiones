@@ -1,6 +1,6 @@
 /* DE MOVEMENT book · Clientes compartidos
    - Ficha › Contexto: «Entrenador titular» y «Compartido con» (uno o varios compañeros). Campo `compartidoCon` = ["Marina", …].
-   - Quien comparte el cliente lo ve en su Dashboard, Clientes y Hoy como si fuera suyo (book.js) con la etiqueta «👥 Compartido con…».
+   - Quien comparte el cliente lo ve en Fases, Clientes y Hoy como si fuera suyo (book.js) con la etiqueta «👥 Compartido con…».
    - Diseñar: recuadro «Lo último de Marina» con su última sesión hecha (ejercicios, cargas, notas y «para la próxima»)
      y acceso a las anteriores, para tener presente lo que ha hecho el otro entrenador. Se puede plegar (no se guarda). */
 (function () {
@@ -50,7 +50,7 @@
     return `<div class="cmp-f">
       <label class="f">Entrenador titular<select data-f="entrenador" data-re>${tit ? "" : `<option value="">—</option>`}${opts.map(n => `<option ${same(n, tit) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
       <div><span class="cmp-lab" id="cmp-lab">Compartido con</span><div class="cmp-ch" role="group" aria-labelledby="cmp-lab">${otros.map(n => `<button type="button" data-act="cmp-tog" data-v="${esc(n)}" aria-pressed="${sel.some(x => same(x, n))}">${esc(n)}</button>`).join("")}</div>
-      <small>${sel.length ? `Lo ven en su Dashboard ${esc(tit || "el titular")} y ${esc(sel.join(", "))}. Al diseñar, cada uno ve lo último que hizo el otro.` : "Si lo lleváis entre dos, marca al compañero: lo tendrá en su Dashboard y verá tus sesiones al diseñar."}</small></div>
+      <small>${sel.length ? `Lo ven en Fases ${esc(tit || "el titular")} y ${esc(sel.join(", "))}. Al diseñar, cada uno ve lo último que hizo el otro.` : "Si lo lleváis entre dos, marca al compañero: lo tendrá en Fases y verá tus sesiones al diseñar."}</small></div>
     </div>`;
   }
   if (typeof contextoBody === "function") contextoBody = (function (prev) {
@@ -62,7 +62,7 @@
     const L = comp(d); const i = L.findIndex(x => same(x, v));
     if (i >= 0) L.splice(i, 1); else L.push(v);
     d.compartidoCon = L; queueSave(); render();
-    toast(i >= 0 ? `Ya no se comparte con ${v}` : `Compartido con ${v}: lo verá en su Dashboard`);
+    toast(i >= 0 ? `Ya no se comparte con ${v}` : `Compartido con ${v}: lo verá en Fases`);
   };
 
   /* ---------- Diseñar: lo último del otro entrenador ---------- */

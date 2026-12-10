@@ -188,7 +188,7 @@
     const L = Object.values(S.clients).filter(susRelevos).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
     const g = {}; L.forEach(c => { const t = c.relevo.titular || titular(c); (g[t] = g[t] || []).push(c); });
     const sus = L.length ? `<section class="card bksec"><h2>Sustituyo a…</h2>
-      <p class="small muted" style="margin:4px 0 8px">Clientes de compañeros que llevas tú mientras están fuera. También aparecen en tu Dashboard y en Hoy.</p>
+      <p class="small muted" style="margin:4px 0 8px">Clientes de compañeros que llevas tú mientras están fuera. También aparecen en Fases y en Hoy.</p>
       ${Object.keys(g).sort().map(t => `<div class="rvgrp"><div class="rvgh"><b>${esc(t)}</b><span class="small muted">${esc(rvRango({ titular: t }) || "sin fechas")}</span></div>
         ${g[t].map(c => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${rvIcon(c.relevo)}</span><b style="flex:1">${esc(c.nombre)}</b>
           <button class="btn sm" data-act="rv-open" data-id="${esc(c.id)}">Ficha</button><button class="btn sm primary" data-act="open-client" data-id="${esc(c.id)}">Abrir cliente</button></div>`).join("")}</div>`).join("")}</section>` : "";

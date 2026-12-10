@@ -30,6 +30,9 @@
   .anu-mot button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;min-height:42px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
   .anu-mot button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
   .anu input[type=text]{width:100%;margin-top:8px}
+  .anu-opts[hidden]{display:none}
+  .anu-cf{margin:12px 0 0;font-size:14px;color:var(--muted);line-height:1.45}
+  .anu-cf .linkbtn{display:inline;min-height:0;font-weight:700}
   .anu-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .anu-op{display:grid;gap:6px;justify-items:start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
   .anu-op b{font-size:15px}
@@ -89,8 +92,9 @@
       <h3>¿Por qué no se hace?</h3>
       <div class="anu-mot" role="group" aria-label="Motivo">${MOTIVOS.map(([k, l]) => `<button type="button" data-act="anu-mot" data-v="${k}" aria-pressed="${A_.mot === k}">${l}</button>`).join("")}</div>
       <input type="text" id="anu-nota" maxlength="200" placeholder="Detalle (opcional): p. ej. tiene gripe, vuelve el lunes" value="${esc(A_.nota || "")}">
-      <h3>¿Qué hacemos con ella?</h3>
-      <div class="anu-opts" role="group" aria-label="Qué hacer">
+      ${A["cf-open"] ? `<p class="anu-cf">La sesión se elimina y el motivo queda en su ficha. <button type="button" class="linkbtn" data-act="anu-cf">¿Solo cambia de día? Cambiar fecha</button></p>` : ""}
+      <h3 ${A["cf-open"] ? "hidden" : ""}>¿Qué hacemos con ella?</h3>
+      <div class="anu-opts" ${A["cf-open"] ? "hidden" : ""} role="group" aria-label="Qué hacer">
         <button type="button" class="anu-op" data-act="anu-que" data-v="mover" style="--k:var(--accent)" aria-pressed="${A_.que === "mover"}"><span class="ico">${ic("calendar", 20)}</span><b>Pasar a otro día</b><small>Se mantiene el diseño; cambia la fecha</small></button>
         <button type="button" class="anu-op" data-act="anu-que" data-v="borrar" style="--k:var(--bad)" aria-pressed="${A_.que === "borrar"}"><span class="ico">${ic("trash", 20)}</span><b>Eliminarla</b><small>Desaparece; el motivo queda en su ficha</small></button>
       </div>
@@ -103,7 +107,8 @@
   const guardarNota = () => { const n = $("#anu-nota"); if (n && S.anu) S.anu.nota = n.value; const d = $("#anu-dia"); if (d && S.anu) S.anu.dia = d.value; };
   function pintarHoja() { guardarNota(); modal(hoja()); pintarAviso(); }
 
-  A["anu-open"] = () => { if (!S.draft || S.draft.scope !== "session") return; flush(); S.anu = { mot: "", que: "mover", nota: "", dia: "" }; modal(hoja()); pintarAviso(); };
+  A["anu-open"] = () => { if (!S.draft || S.draft.scope !== "session") return; flush(); S.anu = { mot: "", que: A["cf-open"] ? "borrar" : "mover", nota: "", dia: "" }; modal(hoja()); pintarAviso(); };
+  A["anu-cf"] = () => { closeModal(); setTimeout(() => A["cf-open"] && A["cf-open"](), 30); };
   A["anu-mot"] = el => { S.anu.mot = S.anu.mot === el.dataset.v ? "" : el.dataset.v; if (S.anu.mot === "error") S.anu.que = "borrar"; pintarHoja(); };
   A["anu-que"] = el => { S.anu.que = el.dataset.v; pintarHoja(); };
   A["anu-dia"] = el => { const d = $("#anu-dia"); if (d) d.value = el.dataset.v; S.anu.dia = el.dataset.v; pintarAviso(); };

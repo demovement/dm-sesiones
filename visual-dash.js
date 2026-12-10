@@ -181,7 +181,7 @@
 
   function dash() {
     const h1 = document.querySelector("#main > .row:first-child h1");
-    if (h1 && h1.textContent.trim() === "Dashboard clientes") h1.textContent = "Dashboard";
+    if (h1 && /^(Dashboard clientes|Dashboard)$/.test(h1.textContent.trim())) h1.textContent = "Fases";
     tarjetas();
   }
 

@@ -14,7 +14,7 @@
   const dot = (cls, t) => `<span class="gx-dotl"><span class="dot ${cls}"></span>${t}</span>`;
   const row = (...x) => `<div class="gx-row">${x.join("")}</div>`;
   const alerta = (c, t, s) => `<span class="gx-al" style="--c:${c}"><b>${t}</b><small>${s}</small></span>`;
-  const tabbar = act => `<span class="gx-tabbar">${[["grid", "Dashboard"], ["users", "Clientes"], ["today", "Hoy"], ["chat", "Comunidad"]].map(([i, l]) => `<span class="${l === act ? "on" : ""}">${ic(i, 18)}<small>${l}</small></span>`).join("")}</span>`;
+  const tabbar = act => `<span class="gx-tabbar">${[["today", "Hoy"], ["grid", "Fases"], ["users", "Clientes"], ["chat", "Comunidad"]].map(([i, l]) => `<span class="${l === act ? "on" : ""}">${ic(i, 18)}<small>${l}</small></span>`).join("")}</span>`;
   const avatar = () => `<span class="gx-av">${((window.DM && DM.me && DM.me.nombre) || "D")[0].toUpperCase()}</span>`;
   const circ = (t, c) => `<span class="gx-circ" style="--c:${c || "var(--pain)"}">${t}</span>`;
   const sw = on => `<span class="gx-sw${on ? " on" : ""}"><i></i></span>`;
@@ -28,14 +28,14 @@
 
   /* ---------- contenido ---------- */
   const T = [
-    { id: "mover", g: "Empezar", ic: "sparkle", c: "var(--accent)", t: "Moverte por la app", s: "Dónde está cada cosa", go: "panel", cta: "Ir al Dashboard", p: [
-      { t: "Arriba tienes las cuatro secciones: Dashboard, Clientes, Hoy y Comunidad.", v: tabbar("Dashboard") },
-      { t: "Toca el logo para volver al Dashboard desde cualquier pantalla.", v: row(`<span class="gx-logo">DE MOVEMENT <b>book</b></span>`, `<span class="gx-arrow">→</span>`, pill("Dashboard", "var(--accent)")) },
+    { id: "mover", g: "Empezar", ic: "sparkle", c: "var(--accent)", t: "Moverte por la app", s: "Dónde está cada cosa", go: "panel", cta: "Ir a Fases", p: [
+      { t: "Tienes cuatro secciones: Hoy (la app se abre aquí), Fases, Clientes y Comunidad.", v: tabbar("Hoy") },
+      { t: "Toca el logo para volver a Hoy desde cualquier pantalla.", v: row(`<span class="gx-logo">DE MOVEMENT <b>book</b></span>`, `<span class="gx-arrow">→</span>`, pill("Hoy", "var(--accent)")) },
       { t: "El círculo con tu inicial abre el menú.", v: row(avatar(), menu([["history", "Histórico"], ["swap", "Sustituciones"], ["clipboard", "Plantillas"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
       { t: "En el móvil, las secciones pasan a la barra de abajo.", v: `<span class="gx-phone">${tabbar("Hoy")}</span>` },
       { t: "Instálala: Safari → Compartir → «Añadir a pantalla de inicio».", v: row(`<span class="gx-appicon"></span>`, chip("DM book")) }
     ] },
-    { id: "dash", g: "Empezar", ic: "grid", c: "var(--ph-F3)", t: "Dashboard", s: "Tus clientes por fase y sus avisos", go: "panel", cta: "Ir al Dashboard", p: [
+    { id: "dash", g: "Empezar", ic: "grid", c: "var(--ph-F3)", t: "Fases", s: "Tus clientes por fase y sus avisos", go: "panel", cta: "Ir a Fases", p: [
       { t: "Cada columna es una fase AMMMA.", v: row(pill("Valoración", "var(--ph-F1)"), pill("Aprender", "var(--ph-F2)"), pill("Fijar", "var(--ph-F3)"), pill("Retar", "var(--ph-F4)"), pill("Híbrido", "var(--ph-HIB)"), pill("Smart Ticket", "var(--ph-SMART)")) },
       { t: "Los avisos van por gravedad: rojo es urgente.", v: row(alerta("var(--bad)", "Dolor repetido", "2 de 3 sesiones"), alerta("var(--warn)", "18 días", "sin sesión"), alerta("var(--ok)", "Listo ↑", "cumple criterios")) },
       { t: "Filtra los avisos por nivel.", v: segs("Todos", "Todos", "Urgente", "Atención", "Listo para subir") },
@@ -46,12 +46,12 @@
       { t: "Cada tarjeta dice lo justo: punto de estado, nombre, READ/AFS y un dato (el aviso más importante o la última sesión). Las condiciones y lo demás, en la ficha.", v: `<span class="gx-list"><span><b>● CARMEN</b><small>READ · Última 26 nov</small></span></span>` },
       { t: "El icono de personas junto al nombre indica un cliente compartido; pasa el ratón para ver con quién.", v: row(chip("👥 Compartido")) }
     ] },
-    { id: "cliente", g: "Empezar", ic: "user", c: "var(--ph-F2)", t: "Crear un cliente", s: "En menos de un minuto", go: "panel", cta: "Ir al Dashboard", p: [
+    { id: "cliente", g: "Empezar", ic: "user", c: "var(--ph-F2)", t: "Crear un cliente", s: "En menos de un minuto", go: "panel", cta: "Ir a Fases", p: [
       { t: "Pulsa «Nuevo» y elige «Cliente».", v: row(btn("+ Nuevo", 1), `<span class="gx-arrow">→</span>`, chip("Cliente"), chip("Sustitución")) },
       { t: "Tres pasos: su nombre, qué necesita (READ si viene por lesión o dolor, AFS si es entrenamiento sin patología, o PT canjeo) y en qué fase empieza (casi siempre Fase 1).", v: row(chip("NOMBRE"), pill("🩹 READ", "var(--pain)"), pill("💪 AFS", "var(--accent)"), pill("Fase 1", "var(--ph-F1)")) },
       { t: "«Crear y completar ficha» abre el asistente con preguntas cortas. Puedes dejarlo a medias y seguir luego.", v: row(btn("Solo crear"), btn("Crear y completar ficha", 1)) },
       { t: "Queda a tu nombre. Puedes pasárselo a otro entrenador.", v: row(`<span class="gx-lab">Entrenador</span>`, select("David")) },
-      { t: "¿Lo lleváis entre dos? En Ficha › Contexto marca «Compartido con»: lo veréis los dos en el Dashboard y, al diseñar, verás lo último que hizo tu compañero.", v: row(`<span class="gx-lab">Compartido con</span>`, chip("Marina")) }
+      { t: "¿Lo lleváis entre dos? En Ficha › Contexto marca «Compartido con»: lo veréis los dos en Fases y, al diseñar, verás lo último que hizo tu compañero.", v: row(`<span class="gx-lab">Compartido con</span>`, chip("Marina")) }
     ] },
     { id: "ficha", g: "Empezar", ic: "note", c: "var(--ph-HIB)", t: "La ficha", s: "Todo sobre el cliente", go: "cliente", cta: "Abrir un cliente", p: [
       { t: "Arriba ves quién es: sus iniciales, perfil, fase, entrenador y si está compartido con un compañero.", v: row(circ("AM"), pill("READ", "var(--pain)"), pill("Fase 3 · Fijar", "var(--ph-F3)"), chip("David")) },
@@ -89,16 +89,17 @@
       { t: "Para volver a su ficha, toca el círculo del cliente.", v: row(circ("AM"), `<span class="gx-lab">Volver a la ficha</span>`) }
     ] },
     { id: "registrar", g: "En sala", ic: "check", c: "var(--ok)", t: "Registrar en sala", s: "Con el móvil o el iPad", go: "hoy", cta: "Ir a Hoy", p: [
+      { t: "Siempre sabes dónde estás: una franja fija arriba y el borde de la pantalla en verde = REGISTRAR; en índigo = DISEÑAR. En el móvil la sesión se abre en Registrar (en el ordenador, en Diseñar) y pasas de uno a otro deslizando a izquierda o derecha, o con el botón de la franja.", v: row(pill("REGISTRAR · Andrea · 1 de 5", "#0F6E56"), btn("‹ Diseñar")) },
       { t: "Arriba, «Antes de empezar» agrupa Recuerda, el objetivo de hoy, sus zonas, la nota de la última sesión y los logros. Tócalo para leerlo antes de empezar.", v: btn("Antes de empezar · Recuerda 3 · Objetivo · Cervical") },
-      { t: "Cómo llega: EVA, cansancio y sueño.", v: eva() },
+      { t: "«Cómo llega hoy» queda en una línea: tócala para poner EVA, cansancio y sueño.", v: eva() },
       { t: "Arriba ves «X de Y ejercicios» y, en grande, «Ahora»: el ejercicio en curso con una tarjeta por serie. Escribe los kg (la serie se pone verde) y debajo tienes «La última vez».", v: row(chip("S1 ✓ 22 kg"), chip("S2 ✓ 24 kg"), chip("S3 · kg")) },
       { t: "Debajo, la franja de descanso: «Iniciar», la cuenta atrás, qué viene luego y «Saltar».", v: row(pill("0:44 · luego: Remo", "var(--accent)"), btn("Saltar")) },
-      { t: "Marca el círculo cuando esté hecho: «Ahora» pasa solo al siguiente. En la lista de abajo, ✓ = hecho y círculo vacío = pendiente; toca cualquiera para pasarlo a «Ahora».", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
-      { t: "Abajo, siempre a mano: «Nota» y «Finalizar sesión».", v: row(btn("Nota"), btn("Finalizar sesión", 1)) },
+      { t: "Pulsa «Ejercicio hecho» (o el círculo): «Ahora» pasa solo al siguiente. El resto de la sesión está plegado en «Resto de la sesión»: ábrelo y toca cualquier ejercicio para pasarlo a «Ahora».", v: row(`<span class="gx-num on">✓</span>`, `<span class="gx-num">2</span>`, `<span class="gx-num">3</span>`) },
+      { t: "Abajo, siempre a mano: «Nota», «⋯» (cambiar fecha, incidencia, improvisar, + Test, escala de esfuerzo y anular) y «Finalizar sesión».", v: row(btn("Nota"), btn("⋯"), btn("Finalizar sesión", 1)) },
       { t: "Termina con EVA final, RPE y cómo ha ido.", v: row(dot("verde", "En objetivo"), dot("amarillo", "Estancado"), dot("rojo", "Ajustar"), dot("dolor", "Dolor 24/48 h")) },
       { t: "¿Otro entrenador tiene que seguir o repetir la sesión? Marca «Preparar WhatsApp para otro entrenador» al finalizar: sale con la pauta y lo que se hizo (kg por serie). Si no lo marcas, no se crea; luego puedes abrirlo con «📲 WhatsApp para entrenador».", v: check("Preparar WhatsApp para otro entrenador") },
       { t: "Pulsa «Marcar como hecha». Listo.", v: btn("Marcar como hecha", 1) },
-      { t: "¿No se hace hoy? «Anular sesión», arriba: eliges el motivo y la pasas a otro día o la eliminas.", v: row(btn("Anular sesión"), chip("No viene"), chip("Cambio de estímulo")) },
+      { t: "¿Cambia de día? «⋯» → «Cambiar fecha» (en Diseñar, el botón «Fecha» de abajo): eliges el día en el calendario, los días que ya tienen sesión salen marcados y el motivo es opcional. Si no se va a hacer, «Anular sesión» la elimina y guarda el motivo en su ficha.", v: row(btn("Cambiar fecha"), chip("mar 15 dic"), btn("Mover al 15 dic", 1)) },
       { t: "¿Ves una tendencia articular? Botón «Nota · Tendencia» (abajo a la derecha) → «Tendencia articular». También en su ficha, pestaña Resumen.", v: row(segs("Tendencia articular", "Nota de la sesión", "Tendencia articular", "Conversación")) },
       { t: "¿Te ha contado algo importante? «Nota · Tendencia» → «Conversación». Te lo recordará en su ficha y en sus sesiones hasta que pulses «Hecho».", v: row(segs("Conversación", "Nota de la sesión", "Tendencia articular", "Conversación")) },
       { t: "¿No encuentras la tendencia? «+ Añadir tendencia» la crea para todo el equipo.", v: row(chip("Valgo de rodilla"), chip("+ Añadir tendencia")) },
@@ -159,14 +160,14 @@
       { t: "Si te vas: sigue los 3 pasos, que se marcan ✓ solos. Primero, pon tus fechas.", v: row(`<span class="gx-lab">Del</span>`, chip("20 dic"), `<span class="gx-lab">al</span>`, chip("6 ene")) },
       { t: "«+ Añadir cliente» y elige quién lo cubre.", v: row(btn("+ Añadir cliente"), chip("Marina", "var(--accent)")) },
       { t: "Rellena la ficha y envíala por WhatsApp.", v: btn(`${ic("send", 16)} Ficha al sustituto`, 1) },
-      { t: "Tu compañero lo ve en su Dashboard y en Hoy.", v: pill("Sustitución · titular David", "var(--accent)") },
+      { t: "Tu compañero lo ve en Fases y en Hoy.", v: pill("Sustitución · titular David", "var(--accent)") },
       { t: "Si cubres a alguien: «Cubro a un compañero» → «+ Cliente de sustitución» (o «Nuevo» → «Sustitución»). Nombre, de quién es, cuándo (con atajos de semana), cómo es y el informe del titular.", v: row(btn("+ Cliente de sustitución", 1), chip("Semana del 7 dic")) },
       { t: "Al volver, lee el registro de vuelta y quítalo.", v: btn("Quitar de sustituciones") }
     ] },
-    { id: "incid", g: "Equipo", ic: "alert", c: "var(--bad)", t: "Incidencias", s: "Que no se quede sin pasar a Notion", go: "panel", cta: "Ir al Dashboard", p: [
+    { id: "incid", g: "Equipo", ic: "alert", c: "var(--bad)", t: "Incidencias", s: "Que no se quede sin pasar a Notion", go: "panel", cta: "Ir a Fases", p: [
       { t: "¿El cliente te cuenta algo que afecta a su continuidad? En Registrar o en su ficha, pulsa «⚠ Incidencia».", v: btn(`${ic("alert", 15)} Incidencia`) },
       { t: "Escribe una línea de qué ha pasado (o déjalo para Notion) y guarda.", v: row(chip("ANDREA"), chip("2 dic"), chip("David")) },
-      { t: "Te sale arriba del Dashboard hasta que la pases a Notion. «Copiar y abrir Notion» te deja el texto listo para pegar.", v: row(btn("Copiar y abrir Notion", 1), btn("Hecho · ya en Notion ✓")) },
+      { t: "Te sale arriba de Fases hasta que la pases a Notion. «Copiar y abrir Notion» te deja el texto listo para pegar.", v: row(btn("Copiar y abrir Notion", 1), btn("Hecho · ya en Notion ✓")) },
       { t: "Al finalizar la sesión, marca «Esto es una incidencia» junto a las notas. Si la nota suena a incidencia (operación, baja, viaje…), la app te lo sugiere.", v: row(check("Esto es una incidencia"), chip("Notas para las próximas sesiones")) },
       { t: "Si se te pasó, en la siguiente sesión el aviso «Última sesión» te deja abrirla con la nota ya escrita.", v: row(chip("📌 Se va de viaje 3 semanas"), btn("Abrir incidencia")) },
       { t: "Los viernes te recuerda actualizar tus incidencias abiertas.", v: row(pill("Viernes", "var(--warn)"), chip("Actualizaciones")) }

@@ -134,7 +134,7 @@
         <div class="al-chips" role="group" aria-label="Fase" style="margin-top:8px">${FASES.map(f => `<button type="button" class="al-chip" data-act="als-fase" data-v="${esc(f.id)}" aria-pressed="${f.id === "F3"}">${esc(f.largo)}</button>`).join("")}</div></div>
       <div class="al-st"><div class="al-h"><span class="al-n">4</span>Informe del titular <small>(muy recomendable)</small></div>
         <textarea id="su-inf" rows="5" placeholder="Pega aquí lo que te ha pasado: qué está trabajando, cargas, precauciones, cómo hablarle…"></textarea></div>
-      <div class="al-next"><b>Qué pasa después</b><p>Se crea su ficha de sustitución a tu nombre y la verás en tu Dashboard esos días. Al terminar, mándale al titular el «Registro de vuelta» desde su ficha.</p></div>
+      <div class="al-next"><b>Qué pasa después</b><p>Se crea su ficha de sustitución a tu nombre y la verás en Fases esos días. Al terminar, mándale al titular el «Registro de vuelta» desde su ficha.</p></div>
       <div hidden><input id="su-tit"><input id="su-n" value="2"><input id="su-perfil" value="AFS"><input id="su-fase" value="F3"></div>
       <div class="al-bt"><button class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button class="btn primary" data-act="als-crear">Crear sustitución</button></div>
     </div>`);

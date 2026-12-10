@@ -2,7 +2,7 @@
    1. Anotación rápida → «Conversación»: algo que te cuenta el cliente y que no quieres olvidar
       (p. ej. «me ha pedido que le recomiende un fisio para su posoperatorio»). Se guarda en el cliente
       (campo `conversaciones`) y sale como recuadro destacado en su ficha y en sus sesiones, y como aviso
-      en el Dashboard, hasta que pulsas «Hecho».
+      en Fases, hasta que pulsas «Hecho».
    2. Tendencia articular: burbuja «＋ Añadir tendencia» para crear frases propias (se guardan para todo el
       equipo en la configuración, `tendFrasesExtra`).
    3. Patrones › Articulación: «Rotación tibial». */
@@ -75,7 +75,7 @@
       if (Q.tipo !== "conv") { return prev().replace(/<div class="seg qbseg"[\s\S]*?<\/div>/, segHtml(Q.tipo)); }
       const s = S.draft.data; const c = S.clients[s.clientId] || {}; const L = activas(c); const n = capi(nom1(c));
       return `<h2>Anotación rápida</h2>${segHtml("conv")}
-        <p class="small muted qbhelp">Algo que te ha contado ${esc(n)} y que tienes que tener en cuenta o hacer. Te saldrá como aviso en su ficha, en el Dashboard y al abrir sus próximas sesiones hasta que lo marques como hecho.</p>
+        <p class="small muted qbhelp">Algo que te ha contado ${esc(n)} y que tienes que tener en cuenta o hacer. Te saldrá como aviso en su ficha, en Fases y al abrir sus próximas sesiones hasta que lo marques como hecho.</p>
         <textarea id="qb-txt" rows="3" maxlength="300" placeholder="Ej.: me ha pedido que le recomiende un fisio para su posoperatorio">${esc(Q.txt || "")}</textarea>
         ${L.length ? `<div class="qbsub">Pendientes con ${esc(n)}</div><ul class="qbnl cvl">${L.map(x => `<li><span>${esc(x.txt)} <small class="muted">${esc(meta(x))}</small></span><button type="button" class="btn sm" data-act="cv-hecho" data-c="${esc(c.id)}" data-id="${esc(x.id)}">Hecho</button></li>`).join("")}</ul>` : ""}
         <div class="row"><button type="button" class="btn" data-act="modal-close">Cerrar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="qb-save">Guardar</button></div>`;

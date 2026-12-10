@@ -24,10 +24,10 @@
   const ESTADOS = [["nueva", "Nueva", "var(--muted)"], ["estudio", "En estudio", "var(--warn)"], ["marcha", "En marcha", "var(--accent)"], ["hecha", "Hecha", "var(--ok)"], ["descartada", "Descartada", "var(--muted)"]];
   const estadoDe = h => ESTADOS.find(e => e[0] === (h.estado || "nueva")) || ESTADOS[0];
   const cerrada = h => APP(h.tipo) ? ["hecha", "descartada"].includes(h.estado) : !!h.resuelto;
-  const DONDE = ["Dashboard", "Clientes", "Hoy", "Ficha del cliente", "Diseñar", "Registrar", "Valoración", "Comunidad", "Plantillas", "Histórico", "Sustituciones", "Guía", "Incidencias", "Otro"];
+  const DONDE = ["Hoy", "Fases", "Clientes", "Ficha del cliente", "Diseñar", "Registrar", "Valoración", "Comunidad", "Plantillas", "Histórico", "Sustituciones", "Guía", "Incidencias", "Otro"];
   function dondeAhora() {
     const v = S.view; if (v === "sesion") return S.mode === "registrar" ? "Registrar" : "Diseñar";
-    return { panel: "Dashboard", clientes: "Clientes", hoy: "Hoy", cliente: "Ficha del cliente", valoracion: "Valoración", comunidad: "Comunidad", plantillas: "Plantillas", plantilla: "Plantillas", historico: "Histórico", relevos: "Sustituciones", guia: "Guía" }[v] || "";
+    return { panel: "Fases", clientes: "Clientes", hoy: "Hoy", cliente: "Ficha del cliente", valoracion: "Valoración", comunidad: "Comunidad", plantillas: "Plantillas", plantilla: "Plantillas", historico: "Histórico", relevos: "Sustituciones", guia: "Guía" }[v] || "";
   }
   function dispositivo() {
     const u = navigator.userAgent || "";

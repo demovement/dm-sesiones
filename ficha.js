@@ -122,8 +122,8 @@
   function logo() {
     const b = document.querySelector(".top .brand"); if (!b || b.dataset.fx) return;
     b.dataset.fx = "1";
-    b.addEventListener("click", () => { if (S.view !== "panel") go("panel"); else window.scrollTo({ top: 0, behavior: "smooth" }); });
-    b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); b.setAttribute("aria-label", "Ir al Dashboard"); b.title = "Ir al Dashboard";
+    b.addEventListener("click", () => { if (S.view !== "hoy") go("hoy"); else window.scrollTo({ top: 0, behavior: "smooth" }); });
+    b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); b.setAttribute("aria-label", "Ir a Hoy"); b.title = "Ir a Hoy";
     b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } });
   }
 
@@ -185,7 +185,7 @@
   /* ---------- 4 · ficha: cabecera de identidad ---------- */
   clientHead = (function (prev) {
     return function (c) {
-      let h = prev(c).replace('<button class="btn ghost" data-act="nav" data-v="panel">← Dashboard</button>', "");
+      let h = prev(c).replace('<button class="btn ghost" data-act="nav" data-v="panel">← Fases</button>', "");
       const fc = c.tipo === "canjeo" ? "var(--ph-F2)" : faseColor(c.fase), pc = c.tipo === "canjeo" ? "var(--ph-F2)" : c.perfil === "READ" ? "var(--pain)" : "var(--accent)";
       FASES.forEach(f => { h = h.replace(`<span>${esc(f.largo)}</span>`, `<span class="fx-fase" style="--fc:var(--ph-${f.id})">${esc(f.largo)}</span>`); });
       const conds = (c.condiciones || []).filter(Boolean);

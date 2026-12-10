@@ -81,7 +81,7 @@
     if (document.styleSheets.length !== nHojas) { nHojas = document.styleSheets.length; escalarTodo(); }
     document.body.classList.toggle("es-ficha", S.view === "cliente");
     const m = $("#main"); if (!m) return;
-    // Clientes: «+ Cliente» → «Nuevo» (la misma hoja que en el Dashboard: cliente o sustitución)
+    // Clientes: «+ Cliente» → «Nuevo» (la misma hoja que en Fases: cliente o sustitución)
     if (A["fx-new"]) m.querySelectorAll('button[data-act="new-client"]').forEach(b => {
       if (b.closest(".fx-opts,.modal,[role=dialog]")) return;
       if (/^\s*\+\s*Cliente\s*$/.test(b.textContent)) { b.dataset.act = "fx-new"; b.innerHTML = `<svg class="bki" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo`; b.classList.add("primary", "es-nuevo"); b.setAttribute("aria-label", "Nuevo cliente o sustitución"); }

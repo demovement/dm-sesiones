@@ -255,7 +255,7 @@
     f.innerHTML = `<div class="vd-sec">
         <button type="button" class="btn" data-act="save-as-template" aria-label="Guardar como plantilla" title="Guardar como plantilla">${I.tpl}<span>Plantilla</span></button>
         <button type="button" class="btn" data-act="ses-wa" aria-label="WhatsApp para entrenador" title="WhatsApp para entrenador">${I.wa}<span>WhatsApp</span></button>
-        ${hecha ? "" : `<button type="button" class="btn" data-act="anu-open" aria-label="Anular sesión" title="Anular sesión">${I.anu}<span>Anular</span></button>`}
+        ${A["cf-open"] ? `<button type="button" class="btn" data-act="cf-open" aria-label="Cambiar fecha" title="Cambiar fecha (y anular)">${window.DMicon ? DMicon("calendar", 18) : I.anu}<span>Fecha</span></button>` : hecha ? "" : `<button type="button" class="btn" data-act="anu-open" aria-label="Anular sesión" title="Anular sesión">${I.anu}<span>Anular</span></button>`}
       </div><button type="button" class="btn primary" data-act="mode" data-v="registrar">${hecha ? "Ver registro" : "Listo para sala"}</button>`;
   }
 

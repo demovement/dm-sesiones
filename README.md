@@ -226,6 +226,15 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Solo los **admins** ven «Borrar cliente». Los entrenadores dan de baja desmarcando «Cliente activo» (pasa a «Clientes antiguos»).
 
 
+## Sesión: dónde estás, deslizar, cambiar fecha y Registrar sencillo (`sesion.js`)
+- **Inicio:** la app se abre en **Hoy** (primera pestaña); el antiguo Dashboard se llama **Fases**. El logo lleva a Hoy.
+- **Modo al abrir:** desde cualquier lista, Diseñar en el ordenador y Registrar en móvil o iPad (pantalla táctil). Los botones que ya dicen «Registrar» o «Diseñar» se respetan; una sesión sin ejercicios se abre siempre en Diseñar.
+- **Franja fija y marco:** arriba, siempre visible, el modo (DISEÑAR índigo · REGISTRAR verde azulado), el cliente, la fecha o el avance y un botón para cambiar de modo; el borde de toda la pantalla toma el color del modo.
+- **Deslizar (móvil/tablet):** a la izquierda → Registrar; a la derecha → Diseñar. No salta si deslizas dentro de un campo, una fila con scroll horizontal, un asa de arrastre o desde el borde de la pantalla.
+- **Cambiar fecha:** hoja propia con calendario de 3 semanas (L–V), días con sesión marcados, «Otro día» para cualquier fecha y motivo opcional (se guarda en `movida`). En un DUO se mueve también la del compañero. Con «Deshacer». Está en el pie de Diseñar («Fecha») y en «⋯» de Registrar. «Anular sesión» queda para eliminar (con enlace a Cambiar fecha).
+- **Registrar:** «Cómo llega hoy» en una línea (se abre por sesión), botón grande «Ejercicio hecho», el resto de la sesión plegado, y Incidencia, Cambiar fecha, Improvisar, + Test, escala y Anular en el botón «⋯» del pie.
+- Para volver atrás: quitar `sesion.js` de `index.html` (el pie de Diseñar y la hoja de Anular vuelven solos a como estaban).
+
 ## Calculadora de RM y marcas (`marcas.js`)
 - Se carga justo antes de `arrastre.js`. Es la calculadora «K-Power · 1RM y cargas por velocidad» con sus mismas fórmulas, umbrales, avisos y referencias: **A** perfil K-Power (cargas y velocidades, R², confianza), **B** por RIR, **C** otros patrones a partir de una marca, **D** asimetría izquierda/derecha. Casilla «Paciente clínico» siempre sin marcar al abrir.
 - Se abre desde Registrar (cada ejercicio, con las cargas y velocidades de la sesión ya puestas), Diseñar («Calcular carga»), la ficha (bloque «Marcas» en Evolución y en Resumen) y el menú de la cuenta.
@@ -239,7 +248,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Para volver atrás, quitar `marcas.js` de `index.html` (y la línea de `DMmarcas` en `hitos.js`). Las marcas guardadas siguen en `metrics`.
 
 ## Orden de los archivos al final de `index.html`
-`config.js` → `supabase-shim.js` → `book.js` → `ui.js` → `guia.js` → `ficha.js` → `movil.js` → `comunidad.js` → `pulido.js` → `mejoras.js` → `incidencias.js` → `anular.js` → `hitos.js` → `whatsapp.js` → `agenda.js` → `periodo.js` → `plan.js` → `compartir.js` → `dashboard.js` → `sala.js` → `estilo.js` → `visual.js` → `visual-disenar.js` → `visual-ficha.js` → `visual-dash.js` → `visual-resto.js` → `duo.js` → `alta.js` → `resumen.js` → `evolucion.js` → `marcas.js` → `arrastre.js`.
-- Cada archivo envuelve funciones de los anteriores, así que el orden importa: primero los datos y la lógica, después el aspecto (`estilo.js` y las fases `visual*.js`), luego lo que se apoya en todo lo anterior (DUO, alta, resumen, evolución, marcas) y al final `arrastre.js`, que intercepta los arrastres antiguos.
+`config.js` → `supabase-shim.js` → `book.js` → `ui.js` → `guia.js` → `ficha.js` → `movil.js` → `comunidad.js` → `pulido.js` → `mejoras.js` → `incidencias.js` → `anular.js` → `hitos.js` → `whatsapp.js` → `agenda.js` → `periodo.js` → `plan.js` → `compartir.js` → `dashboard.js` → `sala.js` → `estilo.js` → `visual.js` → `visual-disenar.js` → `visual-ficha.js` → `visual-dash.js` → `visual-resto.js` → `duo.js` → `alta.js` → `resumen.js` → `evolucion.js` → `marcas.js` → `sesion.js` → `arrastre.js`.
+- Cada archivo envuelve funciones de los anteriores, así que el orden importa: primero los datos y la lógica, después el aspecto (`estilo.js` y las fases `visual*.js`), luego lo que se apoya en todo lo anterior (DUO, alta, resumen, evolución, marcas, sesión) y al final `arrastre.js`, que intercepta los arrastres antiguos.
 - No cambies el orden ni toques `arrastre.js` sin revisarlo antes.
 
