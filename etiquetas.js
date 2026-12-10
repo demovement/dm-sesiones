@@ -1,7 +1,7 @@
 /* ============================================================
    DE MOVEMENT book · etiquetas.js
    - Etiquetas del equipo (config.etiquetas = [{id, nombre, color}]) que se ponen a cada cliente (cliente.etiquetas = [id]).
-   - Ficha: fila de etiquetas bajo la cabecera y hoja para poner/quitar o crear.
+   - Ficha: filas «Condición» y «Etiquetas» dentro de la tarjeta del cliente (con «?» que explica la diferencia) y hoja para poner/quitar o crear.
    - Clientes: filtro por etiquetas (clientes que tienen TODAS las marcadas) y etiquetas en cada fila.
    - Gestor: crear, renombrar, cambiar color y borrar (con número de clientes).
    - Una vez (solo admin, con todo cargado): «Parkinson (multidominio)» pasa a «PK» en plantillas,
@@ -32,6 +32,23 @@
     color:color-mix(in srgb,var(--etc) 82%,#000);background:color-mix(in srgb,var(--etc) 13%,transparent);border:1px solid color-mix(in srgb,var(--etc) 30%,transparent)}
   :root[data-theme="dark"] .et-chip{color:color-mix(in srgb,var(--etc) 45%,#fff);background:color-mix(in srgb,var(--etc) 24%,transparent)}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .et-chip{color:color-mix(in srgb,var(--etc) 45%,#fff);background:color-mix(in srgb,var(--etc) 24%,transparent)}}
+  .cx{display:grid;gap:4px;margin:10px 0 2px}
+  .head > .cx{grid-column:1/-1;flex-basis:100%;margin:6px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+  .cx-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+  .fx-meta > .cx-hide{display:none!important}
+  .cx-l{display:inline-flex;align-items:center;gap:5px;width:100px;flex:none;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .cx-c{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700;line-height:1.5;background:var(--warn-soft,#FFF4E0);color:color-mix(in srgb,var(--warn,#B45309) 85%,var(--ink));border:1px solid color-mix(in srgb,var(--warn,#B45309) 35%,transparent)}
+  .cx-0{font-size:13px;color:var(--muted)}
+  .cx-lnk{border:0;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 6px;min-height:32px}
+  .cx-q{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0;margin-left:2px}
+  .cx-help h2{margin:0 0 12px}
+  .cx-hb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+  .cx-hb > b{display:flex;align-items:center;gap:6px;font-size:15px}
+  .cx-hb p{margin:6px 0 0;line-height:1.6}
+  .cx-hb.cond{border-left:4px solid var(--warn,#B45309)}
+  .cx-hb.et{border-left:4px solid var(--accent)}
+  @media (max-width:400px){.cx-l{width:90px;font-size:12px;letter-spacing:.02em}.cx-l svg{display:none}}
+  @media (max-width:1024px),(pointer:coarse){.cx-lnk{min-height:44px}.cx-q{width:44px;height:44px;border-color:transparent;background:transparent;position:relative}.cx-q::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:50%;background:var(--surface);z-index:-1}.cx-q{z-index:0}}
   .et-fic{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 12px}
   .et-fic .et-add{border:1px dashed var(--line-2,var(--line));background:transparent;color:var(--accent);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}
   .et-fic .et-chips{display:contents}
@@ -101,7 +118,7 @@
   }
   function hojaPoner() {
     const c = clienteActual(); if (!c) return;
-    modal(`<div class="et-sh"><h2>Etiquetas</h2><p class="et-who">${esc(c.nombre || "")}</p>
+    modal(`<div class="et-sh"><h2>Etiquetas</h2><p class="et-who">${esc(c.nombre || "")} · para agrupar y encontrar clientes. Lo de salud va en Condición.</p>
       <div class="et-q"><input id="et-q" type="search" placeholder="Buscar o crear etiqueta" autocomplete="off" aria-label="Buscar o crear etiqueta" value="${esc(S.et.q || "")}"></div>
       <div class="et-ls" id="et-ls">${opcionesHtml(c)}</div>
       <div class="row"><button class="btn ghost" data-act="et-gestor">Gestionar etiquetas</button><span class="spacer"></span><button class="btn primary" data-act="et-cerrar">Hecho</button></div></div>`);
@@ -165,17 +182,32 @@
     else if (t.id === "et-nm") { ev.preventDefault(); const b = document.querySelector('[data-act="et-ren"]'); if (b) b.click(); }
   });
 
-  /* ---------- ficha: fila bajo la cabecera ---------- */
+  /* ---------- ficha: condición y etiquetas dentro de la tarjeta del cliente ---------- */
+  const IC_COND = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>`;
+  const IC_TAG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>`;
   function filaFicha() {
     if (S.view !== "cliente") return; const m = document.getElementById("main"); const c = clienteActual(); if (!m || !c) return;
     const head = m.querySelector(":scope > .head"); if (!head) return;
-    const L = deCliente(c);
-    const html = `<span class="et-chips">${L.map(t => chip(t)).join("")}</span><button type="button" class="et-add" data-act="et-open">${L.length ? "Editar etiquetas" : "+ Etiqueta"}</button>`;
-    let box = m.querySelector(":scope > .et-fic");
-    if (!box) { box = document.createElement("div"); box.className = "et-fic"; box.setAttribute("aria-label", "Etiquetas del cliente"); head.after(box); }
-    else if (box.previousElementSibling !== head) head.after(box);
+    const vieja = m.querySelector(":scope > .et-fic"); if (vieja) vieja.remove();
+    const meta = head.querySelector(".fx-meta"); const col = (meta && meta.parentElement) || head.querySelector(":scope > div:not(.row):not(.vf-kpis)"); if (!col) return;
+    const conds = (c.condiciones || []).map(x => String(x).trim()).filter(Boolean); const L = deCliente(c);
+    const html = `<div class="cx-r cx-cond"><span class="cx-l">${IC_COND}Condición</span>${conds.length ? conds.map(x => `<span class="cx-c">${esc(x)}</span>`).join("") : `<span class="cx-0">Ninguna</span>`}<button type="button" class="cx-lnk" data-act="cx-cond">${conds.length ? "Cambiar" : "Añadir"}</button><button type="button" class="cx-q" data-act="cx-ayuda" aria-label="¿Etiqueta o condición? Ver la diferencia" title="¿Etiqueta o condición?">?</button></div>
+      <div class="cx-r cx-et"><span class="cx-l">${IC_TAG}Etiquetas</span>${L.map(t => chip(t)).join("")}<button type="button" class="cx-lnk" data-act="et-open">${L.length ? "Cambiar" : "+ Etiqueta"}</button></div>`;
+    let box = head.querySelector(".cx");
+    if (!box) { box = document.createElement("div"); box.className = "cx"; box.setAttribute("aria-label", "Condición y etiquetas"); }
+    const kp = head.querySelector(":scope > .vf-kpis"); if (kp) { if (kp.previousElementSibling !== box) kp.before(box); } else if (box.parentElement !== head) head.appendChild(box);
     if (box.innerHTML !== html) box.innerHTML = html;
+    if (meta) meta.querySelectorAll(":scope > .cond").forEach(x => { x.classList.add("cx-hide"); const n = x.nextElementSibling; if (n && /^\+\d+$/.test(n.textContent.trim())) n.classList.add("cx-hide"); });
   }
+  A["cx-ayuda"] = () => modal(`<div class="cx-help"><h2>¿Etiqueta o condición?</h2>
+    <div class="cx-hb cond"><b>${IC_COND} Condición = su salud</b><p>Lo que tiene: lesión, patología o dolor. P. ej. <span class="cx-c">LCA</span> <span class="cx-c">PK</span> <span class="cx-c">Lumbalgia</span></p><p class="small">La app la usa para avisar en sus sesiones, sugerir plantillas y preparar resúmenes. Se cambia en la pestaña <b>Ficha</b>.</p></div>
+    <div class="cx-hb et"><b>${IC_TAG} Etiqueta = para agrupar y encontrar</b><p>Lo que quieras usar para buscarlos juntos: programa, grupo, deporte, objetivo. P. ej. ${chip({ nombre: "PK", color: "mor" })} ${chip({ nombre: "Running", color: "ver" })} ${chip({ nombre: "Grupo mañanas", color: "azu" })}</p><p class="small">No cambia nada de sus sesiones. Se pone con «+ Etiqueta» y se busca en <b>Clientes</b>.</p></div>
+    <p class="small muted">Si dudas: ¿es algo de su salud? → condición. ¿Es para encontrarlos? → etiqueta. Puede tener las dos (p. ej. PK).</p>
+    <div class="row"><span class="spacer"></span><button class="btn primary" data-act="modal-close">Entendido</button></div></div>`);
+  A["cx-cond"] = () => {
+    if (A["fx-tab"]) A["fx-tab"]({ dataset: { v: "fic" } });
+    setTimeout(() => { const i = document.querySelector('#main [data-f="condiciones"]'); if (!i) { toast("Las condiciones están en la pestaña Ficha"); return; } const card = i.closest("details, .fcard"); if (card && card.tagName === "DETAILS") card.open = true; i.scrollIntoView({ block: "center" }); i.focus({ preventScroll: true }); }, 80);
+  };
 
   /* ---------- Clientes: filtro y etiquetas en cada fila ---------- */
   const tiene = c => S.etF.every(id => (c.etiquetas || []).includes(id));

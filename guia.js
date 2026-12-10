@@ -55,7 +55,7 @@
     ] },
     { id: "ficha", g: "Empezar", ic: "note", c: "var(--ph-HIB)", t: "La ficha", s: "Todo sobre el cliente", go: "cliente", cta: "Abrir un cliente", p: [
       { t: "Arriba ves quién es: sus iniciales, perfil, fase, entrenador y si está compartido con un compañero.", v: row(circ("AM"), pill("READ", "var(--pain)"), pill("Fase 3 · Fijar", "var(--ph-F3)"), chip("David")) },
-      { t: "Debajo, sus cifras en grande: meses con nosotros, entrenos y el objetivo principal del mes (en verde). «Desde plantilla» es el botón principal.", v: row(chip("4 meses"), chip("32 entrenos"), pill("🎯 Correr 5 km sin dolor", "var(--ok)")) },
+      { t: "Debajo, sus cifras en grande: meses con nosotros, entrenos y el objetivo principal del mes (en verde). «Diseñar» es el botón principal. Debajo del nombre, en dos filas: «Condición» (su salud) y «Etiquetas» (para agrupar y encontrar); el «?» explica la diferencia.", v: row(chip("4 meses"), chip("32 entrenos"), pill("🎯 Correr 5 km sin dolor", "var(--ok)")) },
       { t: "La información va por pestañas: la activa sale subrayada en índigo.", v: segs("Resumen", "Resumen", "Sesiones", "Evolución", "Ficha") },
       { t: "Avisos de la ficha con tres colores: verde = algo bueno (logros 🎉), ámbar = atención («Para no olvidar»), rojo = actuar (incidencia pendiente).", v: row(pill("🎉 Cumple 3 meses", "var(--ok)"), pill("Para no olvidar", "var(--warn)"), pill("Incidencia", "var(--bad)")) },
       { t: "Al entrar, todos los bloques salen plegados. Toca su título para abrirlo.", v: `<span class="gx-folds">${fold("Diario", "Notas y observaciones por fecha", "var(--accent)")}${fold("Criterios", "Qué le falta para subir de fase", "var(--ok)")}</span>` },
@@ -74,14 +74,13 @@
       { t: "En «Resumen», el bloque «Calendario»: toca un día y «+ Evento» para apuntar una carrera, una cita médica o un viaje. Te avisa la semana antes y en sus sesiones.", v: row(chip("🏃 Carrera"), chip("🩺 Cita médica"), chip("✈️ Viaje"), chip("📌 Otro")) },
       { t: "Se guarda solo. Mira el punto de arriba.", v: row(`<span class="gx-save"><i></i>Guardado</span>`) }
     ] },
-    { id: "sesion", g: "En sala", ic: "clipboard", c: "var(--ph-F4)", t: "Crear una sesión", s: "Desde una plantilla", go: "cliente", cta: "Abrir un cliente", p: [
-      { t: "En la ficha, pulsa «+ Desde plantilla».", v: btn("+ Desde plantilla", 1) },
+    { id: "sesion", g: "En sala", ic: "clipboard", c: "var(--ph-F4)", t: "Crear una sesión", s: "Con el botón Diseñar", go: "cliente", cta: "Abrir un cliente", p: [
+      { t: "En la ficha, pulsa «Diseñar». Elige el día (Hoy, Mañana… un punto indica que ese día ya tiene sesión) y pulsa «Diseñar»: por defecto sigue donde lo dejó, copiando el diseño de su última sesión sin lo registrado.", v: row(chip("Hoy"), chip("Mañana"), btn("Seguir donde lo dejó"), btn("Diseñar", 1)) },
+      { t: "¿Otra base? «Otra forma de empezar»: otra sesión suya, una plantilla limpia (★ = sugeridas para su perfil y fase) o copiar de otro cliente (sin sus kg).", v: row(chip("Otra sesión suya"), chip("Plantilla limpia"), chip("Otro cliente")) },
       { t: "¿Quieres dejar el mes hecho? «Planificar mes»: marca sus días, elige la plantilla de cada día y se crean todas las sesiones del mes en sus fechas (tantas como su servicio).", v: row(btn("Planificar mes", 1), chip("Lun · A1"), chip("Jue · A2")) },
       { t: "«Planificar mes» va en tres pasos: qué días entrena, con qué plantilla («La misma todo el mes» o «Una distinta cada día», y si sigue donde lo dejó o empieza con la plantilla limpia) y qué fechas. Abajo te dice qué sesiones se crearán.", v: segs("La misma todo el mes", "La misma todo el mes", "Una distinta cada día") },
       { t: "En «Plan mes a mes», toca una sesión para cambiarla de plantilla o de día. Mantén pulsada y arrástrala sobre otra para intercambiar los días.", v: row(chip("lun 7 · A1"), `<span class=\"gx-arrow\">⇄</span>`, chip("jue 10 · A2")) },
       { t: "Al registrar una sesión, sus cargas pasan solas a la siguiente con la misma plantilla.", v: row(chip("lun 7 · 40 kg"), `<span class=\"gx-arrow\">→</span>`, chip("lun 14 · 40 kg")) },
-      { t: "Elige una de las sugeridas para su perfil y fase.", v: row(chip("READ base"), chip("HIGH · A1"), chip("FAST · B2")) },
-      { t: "Marca «partir de la última» para progresar sin reescribir.", v: check("Partir de la última") },
       { t: "En Diseñar, arriba tienes la cabecera (cliente, fecha, duración y fase) y un solo aviso ámbar «Ojo» con sus zonas, la última sesión, pendientes y eventos. Tócalo para abrirlo o plegarlo.", v: btn("Ojo · 1 zona · última sesión") },
       { t: "Cada ejercicio es una línea: nombre, indicación y su pauta (series × reps, carga en índigo, RPE). Tócala para editarla ahí mismo y pulsa «Hecho» al terminar.", v: `<span class="gx-ex"><b>Sentadilla goblet</b><span>3 × 8</span><span>16 kg</span><span>RPE 7</span></span>` },
       { t: "Las superseries llevan una línea índigo a la izquierda; únelas o sepáralas con el botón de cadena entre dos ejercicios. Para añadir, «+ Añadir ejercicio» al final del bloque.", v: row(chip("C1 · Zercher lunge"), chip("C2 · Remo"), btn("+ Añadir ejercicio")) },

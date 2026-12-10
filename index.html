@@ -2797,7 +2797,7 @@ const GUIA = [
   {t:"Fases", d:"Cada columna es una fase AMMMA: Valoración, Aprender, Fijar, Retar, Híbrido y Smart Ticket. Arriba aparecen los avisos ordenados por gravedad: dolor 24/48 h repetido, EVA que no baja en READ, días sin sesión, retest pendiente y clientes que ya cumplen criterios para subir de fase. Filtra por READ, AFS o Canjeos y busca por nombre o condición. Si desmarcas «Cliente activo» en una ficha, pasa a «Clientes antiguos», plegado al final. Los cumpleaños de los próximos 7 días salen arriba.", go:"panel", cta:"Ir al dashboard"},
   {t:"La ficha del cliente", d:"Toca un cliente. Los bloques (Diario, Sesiones, Resumen, Criterios, Evolución, Contexto y Niveles) se arrastran desde los puntos de su esquina y se pliegan con la flecha; el orden se guarda para todas las fichas. Los clientes de PT canjeo tienen una ficha corta: nº de sesiones a canjear y un objetivo por sesión que Claude convierte en sesión. Arriba cambias perfil y fase (cada cambio queda en su historial). Rellena objetivo y limitaciones directas e indirectas, los niveles AMMMA (estrés mecánico N1-N4, coordinativo F1-F3, CC/CR y nivel de pliometría) y las banderas rojas. Todo se guarda solo; el punto de arriba a la derecha dice «Guardado».", go:"cliente", cta:"Abrir un cliente"},
   {t:"Diseñar con objetivo", d:"El botón azul «✦ Diseñar con objetivo» está en el dashboard y en cada ficha. Escribe qué quieres conseguir hoy. La app elige la plantilla según perfil y fase y rota el día (A1 → A2 → B1 → B2). Claude la rellena con la ficha y las 3 últimas sesiones y te deja la sesión abierta para editarla. La primera vez el navegador te pedirá permiso para usar Claude.", go:"ai", cta:"Probarlo ahora"},
-  {t:"Crear desde plantilla", d:"«+ Desde plantilla» crea la sesión sin IA. Arriba aparecen las plantillas sugeridas para su perfil y fase. Si marcas «partir de la última», copia los ejercicios de la última sesión con esa plantilla para progresar sin reescribir.", go:"cliente", cta:"Abrir un cliente"},
+  {t:"Crear desde plantilla", d:"«Diseñar» crea la sesión: eliges el día y, en un toque, «Seguir donde lo dejó» copia el diseño de su última sesión para progresar sin reescribir.", go:"cliente", cta:"Abrir un cliente"},
   {t:"Editar la sesión", d:"En modo Diseñar cada bloque tiene un interruptor para activarlo o desactivarlo, nombre, tipo, minutos y casilla de EVA. Cada ejercicio tiene categoría, patrón, ejercicio (con autocompletado), series, reps, carga, RPE, descanso y cue. Los campos cambian según el bloque: en movilidad, activación y pliometría no hay carga, RPE ni descanso por ejercicio (el descanso va al final de la serie); en potencia puedes medir con K-Power y en pliometría con K-Deltas; en metabólico eliges método (AMRAP, AFAP, EMOM, RFT, Tabata…) y Claude puede formar el circuito a partir del estímulo que describas. Los ejercicios nuevos que escribas se guardan en tu catálogo para el autocompletado. El contador avisa en rojo si pasas de 60′. Puedes duplicarla a otra fecha, copiarla como texto o guardarla como plantilla nueva."},
   {t:"Registrar en sala", d:"En el iPhone o iPad pasa a modo Registrar. Empieza por «Cómo llega hoy»: EVA inicial y zona del dolor, cansancio físico, cansancio emocional y sueño (1-5, cuanto más alto mejor). Si llega mal, la app te avisa para que bajes RPE o volumen. Después marca cada ejercicio hecho y lo real (carga o reps), la EVA por bloque si la plantilla la pide, la EVA final, el RPE y el estado (en objetivo, estancado, ajustar o dolor 24/48 h). Termina con «Marcar como hecha». Eso alimenta los avisos y las gráficas."},
   {t:"Hoy", d:"La pestaña Hoy muestra las sesiones del día, las pasadas que siguen sin registrar y lo planificado para los próximos 7 días. Es la pantalla para tener abierta en sala.", go:"hoy", cta:"Ir a Hoy"},
@@ -3411,7 +3411,7 @@ function clientHead(c){
       <h1><input type="text" data-f="nombre" value="${esc(c.nombre)}" aria-label="Nombre del cliente"></h1>
       <div class="row small muted" style="margin-top:4px">${c.tipo==="canjeo"?`<span class="pill canjeo">PT CANJEO</span>`:`${c.tipo==="sustitucion"?`<span class="pill ${c.perfil==="READ"?"read":"afs"}">${esc(c.perfil)}</span>`:`<button type="button" class="pill pillbtn ${c.perfil==="READ"?"read":"afs"}" data-act="perfil-pick" title="Cambiar perfil">${esc(c.perfil||"AFS")} ▾</button>`}<span>${esc(FASES[faseIdx(c.fase)]?.largo||"")}</span>`}${a!==null?`<span>· ${a} años</span>`:""}${cb?`<span class="pill bdp">🎂 ${esc(cb)}</span>`:""}${c.activo===false?`<span class="pill cancelada">Cliente antiguo</span>`:""}</div>
     </div>
-    <div class="row"><button class="btn" data-act="new-session">+ Desde plantilla</button></div>
+    <div class="row"><button class="btn" data-act="new-session">Diseñar</button></div>
   </div>`;
 }
 function viewCliente(){
@@ -5641,7 +5641,7 @@ heroHtml = function(c){
   if(hoyS) main = `<span class="nk">Hoy</span><b class="nt">${esc(sesTitle(hoyS))}</b><div class="nb">${open(hoyS,"registrar","Registrar →","primary")}${open(hoyS,"disenar","Diseñar")}</div>`;
   else if(pend.length) main = `<span class="nk warn">Sin registrar</span><b class="nt">${pend.length===1?`La sesión del ${esc(fmtLong(pend[0].fecha))}`:`${pend.length} sesiones · la más antigua del ${esc(fmt(pend[0].fecha))}`}</b><div class="nb">${open(pend[0],"registrar","Registrar →","primary")}${open(pend[0],"disenar","Ver diseño")}</div>`;
   else if(next) main = `<span class="nk">Próxima · ${esc(fmtLong(next.fecha))}</span><b class="nt">${esc(sesTitle(next))}</b><div class="nb">${open(next,"disenar","Diseñar","primary")}${open(next,"registrar","Registrar")}</div>`;
-  else main = `<span class="nk">Próxima</span><b class="nt">Sin sesión planificada</b><div class="nb"><button class="btn primary" data-act="new-session">+ Desde plantilla</button></div>`;
+  else main = `<span class="nk">Próxima</span><b class="nt">Sin sesión planificada</b><div class="nb"><button class="btn primary" data-act="new-session">Diseñar</button></div>`;
   const extra = [];
   if(hoyS && pend.length) extra.push(`<button class="linkbtn" data-act="open-session" data-id="${esc(pend[0].id)}" data-mode="registrar">${pend.length} sin registrar (${esc(fmt(pend[0].fecha))})</button>`);
   if((hoyS || pend.length) && next) extra.push(`<span>Después: ${esc(fmt(next.fecha))} · ${esc(sesTitle(next))}</span>`);
@@ -7550,6 +7550,7 @@ boot();
 <script src="marcas.js"></script>
 <script src="sesion.js"></script>
 <script src="etiquetas.js"></script>
+<script src="nueva.js"></script>
 <script src="arrastre.js"></script>
 </body>
 </html>

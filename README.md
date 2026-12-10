@@ -259,3 +259,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Cada archivo envuelve funciones de los anteriores, así que el orden importa: primero los datos y la lógica, después el aspecto (`estilo.js` y las fases `visual*.js`), luego lo que se apoya en todo lo anterior (DUO, alta, resumen, evolución, marcas, sesión, etiquetas) y al final `arrastre.js`, que intercepta los arrastres antiguos.
 - No cambies el orden ni toques `arrastre.js` sin revisarlo antes.
 
+
+## Diseñar en un toque y condición/etiquetas en la tarjeta (`nueva.js`, `etiquetas.js`)
+- El botón «+ Desde plantilla» pasa a llamarse **Diseñar**. Abre una hoja sencilla: eliges el día (Hoy, Mañana, los siguientes días laborables u Otro día) y pulsas «Diseñar». Por defecto **sigue donde lo dejó** (copia el diseño de su última sesión, sin lo registrado). «Otra forma de empezar» permite otra sesión suya, una plantilla limpia o copiar de otro cliente (sin sus kg).
+- En la tarjeta principal del cliente aparecen dos filas: **Condición** (su salud: lesión, patología, dolor; se cambia en la pestaña Ficha) y **Etiquetas** (para agrupar y encontrar clientes). El botón «?» explica cuándo usar cada una.
