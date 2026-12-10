@@ -235,6 +235,13 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Registrar:** «Cómo llega hoy» en una línea (se abre por sesión), botón grande «Ejercicio hecho», el resto de la sesión plegado, y Incidencia, Cambiar fecha, Improvisar, + Test, escala y Anular en el botón «⋯» del pie.
 - Para volver atrás: quitar `sesion.js` de `index.html` (el pie de Diseñar y la hoja de Anular vuelven solos a como estaban).
 
+## Etiquetas de clientes (`etiquetas.js`)
+- Etiquetas del equipo en la configuración (`etiquetas` = id, nombre, color); cada cliente guarda las suyas en `etiquetas`.
+- Ficha: fila de etiquetas bajo la cabecera con «+ Etiqueta» (marcar, buscar o crear). Gestor: crear, renombrar, color y borrar.
+- Clientes: filtro por etiquetas (salen los que tienen todas las marcadas) y etiquetas en cada fila; el buscador de texto también las encuentra.
+- Parkinson → PK: la primera vez que un admin abre la app con todo cargado, «Parkinson (multidominio)» pasa a «PK» en plantillas, sesiones y condiciones, y esos clientes reciben la etiqueta PK (`migPK` en la configuración). Las notas y los textos clínicos no se tocan.
+- Para volver atrás: quitar `etiquetas.js` de `index.html` (los datos se quedan).
+
 ## Calculadora de RM y marcas (`marcas.js`)
 - Se carga justo antes de `arrastre.js`. Es la calculadora «K-Power · 1RM y cargas por velocidad» con sus mismas fórmulas, umbrales, avisos y referencias: **A** perfil K-Power (cargas y velocidades, R², confianza), **B** por RIR, **C** otros patrones a partir de una marca, **D** asimetría izquierda/derecha. Casilla «Paciente clínico» siempre sin marcar al abrir.
 - Se abre desde Registrar (cada ejercicio, con las cargas y velocidades de la sesión ya puestas), Diseñar («Calcular carga»), la ficha (bloque «Marcas» en Evolución y en Resumen) y el menú de la cuenta.
@@ -248,7 +255,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Para volver atrás, quitar `marcas.js` de `index.html` (y la línea de `DMmarcas` en `hitos.js`). Las marcas guardadas siguen en `metrics`.
 
 ## Orden de los archivos al final de `index.html`
-`config.js` → `supabase-shim.js` → `book.js` → `ui.js` → `guia.js` → `ficha.js` → `movil.js` → `comunidad.js` → `pulido.js` → `mejoras.js` → `incidencias.js` → `anular.js` → `hitos.js` → `whatsapp.js` → `agenda.js` → `periodo.js` → `plan.js` → `compartir.js` → `dashboard.js` → `sala.js` → `estilo.js` → `visual.js` → `visual-disenar.js` → `visual-ficha.js` → `visual-dash.js` → `visual-resto.js` → `duo.js` → `alta.js` → `resumen.js` → `evolucion.js` → `marcas.js` → `sesion.js` → `arrastre.js`.
-- Cada archivo envuelve funciones de los anteriores, así que el orden importa: primero los datos y la lógica, después el aspecto (`estilo.js` y las fases `visual*.js`), luego lo que se apoya en todo lo anterior (DUO, alta, resumen, evolución, marcas, sesión) y al final `arrastre.js`, que intercepta los arrastres antiguos.
+`config.js` → `supabase-shim.js` → `book.js` → `ui.js` → `guia.js` → `ficha.js` → `movil.js` → `comunidad.js` → `pulido.js` → `mejoras.js` → `incidencias.js` → `anular.js` → `hitos.js` → `whatsapp.js` → `agenda.js` → `periodo.js` → `plan.js` → `compartir.js` → `dashboard.js` → `sala.js` → `estilo.js` → `visual.js` → `visual-disenar.js` → `visual-ficha.js` → `visual-dash.js` → `visual-resto.js` → `duo.js` → `alta.js` → `resumen.js` → `evolucion.js` → `marcas.js` → `sesion.js` → `etiquetas.js` → `arrastre.js`.
+- Cada archivo envuelve funciones de los anteriores, así que el orden importa: primero los datos y la lógica, después el aspecto (`estilo.js` y las fases `visual*.js`), luego lo que se apoya en todo lo anterior (DUO, alta, resumen, evolución, marcas, sesión, etiquetas) y al final `arrastre.js`, que intercepta los arrastres antiguos.
 - No cambies el orden ni toques `arrastre.js` sin revisarlo antes.
 

@@ -126,6 +126,12 @@
       { t: "Toca una sesión para registrarla. Si hoy no hay ninguna, «Ir a mis clientes» te lleva a planificarlas desde la ficha.", v: btn("Ir a mis clientes") },
       { t: "En el móvil, el botón azul abre la siguiente.", v: `<span class="gx-fab"><small>Registrar</small><b>Alejo</b> →</span>` }
     ] },
+    { id: "etiquetas", g: "Seguimiento", ic: "user", c: "#7A3BB8", t: "Etiquetas", s: "Agrupa y encuentra clientes", go: "clientes", cta: "Ir a Clientes", p: [
+      { t: "En la ficha, bajo el nombre: «+ Etiqueta». Marca las que tenga o escribe una nueva y pulsa «Crear».", v: row(pill("PK", "#7A3BB8"), pill("Caídas", "#B42318"), btn("+ Etiqueta")) },
+      { t: "Las etiquetas son del equipo: todos ven y usan las mismas. Los clientes con Parkinson llevan la etiqueta PK.", v: row(pill("PK", "#7A3BB8")) },
+      { t: "Para encontrar clientes: Clientes → toca una o varias etiquetas. Salen los que tienen todas las marcadas. También puedes escribir la etiqueta en el buscador.", v: row(chip("Etiquetas"), pill("PK 3", "#7A3BB8"), pill("Caídas 1", "#B42318")) },
+      { t: "«Gestionar» (en Clientes o desde la ficha) sirve para crear, renombrar, cambiar el color o borrar una etiqueta. Borrarla no borra a los clientes.", v: row(btn("Gestionar etiquetas")) }
+    ] },
     { id: "historico", g: "Seguimiento", ic: "history", c: "var(--accent)", t: "Histórico", s: "Todo lo registrado", go: "historico", cta: "Ver el histórico", p: [
       { t: "Está en el menú.", v: menu([["history", "Histórico"]]) },
       { t: "Elige periodo, entrenador o cliente.", v: row(select("Últimos 30 días"), select("Todos los entrenadores")) },
