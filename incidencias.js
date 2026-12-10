@@ -264,6 +264,34 @@
     });
   }
 
+  /* ---------- todo lo de incidencias en amarillo (se añade al final para ganar a los estilos visuales) ---------- */
+  function amarillo() {
+    if (document.getElementById("inc-amarillo")) return;
+    const y = document.createElement("style"); y.id = "inc-amarillo";
+    y.textContent = `
+  :root{--inc-y:#8A6500;--inc-ys:#FDF6DC;--inc-yb:#E8C65A;--inc-yon:#2A2000}
+  :root[data-theme="dark"]{--inc-y:#F5C518;--inc-ys:#2A2410;--inc-yb:#7A6414;--inc-yon:#1A1500}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--inc-y:#F5C518;--inc-ys:#2A2410;--inc-yb:#7A6414;--inc-yon:#1A1500}}
+  html body .inc-btn,html body.vis-fic .head.fx-id > .row .inc-btn{color:var(--inc-y)!important;border-color:var(--inc-yb)!important;background:var(--inc-ys)!important}
+  html body .inc-btn svg{color:var(--inc-y)!important}
+  html body .inc-row .inc-p b{color:var(--inc-y)!important}
+  html body .inc-card:not(.vie),html body.vis-fic #main > .inc-card:not(.vie){border-color:var(--inc-yb)!important;border-left-color:var(--inc-y)!important;background:var(--inc-ys)!important}
+  html body .inc-card:not(.vie) .inc-h h2,html body.vis-fic #main > .inc-card:not(.vie) .inc-h h2,html body .inc-card:not(.vie) .inc-h h2 .bki{color:var(--inc-y)!important}
+  html body .inc-card .inc-l .t b{color:var(--inc-y)!important}
+  html body #tabs button[data-v="panel"] .inc-badge{background:var(--inc-y)!important;color:var(--inc-ys)!important}
+  html body .dh-c button[data-k="incid"],html body.vis-dash .dh-c button[data-k="incid"]{color:var(--inc-y)!important;border-color:var(--inc-yb)!important;background:var(--inc-ys)!important}
+  html body .dh-c button[data-k="incid"][data-act][type] :is(span,small,i),html body.vis-dash #main .dh-c button.urg[data-k="incid"][data-act][aria-expanded] :is(span,small,i){color:var(--inc-y)!important;-webkit-text-fill-color:var(--inc-y)!important;background:none!important;opacity:1!important}
+  html body.vis-dash #main .dh-c button[data-k="incid"][data-act][aria-expanded]::before{background:var(--inc-y)!important}
+  html body .inc-fin label,html body .inc-fin .ya,html body .anu-inc{color:var(--inc-y)!important}
+  html body .inc-fin input,html body .anu-inc input{accent-color:var(--inc-y)!important}
+  html body .inc-fin,html body .inc-fin.on,html body .inc-fin:has(input:checked){border-color:var(--inc-yb)!important;background:var(--inc-ys)!important}
+  html body .inc-fin :is(svg,.bki){color:var(--inc-y)!important}
+  html body .inc-new h2,html body .inc-new h2 svg{color:var(--inc-y)!important}
+  html body [data-act="ss-m-inc"],html body [data-act="ss-m-inc"] :is(b,span,svg){color:var(--inc-y)!important}`;
+    document.head.appendChild(y);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", amarillo); else setTimeout(amarillo, 0);
+
   /* ---------- enganche ---------- */
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); botonAviso(); } catch (e) { console.error(e); } return r; }; })(render);
   window.DMinc = { I, pendientes, textoNotion };

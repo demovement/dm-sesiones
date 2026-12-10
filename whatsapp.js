@@ -199,7 +199,8 @@
   st.textContent = `.fin-wa{display:flex;gap:10px;align-items:flex-start;margin:12px 0 2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;line-height:1.35}
   .fin-wa input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
   .fin-wa span{display:grid;gap:2px;min-width:0}.fin-wa b{font-size:15px}.fin-wa small{font-size:13px;color:var(--muted)}
-  .fin-wa:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}`;
+  .fin-wa:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+  #modal .modal > :is(label,.fin-wa,.inc-fin){flex-shrink:0}`;
   document.head.appendChild(st);
 
   window.DMwa = { frase, fechaLarga };
