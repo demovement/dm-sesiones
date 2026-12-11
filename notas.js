@@ -42,7 +42,7 @@
   .nt-t.f{color:var(--accent)}
   .nt-t.h{color:color-mix(in srgb,var(--warn,#B45309) 85%,var(--ink))}
   .nt-t.s{color:color-mix(in srgb,var(--ok,#0F6E56) 85%,var(--ink))}
-  .nt-add{justify-self:start}
+  .nt-adds{display:flex;flex-wrap:wrap;gap:2px 8px}
   /* recuadro en Diseñar */
   .nt-ses{background:color-mix(in srgb,var(--ok,#0F6E56) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ok,#0F6E56) 35%,var(--line));border-left:5px solid var(--ok,#0F6E56);border-radius:14px;padding:12px 14px;margin:0 0 12px}
   .nt-sh{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
@@ -95,7 +95,7 @@
     const c = S.draft && S.draft.scope === "client" && S.draft.data; if (!c) return;
     const box = m.querySelector(":scope > .head .cx"); if (!box) return;
     const L = notas(c).sort((a, b) => (a.donde === "ses") - (b.donde === "ses") || (!!a.hasta) - (!!b.hasta) || String(b.fecha || "").localeCompare(String(a.fecha || "")));
-    const html = `<span class="cx-l">${IC_NT}Notas</span><div class="nt-l">${L.map(x => `<button type="button" class="nt-i ${x.donde === "ses" ? "s" : x.hasta ? "h" : "f"}" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Editar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><span class="nt-m">${etiqueta(x)}<span>${esc(quien(x))}</span></span></button>`).join("")}<button type="button" class="cx-lnk nt-add" data-act="nt-new">+ Nota</button></div>`;
+    const html = `<span class="cx-l">${IC_NT}Notas</span><div class="nt-l">${L.map(x => `<button type="button" class="nt-i ${x.donde === "ses" ? "s" : x.hasta ? "h" : "f"}" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Editar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><span class="nt-m">${etiqueta(x)}<span>${esc(quien(x))}</span></span></button>`).join("")}${window.DMcom ? DMcom.fichaHtml(c) : ""}<span class="nt-adds"><button type="button" class="cx-lnk nt-add" data-act="nt-new">+ Nota</button>${window.DMcom ? `<button type="button" class="cx-lnk nt-add" data-act="cm-new" data-cid="${esc(c.id)}">+ Para varios clientes</button>` : ""}</span></div>`;
     let fila = box.querySelector(":scope > .cx-nt");
     if (!fila) { fila = document.createElement("div"); fila.className = "cx-r cx-nt"; box.appendChild(fila); }
     if (fila.innerHTML !== html) fila.innerHTML = html;
@@ -106,10 +106,10 @@
     const m = document.getElementById("main"); if (!m) return;
     m.querySelectorAll(":scope > .nt-ses").forEach(x => x.remove());
     if (S.view !== "sesion" || S.mode !== "disenar" || !S.draft || S.draft.scope !== "session" || S.draft.data.estado === "hecha") return;
-    const c = S.clients[S.draft.data.clientId]; const L = notas(c, "ses"); if (!L.length) return;
+    const c = S.clients[S.draft.data.clientId]; const L = notas(c, "ses"); const X = window.DMcom ? DMcom.sesItems(c) : { n: 0, html: "" }; if (!L.length && !X.n) return;
     const sec = document.createElement("section"); sec.className = "nt-ses"; sec.setAttribute("role", "note"); sec.setAttribute("aria-label", "Notas para sus sesiones");
-    sec.innerHTML = `<div class="nt-sh">${IC_NT}<b>Para las sesiones de ${esc(nom1(c))}</b><small>· ${L.length}</small><span class="spacer"></span><button type="button" class="cx-lnk" data-act="nt-new" data-d="ses">+ Nota</button></div>
-      <ul>${L.map(x => `<li><button type="button" class="nt-sb" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Cambiar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><small>${esc(quien(x))} · tocar para cambiar</small></button><button type="button" class="btn sm" data-act="nt-borrar" data-id="${esc(x.id)}" aria-label="Borrar nota: ${esc(x.txt)}">Borrar</button></li>`).join("")}</ul>`;
+    sec.innerHTML = `<div class="nt-sh">${IC_NT}<b>Para las sesiones de ${esc(nom1(c))}</b><small>· ${L.length + X.n}</small><span class="spacer"></span><button type="button" class="cx-lnk" data-act="nt-new" data-d="ses">+ Nota</button></div>
+      <ul>${L.map(x => `<li><button type="button" class="nt-sb" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Cambiar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><small>${esc(quien(x))} · tocar para cambiar</small></button><button type="button" class="btn sm" data-act="nt-borrar" data-id="${esc(x.id)}" aria-label="Borrar nota: ${esc(x.txt)}">Borrar</button></li>`).join("")}${X.html}</ul>`;
     const ancla = m.querySelector(":scope > #vd-av") || m.querySelector(":scope > .stack");
     if (ancla) ancla.before(sec); else { const h = m.querySelector(":scope > .head"); if (h) h.after(sec); else m.prepend(sec); }
   }
