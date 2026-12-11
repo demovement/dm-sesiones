@@ -11,7 +11,8 @@
      MOVEMENT», campo adm): salta al abrir la app con el estilo del aviso de cumpleaños (.bdmodal) y queda
      como tarjeta .bdparty arriba en Hoy y Fases hasta «Hecho 👍🏽» (colección `comleido`, una fila por
      persona y comunicado: {com, quien, fecha}).
-   - Entrenadores: todos sus clientes, algunos, todo el equipo o algunos entrenadores. Admins además: todos
+   - Entrenadores: todos sus clientes, algunos o todo el equipo (no hay mensajes privados entre
+     entrenadores: lo que escribe un entrenador lo ve todo el equipo, administración incluida). Admins además: todos
      los clientes y clientes de los entrenadores elegidos (y en «algunos clientes» ven a todos).
    - Menú de cuenta › «Notas y comunicados»: enviados (con quién falta) y recibidos; «Retirar» con Deshacer.
    Se carga tras notas.js y antes de arrastre.js. Quitarlo de index.html lo revierte (los datos quedan).
@@ -47,9 +48,11 @@
   const deEntrenador = n => activos().filter(c => same(c.entrenador, n));
   const leidoId = (id, n) => id + "__" + nrm(n).replace(/[^a-z0-9]+/g, "-");
   const leido = (x, n) => !!L[leidoId(x.id, n)];
-  const destinatarios = x => (x.entrenadores && x.entrenadores.length ? x.entrenadores : equipo()).filter(n => !same(n, x.autor));
+    // los mensajes de entrenadores van siempre a todo el equipo (admins incluidos); solo un admin puede elegir a quién
+  const aTodos = x => !x.adm || !(x.entrenadores || []).length;
+  const destinatarios = x => (aTodos(x) ? equipo() : x.entrenadores).filter(n => !same(n, x.autor));
   const porFecha = x => x.para === "equipo" && x.dura === "fecha";
-  const paraMi = x => x.para === "equipo" && vigente(x) && !same(x.autor, yo()) && (!(x.entrenadores || []).length || x.entrenadores.some(n => same(n, yo())));
+  const paraMi = x => x.para === "equipo" && vigente(x) && !same(x.autor, yo()) && (aTodos(x) || x.entrenadores.some(n => same(n, yo())));
   const hecho = (c, x) => !!(c && c.comHechos && c.comHechos[x.id]);
   const deCliente = c => Object.values(C).filter(x => x.para === "clientes" && vigente(x) && (x.clientes || []).includes(c.id) && !hecho(c, x))
     .sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
@@ -195,6 +198,7 @@
   /* ---------- hoja para escribir ---------- */
   const OPS_CLI = [["mios", "Todos mis clientes", n => `${n.mios} clientes`], ["algunos", "Algunos clientes", () => "Los eliges tú"]];
   const OPS_EQ = [["equipo", "Todo el equipo", () => "Mensaje a los entrenadores"], ["algunosEq", "Algunos entrenadores", () => "Los que elijas"]];
+  const OPS_EQ_ENT = [["equipo", "Todo el equipo", () => "Lo ven todos, también administración"]];
   const OPS_ADM = [["todos", "Todos los clientes", n => `${n.todos} · de todo el equipo`], ["ents", "Clientes de…", () => "Los entrenadores que elijas"]];
   const aEquipo = m => m === "equipo" || m === "algunosEq";
 
@@ -241,7 +245,7 @@
     const html = `<div class="cm-hoja"><h2>${admin() ? "Nota o comunicado" : "Nota o mensaje"}</h2>
       <textarea id="cm-txt" rows="3" maxlength="400" aria-label="Texto" placeholder="Ej.: preguntar qué semanas se va de vacaciones · reunión del lunes a las 14:00">${esc(n.txt || "")}</textarea>
       <div class="cm-sub">¿Para quién?</div>
-      <div class="cm-ops" role="group" aria-label="Para quién"><div class="cm-g">En la ficha de tus clientes</div>${OPS_CLI.map(op).join("")}${admin() ? OPS_ADM.map(op).join("") : ""}<div class="cm-g">A los entrenadores (no sale en sus clientes)</div>${OPS_EQ.map(op).join("")}</div>
+      <div class="cm-ops" role="group" aria-label="Para quién"><div class="cm-g">En la ficha de tus clientes</div>${OPS_CLI.map(op).join("")}${admin() ? OPS_ADM.map(op).join("") : ""}<div class="cm-g">A los entrenadores (no sale en sus clientes)</div>${(admin() ? OPS_EQ : OPS_EQ_ENT).map(op).join("")}</div>
       ${det}${dn}
       <div class="cm-pie"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cm-enviar"${cuantos ? "" : " aria-disabled=\"true\""}>${enviar}</button></div></div>`;
     const ab = document.querySelector("#modal .cm-hoja");
@@ -273,7 +277,7 @@
     if (!db) { toast("Sin conexión con la base de datos"); return; }
     const eq = aEquipo(n.modo);
     if ((n.modo === "ents" || n.modo === "algunosEq") && !n.ents.length) { toast("Elige al menos un entrenador"); return; }
-    if (!admin() && !["mios", "algunos", "equipo", "algunosEq"].includes(n.modo)) return;
+    if (!admin() && !["mios", "algunos", "equipo"].includes(n.modo)) return;
     const clientes = eq ? [] : destino(n);
     if (!eq && !clientes.length) { toast(n.modo === "algunos" ? "Elige al menos un cliente" : "No hay clientes a los que enviarla"); return; }
     let hasta = "";
@@ -281,7 +285,7 @@
     const dura = eq && admin() && n.dura === "fecha" ? "fecha" : "una";
     if (dura === "fecha") { hasta = n.fecha || ""; if (!hasta || hasta < today()) { toast("Elige un día de hoy en adelante"); return; } }
     const id = "cm_" + rid();
-    const d = { id, txt, autor: yo(), fecha: today(), creado: new Date().toISOString(), para: eq ? "equipo" : "clientes", alcance: alcanceTxt(n), clientes, entrenadores: n.modo === "algunosEq" ? n.ents.slice() : [], donde: eq ? "" : n.donde, hasta, ...(eq ? { dura } : {}), ...(eq && admin() ? { adm: true } : {}) };
+    const d = { id, txt, autor: yo(), fecha: today(), creado: new Date().toISOString(), para: eq ? "equipo" : "clientes", alcance: alcanceTxt(n), clientes, entrenadores: n.modo === "algunosEq" && admin() ? n.ents.slice() : [], donde: eq ? "" : n.donde, hasta, ...(eq ? { dura } : {}), ...(eq && admin() ? { adm: true } : {}) };
     if (!(await guardar("comunicados/" + id, d))) return;
     C[id] = d; S.cm = null; closeModal(); render();
     toast(eq ? `Enviado a ${n.modo === "equipo" ? "todo el equipo" : n.ents.join(", ")}` : `Nota puesta en ${clientes.length} ${clientes.length === 1 ? "cliente" : "clientes"}`);

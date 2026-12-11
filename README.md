@@ -277,6 +277,6 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Notas para varios y comunicados (`comunicados.js`)
 - «+ Para varios clientes» (en la fila Notas de la ficha) o menú de cuenta › «Notas y comunicados» › «Nueva…».
 - **A clientes**: todos tus clientes o algunos (admins: también todos los clientes del equipo o los de los entrenadores que elijan). Sale en la ficha de cada uno (y en Diseñar si se elige) hasta que se pulsa «Hecho» en ese cliente.
-- **A entrenadores**: todo el equipo o algunos. Les salta al abrir la app, con el estilo del aviso de cumpleaños, y queda arriba en Hoy y Fases hasta «Hecho 👍🏽». Si lo envía un admin sale como «Comunicado DE MOVEMENT» y elige: «Una sola vez» (hasta «Hecho 👍🏽») o «Hasta una fecha» (desaparece ese día; campo `dura`).
+- **A entrenadores**: los entrenadores escriben siempre a todo el equipo (administración incluida; no hay mensajes privados). Los admins pueden elegir todo el equipo o algunos. Les salta al abrir la app, con el estilo del aviso de cumpleaños, y queda arriba en Hoy y Fases hasta «Hecho 👍🏽». Si lo envía un admin sale como «Comunicado DE MOVEMENT» y elige: «Una sola vez» (hasta «Hecho 👍🏽») o «Hasta una fecha» (desaparece ese día; campo `dura`).
 - En «Notas y comunicados» se ve cuántos clientes faltan o quién no lo ha leído, y se puede retirar (con Deshacer).
 - Datos: colecciones nuevas `comunicados` y `comleido` (tabla `docs` de siempre, no hace falta tocar la base de datos) y `comHechos` en cada cliente.
