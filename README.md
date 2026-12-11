@@ -267,3 +267,9 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Buscar cliente y sesiones modelo (`nueva.js`)
 - En «Diseñar» › «Otra forma de empezar» › «Copiar de otro cliente» hay un buscador: escribes el nombre, eliges al cliente y salen sus últimas sesiones para elegir cuál copiar.
 - **Sesión modelo**: cualquier sesión se puede marcar para una condición, lesión o estado de ánimo (botón «Reutilizar» en Diseñar, o «⋯» en Registrar). Las sesiones modelo salen en «Diseñar» › «Otra forma de empezar», primero las que encajan con las condiciones del cliente.
+
+## Notas rápidas del cliente (`notas.js`)
+- En la tarjeta del cliente, fila «Notas» con «+ Nota». Dos tipos:
+  - **En su ficha**: fija (siempre) o hasta una fecha (1 semana, 2 semanas, 1 mes o el día que elijas). Pasada la fecha deja de verse.
+  - **Al diseñar**: sale arriba en Diseñar en sus sesiones sin hacer hasta que la borras.
+- Tocar una nota permite cambiar el texto, el tipo o borrarla (con Deshacer). Se guardan en el cliente (`notasRapidas`); no hace falta cambiar la base de datos.

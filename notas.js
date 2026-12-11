@@ -1,0 +1,182 @@
+/* ============================================================
+   DE MOVEMENT book · notas.js — notas rápidas del cliente
+   Cliente.notasRapidas = [{id, txt, donde:"ficha"|"ses", hasta:"AAAA-MM-DD"|"", fecha, autor, editada}]
+   - «En su ficha»: fila «Notas» en la tarjeta del cliente. Fija (siempre) o hasta una fecha
+     (después deja de verse, pero no se borra).
+   - «Al diseñar»: recuadro «Para las sesiones de…» al abrir Diseñar en sus sesiones aún sin hacer,
+     hasta que se borra. También se ve en la tarjeta del cliente.
+   Tocar una nota → editar, cambiar de tipo o borrar (con Deshacer).
+   Se carga tras nueva.js y antes de arrastre.js. Quitarlo de index.html lo revierte (los datos quedan).
+   ============================================================ */
+(function () {
+  if (typeof S === "undefined" || typeof A === "undefined") return;
+
+  const coarse = () => matchMedia("(pointer:coarse)").matches;
+  const nom1 = c => { const s = String((c && c.nombre) || "").split(" ")[0] || "el cliente"; return s.charAt(0) + s.slice(1).toLowerCase(); };
+  const hoy = () => today();
+  const vigente = x => x.donde === "ses" || !x.hasta || x.hasta >= hoy();
+  const notas = (c, donde) => (Array.isArray(c && c.notasRapidas) ? c.notasRapidas : []).filter(x => vigente(x) && (!donde || x.donde === donde));
+  const DUR = [["siempre", "Siempre"], ["7", "1 semana"], ["14", "2 semanas"], ["30", "1 mes"], ["fecha", "Hasta…"]];
+  const IC_NT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+  const IC_PIN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2H6z"/></svg>`;
+  const IC_CAL = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>`;
+  const IC_SES = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 11v2M22 11v2"/></svg>`;
+
+  const etiqueta = x => x.donde === "ses" ? `<span class="nt-t s">${IC_SES}Al diseñar</span>`
+    : x.hasta ? `<span class="nt-t h">${IC_CAL}hasta ${esc(fmt(x.hasta))}</span>` : `<span class="nt-t f">${IC_PIN}Fija</span>`;
+  const quien = x => [x.fecha ? fmt(x.fecha) : "", x.autor || ""].filter(Boolean).join(" · ");
+
+  /* ---------- estilos ---------- */
+  const st = document.createElement("style"); st.id = "nt-css";
+  st.textContent = `
+  .cx-r.cx-nt{align-items:flex-start}
+  .cx-nt > .cx-l{min-height:32px}
+  .nt-l{flex:1 1 220px;max-width:680px;min-width:0;display:grid;gap:6px;align-items:start}
+  .nt-i{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:44px}
+  .nt-i.h{border-left-color:var(--warn,#B45309)}
+  .nt-i.s{border-left-color:var(--ok,#0F6E56)}
+  .nt-i:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+  .nt-i p{margin:0;font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+  .nt-m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+  .nt-t{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700}
+  .nt-t.f{color:var(--accent)}
+  .nt-t.h{color:color-mix(in srgb,var(--warn,#B45309) 85%,var(--ink))}
+  .nt-t.s{color:color-mix(in srgb,var(--ok,#0F6E56) 85%,var(--ink))}
+  .nt-add{justify-self:start}
+  /* recuadro en Diseñar */
+  .nt-ses{background:color-mix(in srgb,var(--ok,#0F6E56) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ok,#0F6E56) 35%,var(--line));border-left:5px solid var(--ok,#0F6E56);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+  .nt-sh{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+  .nt-sh small{color:var(--muted);font-weight:600}
+  .nt-sh .spacer{flex:1}
+  .nt-ses ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  .nt-ses li{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px}
+  .nt-sb{flex:1;min-width:0;text-align:left;font:inherit;color:inherit;background:transparent;border:0;padding:2px 0;cursor:pointer;min-height:44px}
+  .nt-ses li p{margin:0;font-size:15px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+  .nt-ses li small{display:block;margin-top:2px;color:var(--muted);font-size:13px}
+  .nt-ses li .btn{flex:none}
+  /* hoja */
+  .nt-hoja h2{margin:0 0 12px}
+  #nt-txt{width:100%;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical;box-sizing:border-box;min-height:88px}
+  #nt-txt:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .nt-sub{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:14px 0 8px}
+  .nt-dn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .nt-op{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:64px}
+  .nt-op b{font-size:15px}
+  .nt-op small{font-size:13px;color:var(--muted);line-height:1.3}
+  .nt-op[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:0 0 0 1px var(--accent) inset}
+  .nt-du{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .nt-du .chip{min-height:36px}
+  #modal .nt-du .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  #nt-fecha{min-height:40px;font:inherit;font-size:16px;padding:4px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+  .nt-pie{display:flex;gap:8px;align-items:center;margin-top:16px}
+  .nt-pie .spacer{flex:1}
+  #modal .nt-pie .btn.nt-del{color:var(--bad,#B42318)}
+  @media (max-width:400px){.nt-dn{grid-template-columns:1fr}.nt-op{min-height:56px}}
+  @media (max-width:1024px),(pointer:coarse){.nt-du .chip{min-height:44px}#nt-fecha{min-height:44px}.nt-ses li .btn{min-height:44px}}
+  `;
+  document.head.appendChild(st);
+
+  /* ---------- guardar en el cliente ---------- */
+  function cliente(cid) {
+    const enFicha = S.draft && S.draft.scope === "client" && S.draft.data && S.draft.data.id === cid;
+    const c = enFicha ? S.draft.data : dmClone(S.clients[cid]);
+    const guardar = async () => { if (!c) return; if (enFicha) { S.clients[cid] = c; queueSave(); } else await saveClientObj(c); };
+    return { c, guardar };
+  }
+  const cidActual = () => {
+    if (S.view === "cliente" && S.draft && S.draft.scope === "client" && S.draft.data) return S.draft.data.id;
+    if (S.view === "sesion" && S.draft && S.draft.scope === "session" && S.draft.data) return S.draft.data.clientId;
+    return null;
+  };
+
+  /* ---------- fila «Notas» en la tarjeta del cliente ---------- */
+  function filaFicha() {
+    if (S.view !== "cliente") return; const m = document.getElementById("main"); if (!m) return;
+    const c = S.draft && S.draft.scope === "client" && S.draft.data; if (!c) return;
+    const box = m.querySelector(":scope > .head .cx"); if (!box) return;
+    const L = notas(c).sort((a, b) => (a.donde === "ses") - (b.donde === "ses") || (!!a.hasta) - (!!b.hasta) || String(b.fecha || "").localeCompare(String(a.fecha || "")));
+    const html = `<span class="cx-l">${IC_NT}Notas</span><div class="nt-l">${L.map(x => `<button type="button" class="nt-i ${x.donde === "ses" ? "s" : x.hasta ? "h" : "f"}" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Editar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><span class="nt-m">${etiqueta(x)}<span>${esc(quien(x))}</span></span></button>`).join("")}<button type="button" class="cx-lnk nt-add" data-act="nt-new">+ Nota</button></div>`;
+    let fila = box.querySelector(":scope > .cx-nt");
+    if (!fila) { fila = document.createElement("div"); fila.className = "cx-r cx-nt"; box.appendChild(fila); }
+    if (fila.innerHTML !== html) fila.innerHTML = html;
+  }
+
+  /* ---------- recuadro en Diseñar ---------- */
+  function cajaSesion() {
+    const m = document.getElementById("main"); if (!m) return;
+    m.querySelectorAll(":scope > .nt-ses").forEach(x => x.remove());
+    if (S.view !== "sesion" || S.mode !== "disenar" || !S.draft || S.draft.scope !== "session" || S.draft.data.estado === "hecha") return;
+    const c = S.clients[S.draft.data.clientId]; const L = notas(c, "ses"); if (!L.length) return;
+    const sec = document.createElement("section"); sec.className = "nt-ses"; sec.setAttribute("role", "note"); sec.setAttribute("aria-label", "Notas para sus sesiones");
+    sec.innerHTML = `<div class="nt-sh">${IC_NT}<b>Para las sesiones de ${esc(nom1(c))}</b><small>· ${L.length}</small><span class="spacer"></span><button type="button" class="cx-lnk" data-act="nt-new" data-d="ses">+ Nota</button></div>
+      <ul>${L.map(x => `<li><button type="button" class="nt-sb" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Cambiar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><small>${esc(quien(x))} · tocar para cambiar</small></button><button type="button" class="btn sm" data-act="nt-borrar" data-id="${esc(x.id)}" aria-label="Borrar nota: ${esc(x.txt)}">Borrar</button></li>`).join("")}</ul>`;
+    const ancla = m.querySelector(":scope > #vd-av") || m.querySelector(":scope > .stack");
+    if (ancla) ancla.before(sec); else { const h = m.querySelector(":scope > .head"); if (h) h.after(sec); else m.prepend(sec); }
+  }
+
+  /* ---------- hoja para escribir / cambiar ---------- */
+  function hoja() {
+    const n = S.nt; if (!n) return; const c = (S.draft && S.draft.scope === "client" && S.draft.data && S.draft.data.id === n.cid) ? S.draft.data : S.clients[n.cid]; if (!c) return;
+    const nombre = nom1(c);
+    const html = `<div class="nt-hoja"><h2>${n.id ? "Cambiar nota" : "Nota rápida"} · ${esc(nombre)}</h2>
+      <textarea id="nt-txt" rows="3" maxlength="300" aria-label="Texto de la nota" placeholder="Ej.: prefiere que no le corrijan delante de otros · esta semana duerme poco por el bebé">${esc(n.txt || "")}</textarea>
+      <div class="nt-sub">¿Dónde la quieres ver?</div>
+      <div class="nt-dn" role="group" aria-label="Dónde se ve la nota">
+        <button type="button" class="nt-op" data-act="nt-donde" data-v="ficha" aria-pressed="${n.donde === "ficha"}"><b>En su ficha</b><small>En su tarjeta, siempre o hasta una fecha</small></button>
+        <button type="button" class="nt-op" data-act="nt-donde" data-v="ses" aria-pressed="${n.donde === "ses"}"><b>Al diseñar</b><small>Te sale en sus sesiones hasta que la borres</small></button>
+      </div>
+      ${n.donde === "ficha" ? `<div class="nt-sub">¿Cuánto tiempo?</div><div class="nt-du" role="group" aria-label="Cuánto tiempo">${DUR.map(([v, l]) => `<button type="button" class="chip" data-act="nt-dur" data-v="${v}" aria-pressed="${n.dur === v}">${l}</button>`).join("")}${n.dur === "fecha" ? `<input type="date" id="nt-fecha" aria-label="Hasta qué día" min="${hoy()}" value="${esc(n.fecha || addDays(hoy(), 7))}">` : ""}</div>` : ""}
+      <div class="nt-pie">${n.id ? `<button type="button" class="btn nt-del" data-act="nt-borrar" data-id="${esc(n.id)}">Borrar</button>` : `<button type="button" class="btn" data-act="modal-close">Cancelar</button>`}<span class="spacer"></span><button type="button" class="btn primary" data-act="nt-save">Guardar</button></div></div>`;
+    const abierta = document.querySelector("#modal .nt-hoja");
+    if (abierta) { const box = abierta.parentElement; box.innerHTML = html; }
+    else modal(html);
+    const t = document.getElementById("nt-txt");
+    if (t && !coarse() && !n.yaFoco) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); n.yaFoco = true; }
+  }
+  const guardaTxt = () => { const t = document.getElementById("nt-txt"); if (t && S.nt) S.nt.txt = t.value; const f = document.getElementById("nt-fecha"); if (f && S.nt) S.nt.fecha = f.value; };
+
+  A["nt-new"] = el => {
+    const cid = cidActual(); if (!cid) return;
+    S.nt = { cid, id: null, txt: "", donde: (el && el.dataset.d) || (S.view === "sesion" ? "ses" : "ficha"), dur: "siempre", fecha: "" };
+    hoja();
+  };
+  A["nt-ed"] = el => {
+    const cid = cidActual(); if (!cid) return; const { c } = cliente(cid);
+    const x = ((c && c.notasRapidas) || []).find(o => o.id === el.dataset.id); if (!x) return;
+    S.nt = { cid, id: x.id, txt: x.txt, donde: x.donde, dur: x.hasta ? "fecha" : "siempre", fecha: x.hasta || "" };
+    hoja();
+  };
+  A["nt-donde"] = el => { guardaTxt(); S.nt.donde = el.dataset.v; hoja(); };
+  A["nt-dur"] = el => { guardaTxt(); S.nt.dur = el.dataset.v; if (el.dataset.v === "fecha" && !S.nt.fecha) S.nt.fecha = addDays(hoy(), 7); hoja(); if (el.dataset.v === "fecha") { const f = document.getElementById("nt-fecha"); if (f && !coarse()) f.focus(); } };
+  A["nt-save"] = async () => {
+    guardaTxt(); const n = S.nt; if (!n) return;
+    const txt = String(n.txt || "").trim(); if (!txt) { toast("Escribe la nota"); document.getElementById("nt-txt")?.focus(); return; }
+    let hasta = "";
+    if (n.donde === "ficha" && n.dur !== "siempre") {
+      hasta = n.dur === "fecha" ? (n.fecha || "") : addDays(hoy(), +n.dur);
+      if (!hasta || hasta < hoy()) { toast("Elige un día de hoy en adelante"); document.getElementById("nt-fecha")?.focus(); return; }
+    }
+    const { c, guardar } = cliente(n.cid); if (!c) return;
+    const L = (c.notasRapidas ||= []);
+    let x = n.id && L.find(o => o.id === n.id);
+    if (x) Object.assign(x, { txt, donde: n.donde, hasta, editada: new Date().toISOString() });
+    else { x = { id: "nt_" + rid(), txt, donde: n.donde, hasta, fecha: hoy(), autor: window.dmYo ? dmYo() : "" }; L.push(x); }
+    await guardar(); S.nt = null; closeModal(); render();
+    toast(n.donde === "ses" ? `Guardada. Te saldrá al diseñar las sesiones de ${nom1(c)}` : hasta ? `Guardada en su ficha hasta el ${fmt(hasta)}` : "Guardada en su ficha");
+  };
+  A["nt-borrar"] = async el => {
+    const cid = (S.nt && S.nt.cid) || cidActual(); if (!cid) return; const { c, guardar } = cliente(cid); if (!c) return;
+    const L = c.notasRapidas || []; const i = L.findIndex(o => o.id === el.dataset.id); if (i < 0) return;
+    const [x] = L.splice(i, 1); await guardar();
+    if (document.querySelector("#modal .nt-hoja")) { S.nt = null; closeModal(); }
+    render();
+    toastUndo("Nota borrada", async () => { const r = cliente(cid); if (!r.c) return; (r.c.notasRapidas ||= []).splice(Math.min(i, r.c.notasRapidas.length), 0, x); await r.guardar(); render(); });
+  };
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && ev.target && ev.target.id === "nt-txt") { ev.preventDefault(); A["nt-save"](); }
+  });
+
+  /* ---------- enganche ---------- */
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { filaFicha(); cajaSesion(); } catch (e) { console.error(e); } return r; }; })(render);
+  window.DMnotas = { notas };
+})();
