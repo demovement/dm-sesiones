@@ -263,3 +263,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 ## Diseñar en un toque y condición/etiquetas en la tarjeta (`nueva.js`, `etiquetas.js`)
 - El botón «+ Desde plantilla» pasa a llamarse **Diseñar**. Abre una hoja sencilla: eliges el día (Hoy, Mañana, los siguientes días laborables u Otro día) y pulsas «Diseñar». Por defecto **sigue donde lo dejó** (copia el diseño de su última sesión, sin lo registrado). «Otra forma de empezar» permite otra sesión suya, una plantilla limpia o copiar de otro cliente (sin sus kg).
 - En la tarjeta principal del cliente aparecen dos filas: **Condición** (su salud: lesión, patología, dolor; se cambia en la pestaña Ficha) y **Etiquetas** (para agrupar y encontrar clientes). El botón «?» explica cuándo usar cada una.
+
+## Buscar cliente y sesiones modelo (`nueva.js`)
+- En «Diseñar» › «Otra forma de empezar» › «Copiar de otro cliente» hay un buscador: escribes el nombre, eliges al cliente y salen sus últimas sesiones para elegir cuál copiar.
+- **Sesión modelo**: cualquier sesión se puede marcar para una condición, lesión o estado de ánimo (botón «Reutilizar» en Diseñar, o «⋯» en Registrar). Las sesiones modelo salen en «Diseñar» › «Otra forma de empezar», primero las que encajan con las condiciones del cliente.
