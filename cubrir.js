@@ -1,0 +1,348 @@
+/* ============================================================
+   DE MOVEMENT book · cubrir.js — Sustituciones: pestaña propia, aviso al sustituto y clientes libres
+   Dos modelos que ya existían y que aquí se ven juntos:
+     A) cliente de la app con `relevo` = {titular, sustituto, …} (vacaciones del titular)
+     B) cliente provisional tipo "sustitucion" con `sustitucion` = {titular, desde, hasta, …} (su `entrenador` es quien cubre)
+   Campos nuevos en `relevo` / `sustitucion`:
+     pendiente  = true: sin sustituto, «lo elige el equipo» (sale en Libres)
+     asignado / asignadoPor = cuándo y quién puso al sustituto; visto = cuándo pulsó «Lo tengo 👍🏽»
+     avisoTit   = {tipo:"cogido"|"soltado", por, fecha}: aviso para el titular hasta «Vale»
+   - Pestaña «Sustituciones» (vista `relevos`, S.rvw = cub | lib | vac; null = la que toque) con número
+     (nuevas para mí + libres).
+   - Aviso grande al abrir (.cb-pop) con lo que me asignan y lo que hay libre; tarjeta .cb-hero en Hoy y
+     Fases mientras dura. No salta dentro de una sesión ni si hay otra ventana abierta (espera).
+   - «Me lo quedo»: lee el cliente del servidor antes y después de guardar, por si otro se adelanta.
+   Se carga tras comunicados.js y antes de arrastre.js. Quitarlo de index.html deja la página de antes.
+   ============================================================ */
+(function () {
+  if (typeof S === "undefined" || typeof A === "undefined" || typeof viewRelevos !== "function") return;
+
+  const nrm = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const same = (a, b) => !!nrm(a) && nrm(a) === nrm(b);
+  const yo = () => (window.dmYo ? dmYo() : "") || "";
+  const copia = o => JSON.parse(JSON.stringify(o));
+  const capi = s => String(s || "").toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
+  const pl = (n, uno, mas) => `${n} ${n === 1 ? uno : mas}`;
+  const lista = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " y " + L[L.length - 1];
+  const OK = "Lo tengo 👍🏽";
+  const LSK = "dmbook-libres-vistos";
+  S.rvw = null;
+
+  /* ---------- datos: los dos modelos con la misma forma ---------- */
+  const K = c => c && c.relevo ? "relevo" : c && c.tipo === "sustitucion" ? "sustitucion" : "";
+  const R = c => c[K(c)] || {};
+  const esB = c => K(c) === "sustitucion";
+  const todas = () => Object.values(S.clients || {}).filter(c => c && c.activo !== false && K(c));
+  const titular = c => R(c).titular || (esB(c) ? "" : c.entrenador) || "";
+  const sust = c => (esB(c) ? c.entrenador : R(c).sustituto) || "";
+  const libre = c => !sust(c) && !!R(c).pendiente;
+  function fechas(c) {
+    const r = R(c); if (esB(c)) return { d: r.desde || "", h: r.hasta || r.desde || "" };
+    const q = conf(), v = (q.vacacionesPor || {})[nrm(titular(c))] || (same(titular(c), "David") ? q.vacaciones || {} : {});
+    return { d: r.desde || v.desde || "", h: r.hasta || v.hasta || "" };
+  }
+  const acabada = c => { const { h } = fechas(c); return !!h && h < today(); };
+  const dias = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+  function cuando(c) {
+    const { d, h } = fechas(c); if (!d) return { k: "sin", t: "Sin fechas" }; const t = today();
+    if (h && h < t) return { k: "fin", t: "Terminada" };
+    if (d > t) { const n = dias(t, d); return { k: "prox", t: n === 1 ? "Empieza mañana" : `Empieza en ${n} días` }; }
+    if (!h) return { k: "ya", t: "En curso" };
+    const q = dias(t, h); return { k: "ya", t: q ? `En curso · ${q === 1 ? "queda 1 día" : `quedan ${q} días`}` : "Último día" };
+  }
+  const rango = c => { const { d, h } = fechas(c); return d && h && h !== d ? `${fmt(d)} → ${fmt(h)}` : d ? fmt(d) : "sin fechas"; };
+  const orden = (a, b) => (fechas(a).d || "9999").localeCompare(fechas(b).d || "9999") || (a.nombre || "").localeCompare(b.nombre || "");
+  const mias = () => todas().filter(c => same(sust(c), yo()) && !same(titular(c), yo())).sort(orden);
+  const libres = () => todas().filter(c => libre(c) && !acabada(c)).sort(orden);
+  const libresParaMi = () => libres().filter(c => !same(titular(c), yo()));
+  // «nueva»: me la ha puesto otra persona y aún no he pulsado «Lo tengo»
+  const nueva = c => { const r = R(c); return !r.visto && !acabada(c) && !same(r.asignadoPor, yo()) && (!esB(c) || !!r.asignado); };
+  const nuevas = () => mias().filter(nueva);
+  const avisosTit = () => todas().filter(c => R(c).avisoTit && same(titular(c), yo()) && !same(R(c).avisoTit.por, yo()));
+  const etAlerta = { rojo: ["Alerta alta", "r"], amarillo: ["Alerta media", "a"], verde: ["Sin alertas", "v"] };
+
+  async function poner(id, fn) { const c = copia(S.clients[id]); fn(c, R(c)); await saveClientObj(c); return c; }
+  async function delServidor(id) {
+    try { const { data, error } = await DM.sb.from("docs").select("data").eq("collection", "clients").eq("id", id).maybeSingle(); return error || !data ? null : data.data; } catch (e) { return null; }
+  }
+  const ponSust = (c, quien) => { if (esB(c)) c.entrenador = quien; else R(c).sustituto = quien; };
+
+  /* ---------- estilos ---------- */
+  const st = document.createElement("style"); st.id = "cb-css";
+  st.textContent = `
+  :root{--cb:#0B6697;--cb-s:#E3F2FA;--cb-t:#0A567F}
+  :root[data-theme="dark"]{--cb-s:#12303F;--cb-t:#8FD3F5}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb-s:#12303F;--cb-t:#8FD3F5}}
+  /* aviso grande */
+  .cb-pop{text-align:center}
+  .cb-pop .cb-big{margin:-4px 0 12px;padding:18px 14px 16px;border-radius:16px;background:var(--cb);color:#fff}
+  .cb-pop .cb-big > span{display:block;font-size:44px;line-height:1.1;animation:bdbounce 1.6s ease-in-out infinite}
+  .cb-pop .cb-big h2{margin:6px 0 2px;color:#fff;font-size:22px;line-height:1.2}
+  .cb-pop .cb-big p{margin:0;font-size:15px;color:#fff}
+  body:has(#modal > *) .fabnext{display:none!important} /* «Registrar» flotante tapaba las ventanas */
+  .cb-pl{display:grid;gap:8px;text-align:left}
+  .cb-pi{border:1px solid var(--line);border-left:5px solid var(--cb);border-radius:12px;padding:10px 12px;background:var(--surface)}
+  .cb-pi b{font-size:17px;display:block}
+  .cb-pi p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+  .cb-pi p.cb-al{margin-top:8px;color:var(--ink);font-size:15px}
+  .cb-pop .btn,.cb-hero .btn,.cb-card .btn{justify-content:center;text-align:center;gap:6px}
+  .cb-pop h3{margin:16px 0 8px;font-size:15px;text-align:left}
+  .cb-pop .row{margin-top:16px;gap:8px}
+  .cb-pop .row .btn{flex:1;min-height:46px}
+  @media (prefers-reduced-motion:reduce){.cb-pop .cb-big > span{animation:none}}
+  /* tarjeta fija en Hoy y Fases */
+  .cb-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0;padding:14px 16px;border-radius:16px;background:var(--cb);color:#fff}
+  .cb-hero .e{font-size:30px;line-height:1;flex:none}
+  .cb-hero .t{flex:1;min-width:190px}
+  .cb-hero .t small{display:block;font-size:13px;font-weight:700;color:#fff}
+  .cb-hero .t b{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere;color:#fff}
+  .cb-hero .t span{display:block;font-size:14px;margin-top:2px;color:#fff}
+  .cb-hero .bt{display:flex;gap:8px;flex-wrap:wrap}
+  html body .cb-hero .btn{min-height:44px;background:#fff!important;color:#0A567F!important;border:1.5px solid #fff!important}
+  html body .cb-hero .btn.l{background:transparent!important;color:#fff!important}
+  .cb-hero.lib{background:var(--cb-s);color:var(--ink);border:1px solid color-mix(in srgb,var(--cb) 35%,var(--line))}
+  .cb-hero.lib .t b,.cb-hero.lib .t span{color:var(--ink)}
+  .cb-hero.lib .t small{color:var(--cb-t)}
+  html body .cb-hero.lib .btn{background:var(--cb)!important;color:#fff!important;border-color:var(--cb)!important}
+  @media (max-width:560px){.cb-hero{padding:12px 14px}.cb-hero .bt{width:100%}.cb-hero .bt .btn{flex:1}}
+  /* pestaña */
+  .cb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+  .cb-tab{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:64px;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .cb-tab b{font-size:15px;line-height:1.2}
+  .cb-tab .n{font-family:var(--f-num,inherit);font-size:20px;font-weight:700;line-height:1.1}
+  .cb-tab[aria-pressed="true"]{border-color:var(--cb);background:var(--cb-s)}
+  .cb-tab[aria-pressed="true"] .n{color:var(--cb-t)}
+  .cb-in{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--muted)}
+  .cb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;margin:0 0 16px;align-items:start}
+  .cb-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;min-width:0}
+  .cb-card.new{border:2px solid var(--cb)}
+  .cb-hd{display:flex;gap:10px;align-items:flex-start}
+  .cb-hd > div{flex:1;min-width:0}
+  .cb-hd b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+  .cb-hd small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .cb-f{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:6px;font-size:15px;font-weight:600}
+  .cb-st{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--cb-s);color:var(--cb-t);white-space:nowrap}
+  .cb-st.n{background:var(--cb);color:#fff}
+  .cb-st.g{background:var(--surface-2);color:var(--muted)}
+  .cb-dt{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;line-height:1.4}
+  .cb-dt li{overflow-wrap:anywhere}
+  .cb-dt i{font-style:normal;display:block;font-size:13px;color:var(--muted)}
+  .cb-al{margin:10px 0 0;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere;color:var(--ink);background:var(--surface-2)}
+  .cb-al.r{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+  .cb-al.a{background:color-mix(in srgb,var(--warn) 16%,var(--surface))}
+  .cb-ss{margin:12px 0 0;border-top:1px solid var(--line)}
+  .cb-s{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .cb-s > span{flex:1;min-width:110px;font-size:15px;font-weight:600}
+  .cb-s > span small{display:block;font-size:13px;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
+  .cb-no{font-size:14px;color:var(--muted);margin:12px 0 0}
+  .cb-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .cb-bt .btn{flex:1 1 auto;min-height:44px}
+  .cb-s .btn{min-height:40px}
+  .cb-lk{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;min-height:40px;margin-top:4px}
+  .cb-vac{border:1px dashed var(--line);border-radius:14px;padding:18px 16px;margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--muted)}
+  .cb-vac b{display:block;color:var(--ink);font-size:17px;margin-bottom:2px}
+  .cb-h{font-size:17px;margin:20px 0 10px}
+  .cb-mas{margin:0 0 16px}
+  .cb-mas summary{cursor:pointer;font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
+  .cb-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .cb-r > span{flex:1;min-width:150px;font-size:15px;overflow-wrap:anywhere}
+  .cb-r > span small{display:block;font-size:13px;color:var(--muted)}
+  .rvst.cb-lib{background:var(--cb-s);color:var(--cb-t)}
+  html body #rv-sub .rvch.cb-eq{border-style:dashed;border-color:var(--cb)}
+  html body #rv-sub .rvch.cb-eq[aria-pressed="true"]{background:var(--cb);color:#fff;border-style:solid}
+  .cb-ay{margin:6px 0 0;font-size:14px;color:var(--muted)}
+  #tabs button[data-v="relevos"]{position:relative}
+  #tabs button[data-v="relevos"] .cb-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--cb);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1;box-sizing:border-box}
+  /* con 5 pestañas, en pantallas medianas solo la actual lleva texto (la cabecera sigue en una línea) */
+  @media (min-width:761px) and (max-width:1279px){
+    #tabs.tabs button:not([aria-current="page"]) > span:not([class]){display:none}
+    #tabs.tabs button{padding:8px 11px}
+    #tabs.tabs button > .cb-badge,#tabs.tabs button > .inc-badge,#tabs.tabs button > .fo-badge{display:grid!important;right:0!important}
+    .dmx-teambtn .dmx-tl{display:none}.dmx-teambtn{width:38px;padding:0;justify-content:center}
+  }
+  @media (min-width:761px) and (max-width:880px){#tabs.tabs button > span:not([class]){display:none}.top .save{display:none}html body .top .top-in{gap:8px}html body .top .top-in > *{margin-left:0;margin-right:0}html body #tabs.tabs button{padding:8px 9px}html body .top .mnu{margin-left:0}}
+  @media (max-width:1024px),(pointer:coarse){.cb-s .btn,.cb-lk{min-height:44px}}
+  @media (max-width:760px){#tabs button[data-v="relevos"] .cb-badge{top:0;right:calc(50% - 27px)}html body #tabs.tabs button{flex:1 1 auto}.cb-tab{padding:8px 10px}}
+  @media (max-width:360px){.cb-tab b{font-size:13px}.cb-tabs{gap:6px}.cb-tab{padding:8px}}
+  `;
+  document.head.appendChild(st);
+
+  /* ---------- tarjetas ---------- */
+  const alertaHtml = r => { const a = etAlerta[r.alerta]; if (!a && !r.alertaTxt) return ""; if (a && a[1] === "v" && !r.alertaTxt) return ""; return `<p class="cb-al ${a ? a[1] : ""}">${a && a[1] !== "v" ? `${a[0]}${r.alertaTxt ? ": " : ""}` : ""}${esc(r.alertaTxt || "")}</p>`; };
+  const tipoTxt = c => [c.perfil, faseName(c.fase)].filter(x => x && x !== "—").join(" · ");
+  const cab = (c, chip) => `<div class="cb-hd"><div><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")}${tipoTxt(c) ? " · " + esc(tipoTxt(c)) : ""}</small><div class="cb-f"><span>${esc(rango(c))}</span>${chip}</div></div></div>`;
+  const dato = (t, v) => String(v || "").trim() ? `<li><i>${t}</i>${esc(v)}</li>` : "";
+  const informe = c => { const r = R(c); return esB(c)
+    ? dato("Sesiones", r.sesiones ? pl(r.sesiones, "sesión", "sesiones") : "") + dato("Informe del titular", r.informe && r.informe.length > 180 ? r.informe.slice(0, 180) + "…" : r.informe)
+    : dato("Disponibilidad", r.disponibilidad) + dato("Objetivo", r.objetivo) + dato("Qué no hacer", r.noHacer); };
+
+  function tarjetaMia(c) {
+    const q = cuando(c), n = nueva(c); const T = today();
+    const P = sessionsOf(c.id).filter(s => s.estado === "plan" && s.fecha >= addDays(T, -7)).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 3);
+    const ses = P.map(s => `<div class="cb-s"><span>${esc(s.fecha === T ? "Hoy" : fmtLong(s.fecha))}<small>${esc(s.plantilla || (s.fecha < T ? "Sin registrar" : "Preparada"))}</small></span>
+      <button type="button" class="btn sm" data-act="open-session" data-id="${esc(s.id)}" data-mode="disenar" aria-label="Diseñar la sesión del ${esc(fmt(s.fecha))} de ${esc(capi(c.nombre))}">Diseñar</button>
+      <button type="button" class="btn sm primary" data-act="open-session" data-id="${esc(s.id)}" data-mode="registrar" aria-label="Registrar la sesión del ${esc(fmt(s.fecha))} de ${esc(capi(c.nombre))}">Registrar</button></div>`).join("");
+    return `<article class="cb-card${n ? " new" : ""}">${cab(c, n ? `<span class="cb-st n">Nueva</span>` : `<span class="cb-st">${esc(q.t)}</span>`)}
+      ${alertaHtml(R(c))}<ul class="cb-dt">${informe(c)}</ul>
+      ${ses ? `<div class="cb-ss">${ses}</div>` : `<p class="cb-no">Aún no tiene ninguna sesión preparada.</p>`}
+      <div class="cb-bt">${n ? `<button type="button" class="btn primary" data-act="cb-visto" data-id="${esc(c.id)}">${OK}</button>` : ""}<button type="button" class="btn${ses || n ? "" : " primary"}" data-act="cb-nueva" data-id="${esc(c.id)}">${ses ? "Diseñar otra" : "Diseñar sesión"}</button><button type="button" class="btn" data-act="open-client" data-id="${esc(c.id)}">Ver ficha</button>${esB(c) ? "" : `<button type="button" class="btn" data-act="rv-open" data-id="${esc(c.id)}">Informe</button>`}</div>
+      <button type="button" class="cb-lk" data-act="cb-soltar" data-id="${esc(c.id)}">No puedo cubrirlo: dejarlo libre</button></article>`;
+  }
+  function tarjetaLibre(c) {
+    const r = R(c), mio = same(titular(c), yo());
+    return `<article class="cb-card">${cab(c, `<span class="cb-st">${esc(cuando(c).t)}</span>`)}
+      ${alertaHtml(r)}<ul class="cb-dt">${informe(c) || `<li><i>Disponibilidad</i>Sin indicar</li>`}</ul>
+      <div class="cb-bt">${mio ? `<span class="cb-no" style="flex:1 1 100%;margin:0">Es tu cliente. Espera a que alguien se lo quede.</span><button type="button" class="btn" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${esc(c.id)}">Cambiar o asignar</button>`
+        : `<button type="button" class="btn primary" data-act="cb-coger" data-id="${esc(c.id)}">🙋 Me lo quedo</button><button type="button" class="btn" data-act="open-client" data-id="${esc(c.id)}">Ver ficha</button>`}</div></article>`;
+  }
+
+  /* ---------- la página ---------- */
+  const vacBase = viewRelevos;
+  const actual = () => S.rvw || (mias().some(c => !acabada(c)) ? "cub" : libresParaMi().length ? "lib" : "vac");
+  const misRel = () => todas().filter(c => !esB(c) && same(titular(c), yo()));
+  viewRelevos = function () {
+    const v = actual(), M = mias(), ya = M.filter(c => !acabada(c)), fin = M.filter(acabada).reverse(), Lb = libres(), V = misRel();
+    const tab = (k, n, t) => `<button type="button" class="cb-tab" data-act="rvw" data-v="${k}" aria-pressed="${v === k}"><span class="n">${n}</span><b>${t}</b></button>`;
+    let h = "";
+    if (v === "cub") {
+      const N = ya.filter(nueva), O = [...N, ...ya.filter(c => !N.includes(c))];
+      h = `${ya.length ? `<p class="cb-in">Diseña y registra desde aquí. Al terminar, rellena el registro de vuelta para el titular.</p><div class="cb-list">${O.map(tarjetaMia).join("")}</div>` : `<div class="cb-vac"><b>Ahora no cubres a nadie</b>${libresParaMi().length ? `Hay ${pl(libresParaMi().length, "cliente libre", "clientes libres")} esperando sustituto.` : "Cuando un compañero te deje un cliente, lo verás aquí."}</div>`}
+        ${fin.length ? `<details class="cb-mas"${fin.some(c => !esB(c) && !String(R(c).vuelta || "").trim()) ? " open" : ""}><summary>Terminadas (${fin.length})</summary>${fin.map(c => { const hay = String(R(c).vuelta || R(c).informeFinal || "").trim(); return `<div class="cb-r"><span><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")} · ${esc(rango(c))}${hay ? " · registro de vuelta hecho" : ""}</small></span><button type="button" class="btn sm${hay || esB(c) ? "" : " primary"}" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${esc(c.id)}">${hay ? "Ver" : esB(c) ? "Abrir ficha" : "Registro de vuelta"}</button></div>`; }).join("")}</details>` : ""}
+        <button type="button" class="btn" data-act="sust-new">+ Cliente de sustitución</button>
+        <p class="cb-ay">Para un cliente que todavía no está en la app.</p>`;
+    } else if (v === "lib") {
+      const A1 = todas().filter(c => !acabada(c) && sust(c) && titular(c)).sort(orden); const g = {}; A1.forEach(c => (g[capi(sust(c))] ||= []).push(c));
+      h = `${Lb.length ? `<p class="cb-in">Clientes sin sustituto. Mira los días y quédate con los que te encajen.</p><div class="cb-list">${Lb.map(tarjetaLibre).join("")}</div>` : `<div class="cb-vac"><b>No hay clientes libres</b>Todo está cubierto. Para dejar uno aquí, en «Mis vacaciones» elige «Lo elige el equipo» como sustituto.</div>`}
+        ${A1.length ? `<details class="cb-mas"><summary>Quién cubre a quién (${A1.length})</summary>${Object.keys(g).sort().map(n => `<div class="cb-r"><span><b>${esc(n)}</b><small>${g[n].map(c => `${esc(capi(c.nombre))} (de ${esc(titular(c))}, ${esc(rango(c))})`).join(" · ")}</small></span></div>`).join("")}</details>` : ""}`;
+    } else {
+      const g = S.rvw; S.rvw = "vac"; let t = ""; try { t = vacBase(); } finally { S.rvw = g; }
+      const i = t.indexOf('<ol class="rvw-steps">'); h = i >= 0 ? t.slice(i) : t;
+    }
+    return `<div class="viewhead rvview"><div><h1>Sustituciones</h1></div></div>
+      <div class="cb-tabs" role="group" aria-label="Qué quieres ver">${tab("cub", ya.length, "Cubro yo")}${tab("lib", Lb.length, "Libres")}${tab("vac", V.length, "Mis vacaciones")}</div>${h}`;
+  };
+  // en «Mis vacaciones»: estado de cada cliente y «dejar libres» a todos los que faltan
+  function decorarVac() {
+    if (S.view !== "relevos" || actual() !== "vac") return; const m = document.getElementById("main"); if (!m) return;
+    m.querySelectorAll(".rvrow[data-id]").forEach(b => { const c = S.clients[b.dataset.id]; if (!c || !c.relevo || b.querySelector(".cb-lib")) return; const r = c.relevo;
+      const t = libre(c) ? "Libre" : r.sustituto ? (r.visto ? "Lo sabe ✓" : "Sin confirmar") : ""; if (t) b.querySelector(".rvnm").insertAdjacentHTML("afterend", `<span class="rvst cb-lib">${t}</span>`); });
+    const F = misRel().filter(c => !sust(c) && !libre(c));
+    m.querySelectorAll(".rvgh").forEach(h => { const b = h.querySelector("b"); if (b && b.textContent === "Sin sustituto" && F.length && !h.querySelector("[data-act=cb-todos]")) h.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm" data-act="cb-todos">Que lo elija el equipo</button>`); });
+  }
+  A["cb-todos"] = async () => {
+    const F = misRel().filter(c => !sust(c) && !libre(c)).map(c => c.id);
+    for (const id of F) await poner(id, (c, r) => { r.pendiente = true; r.libreDesde = new Date().toISOString(); });
+    render(); toastUndo(`${pl(F.length, "cliente queda libre", "clientes quedan libres")} para el equipo`, async () => { for (const id of F) if (S.clients[id] && !sust(S.clients[id])) await poner(id, (c, r) => { delete r.pendiente; }); render(); });
+  };
+
+  /* ---------- acciones del sustituto ---------- */
+  A["cb-visto"] = async el => {
+    const ids = String(el.dataset.ids || el.dataset.id || "").split(",").filter(Boolean); if (el.closest && el.closest("#modal")) closeModal();
+    for (const id of ids) if (S.clients[id]) await poner(id, (c, r) => { r.visto = new Date().toISOString(); });
+    render(); toast("Anotado 👍🏽 Lo tienes en Sustituciones");
+  };
+  A["cb-ir"] = el => { closeModal(); S.rvw = el.dataset.v || null; go("relevos"); };
+  A["cb-nueva"] = el => { S.clientId = el.dataset.id; openNewSession(); };
+  A["cb-coger"] = async el => {
+    const id = el.dataset.id, c0 = S.clients[id]; if (!c0) return; el.disabled = true;
+    const f = await delServidor(id); const base = f || c0;
+    if (!libre(base)) { if (f) S.clients[id] = f; render(); toast(sust(base) ? `${capi(base.nombre)} ya lo cubre ${capi(sust(base))}` : "Este cliente ya no está libre"); return; }
+    const ant = copia(base); if (f) S.clients[id] = f; const ahora = new Date().toISOString();
+    await poner(id, (c, r) => { ponSust(c, yo()); delete r.pendiente; r.asignado = ahora; r.asignadoPor = yo(); r.visto = ahora; r.avisoTit = { tipo: "cogido", por: yo(), fecha: today() }; });
+    S.rvw = "cub"; render();
+    toastUndo(`${capi(base.nombre)} es tuyo esos días`, async () => { await poner(id, (c, r) => { ponSust(c, ""); r.pendiente = true; delete r.asignado; delete r.asignadoPor; delete r.visto; if (R(ant).avisoTit) r.avisoTit = R(ant).avisoTit; else delete r.avisoTit; }); S.rvw = "lib"; render(); });
+    setTimeout(async () => { const g = await delServidor(id); if (g && sust(g) && !same(sust(g), yo())) { S.clients[id] = g; render(); toast(`${capi(sust(g))} se ha quedado antes con ${capi(g.nombre)}`); } }, 2500);
+  };
+  A["cb-soltar"] = async el => {
+    const id = el.dataset.id, c0 = S.clients[id]; if (!c0) return; const ant = copia(c0);
+    await poner(id, (c, r) => { ponSust(c, ""); r.pendiente = true; delete r.visto; delete r.asignado; delete r.asignadoPor; r.avisoTit = { tipo: "soltado", por: yo(), fecha: today() }; });
+    render(); toastUndo(`${capi(c0.nombre)} queda libre para el equipo`, async () => { await poner(id, (c, r) => { c[K(c)] = R(ant); if (esB(c)) c.entrenador = ant.entrenador; }); render(); });
+  };
+  A["cb-vale"] = async el => { for (const id of String(el.dataset.ids || "").split(",")) if (S.clients[id]) await poner(id, (c, r) => { delete r.avisoTit; }); render(); };
+
+  /* ---------- elegir sustituto en la ficha del titular ---------- */
+  A["rv-open"] = (prev => function (el) {
+    const r = prev.call(this, el); const c = S.clients[S.rvId], z = document.getElementById("rv-sub"); if (!c || !c.relevo || !z || !S.rvForm) return r;
+    S.rvForm.pend = libre(c);
+    z.insertAdjacentHTML("afterbegin", `<button type="button" class="rvch cb-eq" data-act="cb-pend" aria-pressed="${S.rvForm.pend}">🙋 Lo elige el equipo</button>`);
+    z.insertAdjacentHTML("afterend", `<p class="cb-ay">«Lo elige el equipo» lo deja libre: se lo queda quien tenga hueco y te avisamos.</p>`);
+    return r;
+  })(A["rv-open"]);
+  const pintaPend = () => { const b = document.querySelector("#rv-sub .cb-eq"); if (b) b.setAttribute("aria-pressed", String(!!S.rvForm.pend)); };
+  A["cb-pend"] = () => { S.rvForm.pend = !S.rvForm.pend; if (S.rvForm.pend) { S.rvForm.sustituto = ""; const i = document.getElementById("rv-sub-in"); if (i) i.remove(); document.querySelectorAll("#rv-sub .rvch[data-v]").forEach(b => b.setAttribute("aria-pressed", "false")); } pintaPend(); };
+  A["rv-sub"] = (prev => function (el) { const r = prev.call(this, el); if (S.rvForm.sustituto) S.rvForm.pend = false; pintaPend(); return r; })(A["rv-sub"]);
+  document.addEventListener("input", ev => { if (ev.target && ev.target.id === "rv-sub-in" && S.rvForm) { if (ev.target.value.trim()) S.rvForm.pend = false; pintaPend(); } });
+  rvRead = (prev => function () {
+    const r = prev(); if (!r) return r; const a = (S.clients[S.rvId] || {}).relevo || {};
+    if (r.sustituto) { delete r.pendiente; if (!same(r.sustituto, a.sustituto)) { r.asignado = new Date().toISOString(); r.asignadoPor = yo(); delete r.visto; delete r.avisoTit; } }
+    else { if (S.rvForm && S.rvForm.pend) { r.pendiente = true; if (!a.pendiente) r.libreDesde = new Date().toISOString(); } else delete r.pendiente; delete r.visto; delete r.asignado; delete r.asignadoPor; }
+    return r;
+  })(rvRead);
+
+  /* ---------- cliente de sustitución: también para otro o para el equipo ---------- */
+  if (A["als-crear"]) {
+    A["sust-new"] = (prev => function (...a) {
+      const r = prev.apply(this, a); const s = document.querySelectorAll("#modal .al .al-st"); if (s.length < 2) return r; S.alS.quien = "yo";
+      const eq = ((window.DM && DM.team) || []).map(p => p.nombre).filter(n => n && !same(n, yo()));
+      s[1].insertAdjacentHTML("afterend", `<div class="al-st"><div class="al-h">¿Quién lo cubre?</div><div class="al-chips" role="group" aria-label="Quién lo cubre">${[["yo", "Yo"], ["", "🙋 Lo elige el equipo"], ...eq.map(n => [n, n])].map(([v, t]) => `<button type="button" class="al-chip" data-act="cb-quien" data-v="${esc(v)}" aria-pressed="${v === "yo"}">${esc(t)}</button>`).join("")}</div></div>`);
+      const p = document.querySelector("#modal .al-sub"); if (p) p.textContent = "Para un cliente que no está en la app y que alguien cubre unos días. Se diseña y se registra como cualquier otro.";
+      const x = document.querySelector("#modal .al-next p"); if (x) x.textContent = "Se crea su ficha de sustitución y quien lo cubra la verá en «Sustituciones». Al terminar, se manda al titular el registro de vuelta.";
+      return r;
+    })(A["sust-new"]);
+    A["cb-quien"] = el => { S.alS.quien = el.dataset.v; el.parentElement.querySelectorAll(".al-chip").forEach(b => b.setAttribute("aria-pressed", String(b === el))); };
+    A["als-crear"] = (prev => async function (...a) {
+      const q = (S.alS || {}).quien, antes = new Set(Object.keys(S.clients)); await prev.apply(this, a);
+      if (q === undefined || q === "yo") return;
+      const id = S.clientId; if (S.view !== "cliente" || antes.has(id) || !S.clients[id] || !esB(S.clients[id])) return;
+      await poner(id, (c, r) => { c.entrenador = q; if (q) { r.asignado = new Date().toISOString(); r.asignadoPor = yo(); } else { r.pendiente = true; r.libreDesde = new Date().toISOString(); } });
+      S.rvw = "lib"; go("relevos"); toast(q ? `Asignado a ${q}: le saldrá un aviso` : "Queda libre para el equipo");
+    })(A["als-crear"]);
+  }
+  A["rvw"] = el => { S.rvw = el.dataset.v; render(); };
+
+  /* ---------- tarjeta en Hoy y Fases ---------- */
+  function heroes() {
+    const m = document.getElementById("main"); if (!m) return; m.querySelectorAll(":scope > .cb-hero").forEach(x => x.remove());
+    if (S.view !== "hoy" && S.view !== "panel") return;
+    const L = mias().filter(c => !acabada(c) && (nueva(c) || cuando(c).k !== "prox" || dias(today(), fechas(c).d) <= 7)), N = L.filter(nueva), F = libresParaMi(), V = avisosTit(); let h = "";
+    if (L.length) {
+      const X = N.length ? N : L; const T = [...new Set(X.map(c => titular(c)).filter(Boolean))];
+      h += `<div class="cb-hero" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>${N.length ? "Nueva sustitución" : "Estás cubriendo"}${T.length ? ` · ${N.length ? "de " : "a "}${esc(lista(T))}` : ""}</small><b>${esc(X.slice(0, 4).map(c => capi(c.nombre)).join(" · "))}${X.length > 4 ? ` y ${X.length - 4} más` : ""}</b><span>${esc(X.length === 1 ? `${rango(X[0])} · ${cuando(X[0]).t}` : [...new Set(X.map(rango))].slice(0, 2).join(" · "))}</span></div>
+        <div class="bt">${N.length ? `<button type="button" class="btn" data-act="cb-visto" data-ids="${esc(N.map(c => c.id).join(","))}">${OK}</button><button type="button" class="btn l" data-act="cb-ir" data-v="cub">Ver</button>` : `<button type="button" class="btn" data-act="cb-ir" data-v="cub">Diseñar y registrar</button>`}</div></div>`;
+    }
+    if (F.length) h += `<div class="cb-hero lib" role="note"><span class="e" aria-hidden="true">🙋</span><div class="t"><small>Sin sustituto</small><b>${pl(F.length, "cliente libre", "clientes libres")}: ¿puedes tú?</b><span>${esc(F.slice(0, 3).map(c => `${capi(c.nombre)} (${rango(c)})`).join(" · "))}${F.length > 3 ? "…" : ""}</span></div><div class="bt"><button type="button" class="btn" data-act="cb-ir" data-v="lib">Ver libres</button></div></div>`;
+    if (V.length) h += `<div class="cb-hero lib" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>Tus sustituciones</small>${V.map(c => `<span>${R(c).avisoTit.tipo === "cogido" ? `<b style="display:inline;font-size:15px">${esc(R(c).avisoTit.por)}</b> se queda con ${esc(capi(c.nombre))}` : `<b style="display:inline;font-size:15px">${esc(R(c).avisoTit.por)}</b> no puede cubrir a ${esc(capi(c.nombre))}${libre(c) ? ": vuelve a estar libre" : ""}`}</span>`).join("")}</div><div class="bt"><button type="button" class="btn" data-act="cb-vale" data-ids="${esc(V.map(c => c.id).join(","))}">Vale</button></div></div>`;
+    if (!h) return; const h1 = m.querySelector(":scope > h1"); if (h1) h1.insertAdjacentHTML("afterend", h); else m.insertAdjacentHTML("afterbegin", h);
+  }
+
+  /* ---------- aviso que salta ---------- */
+  const yaVisto = () => { try { return JSON.parse(localStorage.getItem(LSK) || "[]"); } catch (e) { return []; } };
+  const claveLibre = c => `${yo()}|${c.id}|${R(c).libreDesde || fechas(c).d}`;
+  const saltado = new Set(); let tS = 0; const programar = (ms = 1800) => { clearTimeout(tS); tS = setTimeout(saltar, ms); };
+  function saltar() {
+    if (!yo() || !S.clients || !Object.keys(S.clients).length) return;
+    const vl = yaVisto(); const N = nuevas().filter(c => !saltado.has(c.id + (R(c).asignado || ""))), F = libresParaMi().filter(c => !vl.includes(claveLibre(c)));
+    if (!N.length && !F.length) return;
+    if (!["hoy", "panel", "clientes", "relevos", "comunidad"].includes(S.view)) return; // dentro de una sesión o ficha no se interrumpe
+    const mo = document.getElementById("modal"); if (!mo || mo.innerHTML.trim()) return programar(2000);
+    N.forEach(c => saltado.add(c.id + (R(c).asignado || "")));
+    if (F.length) try { localStorage.setItem(LSK, JSON.stringify([...vl, ...F.map(claveLibre)].slice(-200))); } catch (e) {}
+    const item = c => `<div class="cb-pi"><b>${esc(capi(c.nombre))}</b><p>De ${esc(titular(c) || "—")} · ${esc(rango(c))} · ${esc(cuando(c).t)}</p>${R(c).disponibilidad ? `<p>${esc(R(c).disponibilidad)}</p>` : ""}${alertaHtml(R(c))}</div>`;
+    const T = [...new Set(N.map(titular).filter(Boolean))];
+    modal(`<div class="cb-pop"><div class="cb-big"><span aria-hidden="true">${N.length ? "🤝" : "🙋"}</span><h2>${N.length ? `Te toca cubrir a ${pl(N.length, "cliente", "clientes")}` : `${pl(F.length, "cliente busca", "clientes buscan")} sustituto`}</h2><p>${N.length ? (T.length ? `De ${esc(lista(T))}` : "Sustitución nueva") : "Quédate con los que te encajen por horario."}</p></div>
+      ${N.length ? `<div class="cb-pl">${N.map(item).join("")}</div>` : ""}${F.length ? `${N.length ? `<h3>Y ${F.length === 1 ? "hay 1 cliente libre" : `hay ${F.length} clientes libres`}</h3>` : ""}<div class="cb-pl">${F.slice(0, 4).map(item).join("")}</div>${F.length > 4 ? `<p class="cb-ay">Y ${F.length - 4} más.</p>` : ""}` : ""}
+      <div class="row">${N.length ? `<button type="button" class="btn" data-act="cb-ir" data-v="cub">Ver sustituciones</button><button type="button" class="btn primary" data-act="cb-visto" data-ids="${esc(N.map(c => c.id).join(","))}">${OK}</button>` : `<button type="button" class="btn" data-act="modal-close">Ahora no</button><button type="button" class="btn primary" data-act="cb-ir" data-v="lib">Ver libres</button>`}</div></div>`);
+  }
+
+  const mqM = matchMedia("(max-width:760px)"); // en la barra del móvil «Sustituciones» no cabe holgado: «Relevos»
+  mqM.addEventListener("change", () => insignia());
+  function insignia() {
+    const b = document.querySelector('#tabs button[data-v="relevos"]'); if (!b) return; const corto = mqM.matches, tx = b.querySelector("span:not([class])"), nom = corto ? "Relevos" : "Sustituciones"; if (tx && tx.textContent !== nom) tx.textContent = nom;
+    const lab = corto ? "Relevos, sustituciones" : "Sustituciones"; b.title = "Sustituciones"; const n = nuevas().length + libresParaMi().length; let i = b.querySelector(".cb-badge");
+    if (!n) { if (i) i.remove(); b.setAttribute("aria-label", lab); return; }
+    if (!i) { i = document.createElement("span"); i.className = "cb-badge"; b.appendChild(i); } i.textContent = n > 9 ? "9+" : String(n); b.setAttribute("aria-label", `${lab}, ${pl(n, "pendiente", "pendientes")}`);
+  }
+
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (S.db && !S.noDb && !S.err) { heroes(); decorarVac(); insignia(); programar(); } } catch (e) { console.error(e); } return r; }; })(render);
+  window.DMcubrir = { mias, libres, nuevas, libre, titular, sust, saltar };
+})();

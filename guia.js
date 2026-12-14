@@ -31,7 +31,7 @@
     { id: "mover", g: "Empezar", ic: "sparkle", c: "var(--accent)", t: "Moverte por la app", s: "Dónde está cada cosa", go: "panel", cta: "Ir a Fases", p: [
       { t: "Tienes cuatro secciones: Hoy (la app se abre aquí), Fases, Clientes y Comunidad.", v: tabbar("Hoy") },
       { t: "Toca el logo para volver a Hoy desde cualquier pantalla.", v: row(`<span class="gx-logo">DE MOVEMENT <b>book</b></span>`, `<span class="gx-arrow">→</span>`, pill("Hoy", "var(--accent)")) },
-      { t: "El círculo con tu inicial abre el menú.", v: row(avatar(), menu([["history", "Histórico"], ["swap", "Sustituciones"], ["clipboard", "Plantillas"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
+      { t: "El círculo con tu inicial abre el menú.", v: row(avatar(), menu([["history", "Histórico"], ["clipboard", "Plantillas"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
       { t: "En el móvil, las secciones pasan a la barra de abajo.", v: `<span class="gx-phone">${tabbar("Hoy")}</span>` },
       { t: "Instálala: Safari → Compartir → «Añadir a pantalla de inicio».", v: row(`<span class="gx-appicon"></span>`, chip("DM book")) }
     ] },
@@ -165,14 +165,16 @@
       { t: "Edítalas o duplícalas para crear variantes.", v: row(chip("READ base"), `<span class="gx-arrow">→</span>`, chip("READ lumbar")) },
       { t: "Son del equipo. Cambiarlas no toca sesiones ya creadas.", v: row(ic("users", 22)) }
     ] },
-    { id: "sust", g: "Equipo", ic: "swap", c: "var(--ph-F4)", t: "Sustituciones", s: "Cuando te vas de vacaciones", go: "relevos", cta: "Ir a Sustituciones", p: [
-      { t: "Menú → Sustituciones. Elige: «Me voy de vacaciones» o «Cubro a un compañero».", v: row(chip("🏖 Me voy de vacaciones", "var(--accent)"), chip("🤝 Cubro a un compañero")) },
-      { t: "Si te vas: sigue los 3 pasos, que se marcan ✓ solos. Primero, pon tus fechas.", v: row(`<span class="gx-lab">Del</span>`, chip("20 dic"), `<span class="gx-lab">al</span>`, chip("6 ene")) },
-      { t: "«+ Añadir cliente» y elige quién lo cubre.", v: row(btn("+ Añadir cliente"), chip("Marina", "var(--accent)")) },
-      { t: "Rellena la ficha y envíala por WhatsApp.", v: btn(`${ic("send", 16)} Ficha al sustituto`, 1) },
-      { t: "Tu compañero lo ve en Fases y en Hoy.", v: pill("Sustitución · titular David", "var(--accent)") },
-      { t: "Si cubres a alguien: «Cubro a un compañero» → «+ Cliente de sustitución» (o «Nuevo» → «Sustitución»). Nombre, de quién es, cuándo (con atajos de semana), cómo es y el informe del titular.", v: row(btn("+ Cliente de sustitución", 1), chip("Semana del 7 dic")) },
-      { t: "Al volver, lee el registro de vuelta y quítalo.", v: btn("Quitar de sustituciones") }
+    { id: "sust", g: "Equipo", ic: "relevo", c: "var(--ph-F4)", t: "Sustituciones", s: "Cubrir a un compañero o dejar a tus clientes", go: "relevos", cta: "Ir a Sustituciones", p: [
+      { t: "Es una pestaña propia (en el móvil, «Relevos») con tres apartados. El número avisa de lo nuevo y de los clientes libres.", v: row(chip("Cubro yo", "var(--accent)"), chip("Libres"), chip("Mis vacaciones")) },
+      { t: "Si te ponen a cubrir a alguien, te sale un aviso grande al abrir la app. Pulsa «Lo tengo 👍🏽» y quedará fijo en Hoy y Fases mientras dure.", v: row(chip("🤝 Te toca cubrir a 2 clientes", "var(--accent)"), btn("Lo tengo 👍🏽", 1)) },
+      { t: "En «Cubro yo» tienes los días, la alerta y lo que no hay que hacer. Desde ahí diseñas y registras.", v: row(btn("Diseñar"), btn("Registrar", 1)) },
+      { t: "Si te vas: «Mis vacaciones». Pon tus fechas, añade a tus clientes y rellena su ficha.", v: row(`<span class="gx-lab">Del</span>`, chip("20 dic"), `<span class="gx-lab">al</span>`, chip("6 ene")) },
+      { t: "Elige sustituto o marca «Lo elige el equipo» para dejarlo libre.", v: row(chip("🙋 Lo elige el equipo", "var(--accent)"), chip("Marina")) },
+      { t: "En «Libres» están todos los que no tienen sustituto. Mira los días y pulsa «Me lo quedo»: al titular le sale un aviso.", v: btn("🙋 Me lo quedo", 1) },
+      { t: "¿Al final no puedes? «No puedo cubrirlo: dejarlo libre» lo devuelve a «Libres».", v: chip("Dejarlo libre") },
+      { t: "Si el cliente no está en la app: «+ Cliente de sustitución». Puedes cubrirlo tú, otro o el equipo.", v: btn("+ Cliente de sustitución") },
+      { t: "Al terminar, rellena el «Registro de vuelta». Cuando el titular vuelve, lo lee y quita al cliente de sustituciones.", v: btn("Registro de vuelta", 1) }
     ] },
     { id: "incid", g: "Equipo", ic: "alert", c: "var(--bad)", t: "Incidencias", s: "Que no se quede sin pasar a Notion", go: "panel", cta: "Ir a Fases", p: [
       { t: "¿El cliente te cuenta algo que afecta a su continuidad? En Registrar o en su ficha, pulsa «⚠ Incidencia».", v: btn(`${ic("alert", 15)} Incidencia`) },

@@ -137,7 +137,7 @@
   A["fx-new"] = () => modal(`<div class="fx-sheet"><h2>¿Qué quieres crear?</h2>
     <div class="fx-opts">
       <button class="fx-opt" style="--k:var(--accent)" data-act="new-client"><span class="t">${ic("user", 24)}</span><span><b>Cliente</b><small>Alguien nuevo que entrenas tú. Queda a tu nombre.</small></span><span class="go">${ic("chevron", 18)}</span></button>
-      <button class="fx-opt" style="--k:var(--ph-F4)" data-act="sust-new"><span class="t">${ic("swap", 24)}</span><span><b>Sustitución</b><small>Cliente de un compañero que cubres unos días mientras no está.</small></span><span class="go">${ic("chevron", 18)}</span></button>
+      <button class="fx-opt" style="--k:var(--ph-F4)" data-act="sust-new"><span class="t">${ic("relevo", 24)}</span><span><b>Sustitución</b><small>Cliente de un compañero que cubres unos días mientras no está.</small></span><span class="go">${ic("chevron", 18)}</span></button>
     </div>
     <div class="row"><span class="spacer"></span><button class="btn ghost" data-act="modal-close">Cancelar</button></div></div>`);
 
@@ -190,7 +190,7 @@
       FASES.forEach(f => { h = h.replace(`<span>${esc(f.largo)}</span>`, `<span class="fx-fase" style="--fc:var(--ph-${f.id})">${esc(f.largo)}</span>`); });
       const conds = (c.condiciones || []).filter(Boolean);
       const meta = [c.entrenador ? `<span title="Entrenador titular">${ic("user", 14)}${esc(c.entrenador)}</span>` : "",
-        c.tipo === "sustitucion" && c.sustitucion && c.sustitucion.titular ? `<span>${ic("swap", 14)}Titular: ${esc(c.sustitucion.titular)}</span>` : "",
+        c.tipo === "sustitucion" && c.sustitucion && c.sustitucion.titular ? `<span>${ic("relevo", 14)}Titular: ${esc(c.sustitucion.titular)}</span>` : "",
         ...conds.slice(0, 4).map(x => `<span class="cond">${esc(x)}</span>`), conds.length > 4 ? `<span>+${conds.length - 4}</span>` : ""].filter(Boolean).join("");
       h = h.replace('<div class="head">', `<div class="head fx-id" style="--fc:${fc};--pc:${pc}"><span class="fx-avatar" aria-hidden="true">${esc(iniciales(c.nombre))}</span>`);
       // la fila de metadatos va justo después de la línea de perfil y fase

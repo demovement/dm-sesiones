@@ -52,6 +52,7 @@
   // un cliente es «de» X si X es su entrenador, o si X lo está sustituyendo
   function esDe(c, quien) {
     if (quien === TODOS) return true;
+    if (c.tipo === "sustitucion" && !titular(c) && (c.sustitucion || {}).pendiente) return false; // libre para el equipo: solo en Sustituciones
     if (!titular(c)) return true; // sin entrenador asignado: visible para todos hasta que alguien lo asigne
     return same(titular(c), quien) || !!(c.relevo && same(c.relevo.sustituto, quien)) || (c.compartidoCon || []).some(n => same(n, quien));
   }
@@ -165,6 +166,7 @@
 
   /* ---------- Sustituciones por entrenador ---------- */
   const vacDe = quien => ((conf().vacacionesPor || {})[nrm(quien)]) || (same(quien, "David") ? (conf().vacaciones || {}) : {});
+  window.dmVac = vacDe; // lo usa alta.js para marcar el paso «Pon tus fechas»
   rvRango = function (r) {
     const v = vacDe((r && r.titular) || yo()); const d = (r && r.desde) || v.desde, h = (r && r.hasta) || v.hasta;
     return d && h ? `del ${fmt(d)} al ${fmt(h)}` : d ? `desde el ${fmt(d)}` : "";
@@ -192,7 +194,7 @@
       ${Object.keys(g).sort().map(t => `<div class="rvgrp"><div class="rvgh"><b>${esc(t)}</b><span class="small muted">${esc(rvRango({ titular: t }) || "sin fechas")}</span></div>
         ${g[t].map(c => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${rvIcon(c.relevo)}</span><b style="flex:1">${esc(c.nombre)}</b>
           <button class="btn sm" data-act="rv-open" data-id="${esc(c.id)}">Ficha</button><button class="btn sm primary" data-act="open-client" data-id="${esc(c.id)}">Abrir cliente</button></div>`).join("")}</div>`).join("")}</section>` : "";
-    return mias + sus;
+    return window.DMcubrir ? mias : mias + sus; // con cubrir.js, «a quién sustituyo» tiene su propio apartado
   };
   // «Añadir cliente» a mis vacaciones: solo mis clientes
   A["rv-add"] = conClientes(c => same(titular(c), yo()), A["rv-add"]);

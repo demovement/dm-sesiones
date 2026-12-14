@@ -38,7 +38,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Móvil (`movil.js`): zonas táctiles de 40-44 px, ventanas como hojas desde abajo (se cierran deslizando), barra de fases en el Dashboard y ajustes para pantallas de 320 px.
 - Dashboard y ficha (`ficha.js`): el logo vuelve al Dashboard, botón «Nuevo» (cliente o sustitución), avisos en una tarjeta por prioridad, cabecera de identidad del cliente y bloques en pestañas (Resumen, Sesiones, Evolución, Ficha). Al entrar en una ficha todos los bloques salen plegados; el botón «Bloques» añade o quita bloques de cada cliente (se guarda en `bloquesOcultos` del cliente).
 - Guía visual (`guia.js`): recorrido de un día, temas en tarjetas y pasos cortos con muestras de pantalla.
-- Interfaz (`ui.js`): barra de pestañas con iconos (abajo en el móvil), menú de cuenta con Histórico, Sustituciones, Plantillas, Guía, Equipo y Cerrar sesión; iconos de línea en lugar de emojis; Guía actualizada.
+- Interfaz (`ui.js`): barra de pestañas con iconos (abajo en el móvil), menú de cuenta con Histórico, Plantillas, Guía, Equipo y Cerrar sesión; iconos de línea en lugar de emojis; Guía actualizada.
 - El nombre de cada persona en **Equipo** debe coincidir con el usado en las fichas (p. ej. «David»).
 
 ## Comunidad (`comunidad.js`)
@@ -281,3 +281,10 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **A entrenadores**: los entrenadores escriben siempre a todo el equipo (administración incluida; no hay mensajes privados). Los admins pueden elegir todo el equipo o algunos. Les salta al abrir la app, con el estilo del aviso de cumpleaños, y queda arriba en Hoy y Fases hasta «Hecho 👍🏽». Si lo envía un admin sale como «Comunicado DE MOVEMENT» y elige: «Una sola vez» (hasta «Hecho 👍🏽») o «Hasta una fecha» (desaparece ese día; campo `dura`).
 - En «Notas y comunicados» se ve cuántos clientes faltan o quién no lo ha leído, y se puede retirar (con Deshacer).
 - Datos: colecciones nuevas `comunicados` y `comleido` (tabla `docs` de siempre, no hace falta tocar la base de datos) y `comHechos` en cada cliente.
+
+## Sustituciones (`cubrir.js`)
+- Pestaña propia (en la barra del móvil se llama «Relevos» para que quepa) con tres apartados: **Cubro yo** (diseñar y registrar a los clientes que cubres), **Libres** (clientes sin sustituto; «Me lo quedo») y **Mis vacaciones** (fechas, clientes y ficha, como antes).
+- Aviso grande al abrir la app cuando te asignan a alguien o hay clientes libres nuevos; tarjeta fija en Hoy y Fases hasta que termina. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
+- El titular puede elegir «Lo elige el equipo» en la ficha o «Que lo elija el equipo» para todos los que le falten. Cuando alguien se queda o suelta un cliente, le sale un aviso.
+- «+ Cliente de sustitución» permite elegir quién lo cubre: yo, otro entrenador o el equipo.
+- Datos: campos nuevos en `relevo` / `sustitucion` (`pendiente`, `asignado`, `asignadoPor`, `visto`, `avisoTit`, `libreDesde`). No hace falta tocar la base de datos.

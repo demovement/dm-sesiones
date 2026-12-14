@@ -16,6 +16,7 @@
     today: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
     calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    relevo: '<circle cx="8" cy="7" r="4"/><path d="M1.5 21v-2a5 5 0 0 1 5-5h3"/><path d="M13 14.5h9.5l-3-3"/><path d="M22.5 19H13l3 3"/>',
     swap: '<path d="M16 3h5v5"/><path d="M21 3 14 10"/><path d="M8 21H3v-5"/><path d="m3 21 7-7"/>',
     clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
     help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
@@ -115,11 +116,11 @@
   document.head.appendChild(st);
 
   /* ---------- pestañas ---------- */
-  const TAB_I = { panel: "grid", clientes: "users", hoy: "today" };
+  const TAB_I = { panel: "grid", clientes: "users", hoy: "today", relevos: "relevo" };
   function prepararTabs() {
     const tabs = $("#tabs"); if (!tabs || tabs.dataset.bk) return;
     tabs.dataset.bk = "1";
-    tabs.querySelectorAll('[data-v="relevos"],[data-v="historico"]').forEach(b => b.remove());
+    tabs.querySelectorAll('[data-v="historico"]').forEach(b => b.remove());
     tabs.querySelectorAll("button[data-v]").forEach(b => { const n = TAB_I[b.dataset.v]; if (!n) return; const badge = b.querySelector(".inc-badge"); const txt = [...b.childNodes].filter(x => x !== badge).map(x => x.textContent).join("").trim(); b.innerHTML = `${icon(n, 18)}<span>${esc(txt)}</span>`; if (badge) b.appendChild(badge); });
     tabs.setAttribute("aria-label", "Secciones");
   }
@@ -146,7 +147,7 @@
     pop.dataset.bk = me.nombre + me.rol;
     const it = (v, n, l) => `<button data-act="nav" data-v="${v}">${icon(n, 18)}${l}</button>`;
     pop.innerHTML = `<div class="bkm-user"><span class="bkav2">${esc(ini)}</span><div><b>${esc(me.nombre || "")}</b><small>${esc(me.email || "")}</small><span class="bkm-role">${esc(ROL[me.rol] || me.rol)}</span></div></div>
-      ${it("historico", "history", "Histórico")}${it("relevos", "swap", "Sustituciones")}${it("plantillas", "clipboard", "Plantillas")}${it("guia", "help", "Guía")}
+      ${it("historico", "history", "Histórico")}${it("plantillas", "clipboard", "Plantillas")}${it("guia", "help", "Guía")}
       <hr>${me.rol === "admin" ? `<button data-act="bk-team">${icon("users", 18)}Equipo</button>` : ""}<button data-act="bk-logout" class="bkm-out">${icon("logout", 18)}Cerrar sesión</button>`;
   }
   A["bk-team"] = () => window.DM && DM.openTeam();
@@ -208,7 +209,7 @@
     { t: "Registrar en sala", d: "En el iPhone o iPad pasa a modo Registrar. Empieza por «Cómo llega hoy»: EVA inicial y zona del dolor, cansancio físico, cansancio emocional y sueño (1-5, cuanto más alto mejor). Si llega mal, la app te avisa para que bajes RPE o volumen. Después marca cada ejercicio hecho y lo real (carga o reps), la EVA por bloque si la plantilla la pide, la EVA final, el RPE y el estado (en objetivo, estancado, ajustar o dolor 24/48 h). Termina con «Marcar como hecha». Eso alimenta los avisos, las gráficas y el Histórico." },
     { t: "Hoy", d: "La pestaña Hoy muestra las sesiones del día de tus clientes (y de los que estás sustituyendo), las pasadas que siguen sin registrar y la semana. Es la pantalla para tener abierta en sala. En el móvil, el botón flotante «Registrar» abre directamente la siguiente sesión.", go: "hoy", cta: "Ir a Hoy" },
     { t: "Histórico", d: "En el menú → Histórico ves las sesiones hechas, agrupadas por entrenador titular. Filtra por periodo (30 días, este mes, mes pasado, 90 días o todo), por entrenador y por cliente. Si una sesión la dio un sustituto, aparece la etiqueta «Dada por…». Toca cualquier sesión para abrirla.", go: "historico", cta: "Ver el histórico" },
-    { t: "Sustituciones", d: "En el menú → Sustituciones. Arriba, tus vacaciones: pon tus fechas y pulsa «+ Añadir cliente» para elegir cuáles de tus clientes necesitan sustituto. En cada ficha eliges sustituto, disponibilidad, alerta rápida y los 5 puntos (snapshot, objetivo del bloque, última sesión, qué no hacer y comunicación), y la envías por WhatsApp con «Ficha al sustituto». Mientras dure, ese cliente aparece en Fases y en Hoy del sustituto, con la etiqueta «Sustitución · titular…». El sustituto lo ve también en «Sustituyo a…» y, al terminar, rellena el registro de vuelta. Cuando vuelvas, «Quitar de sustituciones» lo guarda en su historial.", go: "relevos", cta: "Ir a Sustituciones" },
+    { t: "Sustituciones", d: "Pestaña Sustituciones. «Cubro yo»: los clientes que te han dejado, para diseñar y registrar desde ahí. «Libres»: clientes sin sustituto; pulsa «Me lo quedo» si te encajan los días. «Mis vacaciones»: pon tus fechas, añade a tus clientes y elige sustituto o «Lo elige el equipo». Al sustituto le sale un aviso al abrir la app y una tarjeta fija en Hoy y Fases mientras dure.", go: "relevos", cta: "Ir a Sustituciones" },
     { t: "Valoración, tests y K-Grip", d: "En «Evolución» de la ficha creas la valoración inicial o un retest (ISA, estática postural, patrón respiratorio, goniometría, dinamometría, K-Deltas, K-Grip y K-Power) y registras tests sueltos de Kinvent. Cada test con lado derecho e izquierdo calcula el LSI (verde ≥ 90 %, ámbar 80-89 %, rojo < 80 %). En Registrar, el interruptor «K-Grip pre-sesión» compara la prensión de hoy con la referencia y estima la fatiga con la que llega." },
     { t: "Criterios y evolución", d: "En la ficha, «Criterios para pasar de fase» marca qué falta. Algunos se calculan solos con los niveles AMMMA (Smart Ticket = N2 + F3). Todo lo que lleva «provisional» sale en rojo: está pendiente de validar. Debajo verás la evolución de EVA y RPE y podrás apuntar a mano las métricas de Kinvent que decidan el cambio de fase." },
     { t: "Plantillas", d: "En el menú → Plantillas: READ base, AFS Parkinson y CIRCUIT, HIGH y FAST para A1, A2, B1 y B2. Edítalas o duplícalas para crear variantes (por ejemplo, READ lumbar). Cambiar una plantilla no toca las sesiones ya creadas. Las plantillas son comunes a todo el equipo.", go: "plantillas", cta: "Ver plantillas" },
@@ -223,7 +224,7 @@
       try {
         prepararTabs(); colocarTabs(); prepararMenu();
         document.body.classList.toggle("bk-tb", TOP.includes(S.view) && !!(window.DM && DM.me));
-        const mb = $("#mnubtn"); if (mb) mb.classList.toggle("on", ["plantillas", "plantilla", "guia", "historico", "relevos"].includes(S.view));
+        const mb = $("#mnubtn"); if (mb) mb.classList.toggle("on", ["plantillas", "plantilla", "guia", "historico"].includes(S.view));
         document.querySelectorAll("#mnupop [data-v]").forEach(x => x.toggleAttribute("aria-current", x.dataset.v === S.view || (x.dataset.v === "plantillas" && S.view === "plantilla")));
       } catch (e) { console.error(e); }
       return r;
