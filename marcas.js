@@ -166,7 +166,13 @@
     let cf = m.conf; if (!CONF[cf]) { if (met === "real") cf = "alta"; else if (met === "rir") { const reps = numOf(m.reps) || 1; const v = numOf(m.esf); const rir = v === null ? 0 : (m.escala === "RPE" ? Math.max(0, 10 - v) : v); cf = reps + rir > 12 || rir > 3 ? "baja" : "media"; } else cf = "baja"; }
     return { ...m, _met: met, _e: e, _lado: m.lado || "bi", _conf: cf, _k: key(m.ejercicio) };
   }
-  const ordenM = (a, b) => (a.fecha || "").localeCompare(b.fecha || "") || (a.registrado || "").localeCompare(b.registrado || "");
+  // hora del test: la apuntada (hora) o, en las marcas anteriores, la de guardado si se guardó ese mismo día
+  const dos = n => String(n).padStart(2, "0");
+  const local = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? { f: `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`, h: `${dos(d.getHours())}:${dos(d.getMinutes())}` } : null; };
+  const ahora = () => local(new Date().toISOString()).h;
+  const horaDe = m => { if (m.hora !== undefined && m.hora !== null) return m.hora; const l = local(m.registrado); return l && l.f === m.fecha ? l.h : ""; };
+  const horaForm = st => st.horaT ? (st.hora || "") : st.fecha === hoy() ? ahora() : ""; // sin tocar: ahora si es hoy, vacía si es otro día
+  const ordenM = (a, b) => (a.fecha || "").localeCompare(b.fecha || "") || horaDe(a).localeCompare(horaDe(b)) || (a.registrado || "").localeCompare(b.registrado || "");
   const marcas = cid => (typeof rmAll === "function" ? rmAll(cid) : Object.values(S.metrics || {}).filter(m => m && m.clientId === cid && m.testId === "RM")).map(norm).filter(m => m._e !== null).sort(ordenM);
   const comparables = (L, m) => L.filter(x => x.id !== m.id && x._k === m._k && MET[x._met].g === MET[m._met].g && x._lado === m._lado);
   /* rec = supera a todas las anteriores comparables · mej = supera a la anterior · pri = primera de su tipo */
@@ -322,9 +328,10 @@
   function guardarCampos(st) {
     const c = cliente(); const alta = c && (c.inicio || "");
     const usar = (st.modo === "a" || st.modo === "c") && sesion() && st.bi != null;
-    return `<details class="mc-save" ${st.editId ? "open" : ""}><summary>Fecha, lado, nota y recordatorio</summary>
+    return `<details class="mc-save" ${st.editId ? "open" : ""}><summary>Fecha, hora, lado, nota y recordatorio</summary>
       <div class="mk-row2"><div><label class="mk-l" for="mc-fecha">Fecha del test</label><input id="mc-fecha" type="date" max="${hoy()}" value="${esc(st.fecha)}"></div>
-      ${st.modo === "a" || st.modo === "b" ? `<div><label class="mk-l" for="mc-lado">Lado</label><select id="mc-lado">${Object.entries({ bi: "Bilateral", izq: "Izquierdo", der: "Derecho" }).map(([v, l]) => `<option value="${v}" ${st.lado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : "<div></div>"}</div>
+      <div><label class="mk-l" for="mc-hora">Hora</label><input id="mc-hora" type="time" value="${esc(horaForm(st))}"></div></div>
+      ${st.modo === "a" || st.modo === "b" ? `<div><label class="mk-l" for="mc-lado">Lado</label><select id="mc-lado">${Object.entries({ bi: "Bilateral", izq: "Izquierdo", der: "Derecho" }).map(([v, l]) => `<option value="${v}" ${st.lado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}
       <p class="mk-warn" id="mc-fw" ${alta && st.fecha < alta ? "" : "hidden"}>Es anterior a su alta (${esc(fmt(alta))}). Revisa la fecha.</p>
       <label class="mk-l" for="mc-nota">Nota</label><input id="mc-nota" type="text" value="${esc(st.nota)}" placeholder="Opcional: técnica, molestias, condiciones">
       <label class="mk-l" for="mc-rec">Recordar re-test</label><select id="mc-rec">${[["0", "No"], ["4", "En 4 semanas"], ["6", "En 6 semanas"], ["8", "En 8 semanas"]].map(([v, l]) => `<option value="${v}" ${String(st.recordar) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -390,6 +397,7 @@
     else if (st.modo === "c") { st.c.ref = v("mc-c-ref") || "sq"; st.c.rm = num(v("mc-c-rm")); st.c.tgt = v("mc-c-tgt") || "0"; st.c.pct = num(v("mc-c-pct")); st.c.inc = v("mc-c-inc") || "2"; }
     else if (st.modo === "d") { st.d.nombre = v("mc-d-ex") || st.d.nombre; st.d.mvt = num(v("mc-d-mvt")); ["l1", "lv1", "l2", "lv2", "r1", "rv1", "r2", "rv2"].forEach(k => st.d[k] = num(v("mc-d-" + k))); }
     if (v("mc-fecha") !== undefined) st.fecha = v("mc-fecha") || hoy();
+    if (st.horaT && v("mc-hora") !== undefined) st.hora = v("mc-hora");
     if (v("mc-lado") !== undefined) st.lado = v("mc-lado");
     if (v("mc-nota") !== undefined) st.nota = v("mc-nota");
     if (v("mc-rec") !== undefined) st.recordar = v("mc-rec");
@@ -453,7 +461,7 @@
   A["mc-modo"] = el => { leer(); S.mc.modo = el.dataset.v; if (S.mc.modo === "c") { const u = ultimaBase(S.mc.c.ref); if (u && S.mc.ejemplo) S.mc.c.rm = Math.round(u._e * 2) / 2; } pintar(); };
   A["mc-a-add"] = () => { leer(); if (S.mc.a.pts.length < 6) S.mc.a.pts.push([NaN, NaN]); pintar(); const i = S.mc.a.pts.length - 1; const el = q("#mc-a-l" + i); if (el) el.focus(); };
   A["mc-a-del"] = el => { leer(); if (S.mc.a.pts.length > 2) { S.mc.a.pts.splice(+el.dataset.i, 1); S.mc.ejemplo = false; } pintar(); };
-  const filaClick = tr => { if (tr.dataset.mkp && S.mc) { S.mc.pSel = +tr.dataset.mkp; calcular(); const n = q(`#mc-t tr[data-mkp="${S.mc.pSel}"]`); if (n) n.focus(); } else if (tr.dataset.mkmd) { S.md = { cid: tr.dataset.cid, k: tr.dataset.k }; abrirDetalle(); } };
+  const filaClick = tr => { if (tr.dataset.mkp && S.mc) { S.mc.pSel = +tr.dataset.mkp; calcular(); const n = q(`#mc-t tr[data-mkp="${S.mc.pSel}"]`); if (n) n.focus(); } else if (tr.dataset.mkmd) { S.mkd = { cid: tr.dataset.cid, k: tr.dataset.k, abre: tr.dataset.id }; abrirDetalle(); } };
   document.addEventListener("click", ev => { const tr = ev.target.closest && ev.target.closest("tr[data-mkp],tr[data-mkmd]"); if (tr) filaClick(tr); });
   document.addEventListener("keydown", ev => { if (ev.key !== "Enter" && ev.key !== " ") return; const tr = ev.target.closest && ev.target.closest("tr[data-mkp],tr[data-mkmd]"); if (tr) { ev.preventDefault(); filaClick(tr); } });
   A["mc-c-froma"] = () => { leer(); const st = S.mc; const R = calcA(st.a.pts, st.a.mvt, parseFloat(st.a.inc), st.a.mcr, pfA(st), st.clin); if (R.err) { toast("Primero calcula un 1RM en el modo A"); return; } st.c.rm = rnd(R.rm, 0.5); const pf = perfilDe(st.a.nombre); if (pf && pf.tipo === "ex" && TR[pf.id]) st.c.ref = pf.id; st.c.tgt = "0"; pintar(); };
@@ -521,7 +529,7 @@
     if (st.ejemplo && st.modo !== "c") { toast("Son datos de ejemplo: cambia al menos un dato del test"); return; }
     if (!st.fecha || st.fecha > hoy()) { toast("La fecha no puede ser futura"); return; }
     const base = (ej, extra) => {
-      const m = { id: st.editId && extra.lado !== "der" ? st.editId : "m_" + rid(), clientId: c.id, fecha: st.fecha, testId: "RM", test: `RM ${ej}`, ejercicio: ej, valor: null, unidad: " kg",
+      const m = { id: st.editId && extra.lado !== "der" ? st.editId : "m_" + rid(), clientId: c.id, fecha: st.fecha, hora: horaForm(st), testId: "RM", test: `RM ${ej}`, ejercicio: ej, valor: null, unidad: " kg",
         lado: st.lado || "bi", clinico: !!st.clin, por: yo(), registrado: new Date().toISOString(), nota: st.nota.trim(), ...extra };
       if (+st.recordar) m.recordar = +st.recordar;
       const s = sesion(); if (s && s.clientId === c.id) { m.sid = s.id; if (st.k != null) m.serie = st.k + 1; }
@@ -560,13 +568,14 @@
     if (t.closest && t.closest("#mc")) {
       if (S.mc && S.mc.crear) { if (t.id === "ce-mvt") { leerCe(); } return; }
       if (/^mc-a-(l|v)\d|^mc-a-(mvt|mcr)|^mc-b-|^mc-c-|^mc-d-/.test(t.id)) S.mc.ejemplo = false;
+      if (t.id === "mc-hora") S.mc.horaT = true;
       leer();
       if (t.type === "search") { const sg = q("#" + t.id + "-sug"); if (sg) { sg.innerHTML = sugHtml(t.id, t.value, t.dataset.kp === "1"); sg.hidden = !t.value.trim() && false; sg.hidden = false; }
         if (t.id === "mc-a-ej") { const pf = perfilDe(t.value); const box = q("#mc-a-pf"); if (box) box.innerHTML = pfAviso(t.value, pf); if (pf) { S.mc.a.mvt = pf.mvt; const m = q("#mc-a-mvt"); if (m) m.value = String(pf.mvt).replace(".", ","); } } }
-      if (t.id === "mc-fecha") { const c = cliente(); const w = q("#mc-fw"); if (w) w.hidden = !(c && c.inicio && t.value < c.inicio); }
+      if (t.id === "mc-fecha") { const hh = q("#mc-hora"); if (hh && !S.mc.horaT) hh.value = horaForm(S.mc); const c = cliente(); const w = q("#mc-fw"); if (w) w.hidden = !(c && c.inicio && t.value < c.inicio); }
       calcular(); return;
     }
-    if (t.closest && t.closest("#mq")) { leerMq(); if (t.type === "search") { const sg = q("#mq-ej-sug"); if (sg) { sg.innerHTML = sugHtml("mq-ej", t.value, false); sg.hidden = false; } } prevMq(); }
+    if (t.closest && t.closest("#mq")) { if (t.id === "mq-hora") S.mq.horaT = true; leerMq(); if (t.id === "mq-fecha" && !S.mq.horaT) { const hh = q("#mq-hora"); if (hh) hh.value = horaForm(S.mq); } if (t.type === "search") { const sg = q("#mq-ej-sug"); if (sg) { sg.innerHTML = sugHtml("mq-ej", t.value, false); sg.hidden = false; } } prevMq(); }
     if (t.closest && t.closest("#mf")) { filtrosLeer(t); }
   });
   document.addEventListener("change", ev => {
@@ -581,7 +590,7 @@
   });
   document.addEventListener("focusin", ev => { const t = ev.target; if (t && t.type === "search" && (t.closest("#mc") || t.closest("#mq"))) { const sg = q("#" + t.id + "-sug"); if (sg) { sg.innerHTML = sugHtml(t.id, t.value, t.dataset.kp === "1"); sg.hidden = false; } } });
   document.addEventListener("click", ev => { document.querySelectorAll(".mk-sug:not([hidden])").forEach(sg => { if (!sg.parentElement.contains(ev.target)) sg.hidden = true; }); }, true);
-  window.addEventListener("resize", () => { if (S.mc && S.mc.R && S.mc.modo === "a" && q("#mc-fig")) dibujarPerfil(q("#mc-fig"), { F: S.mc.R.F, rm: S.mc.R.rm, mvt: S.mc.R.mvt, inc: S.mc.R.inc }); if (S.md && q("#md")) dibujarDetalle(); });
+  window.addEventListener("resize", () => { if (S.mc && S.mc.R && S.mc.modo === "a" && q("#mc-fig")) dibujarPerfil(q("#mc-fig"), { F: S.mc.R.F, rm: S.mc.R.rm, mvt: S.mc.R.mvt, inc: S.mc.R.inc }); if (S.mkd && q("#md")) dibujarDetalle(); });
 
   /* ======================================================================
      5 · ENTRADA RÁPIDA (1RM real o RIR, una pantalla) y EDITAR
@@ -605,8 +614,8 @@
       ${m.met === "rir" ? `<label class="mk-check"><input type="checkbox" id="mq-clin" ${m.clin ? "checked" : ""}> Paciente clínico (−10 %)</label>` : ""}
       <div class="mq-prev" id="mq-prev"></div>
       ${ed ? "" : `<p class="mk-note">¿Con K-Power? <button type="button" class="linkbtn" data-act="mq-kp">Abre la calculadora</button></p>`}`}
-      <div class="mk-row2"><div><label class="mk-l" for="mq-fecha">Fecha</label><input id="mq-fecha" type="date" max="${hoy()}" value="${esc(m.fecha)}"></div>
-      <div><label class="mk-l" for="mq-lado">Lado</label><select id="mq-lado">${Object.entries({ bi: "Bilateral", izq: "Izquierdo", der: "Derecho" }).map(([v, l]) => `<option value="${v}" ${m.lado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+      <div class="mk-row2"><div><label class="mk-l" for="mq-fecha">Fecha</label><input id="mq-fecha" type="date" max="${hoy()}" value="${esc(m.fecha)}"></div><div><label class="mk-l" for="mq-hora">Hora</label><input id="mq-hora" type="time" value="${esc(horaForm(m))}"></div></div>
+      <div><label class="mk-l" for="mq-lado">Lado</label><select id="mq-lado">${Object.entries({ bi: "Bilateral", izq: "Izquierdo", der: "Derecho" }).map(([v, l]) => `<option value="${v}" ${m.lado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <p class="mk-warn" id="mq-fw" ${c && c.inicio && m.fecha < c.inicio ? "" : "hidden"}>Es anterior a su alta (${esc(c && c.inicio ? fmt(c.inicio) : "")}). Revisa la fecha.</p>
       <label class="mk-l" for="mq-nota">Nota</label><input id="mq-nota" type="text" value="${esc(m.nota)}" placeholder="Opcional">
       <label class="mk-l" for="mq-rec">Recordar re-test</label><select id="mq-rec">${[["0", "No"], ["4", "En 4 semanas"], ["6", "En 6 semanas"], ["8", "En 8 semanas"]].map(([v, l]) => `<option value="${v}" ${String(m.recordar) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -617,7 +626,7 @@
     const m = S.mq; if (!m || !q("#mq")) return; const v = id => { const el = q("#" + id); return el ? el.value : undefined; };
     if (v("mq-ej") !== undefined) m.nombre = v("mq-ej"); const r = q('#mq input[name="mq-met"]:checked'); if (r) m.met = r.value;
     if (v("mq-kg") !== undefined) m.kg = v("mq-kg"); if (v("mq-reps") !== undefined) m.reps = v("mq-reps"); if (v("mq-rir") !== undefined) m.rir = v("mq-rir");
-    if (q("#mq-clin")) m.clin = q("#mq-clin").checked; m.fecha = v("mq-fecha") || hoy(); m.lado = v("mq-lado") || "bi"; m.nota = v("mq-nota") || ""; m.recordar = v("mq-rec") || "0";
+    if (q("#mq-clin")) m.clin = q("#mq-clin").checked; m.fecha = v("mq-fecha") || hoy(); if (m.horaT) m.hora = v("mq-hora") || ""; m.lado = v("mq-lado") || "bi"; m.nota = v("mq-nota") || ""; m.recordar = v("mq-rec") || "0";
     const c = S.clients && S.clients[m.cid]; const w = q("#mq-fw"); if (w) w.hidden = !(c && c.inicio && m.fecha < c.inicio);
   }
   function calcMq() { const m = S.mq; const kg = num(m.kg); if (!(kg > 0)) return null; if (m.met === "real") return { res: kg, conf: "alta", msgs: [] }; return calcB(kg, num(m.reps), num(m.rir), m.clin); }
@@ -629,30 +638,30 @@
     leerMq(); const m = S.mq; const c = S.clients && S.clients[m.cid]; if (!c) return;
     if (!m.fecha || m.fecha > hoy()) { toast("La fecha no puede ser futura"); return; }
     const old = m.editId ? S.metrics[m.editId] : null; const oldN = old ? norm(old) : null; let nm;
-    if (old && (MET[oldN._met].g === "vel" || oldN._met === "transf")) nm = { ...old, fecha: m.fecha, lado: m.lado, nota: m.nota.trim() };
+    if (old && (MET[oldN._met].g === "vel" || oldN._met === "transf")) nm = { ...old, fecha: m.fecha, hora: horaForm(m), lado: m.lado, nota: m.nota.trim() };
     else {
       const ej = String(m.nombre || "").trim(); if (!ej) { toast("Pon el ejercicio"); return; } const R = calcMq(); if (!R) { toast("Pon la carga (y reps y RIR)"); return; }
-      nm = { ...(old || {}), id: old ? old.id : "m_" + rid(), clientId: c.id, fecha: m.fecha, testId: "RM", test: `RM ${ej}`, ejercicio: ej, metodo: m.met, e1rm: R.res, kg: num(m.kg), valor: num(m.kg), unidad: " kg",
+      nm = { ...(old || {}), id: old ? old.id : "m_" + rid(), clientId: c.id, fecha: m.fecha, hora: horaForm(m), testId: "RM", test: `RM ${ej}`, ejercicio: ej, metodo: m.met, e1rm: R.res, kg: num(m.kg), valor: num(m.kg), unidad: " kg",
         reps: m.met === "real" ? 1 : num(m.reps), escala: "RIR", esf: m.met === "real" ? 0 : num(m.rir), conf: R.conf, lado: m.lado, clinico: m.met === "rir" && !!m.clin, nota: m.nota.trim(),
         por: old ? (old.por || "") : yo(), registrado: old ? (old.registrado || "") : new Date().toISOString() };
     }
     if (+m.recordar) nm.recordar = +m.recordar; else delete nm.recordar;
     if (old) { nm.editado = new Date().toISOString(); nm.editadoPor = yo(); if (old.fecha !== nm.fecha || old.recordar !== nm.recordar) delete nm.recordarHecho; }
     closeModal(); const antes = old ? { ...old } : null; S.mq = null;
-    try { await grabar(nm); render(); if (S.md) setTimeout(abrirDetalle, 0); toastMarca(nm, antes); } catch (e) { toast("No se ha podido guardar"); }
+    try { await grabar(nm); render(); if (S.mkd) setTimeout(abrirDetalle, 0); toastMarca(nm, antes); } catch (e) { toast("No se ha podido guardar"); }
   };
   A["mq-del"] = async () => { const m = S.mq; const old = S.metrics[m.editId]; if (!old) return; closeModal(); S.mq = null;
-    try { await borrar(old); render(); if (S.md) setTimeout(abrirDetalle, 0); toastUndo(`Marca borrada: ${old.ejercicio} · ${kgTxt(numOf(old.e1rm))}`, async () => { await grabar(old); render(); if (S.md && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
+    try { await borrar(old); render(); if (S.mkd) setTimeout(abrirDetalle, 0); toastUndo(`Marca borrada: ${old.ejercicio} · ${kgTxt(numOf(old.e1rm))}`, async () => { await grabar(old); render(); if (S.mkd && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
   A["mq-recalc"] = () => {
     const old = norm(S.metrics[S.mq.editId] || {}); if (!old.id) return; const cid = old.clientId; S.mq = null;
-    if (old._met === "transf") { abrir({ cid, edit: st => ({ modo: "c", editId: old.id, ejemplo: false, fecha: old.fecha, nota: old.nota || "", clin: !!old.clinico, c: { ...st.c, ref: (old.base || {}).perfil || "sq", rm: (old.base || {}).rm || 100, pct: (old.base || {}).pct || 70, tgt: String(Math.max(0, (TR[(old.base || {}).perfil] || []).findIndex(t => same(t[0], old.ejercicio)))) } }) }); return; }
-    abrir({ cid, edit: st => ({ modo: "a", editId: old.id, ejemplo: false, fecha: old.fecha, lado: old._lado, nota: old.nota || "", clin: !!old.clinico, recordar: String(old.recordar || 0),
+    if (old._met === "transf") { abrir({ cid, edit: st => ({ modo: "c", editId: old.id, ejemplo: false, fecha: old.fecha, hora: horaDe(old), horaT: true, nota: old.nota || "", clin: !!old.clinico, c: { ...st.c, ref: (old.base || {}).perfil || "sq", rm: (old.base || {}).rm || 100, pct: (old.base || {}).pct || 70, tgt: String(Math.max(0, (TR[(old.base || {}).perfil] || []).findIndex(t => same(t[0], old.ejercicio)))) } }) }); return; }
+    abrir({ cid, edit: st => ({ modo: "a", editId: old.id, ejemplo: false, fecha: old.fecha, hora: horaDe(old), horaT: true, lado: old._lado, nota: old.nota || "", clin: !!old.clinico, recordar: String(old.recordar || 0),
       a: { ...st.a, nombre: old.ejercicio, mvt: num(old.mvt) || 0.25, inc: String(old.inc || "2.5"), mcr: num(old.mcr) || 0.06, pts: (old.pts || []).map(p => p.slice()) } }) });
   };
   A["mk-edit"] = el => { const m = S.metrics[el.dataset.id]; if (!m) return; const n = norm(m);
-    abrirMq({ cid: m.clientId, edit: { editId: m.id, nombre: m.ejercicio, met: n._met === "rir" ? "rir" : "real", fecha: m.fecha, kg: m.kg ?? "", reps: m.reps ?? 1, rir: n._met === "rir" ? (m.escala === "RPE" && numOf(m.esf) !== null ? 10 - numOf(m.esf) : m.esf ?? "") : 0, lado: n._lado, nota: m.nota || "", recordar: String(m.recordar || 0), clin: !!m.clinico } }); };
+    abrirMq({ cid: m.clientId, edit: { editId: m.id, nombre: m.ejercicio, met: n._met === "rir" ? "rir" : "real", fecha: m.fecha, hora: horaDe(m), horaT: true, kg: m.kg ?? "", reps: m.reps ?? 1, rir: n._met === "rir" ? (m.escala === "RPE" && numOf(m.esf) !== null ? 10 - numOf(m.esf) : m.esf ?? "") : 0, lado: n._lado, nota: m.nota || "", recordar: String(m.recordar || 0), clin: !!m.clinico } }); };
   A["mk-del"] = async el => { const m = S.metrics[el.dataset.id]; if (!m) return;
-    try { await borrar(m); render(); if (S.md && q("#md")) abrirDetalle(); toastUndo(`Marca borrada: ${m.ejercicio} · ${kgTxt(numOf(m.e1rm))}`, async () => { await grabar(m); render(); if (S.md && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
+    try { await borrar(m); render(); if (S.mkd && q("#md")) abrirDetalle(); toastUndo(`Marca borrada: ${m.ejercicio} · ${kgTxt(numOf(m.e1rm))}`, async () => { await grabar(m); render(); if (S.mkd && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
 
   /* ======================================================================
      6 · CONSULTA: bloque «Marcas» (Evolución y Resumen)
@@ -676,17 +685,18 @@
     return `<svg class="mk-sp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${u[0]}" cy="${u[1]}" r="3.2" fill="currentColor"/></svg>`;
   }
   const metaFila = m => `<span class="mk-m1"><i class="mk-dot" style="--mc:${MET[m._met].c}"></i>${esc(MET[m._met].t)}</span> · ${esc(fechaL(m.fecha))}${m._conf === "baja" ? ` · <span class="mk-cb">conf. baja</span>` : ""}`;
+  const nReg = a => `<small class="mk-nr">${a.length === 1 ? "Ver el registro" : `Ver los ${a.length} registros`}</small>`;
   function filaEj(a, todas) {
     const last = a[a.length - 1]; const best = a.filter(x => MET[x._met].g === MET[last._met].g && x._lado === last._lado).reduce((p, x) => !p || x._e > p._e ? x : p, null);
     const v = variacion(todas, last); const ins = insignia(todas, last);
     const vt = v ? `<span class="mk-var ${v.d > 0 ? "up" : v.d < 0 ? "down" : ""}">${v.d > 0 ? "▲ +" : v.d < 0 ? "▼ " : "= "}${f1(Math.round(v.d * 10) / 10)} kg${v.d ? ` (${v.pc > 0 ? "+" : ""}${f1(Math.round(v.pc))} %)` : ""}</span>` : "";
     const otro = last._lado !== "bi" ? a.filter(x => x._lado === (last._lado === "izq" ? "der" : "izq") && (x.grupo && x.grupo === last.grupo || x.fecha === last.fecha)).pop() : null;
     if (otro) { const iz = last._lado === "izq" ? last : otro, de = last._lado === "izq" ? otro : last; const A_ = asiDe(iz._e, de._e);
-      return `<button type="button" class="mk-row" data-act="md-open" data-cid="${esc(last.clientId)}" data-k="${esc(last._k)}">
-      <span class="mk-rn"><b>${esc(last.ejercicio)} <small>· izq. / der.</small></b><small>${metaFila(last)}</small></span>
+      return `<button type="button" class="mk-row" data-act="mk-det" data-cid="${esc(last.clientId)}" data-k="${esc(last._k)}">
+      <span class="mk-rn"><b>${esc(last.ejercicio)} <small>· izq. / der.</small></b><small>${metaFila(last)}</small>${nReg(a)}</span>
       <span class="mk-rv"><b class="num">${esc(f1(Math.round(iz._e * 10) / 10))} / ${esc(f1(Math.round(de._e * 10) / 10))}<small> kg</small></b><span class="mk-var" style="color:var(--mk-${A_.col})">Asimetría ${f1(A_.asi)} %</span></span></button>`; }
-    return `<button type="button" class="mk-row" data-act="md-open" data-cid="${esc(last.clientId)}" data-k="${esc(last._k)}">
-      <span class="mk-rn"><b>${esc(last.ejercicio)}${last._lado !== "bi" ? ` <small>· ${LADO[last._lado]}</small>` : ""}</b><small>${metaFila(last)}</small>
+    return `<button type="button" class="mk-row" data-act="mk-det" data-cid="${esc(last.clientId)}" data-k="${esc(last._k)}">
+      <span class="mk-rn"><b>${esc(last.ejercicio)}${last._lado !== "bi" ? ` <small>· ${LADO[last._lado]}</small>` : ""}</b><small>${metaFila(last)}</small>${nReg(a)}
         ${best && best.id !== last.id ? `<small class="mk-best">🏆 Mejor: ${esc(kgTxt(best._e))} · ${esc(fechaL(best.fecha))}</small>` : ""}</span>
       <span class="mk-rv"><b class="num">${esc(f1(Math.round(last._e * 10) / 10))}<small> kg</small></b>${spark(a.filter(x => MET[x._met].g === MET[last._met].g && x._lado === last._lado))}${ins === "rec" ? `<span class="mk-rec">🏆 Récord</span>` : ins === "mej" ? `<span class="mk-mej">📈 Mejora</span>` : ""}${vt}</span></button>`;
   }
@@ -723,7 +733,7 @@
       : `<p class="mk-vacio">${todas.length ? "Ninguna marca con estos filtros." : "Sin marcas todavía. Mide con la calculadora (K-Power, RIR, otros patrones o asimetría) o apunta una con «+ Marca»."}</p>`;
     const mas = !full && G.length > 4 ? `<button type="button" class="linkbtn mk-mas" data-act="fx-tab" data-v="evo">Ver las ${G.length} en Evolución</button>` : "";
     const head = full ? `<div class="row mk-h"><h3>Marcas</h3><span class="mk-n">${todas.length ? `${todas.length} marca${todas.length === 1 ? "" : "s"}` : ""}</span></div>` : "";
-    return `<div class="rmsec mk" data-mk="${donde}">${head}${lanzador(c, todas)}${rtH}${fil}<div id="mf-body">${lista}</div>${mas}</div>`;
+    return `<div class="rmsec mk" data-mk="${donde}">${head}${lanzador(c, todas)}${rtH}${fil}<div id="mf-body">${lista}</div>${mas}${todas.length ? `<button type="button" class="btn mk-todos" data-act="mk-todos" data-cid="${esc(c.id)}">${ic("calendar", 17)} Todos los registros (${todas.length})</button>` : ""}</div>`;
   }
   function filtrosLeer(t, cambio) {
     const box = q("#mf"); if (!box) return; const cid = box.dataset.cid; const f = filtro(cid); const v = id => { const el = q("#" + id); return el ? el.value : ""; };
@@ -768,10 +778,10 @@
   /* ======================================================================
      7 · DETALLE DE UN EJERCICIO e HISTÓRICO (gráfica en el tiempo y tabla)
      ====================================================================== */
-  A["md-open"] = el => { S.md = { cid: el.dataset.cid, k: el.dataset.k }; abrirDetalle(); };
+  A["mk-det"] = el => { S.mkd = { cid: el.dataset.cid, k: el.dataset.k }; abrirDetalle(); };
   function abrirDetalle() {
-    const D = S.md; if (!D) return; const c = S.clients[D.cid]; const todas = marcas(D.cid); const a = todas.filter(m => m._k === D.k);
-    if (!a.length) { closeModal(); S.md = null; return; }
+    const D = S.mkd; if (!D) return; if (D.todos) return abrirTodos(); const c = S.clients[D.cid]; const todas = marcas(D.cid); const a = todas.filter(m => m._k === D.k);
+    if (!a.length) { closeModal(); S.mkd = null; return; }
     const last = a[a.length - 1]; const nombre = last.ejercicio;
     const vel = a.filter(m => MET[m._met].g === "vel" && (m.pts || []).length >= 2 && m._lado === "bi"); const pv = vel[vel.length - 1] || a.filter(m => MET[m._met].g === "vel" && (m.pts || []).length >= 2).pop();
     const izq = a.filter(m => m._lado === "izq").pop(), der = a.filter(m => m._lado === "der").pop();
@@ -789,27 +799,84 @@
       } else D.R = null;
     } else D.R = null;
     const metsPres = [...new Set(a.map(m => m._met))];
-    const filas = a.slice().reverse().map(m => { const ins = insignia(todas, m); const pf = m.perfil ? perfilDe(m.ejercicio) : null; const mvtOld = pf && pf.tipo === "propio" && m.mvt != null && Math.abs(pf.mvt - num(m.mvt)) > 1e-6;
-      return `<tr><td>${esc(fechaL(m.fecha))}</td><td><i class="mk-dot" style="--mc:${MET[m._met].c}"></i>${esc(MET[m._met].t)}${mvtOld ? ` <span class="mk-mvt" title="MVT con la que se calculó">⚠ MVT ${f2(num(m.mvt))}</span>` : ""}<small>${esc(detalleTxt(m))}${m.clinico ? " · clínico" : ""}${m.nota ? " · " + esc(m.nota) : ""}${m.por ? ` · ${esc(m.por)}` : ""}</small></td><td>${LADO[m._lado]}<span class="mk-cf"> · conf. ${m._conf}</span></td><td class="r num"><b>${esc(f1(Math.round(m._e * 10) / 10))}</b>${ins === "rec" ? " 🏆" : ins === "mej" ? " 📈" : ""}</td><td>${m._conf}</td>
-        <td class="acts"><button type="button" class="iconbtn" data-act="mk-edit" data-id="${esc(m.id)}" aria-label="Editar marca del ${esc(fmt(m.fecha))}">✎</button><button type="button" class="iconbtn" data-act="mk-del" data-id="${esc(m.id)}" aria-label="Borrar marca del ${esc(fmt(m.fecha))}">${typeof TRASH_SVG !== "undefined" ? TRASH_SVG : "🗑"}</button></td></tr>`; }).join("");
-    modal(`<div id="md" class="mc md"><div class="mc-top"><div><h2>${esc(nombre)}</h2><p class="mc-sub">${esc(c ? c.nombre : "")} · ${a.length} marca${a.length === 1 ? "" : "s"}</p></div></div>
-      <div class="mc-res"><div><div class="mk-note" style="margin:0 0 4px">Última marca${izq && der && last._lado !== "bi" ? " · izq. / der." : ""}</div><div class="mc-big num">${izq && der && last._lado !== "bi" ? `${esc(f1(Math.round(izq._e * 10) / 10))} / ${esc(f1(Math.round(der._e * 10) / 10))}` : esc(f1(Math.round(last._e * 10) / 10))}<small> kg</small></div></div><div class="mc-kv"><div>Método<b>${esc(MET[last._met].t)}</b></div><div>Fecha<b>${esc(fechaL(last.fecha))}</b></div><div>Confianza<b>${last._conf}</b></div>${last.r2 != null ? `<div>R²<b class="num">${f2(last.r2)}</b></div>` : ""}</div></div>
+    modal(`<div id="md" class="mc md"><div class="mc-top"><div><h2>${esc(nombre)}</h2><p class="mc-sub">${esc(c ? c.nombre : "")} · ${a.length} registro${a.length === 1 ? "" : "s"}</p></div></div>
+      <div class="mc-res"><div><div class="mk-note" style="margin:0 0 4px">Última marca${izq && der && last._lado !== "bi" ? " · izq. / der." : ""}</div><div class="mc-big num">${izq && der && last._lado !== "bi" ? `${esc(f1(Math.round(izq._e * 10) / 10))} / ${esc(f1(Math.round(der._e * 10) / 10))}` : esc(f1(Math.round(last._e * 10) / 10))}<small> kg</small></div></div><div class="mc-kv"><div>Método<b>${esc(MET[last._met].t)}</b></div><div>Fecha<b>${esc(fechaL(last.fecha))}${horaDe(last) ? ` · ${horaDe(last)}` : ""}</b></div><div>Confianza<b>${last._conf}</b></div>${last.r2 != null ? `<div>R²<b class="num">${f2(last.r2)}</b></div>` : ""}</div></div>
       <section class="md-sec"><h3>Evolución del 1RM</h3><div class="md-hist" id="md-hist"></div>
         <p class="md-ley">${metsPres.map(k => `<span><i class="mk-dot" style="--mc:${MET[k].c}"></i>${MET[k].t}</span>`).join("")}<span><i class="mk-dot hueco"></i>hueco = confianza baja</span>${["bi", "izq", "der"].some(ld => new Set(a.filter(m => m._lado === ld).map(m => m.fecha)).size > 1) ? `<span><i class="mk-tl"></i>tendencia</span>` : ""}</p></section>
+      <section class="md-sec"><h3>Registros por fecha</h3><p class="mk-note" style="margin:0 0 8px">Toca un registro, o su punto en la gráfica, para ver todos sus datos.</p>${listaReg(a, todas, false)}</section>
       ${pfH}${asiH}
-      <section class="md-sec"><h3>Todas las marcas</h3><div class="mk-scroll"><table class="mc-t md-t"><thead><tr><th>Fecha</th><th>Método</th><th>Lado</th><th class="r">1RM (kg)</th><th>Conf.</th><th aria-label="Acciones"></th></tr></thead><tbody>${filas}</tbody></table></div></section>
-      <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button><button type="button" class="btn" data-act="md-copy">Copiar resumen</button><button type="button" class="btn" data-act="mc-open-c" data-cid="${esc(D.cid)}" data-ej="${esc(nombre)}">Calculadora</button><button type="button" class="btn primary" data-act="mq-new" data-cid="${esc(D.cid)}" data-ej="${esc(nombre)}">+ Marca</button></div></div>`);
-    prepModal(); dibujarDetalle();
+      <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button><button type="button" class="btn" data-act="mk-det-copy">Copiar resumen</button><button type="button" class="btn" data-act="mc-open-c" data-cid="${esc(D.cid)}" data-ej="${esc(nombre)}">Calculadora</button><button type="button" class="btn primary" data-act="mq-new" data-cid="${esc(D.cid)}" data-ej="${esc(nombre)}">+ Marca</button></div></div>`);
+    prepModal(); dibujarDetalle(); if (D.abre) { const id = D.abre; D.abre = ""; abrirReg(id); }
   }
+
+  /* --- registros uno a uno: agrupados por día, con su hora y todos sus datos --- */
+  const diaL = iso => { const t = iso ? new Date(iso + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Sin fecha"; return t.charAt(0).toUpperCase() + t.slice(1); };
+  const cuando = iso => { const l = local(iso); return l ? `${fechaL(l.f)} · ${l.h}` : ""; };
+  function datosReg(m, todas) {
+    const D = []; const add = (k, v) => { if (v !== "" && v !== null && v !== undefined) D.push([k, v]); };
+    const nk = (v, u) => numOf(v) === null ? "" : `${f1(numOf(v))}${u || ""}`;
+    add("Fecha del test", fechaL(m.fecha)); add("Hora", horaDe(m) || "Sin hora"); add("Lado", { bi: "Bilateral", izq: "Izquierdo", der: "Derecho" }[m._lado]);
+    add("Método", MET[m._met].t); add("Confianza", m._conf);
+    if (m._met === "rir") { add("Carga", nk(m.kg, " kg")); add("Repeticiones", m.reps); if (numOf(m.esf) !== null) add(m.escala || "RIR", nk(m.esf)); }
+    if (m._met === "real") add("Carga levantada", nk(m.kg, " kg"));
+    if (MET[m._met].g === "vel") { if (numOf(m.rmBruto) !== null) add("1RM sin redondear", `${f2(numOf(m.rmBruto))} kg`); add("MVT", `${f2(num(m.mvt))} m/s`); if (m.r2 != null) add("R²", f2(m.r2)); if (m.mcr) add("MCR", `${f2(num(m.mcr))} m/s`); if (m.inc) add("Incremento", nk(m.inc, " kg")); }
+    if (m._met === "transf") { if (numOf(m.e1rmMax) !== null) add("1RM máximo", nk(m.e1rmMax, " kg")); if (m.base) { add("Desde", `${m.base.nombre} (${f1(m.base.rm)} kg)`); add("Ratio", `${f2(m.base.ratio[0])} – ${f2(m.base.ratio[1])}`); if (m.base.pct) add("% de la 1.ª serie", `${f1(m.base.pct)} %`); } if (numOf(m.cargaInicial) !== null) add("Carga 1.ª serie", nk(m.cargaInicial, " kg")); }
+    if (m.asim) { if (m.asim.asi != null) add("Asimetría en 1RM", `${f1(m.asim.asi)} %`); if (m.asim.vasi != null) add("Asimetría en velocidad", `${f1(m.asim.vasi)} %`); }
+    if (m.clinico) add("Paciente clínico", "Sí");
+    if (m.serie) add("Serie de la sesión", `S${m.serie}`);
+    const v = variacion(todas, m); if (v) add("Respecto a la anterior", `${v.d > 0 ? "+" : ""}${f1(Math.round(v.d * 10) / 10)} kg (${fechaL(v.p.fecha)})`);
+    if (m.recordar) add("Re-test", `${m.recordar} semanas${m.recordarHecho ? " · quitado" : ""}`);
+    add("Anotada por", m.por || "No consta"); if (m.registrado) add("Guardada", cuando(m.registrado));
+    if (m.editado) add("Editada", `${cuando(m.editado)}${m.editadoPor ? ` · ${m.editadoPor}` : ""}`);
+    return D;
+  }
+  function filaReg(m, todas, conEj) {
+    const ins = insignia(todas, m), v = variacion(todas, m); const pf = m.perfil ? perfilDe(m.ejercicio) : null; const old = pf && pf.tipo === "propio" && m.mvt != null && Math.abs(pf.mvt - num(m.mvt)) > 1e-6;
+    const pts = (m.pts || []).filter(p => Number.isFinite(num(p[0]))); const ses = m.sid && S.sessions && S.sessions[m.sid]; const lado = m._lado !== "bi" ? ` · ${LADO[m._lado]}` : "";
+    return `<details class="rg" data-rg="${esc(m.id)}"><summary><span class="rg-h num">${horaDe(m) || "—"}</span>
+      <span class="rg-c"><b>${conEj ? esc(m.ejercicio) : `<i class="mk-dot" style="--mc:${MET[m._met].c}"></i>${esc(MET[m._met].t)}`}${lado}</b><small>${conEj ? `${esc(MET[m._met].t)} · ` : ""}${esc(detalleTxt(m))}</small></span>
+      <span class="rg-v"><b class="num">${esc(f1(Math.round(m._e * 10) / 10))}<small> kg</small></b>${ins === "rec" ? `<span class="mk-rec">🏆 Récord</span>` : v && v.d ? `<span class="mk-var ${v.d > 0 ? "up" : "down"}">${v.d > 0 ? "▲ +" : "▼ "}${f1(Math.round(v.d * 10) / 10)} kg</span>` : ""}</span><span class="mk-go1" aria-hidden="true">›</span></summary>
+      <div class="rg-b"><dl class="rg-d">${datosReg(m, todas).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(String(x))}</dd></div>`).join("")}</dl>
+      ${old ? `<p class="mk-warn">Calculada con MVT ${f2(num(m.mvt))}; la de ahora es ${f2(pf.mvt)}. La marca se mantiene como se guardó.</p>` : ""}
+      ${m.nota ? `<p class="rg-n"><b>Nota</b> ${esc(m.nota)}</p>` : ""}
+      ${pts.length ? `<h4>Cargas medidas</h4><table class="mc-t rg-t"><thead><tr><th>Carga (kg)</th><th>Velocidad (m/s)</th><th>% del 1RM</th></tr></thead><tbody>${pts.map(p => `<tr><td>${f1(num(p[0]))}</td><td>${f2(num(p[1]))}</td><td>${m._e ? `${Math.round(num(p[0]) / m._e * 100)} %` : "—"}</td></tr>`).join("")}</tbody></table>${pts.length > 1 ? `<div class="mc-fig rg-f"></div>` : ""}` : ""}
+      <div class="rg-a">${conEj ? `<button type="button" class="btn" data-act="mk-det" data-cid="${esc(m.clientId)}" data-k="${esc(m._k)}">Ver evolución</button>` : ""}${ses ? `<button type="button" class="btn" data-act="rg-ses" data-id="${esc(m.sid)}">Abrir la sesión</button>` : ""}<button type="button" class="btn" data-act="mk-edit" data-id="${esc(m.id)}">Editar</button><button type="button" class="btn mk-danger" data-act="mk-del" data-id="${esc(m.id)}">Borrar</button></div></div></details>`;
+  }
+  function listaReg(L, todas, conEj) {
+    const g = new Map(); L.slice().sort((a, b) => ordenM(b, a)).forEach(m => { if (!g.has(m.fecha)) g.set(m.fecha, []); g.get(m.fecha).push(m); });
+    return [...g].map(([f, X]) => `<div class="rg-g"><h4 class="rg-dia">${esc(diaL(f))}</h4><div class="mk-list">${X.map(m => filaReg(m, todas, conEj)).join("")}</div></div>`).join("");
+  }
+  // al abrir un registro de K-Power se dibuja su propio perfil
+  function figReg(d) {
+    const box = d.querySelector(".rg-f"); const m = box && S.metrics[d.dataset.rg]; if (!m || !d.open) return; const pf = perfilDe(m.ejercicio);
+    const R = calcA(m.pts, num(m.mvt), num(m.inc) || 2.5, num(m.mcr) || 0.06, pf ? { id: pf.tipo === "ex" ? pf.id : "", conf: pf.conf, sinMvt: pf.sinMvt } : { id: "ot", conf: "baja", sinMvt: true }, !!m.clinico);
+    if (R.err) { box.remove(); return; } dibujarPerfil(box, { F: R.F, rm: R.rm, mvt: R.mvt, inc: R.inc });
+  }
+  document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.matches && d.matches("details.rg")) figReg(d); }, true);
+  function abrirReg(id) { const d = [...document.querySelectorAll("#md details.rg")].find(x => x.dataset.rg === id); if (!d) return; d.open = true; setTimeout(() => { const s = d.querySelector("summary"); if (s) s.focus({ preventScroll: true }); (d.previousElementSibling ? d : d.closest(".rg-g")).scrollIntoView({ block: "start" }); }, 80); }
+  const puntoClick = ev => { const p = ev.target.closest && ev.target.closest("[data-mkpt]"); if (!p) return; if (ev.type === "keydown") { if (ev.key !== "Enter" && ev.key !== " ") return; ev.preventDefault(); } abrirReg(p.dataset.mkpt); };
+  document.addEventListener("click", puntoClick); document.addEventListener("keydown", puntoClick);
+  A["rg-ses"] = el => { closeModal(); S.mkd = null; A["open-session"](el); };
+  A["mk-todos"] = el => { S.mkd = { cid: el.dataset.cid, todos: true, ej: "" }; abrirTodos(); };
+  function abrirTodos() {
+    const D = S.mkd; const c = S.clients[D.cid]; const todas = marcas(D.cid); if (!todas.length) { closeModal(); S.mkd = null; return; }
+    const G = porEjercicio(todas); if (D.ej && !G.some(a => a[0]._k === D.ej)) D.ej = ""; const L = D.ej ? todas.filter(m => m._k === D.ej) : todas;
+    modal(`<div id="md" class="mc md"><div class="mc-top"><div><h2>Registros por fecha</h2><p class="mc-sub">${esc(c ? c.nombre : "")} · ${L.length} registro${L.length === 1 ? "" : "s"}</p></div></div>
+      <label class="mk-l" for="md-ej">Ejercicio</label><select id="md-ej"><option value="">Todos los ejercicios</option>${G.map(a => `<option value="${esc(a[0]._k)}" ${D.ej === a[0]._k ? "selected" : ""}>${esc(a[a.length - 1].ejercicio)} (${a.length})</option>`).join("")}</select>
+      <section class="md-sec">${listaReg(L, todas, true)}</section>
+      <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button><button type="button" class="btn primary" data-act="mq-new" data-cid="${esc(D.cid)}">+ Marca</button></div></div>`);
+    prepModal();
+  }
+  document.addEventListener("change", ev => { if (ev.target && ev.target.id === "md-ej" && S.mkd) { S.mkd.ej = ev.target.value; abrirTodos(); } });
   function dibujarDetalle() {
-    const D = S.md; if (!D) return; const a = marcas(D.cid).filter(m => m._k === D.k); const box = q("#md-hist");
+    const D = S.mkd; if (!D) return; const a = marcas(D.cid).filter(m => m._k === D.k); const box = q("#md-hist");
     if (box) dibujarHist(box, a);
     if (D.R && q("#md-prof")) dibujarPerfil(q("#md-prof"), { F: D.R.F, rm: D.R.rm, mvt: D.R.mvt, inc: D.R.inc });
   }
   const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   function dibujarHist(box, a) {
     const W = box.clientWidth, H = W < 480 ? 200 : 240; if (!W) return;
-    const P = a.map(m => ({ t: new Date(m.fecha + "T12:00:00").getTime(), v: m._e, m }));
+    const P = a.map(m => ({ t: new Date(`${m.fecha}T${horaDe(m) || "12:00"}:00`).getTime(), v: m._e, m }));
     let t0 = Math.min(...P.map(p => p.t)), t1 = Math.max(...P.map(p => p.t)); if (t1 - t0 < 20 * 864e5) { t0 -= 15 * 864e5; t1 += 15 * 864e5; }
     const pad = (t1 - t0) * 0.04; t0 -= pad; t1 += pad;
     let v0 = Math.min(...P.map(p => p.v)), v1 = Math.max(...P.map(p => p.v)); const sp = Math.max(v1 - v0, 10); v0 = Math.max(0, v0 - sp * 0.25); v1 = v1 + sp * 0.25;
@@ -829,11 +896,11 @@
       if (sxx > 0) { const b = sxy / sxx, a0 = my - b * mx; const ta = Math.min(...Q.map(p => p.t)), tb = Math.max(...Q.map(p => p.t)); g += `<line x1="${X(ta)}" y1="${Y(a0 + b * ta)}" x2="${X(tb)}" y2="${Y(a0 + b * tb)}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/>`; }
       const pp = Q.slice().sort((x, y) => x.t - y.t); g += `<polyline points="${pp.map(p => `${X(p.t)},${Y(p.v)}`).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`; });
 
-    g += P.map(p => { const col = MET[p.m._met].c; const cf = p.m._conf; return `<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="${cf === "alta" ? 6.5 : 6}" fill="${cf === "baja" ? "var(--surface,#fff)" : col}" fill-opacity="${cf === "media" ? 0.75 : 1}" stroke="${col}" stroke-width="2.5"><title>${esc(fmt(p.m.fecha))} · ${esc(f1(p.v))} kg · ${esc(MET[p.m._met].t)} · confianza ${cf}</title></circle>`; }).join("");
-    box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Evolución del 1RM en el tiempo">${g}</svg>`;
+    g += P.map(p => { const col = MET[p.m._met].c; const cf = p.m._conf; return `<g class="mk-pt" data-mkpt="${esc(p.m.id)}" role="button" tabindex="0" aria-label="Ver el registro del ${esc(fmt(p.m.fecha))}: ${esc(f1(p.v))} kg"><circle cx="${X(p.t)}" cy="${Y(p.v)}" r="20" fill="transparent"/><circle cx="${X(p.t)}" cy="${Y(p.v)}" r="${cf === "alta" ? 6.5 : 6}" fill="${cf === "baja" ? "var(--surface,#fff)" : col}" fill-opacity="${cf === "media" ? 0.75 : 1}" stroke="${col}" stroke-width="2.5"><title>${esc(fmt(p.m.fecha))} · ${esc(f1(p.v))} kg · ${esc(MET[p.m._met].t)} · confianza ${cf}</title></circle></g>`; }).join("");
+    box.innerHTML = `<svg width="${W}" height="${H}" role="group" aria-label="Evolución del 1RM en el tiempo">${g}</svg>`;
   }
-  A["md-copy"] = async () => {
-    const D = S.md; if (!D) return; const c = S.clients[D.cid]; const todas = marcas(D.cid); const a = todas.filter(m => m._k === D.k); if (!a.length) return;
+  A["mk-det-copy"] = async () => {
+    const D = S.mkd; if (!D) return; const c = S.clients[D.cid]; const todas = marcas(D.cid); const a = todas.filter(m => m._k === D.k); if (!a.length) return;
     const last = a[a.length - 1]; const best = a.filter(x => MET[x._met].g !== "transf").reduce((p, x) => !p || x._e > p._e ? x : p, null);
     const L = [`${c ? c.nombre + " · " : ""}${last.ejercicio}`, `Última: ${kgTxt(last._e)} (${MET[last._met].t}, ${fechaL(last.fecha)}, confianza ${last._conf}${last._lado !== "bi" ? ", " + LADO[last._lado] : ""})`];
     if (best && best.id !== last.id) L.push(`Mejor: ${kgTxt(best._e)} (${MET[best._met].t}, ${fechaL(best.fecha)})`);
@@ -934,7 +1001,7 @@
     const sig = JSON.stringify([L.length, L[0] && L[0].id, per, ent, qq, S.mkH.open]); if (box.dataset.sig === sig) return; box.dataset.sig = sig;
     const rec = L.filter(x => insignia(marcas(x.clientId), x) === "rec").length;
     box.innerHTML = `<button type="button" class="mk-th" data-act="mk-team-tog" aria-expanded="${S.mkH.open}"><span>${ic("trend", 18)}<b>Marcas de RM</b><small>${L.length} en este periodo${rec ? ` · ${rec} récord${rec === 1 ? "" : "s"}` : ""}</small></span><span class="mk-chev" aria-hidden="true">▾</span></button>
-      ${S.mkH.open ? (L.length ? `<div class="mk-scroll"><table class="mc-t mk-tt"><thead><tr><th>Fecha</th><th>Cliente</th><th>Ejercicio</th><th class="r">1RM (kg)</th><th>Método</th><th>Por</th></tr></thead><tbody>${L.slice(0, 200).map(x => { const c = S.clients[x.clientId]; const ins = insignia(marcas(x.clientId), x); return `<tr data-mkmd="1" data-cid="${esc(x.clientId)}" data-k="${esc(x._k)}" tabindex="0"><td>${esc(fechaL(x.fecha))}</td><td>${esc(c.nombre || "")}</td><td>${esc(x.ejercicio)}${x._lado !== "bi" ? ` (${LADO[x._lado]})` : ""}</td><td class="r num"><b>${esc(f1(Math.round(x._e * 10) / 10))}</b>${ins === "rec" ? " 🏆" : ins === "mej" ? " 📈" : ""}</td><td>${esc(MET[x._met].t)}</td><td>${esc(x.por || "—")}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="mk-vacio">Ninguna marca en este periodo.</p>`) : ""}`;
+      ${S.mkH.open ? (L.length ? `<div class="mk-scroll"><table class="mc-t mk-tt"><thead><tr><th>Fecha</th><th>Cliente</th><th>Ejercicio</th><th class="r">1RM (kg)</th><th>Método</th><th>Por</th></tr></thead><tbody>${L.slice(0, 200).map(x => { const c = S.clients[x.clientId]; const ins = insignia(marcas(x.clientId), x); return `<tr data-mkmd="1" data-cid="${esc(x.clientId)}" data-k="${esc(x._k)}" data-id="${esc(x.id)}" tabindex="0"><td>${esc(fechaL(x.fecha))}${horaDe(x) ? ` · ${horaDe(x)}` : ""}</td><td>${esc(c.nombre || "")}</td><td>${esc(x.ejercicio)}${x._lado !== "bi" ? ` (${LADO[x._lado]})` : ""}</td><td class="r num"><b>${esc(f1(Math.round(x._e * 10) / 10))}</b>${ins === "rec" ? " 🏆" : ins === "mej" ? " 📈" : ""}</td><td>${esc(MET[x._met].t)}</td><td>${esc(x.por || "—")}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="mk-vacio">Ninguna marca en este periodo.</p>`) : ""}`;
   }
   A["mk-team-tog"] = () => { S.mkH.open = !S.mkH.open; const b = q(".mk-team"); if (b) b.dataset.sig = ""; histEquipo(); };
   document.addEventListener("change", ev => { if (ev.target && /^bk-(per|ent)$/.test(ev.target.id)) setTimeout(histEquipo, 30); });
@@ -971,7 +1038,7 @@
   .mc-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
   .mc-in{background:var(--surface-2,var(--surface));border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
   .mk-l{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 4px}
-  .mc input[type=text],.mc input[type=search],.mc input[type=date],.mc select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+  .mc input[type=text],.mc input[type=search],.mc input[type=date],.mc input[type=time],.mc select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
   .mk-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   .mk-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .mk-row3:has(> div:only-child){grid-template-columns:minmax(0,1fr)}
@@ -1084,27 +1151,12 @@
   .md-sec > h3{margin:0 0 8px}
   .md-hist{width:100%;min-height:200px}
   .md-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:6px 0 0}
-  .md-t td small{display:block;font-size:13px;color:var(--muted);white-space:normal;max-width:28em;margin-top:2px}
-  .md-t td:nth-child(2){text-align:left;white-space:normal;min-width:12em}
-  .md-t th:nth-child(2),.md-t th:nth-child(3),.md-t td:nth-child(3),.md-t th:nth-child(5),.md-t td:nth-child(5){text-align:left}
   .mc-t .r{text-align:right}
-  .md-t td.acts{white-space:nowrap;padding:4px}
-  .md-t .iconbtn{min-width:44px;min-height:44px}
   .mk-mvt{font-size:13px;color:var(--mk-warn);font-weight:600}
-  .mk-cf{display:none}
   @media (max-width:600px){
-    .md-t,.md-t tbody,.mk-tt,.mk-tt tbody{display:block}
-    .md-t thead,.mk-tt thead{display:none}
-    .md-t tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-    .md-t td{border:0!important;padding:1px 0!important;white-space:normal!important;text-align:left!important;min-width:0!important}
-    .md-t td:nth-child(1){grid-column:1;grid-row:1;font-weight:600;font-size:15px}
-    .md-t td:nth-child(4){grid-column:2;grid-row:1;text-align:right!important;font-size:17px}
-    .md-t td:nth-child(2){grid-column:1/-1;grid-row:2}
-    .md-t td:nth-child(3){grid-column:1;grid-row:3;align-self:center;font-size:13px;color:var(--muted)}
-    .md-t td:nth-child(5){display:none}
-    .md-t td.acts{grid-column:2;grid-row:3;justify-self:end;padding:0!important}
-    .md-t .mk-cf{display:inline}
-    .md-t td:nth-child(4) b::after,.mk-tt td:nth-child(4) b::after{content:" kg";font-size:13px;font-weight:600;color:var(--muted)}
+    .mk-tt,.mk-tt tbody{display:block}
+    .mk-tt thead{display:none}
+    .mk-tt td:nth-child(4) b::after{content:" kg";font-size:13px;font-weight:600;color:var(--muted)}
     .mk-tt tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:10px 16px;border-bottom:1px solid var(--line)}
     .mk-tt td{border:0!important;padding:0!important;white-space:normal!important;text-align:left!important}
     .mk-tt td:nth-child(2){order:1;flex:1 1 55%;font-weight:600;font-size:15px}
@@ -1113,6 +1165,41 @@
     .mk-tt td:nth-child(1),.mk-tt td:nth-child(5),.mk-tt td:nth-child(6){order:4;font-size:13px;color:var(--muted)}
     .mk-tt td:nth-child(5)::before,.mk-tt td:nth-child(6)::before{content:"· ";}
   }
+  /* registros uno a uno */
+  .mk-nr{color:var(--accent)!important;font-weight:600}
+  .mk-go1{flex:none;color:var(--muted);font-size:20px;line-height:1}
+  .mk .mk-todos{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:10px}
+  .mk-pt{cursor:pointer;outline:none}
+  .mk-pt:focus-visible circle:last-of-type,.mk-pt:hover circle:last-of-type{stroke:var(--ink)}
+  .rg-g + .rg-g{margin-top:16px}
+  .rg-g,.rg{scroll-margin-top:12px}
+  .mc h4{margin:14px 0 6px;font-size:15px;line-height:1.3}
+  .mc .rg-dia{margin:0 0 6px;font-size:15px;font-weight:600}
+  .rg{border-bottom:1px solid var(--line)}
+  .rg:last-child{border-bottom:0}
+  .rg > summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;cursor:pointer;list-style:none}
+  .rg > summary::-webkit-details-marker{display:none}
+  .rg > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .rg[open] > summary{background:var(--accent-soft,var(--surface-2))}
+  .rg > summary .mk-go1{transition:transform .15s}
+  .rg[open] > summary .mk-go1{transform:rotate(90deg)}
+  .rg-h{flex:none;width:3em;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .rg-c{flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+  .rg-c b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+  .rg-c small{font-size:13px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+  .rg-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .rg-v b{font-size:20px;font-weight:700;white-space:nowrap}
+  .rg-v b small{font-size:13px;font-weight:600;color:var(--muted)}
+  .rg-b{padding:12px 14px 14px;border-top:1px solid var(--line)}
+  .rg-d{display:grid;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));gap:10px 16px;margin:0}
+  .rg-d dt{font-size:13px;color:var(--muted)}
+  .rg-d dd{margin:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+  .rg-n{margin:12px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+  .rg-n b{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+  .rg-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .rg-a .btn{min-height:44px}
+  @media (max-width:360px){ .mc .mc-t th{white-space:normal} }
+  @media (max-width:480px){ .mk-row .mk-m1{white-space:normal} .rg > summary{padding:10px 12px;gap:8px} .rg-b{padding:12px} .rg-a .btn{flex:1 1 auto;justify-content:center} }
   /* Registrar y Diseñar */
   .mk-kp{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--accent-soft,transparent);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
   .mk-kp b{color:var(--accent)}

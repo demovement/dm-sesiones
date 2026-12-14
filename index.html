@@ -4762,7 +4762,7 @@ A["rm-new"] = () => { const c=S.draft.data; rmModal({ej:"", fecha:today(), cid:c
 A["rm-save"] = async () => { const o=S.rmCtx; const ej=$("#rm-ej").value.trim(); const kg=numOf($("#rm-kg").value); const reps=numOf($("#rm-reps").value)||1; const escala=$("#rm-esc").value; const esf=$("#rm-esf").value.trim();
   if(!ej||kg===null){ toast("Pon el ejercicio y la carga"); return; }
   const e = e1rmOf(kg,reps,escala,esf); const id="m_"+rid(); const nota=$("#rm-nota").value.trim();
-  const m = {id, clientId:o.cid, fecha:$("#rm-fecha").value||today(), testId:"RM", test:`RM ${ej}`, ejercicio:ej, kg, reps, escala, esf:esf===""?null:numOf(esf), e1rm:e, valor:kg, unidad:" kg", nota:[`${reps} rep${reps>1?"s":""}${esf!==""?` @${escala} ${esf}`:""} · 1RM ${reps>1||numOf(esf)?"estimado ":""}${fmtKg(e)}`, nota].filter(Boolean).join(" · "), ...(o.sid?{sid:o.sid}:{})};
+  const m = {id, clientId:o.cid, fecha:$("#rm-fecha").value||today(), testId:"RM", test:`RM ${ej}`, ejercicio:ej, kg, reps, escala, esf:esf===""?null:numOf(esf), e1rm:e, valor:kg, unidad:" kg", nota:[`${reps} rep${reps>1?"s":""}${esf!==""?` @${escala} ${esf}`:""} · 1RM ${reps>1||numOf(esf)?"estimado ":""}${fmtKg(e)}`, nota].filter(Boolean).join(" · "), ...(o.sid?{sid:o.sid}:{}), registrado:new Date().toISOString(), por:typeof dmYo==="function"?dmYo():""};
   closeModal(); try{ await write("metrics/"+id, m); S.metrics[id]=m; render(); toast(`RM guardado: e1RM ${fmtKg(e)}`); }catch(err){ toast("No se ha podido guardar"); } };
 
 /* Evolución: RMs */
@@ -5744,7 +5744,7 @@ A["rm-set"] = async el => { const s=S.draft.data; const it=s.bloques[+el.dataset
   const ex=rmOfSet(s, it, k); if(ex){ try{ await remove("metrics/"+ex.id); delete S.metrics[ex.id]; render(); toastUndo(`RM de S${k+1} quitado`, async ()=>{ await write("metrics/"+ex.id, ex); S.metrics[ex.id]=ex; render(); }); }catch(e){} return; }
   const kg=numOf((it.sets||[])[k]); if(kg===null){ toast(`Apunta primero la carga de S${k+1}`); return; }
   const reps=intOf(it.reps)||1; const escala=escalaOf(it); const esf=String((it.rir||[])[k]??"").trim(); const e=e1rmOf(kg,reps,escala,esf); const id="m_"+rid();
-  const m={id, clientId:s.clientId, fecha:s.fecha||today(), testId:"RM", test:`RM ${ej}`, ejercicio:ej, kg, reps, escala, esf:esf===""?null:numOf(esf), e1rm:e, valor:kg, unidad:" kg", serie:k+1, sid:s.id,
+  const m={id, clientId:s.clientId, fecha:s.fecha||today(), testId:"RM", test:`RM ${ej}`, ejercicio:ej, kg, reps, escala, esf:esf===""?null:numOf(esf), e1rm:e, valor:kg, unidad:" kg", serie:k+1, sid:s.id, registrado:new Date().toISOString(), por:typeof dmYo==="function"?dmYo():"",
     nota:`S${k+1} · ${reps} rep${reps>1?"s":""}${esf!==""?` @${escala} ${esf}`:""} · 1RM ${reps>1||numOf(esf)?"estimado ":""}${fmtKg(e)}`};
   try{ await write("metrics/"+id, m); S.metrics[id]=m; render(); toastUndo(`🏆 RM guardado: ${fmtKg(kg)} × ${reps}${esf!==""?` @${escala} ${esf}`:""} → 1RM ${fmtKg(e)}`, async ()=>{ await remove("metrics/"+id); delete S.metrics[id]; render(); }, 6000); }catch(err){ toast("No se ha podido guardar"); } };
 /* ---------- patch39: 🏆 abre la ventana de RM con los datos de la serie ---------- */
