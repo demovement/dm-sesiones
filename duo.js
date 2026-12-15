@@ -59,7 +59,30 @@
   .duo-fh b.l{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--dc);color:#fff;font-size:13px}
   .duo-pend .btn{width:100%;justify-content:center;min-height:48px;margin-top:8px}
   .duo-pend .warn{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#E0712C 12%,transparent);font-size:15px}
-  .duo-wa textarea{width:100%;min-height:260px;font-size:15px}`;
+  .duo-wa textarea{width:100%;min-height:260px;font-size:15px}
+  /* Registrar: tarjeta «Ahora» con dos caras (A y B) */
+  body.duo-reg.vis-reg .duobar{display:none}
+  body.duo-reg #vr-now.duo-on{border-color:var(--dc)!important;border-width:2px;box-shadow:0 0 0 3px color-mix(in srgb,var(--dc) 14%,transparent)}
+  .duo-caras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+  .duo-cara{font:inherit;display:flex;align-items:center;gap:8px;min-height:56px;min-width:0;padding:6px 10px;border-radius:12px;border:1.5px solid var(--dc);background:var(--surface);color:var(--ink);text-align:left}
+  .duo-cara b.l{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--dc);color:#fff;font-size:15px}
+  .duo-cara .t{display:flex;flex-direction:column;min-width:0;line-height:1.2;flex:1}
+  .duo-cara .t span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .duo-cara .t small{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .duo-cara.cur{background:var(--dc);color:#fff}
+  .duo-cara.cur b.l{background:#fff;color:var(--dc)}
+  button.duo-cara{cursor:pointer;border-style:dashed;background:color-mix(in srgb,var(--dc) 7%,var(--surface))}
+  button.duo-cara:hover{border-style:solid}
+  button.duo-cara .gira{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;color:var(--dc)}
+  button.duo-cara .gira svg{width:22px;height:22px}
+  .duo-cara.off{opacity:.6}
+  @media (max-width:480px){ button.duo-cara .gira{display:none} }
+  @media (max-width:360px){ .duo-cara{padding:6px 8px;gap:6px} .duo-cara b.l{width:24px;height:24px;font-size:13px} }
+  #ss-bar .ss-w b .duo-l{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:var(--dc);color:#fff;font-size:12px;font-weight:800;vertical-align:1px}
+  #vr-now.duo-out{transition:transform .17s ease-in,opacity .17s ease-in;transform:perspective(1000px) rotateY(88deg);opacity:.4}
+  #vr-now.duo-in{animation:duoIn .24s ease-out}
+  @keyframes duoIn{from{transform:perspective(1000px) rotateY(-88deg);opacity:.4}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){ #vr-now.duo-out{transition:none;transform:none} #vr-now.duo-in{animation:none} }`;
   const st = document.createElement("style"); st.id = "duo-css"; st.textContent = css; document.head.appendChild(st);
 
   /* ---------- utilidades ---------- */
@@ -137,6 +160,60 @@
     }).join("")}</div>`;
   }
 
+  /* ---------- 2b. Registrar: tarjeta con dos caras ----------
+     Arriba de «Ahora», A y B. La cara rellena es la de quien estás registrando; tocar la otra da la vuelta a la
+     tarjeta y enseña el mismo ejercicio en la sesión del compañero. */
+  const GIRA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>`;
+  function caras(s) {
+    return `<div class="duo-caras" role="group" aria-label="Cliente del DUO">${duoPeople(s).map(x => {
+      const mine = x.sid === s.id; const ses = mine ? s : S.sessions[x.sid]; const a = avance(ses);
+      const est = x.cancel ? "No ha venido" : ses.estado === "hecha" ? "✓ Cerrada" : `${a.h} de ${a.t} hechos`;
+      const st = `style="--dc:${DUO_COL[x.rol]}"`; const nm = esc(quien(x.cid));
+      if (mine) return `<span class="duo-cara cur" ${st} aria-current="true"><b class="l">${x.rol}</b><span class="t"><span>${nm}</span><small>Registrando</small></span></span>`;
+      if (x.cancel) return `<span class="duo-cara off" ${st}><b class="l">${x.rol}</b><span class="t"><span>${nm}</span><small>${est}</small></span></span>`;
+      return `<button type="button" class="duo-cara" ${st} data-act="duo-cara" data-id="${esc(x.sid)}" aria-label="Dar la vuelta a la tarjeta: registrar a ${nm}"><b class="l">${x.rol}</b><span class="t"><span>${nm}</span><small>${ses.estado === "hecha" ? est : "Dar la vuelta"}</small></span><span class="gira">${GIRA}</span></button>`;
+    }).join("")}</div>`;
+  }
+  /* franja de arriba: letra de color junto al nombre */
+  function barra(s) {
+    const du = duoOf(s); if (!du) return; const b = qs("#ss-bar .ss-w b");
+    if (b && !qs(".duo-l", b)) b.insertAdjacentHTML("afterbegin", `<i class="duo-l" style="--dc:${DUO_COL[du.rol || "A"]}" aria-hidden="true">${du.rol || "A"}</i>`);
+    /* «Ejercicio hecho · los dos» cuando también se marca al compañero */
+    const h = qs("#vr-now .ss-hecho"); const p = S.sessions[du.sid];
+    if (h && !h.dataset.duo && S.duoMark !== false && p && p.estado !== "hecha" && p.estado !== "cancelada") {
+      h.dataset.duo = "1"; const t = [...h.childNodes].reverse().find(n => n.nodeType === 3 && n.nodeValue.trim()); if (t) t.nodeValue = t.nodeValue.trimEnd() + " · los dos"; }
+  }
+  A["duo-cara"] = el => {
+    const s = S.draft && S.draft.data; const id = el.dataset.id; const p = S.sessions[id]; if (!s || !p) return;
+    const now = qs("#vr-now"); const row = now && qs(".reg-item[data-b][data-i]", now);
+    if (row) { const bi = +row.dataset.b, ii = +row.dataset.i; const it = ((s.bloques[bi] || {}).items || [])[ii];
+      const y = it && itemDe(p, bi, it, ii); const k = y ? (p.bloques[bi].items || []).indexOf(y) : -1;
+      S.vrPick = S.vrPick || {}; if (k >= 0) S.vrPick[id] = `${bi}.${k}`; else delete S.vrPick[id]; }
+    const top = now ? now.getBoundingClientRect().top : null;
+    const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    const ir = () => {
+      flush(); duoFlush(); go("sesion", { id, mode: "registrar" });
+      requestAnimationFrame(() => { const n = qs("#vr-now"); if (!n) { window.scrollTo(0, 0); return; }
+        if (top != null) window.scrollBy(0, n.getBoundingClientRect().top - top);
+        if (!reduce) { n.classList.add("duo-in"); setTimeout(() => n.classList.remove("duo-in"), 300); } });
+    };
+    if (now && !reduce) { now.classList.add("duo-out"); setTimeout(ir, 170); } else ir();
+  };
+  /* «⋯ Más opciones»: lo que antes estaba en la barra DUO */
+  function enganchaMas() {
+    if (!A["ss-mas"] || A["ss-mas"]._duo) return; const prev = A["ss-mas"];
+    A["ss-mas"] = function (...a) {
+      const r = prev.apply(this, a); const s = S.draft && S.draft.data; const du = s && duoOf(s); const m = qs("#modal .ss-menu");
+      if (du && m && s.estado !== "hecha") { const p = S.sessions[du.sid]; const ot = esc(quien(p.clientId)); const mk = S.duoMark !== false;
+        m.insertAdjacentHTML("afterbegin", `<button type="button" data-act="duo-m-mark"><span class="i">👥</span><span>Al marcar «hecho», marcarlo también a ${ot}: <b>${mk ? "Sí" : "No"}</b><small>Toca para cambiarlo</small></span></button>
+          <button type="button" data-act="duo-m-abs"><span class="i">${p.estado === "cancelada" ? "↩" : "✕"}</span><span>${p.estado === "cancelada" ? `${ot} sí ha venido` : `${ot} no ha venido`}<small>${p.estado === "cancelada" ? "Vuelve a la sesión DUO" : "Su sesión se cancela y esta queda 1:1"}</small></span></button>`); }
+      return r; };
+    A["ss-mas"]._duo = true;
+  }
+  A["duo-m-mark"] = () => { S.duoMark = S.duoMark === false; render(); A["ss-mas"](); };
+  A["duo-m-abs"] = () => { const s = S.draft.data; const p = S.sessions[duoOf(s).sid]; closeModal();
+    A["duo-absent"]({ dataset: { v: p.estado === "cancelada" ? "0" : "1" } }); };
+
   /* ---------- 3. Diseñar: lo de cada uno bajo cada ejercicio ---------- */
   function filaDuo(s, bi, ii, it) {
     const du = duoOf(s); const P = duoPeople(s); const pd = S.sessions[du.sid];
@@ -180,10 +257,20 @@
     const main = qs("#main"); if (!main) return;
     if (S.mode === "registrar") {
       document.body.classList.add("duo-reg");
-      const old = qs(".duo-sw", main); const html = selector(s);
-      if (old) { if (old.outerHTML !== html) old.outerHTML = html; }
-      else { const rt = qs(".regtop", main); const anchor = qs(".duobar", main);
-        if (rt) rt.insertAdjacentHTML("afterbegin", html); else if (anchor) anchor.insertAdjacentHTML("beforebegin", html); else main.insertAdjacentHTML("afterbegin", html); }
+      const now = qs("#vr-now", main); const old = qs(".duo-sw", main);
+      if (now) {
+        /* la tarjeta «Ahora» lleva las dos caras: la de quien registras (rellena) y la del compañero (para darle la vuelta) */
+        if (old) old.remove();
+        now.classList.add("duo-on"); now.style.setProperty("--dc", DUO_COL[du.rol || "A"]);
+        const html = caras(s); const c = qs(":scope > .duo-caras", now);
+        if (c) { if (c.outerHTML !== html) c.outerHTML = html; } else now.insertAdjacentHTML("afterbegin", html);
+      } else {
+        const html = selector(s);
+        if (old) { if (old.outerHTML !== html) old.outerHTML = html; }
+        else { const stk = qs(".stack", main); if (stk) stk.insertAdjacentHTML("afterbegin", html); else main.insertAdjacentHTML("afterbegin", html); }
+      }
+      Promise.resolve().then(() => { try { barra(s); } catch (e) {} });
+      enganchaMas();
       main.querySelectorAll(".reg-item[data-b][data-i]").forEach(row => {
         const it = ((s.bloques[+row.dataset.b] || {}).items || [])[+row.dataset.i]; if (!it) return;
         const h = notaYo(s, it); const cur = qs(":scope > .duo-yo, .rbody > .duo-yo", row);
