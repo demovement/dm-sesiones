@@ -1941,6 +1941,8 @@ body.lg .radd{display:flex;width:100%;justify-content:center;min-height:42px;bor
 .impfd{font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .impch{margin-top:8px;padding:10px 12px;border-radius:10px;background:#FFF6E5;border-left:3px solid var(--warn);font-size:14px;flex-shrink:0}
 .impch ul{margin:4px 0 0;padding-left:18px}
+.qbchips.impque{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qbchips.impque .chip{min-height:44px;justify-content:center;text-align:center}
+.impdel{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--pain,#C0392B) 8%,var(--surface));border-left:3px solid var(--pain,#C0392B);font-size:14px;line-height:1.4}
 :root[data-theme="dark"] .impc{background:#24215E;border-left-color:#8F8DFF}:root[data-theme="dark"] .impt{color:#B9B8FF}:root[data-theme="dark"] .impm{background:#1E1C45;color:#B9B8FF;border-color:#3F3BA6}
 :root[data-theme="dark"] .impbtn{border-color:#8F8DFF;color:#B9B8FF}:root[data-theme="dark"] .impch{background:#3A2E12}:root[data-theme="dark"] #imp-enf{border-color:#3F3BA6}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .impc{background:#24215E;border-left-color:#8F8DFF}:root:not([data-theme="light"]) .impt{color:#B9B8FF}:root:not([data-theme="light"]) .impm{background:#1E1C45;color:#B9B8FF;border-color:#3F3BA6}
@@ -7417,7 +7419,7 @@ function impChain(c, s, f){ const out = []; let fecha = f, skip = [s.id], guard 
   return out; }
 function impOk(s){ return s && s.estado!=="hecha" && !s.improvisada && !s.duo && (s.bloques||[]).length; }
 function impBarHtml(s){ if(s.improvisada){ const m = s.improvisada; return `<section class="card impc"><div class="row"><span class="impt">Sesión improvisada</span>${(m.motivos||[]).map(x=>`<span class="impm">${esc(x)}</span>`).join("")}<span class="spacer"></span>${s.estado!=="hecha"?`<button type="button" class="btn sm ghost" data-act="imp-edit">✎ Editar</button>`:""}</div>
-    <p class="impe">${esc(m.enfoque||"")}</p><p class="small muted" style="margin:0">El diseño previsto pasó al ${esc(fmtLong(m.movidaA&&m.movidaA.fecha||""))}. Registra RPE, EVA y zonas en «Finalizar».</p></section>`; }
+    <p class="impe">${esc(m.enfoque||"")}</p><p class="small muted" style="margin:0">${m.borrado?"El diseño previsto se eliminó.":`El diseño previsto pasó al ${esc(fmtLong(m.movidaA&&m.movidaA.fecha||""))}.`} Registra RPE, EVA y zonas en «Finalizar».</p></section>`; }
   if(!impOk(s)) return ""; return `<div class="impbar"><span class="small muted">¿Viene distinto a lo previsto?</span><button type="button" class="btn sm impbtn" data-act="imp-open">Improvisar sesión</button></div>`; }
 llegaHtml = (function(prev){ return function(s){ const h = prev(s); try{
   const k = '<button class="btn ghost sm llegahide" data-act="llega-tog" aria-expanded="true">';
@@ -7427,14 +7429,17 @@ function impHtml(){ const I = S.imp; const s = S.draft.data; const c = S.clients
   const hech = (s.bloques||[]).reduce((a,b)=>a+(b.items||[]).filter(it=>it.hecho).length, 0); const opts = []; let f = s.fecha; for(let i=0;i<3;i++){ f = nextHab(c, f); if(!f) break; opts.push(f); }
   const edit = !!s.improvisada;
   return `<h2>${edit?"Editar improvisación":"Improvisar sesión"}</h2>
-    <p class="small muted qbhelp">${edit?"Cambia el motivo o el enfoque.":`El diseño de hoy (${esc(sesTitle(s))}) pasa a otra fecha sin tocar, y hoy registras solo el enfoque, RPE, EVA y zonas.`}</p>
+    <p class="small muted qbhelp">${edit?"Cambia el motivo o el enfoque.":`Hoy registras solo el enfoque, RPE, EVA y zonas. El diseño de hoy (${esc(sesTitle(s))}) puedes pasarlo a otro día o eliminarlo.`}</p>
     <div class="qbsub">Motivo</div><div class="qbchips">${IMP_MOT.map(m=>`<button type="button" class="chip" data-act="imp-mot" data-v="${esc(m)}" aria-pressed="${I.mot.includes(m)}">${esc(m)}</button>`).join("")}</div>
     <div class="qbsub">Enfoque que has seguido</div><textarea id="imp-enf" rows="3" maxlength="300" placeholder="Ej.: descarga lumbar: movilidad + isométricos sin carga, sin bisagra ni impactos">${esc(I.enf||"")}</textarea>
-    ${edit?"":`<div class="qbsub">El diseño de hoy pasa al</div><div class="qbchips">${opts.map(o=>`<button type="button" class="chip" data-act="imp-f" data-v="${o}" aria-pressed="${I.fecha===o}">${esc(fmtLong(o))}</button>`).join("")}<input type="date" id="imp-fd" class="impfd" value="${esc(I.fecha)}" min="${esc(addDays(s.fecha,1))}" aria-label="Otra fecha"></div>
+    ${edit?"":`<div class="qbsub">¿Qué hacemos con el diseño de hoy?</div><div class="qbchips impque" role="radiogroup"><button type="button" class="chip" role="radio" data-act="imp-que" data-v="mover" aria-checked="${I.que!=="borrar"}" aria-pressed="${I.que!=="borrar"}">Pasarlo a otro día</button><button type="button" class="chip" role="radio" data-act="imp-que" data-v="borrar" aria-checked="${I.que==="borrar"}" aria-pressed="${I.que==="borrar"}">Eliminarlo</button></div>
+    ${I.que==="borrar"?`<p class="impdel">El diseño de hoy se borra y no pasa a otro día. Las siguientes sesiones se quedan como están. Justo después podrás deshacerlo.</p>`:`<div class="qbsub">El diseño de hoy pasa al</div><div class="qbchips">${opts.map(o=>`<button type="button" class="chip" data-act="imp-f" data-v="${o}" aria-pressed="${I.fecha===o}">${esc(fmtLong(o))}</button>`).join("")}<input type="date" id="imp-fd" class="impfd" value="${esc(I.fecha)}" min="${esc(addDays(s.fecha,1))}" aria-label="Otra fecha"></div>
     ${!(c.diasEntreno||[]).length?`<p class="small muted" style="margin:6px 0 0">Sin días habituales en la ficha: propuesta a una semana. Elige la fecha.</p>`:""}
     ${ch.length?`<div class="impch"><b>Ese día ya tiene sesión: se corre la cadena</b><ul>${ch.map(x=>`<li>${esc(x.t)} · ${esc(fmt(x.de))} → <b>${esc(fmtLong(x.a))}</b></li>`).join("")}</ul></div>`:`<p class="small muted" style="margin:6px 0 0">Ese día está libre.</p>`}
-    ${hech?`<p class="small" style="color:var(--warn);margin:6px 0 0">Hay ${hech} ejercicio${hech>1?"s":""} marcado${hech>1?"s":""} hoy: no contarán (el diseño pasa entero a la nueva fecha).</p>`:""}`}
-    <div class="row"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="imp-go">${edit?"Guardar":"Improvisar y mover diseño"}</button></div>`; }
+    ${hech?`<p class="small" style="color:var(--warn);margin:6px 0 0">Hay ${hech} ejercicio${hech>1?"s":""} marcado${hech>1?"s":""} hoy: no contarán (el diseño pasa entero a la nueva fecha).</p>`:""}`}`}
+    ${!edit&&I.que==="borrar"&&hech?`<p class="small" style="color:var(--warn);margin:6px 0 0">Hay ${hech} ejercicio${hech>1?"s":""} marcado${hech>1?"s":""} hoy: se borrarán con el diseño.</p>`:""}
+    <div class="row"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="imp-go">${edit?"Guardar":I.que==="borrar"?"Improvisar y eliminar diseño":"Improvisar y mover diseño"}</button></div>`; }
+A["imp-que"] = el => { impKeep(); S.imp.que = el.dataset.v; modal(impHtml()); };
 const impKeep = () => { const t = $("#imp-enf"); if(t && S.imp) S.imp.enf = t.value; };
 A["imp-open"] = () => { const s = S.draft && S.draft.data; if(!impOk(s)) return; const c = S.clients[s.clientId]||{}; S.imp = {mot:[], enf:"", fecha:nextHab(c, s.fecha)||addDays(s.fecha,7)}; modal(impHtml()); };
 A["imp-edit"] = () => { const s = S.draft.data; const m = s.improvisada||{}; S.imp = {mot:[...(m.motivos||[])], enf:m.enfoque||"", fecha:(m.movidaA||{}).fecha||""}; modal(impHtml()); };
@@ -7444,6 +7449,10 @@ document.addEventListener("change", ev => { if(ev.target && ev.target.id==="imp-
 A["imp-go"] = async () => { impKeep(); const I = S.imp; const s = S.draft.data; const enf = (I.enf||"").trim();
   if(!enf){ toast("Escribe en una línea el enfoque que has seguido"); $("#imp-enf")?.focus(); return; }
   if(s.improvisada){ s.improvisada.motivos = [...I.mot]; s.improvisada.enfoque = enf; queueSave(); revSync(s); closeModal(); render(); toast("Improvisación actualizada"); return; }
+  if(I.que==="borrar"){ const bak = dmClone(s);
+    s.improvisada = {motivos:[...I.mot], enfoque:enf, borrado:true, orig:{plantilla:s.plantilla||"", plantillaId:s.plantillaId||"", dia:s.dia||"", tipo:s.tipo||""}, en:new Date().toISOString()};
+    s.plantilla = "Improvisada"; s.dia = ""; s.bloques = []; s.checks = []; delete s.autoCiclo; queueSave(); closeModal(); render();
+    toastUndo("Sesión improvisada · diseño de hoy eliminado", ()=>{ Object.keys(s).forEach(k=>delete s[k]); Object.assign(s, bak); queueSave(); render(); }, 8000); return; }
   if(!I.fecha || I.fecha <= s.fecha){ toast("Elige una fecha posterior a hoy"); return; }
   const c = S.clients[s.clientId]; if(!c) return;
   const ch = impChain(c, s, I.fecha); const bak = dmClone(s); const moved = [];
