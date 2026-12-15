@@ -599,6 +599,7 @@
     const c = S.draft && S.draft.scope === "client" ? S.draft.data : null;
     S.mq = { cid: o.cid || (c && c.id) || "", nombre: o.ej || "", met: "real", fecha: hoy(), kg: "", reps: 1, rir: 0, lado: "bi", nota: "", recordar: "0", clin: false, editId: "" };
     if (o.edit) Object.assign(S.mq, o.edit);
+    if (o.pre) Object.assign(S.mq, o.pre); // datos de partida (ejercicio de test en Registrar)
     pintarMq();
   }
   function pintarMq() {
@@ -645,6 +646,7 @@
         reps: m.met === "real" ? 1 : num(m.reps), escala: "RIR", esf: m.met === "real" ? 0 : num(m.rir), conf: R.conf, lado: m.lado, clinico: m.met === "rir" && !!m.clin, nota: m.nota.trim(),
         por: old ? (old.por || "") : yo(), registrado: old ? (old.registrado || "") : new Date().toISOString() };
     }
+    if (m.sid && !old) { nm.sid = m.sid; nm.deTest = true; }
     if (+m.recordar) nm.recordar = +m.recordar; else delete nm.recordar;
     if (old) { nm.editado = new Date().toISOString(); nm.editadoPor = yo(); if (old.fecha !== nm.fecha || old.recordar !== nm.recordar) delete nm.recordarHecho; }
     closeModal(); const antes = old ? { ...old } : null; S.mq = null;
@@ -1262,5 +1264,60 @@
   `;
   document.head.appendChild(st);
 
-  window.DMmarcas = { abrir, abrirMq, marcas, insignia, calcA, calcB, calcC, calcD, logroHito, EX, TR };
+  /* ======================================================================
+     9 · EJERCICIOS DE TEST: «Nombre (test)» en Diseñar → en Registrar, «Apuntar marca» que va a sus Marcas
+     (con el nombre sin «(test)», para que se sume a su historial). La marca guarda `sid` y `deTest`.
+     ====================================================================== */
+  const RX_T = /\s*\(\s*test\s*\)\s*/i;
+  const esTest = it => RX_T.test(String((it && (it.alt || it.ejercicio)) || ""));
+  const baseTest = it => String(it.alt || it.ejercicio || "").replace(RX_T, " ").replace(/\s+/g, " ").trim();
+  const marcaTest = (s, it) => { const k = key(baseTest(it)); return Object.values(S.metrics || {}).filter(m => m && m.testId === "RM" && m.sid === s.id && key(m.ejercicio) === k)
+    .sort((a, b) => String(b.registrado || "").localeCompare(String(a.registrado || "")))[0] || null; };
+  (function () { const st = document.createElement("style"); st.id = "mk-test-css"; st.textContent = `
+    .mk-test{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:8px 0 2px;padding:10px 12px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}
+    .mk-test.ok{border-style:solid;border-color:color-mix(in srgb,var(--ok,#0F6E56) 45%,var(--line));background:color-mix(in srgb,var(--ok,#0F6E56) 8%,var(--surface))}
+    .mk-test .i{flex:none;font-size:22px;line-height:1}
+    .mk-test .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.3}
+    .mk-test .t b{font-size:15px}
+    .mk-test .t small{font-size:13px;color:var(--muted)}
+    .mk-test .go{flex:none;font-size:15px;font-weight:700;color:var(--accent)}
+    .mk-test.ok .go{color:color-mix(in srgb,var(--ok,#0F6E56) 85%,var(--ink))}
+    .mk-test .go{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid currentColor;background:var(--surface)}
+    @media (max-width:600px){ .mk-test{flex-wrap:wrap} .mk-test .t{flex:1 1 calc(100% - 40px)} .mk-test .go{flex-basis:100%;min-height:44px} }
+    .mk-tdis{grid-column:1/-1;flex-basis:100%;margin:6px 0 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--ink)}
+    body.vis-reg .rbitems:not(.vr-items) .reg-item .mk-test{display:none}`; document.head.appendChild(st); })();
+  function cajaTest(s, it, bi, ii) {
+    const m = marcaTest(s, it); const nm = baseTest(it);
+    if (m) { const n = norm(m); return `<button type="button" class="mk-test ok" data-act="mk-edit" data-id="${esc(m.id)}" aria-label="Cambiar la marca de ${esc(nm)}"><span class="i" aria-hidden="true">🏆</span><span class="t"><b>Marca guardada: ${esc(kgTxt(n._e))}</b><small>${esc(MET[n._met].t)} · ya está en sus Marcas como «${esc(nm)}»</small></span><span class="go">Cambiar</span></button>`; }
+    return `<button type="button" class="mk-test" data-act="mk-test" data-b="${bi}" data-i="${ii}"><span class="i" aria-hidden="true">🏆</span><span class="t"><b>Ejercicio de test</b><small>Apunta su marca: se guarda en sus Marcas como «${esc(nm)}»</small></span><span class="go">Apuntar marca</span></button>`;
+  }
+  if (typeof itemRegHtml === "function") itemRegHtml = (function (prev) {
+    return function (s, b, bi, it, ii) {
+      const h = prev(s, b, bi, it, ii); if (!h || !s || !s.clientId || !esTest(it)) return h;
+      const box = cajaTest(s, it, bi, ii); const j = h.indexOf('<div class="ritools">');
+      if (j >= 0) return h.slice(0, j) + box + h.slice(j);
+      const k = h.lastIndexOf("</div>"); return k > 0 ? h.slice(0, k) + box + h.slice(k) : h + box;
+    };
+  })(itemRegHtml);
+  if (typeof itemEditorHtml === "function") itemEditorHtml = (function (prev) {
+    return function (data, scope, b, bi, it, ii) {
+      const h = prev(data, scope, b, bi, it, ii); if (!h || scope !== "session" || !esTest(it)) return h;
+      const k = h.lastIndexOf("</div>"); if (k < 0) return h;
+      return h.slice(0, k) + `<p class="mk-tdis">🏆 <b>Ejercicio de test.</b> En Registrar podrás apuntar la marca y se guardará en sus Marcas como «${esc(baseTest(it))}».</p>` + h.slice(k);
+    };
+  })(itemEditorHtml);
+  A["mk-test"] = el => {
+    const s = S.draft && S.draft.data; if (!s) return; const it = ((s.bloques[+el.dataset.b] || {}).items || [])[+el.dataset.i]; if (!it) return;
+    // la serie con más carga: de ahí salen kg, reps y RIR
+    const sets = it.sets || []; let k = -1, kg = null;
+    sets.forEach((v, x) => { const n = numOf(v); if (n !== null && (kg === null || n > kg)) { kg = n; k = x; } });
+    const reps = intOf(it.reps) || 1;
+    const esc0 = k >= 0 ? String((it.rir || [])[k] ?? "").trim() : ""; let rir = numOf(esc0);
+    if (rir !== null && typeof escalaOf === "function" && escalaOf(it) === "RPE") rir = rir >= 5 && rir <= 10 ? 10 - rir : null; // RPE 10 = RIR 0; un RPE raro no se usa
+    const met = reps <= 1 && !rir ? "real" : "rir";
+    const fecha = s.fecha && s.fecha <= hoy() ? s.fecha : hoy();
+    abrirMq({ cid: s.clientId, ej: baseTest(it), pre: { met, kg: kg === null ? "" : String(kg).replace(".", ","), reps, rir: rir === null ? 0 : rir, fecha, sid: s.id, nota: k >= 0 ? `Test en sesión · S${k + 1}` : "Test en sesión" } });
+  };
+
+  window.DMmarcas = { esTest, baseTest, marcaTest, abrir, abrirMq, marcas, insignia, calcA, calcB, calcC, calcD, logroHito, EX, TR };
 })();
