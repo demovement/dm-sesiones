@@ -64,6 +64,7 @@
     };
   }
   const delVisto = fn => conClientes(c => esDe(c, ver()), fn);
+  window.dmVer = () => (ver() === TODOS ? "" : ver()); // lo usa compartidos.js: a quién se está mirando ("" = todo el equipo)
   window.DMscope = delVisto; // lo usa ficha.js para que los avisos solo cuenten los clientes que estás viendo
 
   viewPanel = delVisto(viewPanel);
