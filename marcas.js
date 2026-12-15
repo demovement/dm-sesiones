@@ -184,6 +184,18 @@
   }
   const variacion = (L, m) => { const prev = comparables(L, m).filter(x => ordenM(x, m) < 0); const p = prev[prev.length - 1]; if (!p) return null; return { d: m._e - p._e, pc: p._e ? (m._e / p._e - 1) * 100 : 0, p }; };
   const kgTxt = v => `${f1(Math.round(v * 10) / 10)} kg`;
+  /* Otras marcas (no son 1RM): testId "MARCA", tipo tiempo | m | cm | reps, valor (el tiempo en segundos), mejor mas | menos */
+  const UNI = { tiempo: { t: "Tiempo", du: " s" }, m: { t: "Distancia", du: " m", lab: "Metros" }, cm: { t: "Salto", du: " cm", lab: "Centímetros" }, reps: { t: "Repeticiones", du: " reps", lab: "Repeticiones" } };
+  const TIPOS = [["fuerza", "Kilos"], ["tiempo", "Tiempo"], ["m", "Distancia"], ["cm", "Salto"], ["reps", "Reps"]];
+  const tTxt = v => { const sg = Math.round(v * 10) / 10; const mi = Math.floor(sg / 60); const r = Math.round((sg - mi * 60) * 10) / 10; return mi ? `${mi}:${String(Math.floor(r)).padStart(2, "0")}${r % 1 ? "," + Math.round(r % 1 * 10) : ""} min` : `${f1(r)} s`; };
+  const valTxt = (v, t) => t === "tiempo" ? tTxt(v) : `${f1(Math.round(v * 10) / 10)} ${t === "reps" ? (v === 1 ? "rep" : "reps") : t}`;
+  const normO = m => ({ ...m, _k: key(m.ejercicio), _v: numOf(m.valor), _t: UNI[m.tipo] ? m.tipo : "reps", _mej: m.mejor === "menos" ? "menos" : "mas", _lado: m.lado || "bi" });
+  const otras = cid => Object.values(S.metrics || {}).filter(m => m && m.clientId === cid && m.testId === "MARCA").map(normO).filter(m => m._v !== null).sort(ordenM);
+  const mejorQ = (a, b, mej) => mej === "menos" ? a < b : a > b;
+  const compO = (L, m) => L.filter(x => x.id !== m.id && x._k === m._k && x._t === m._t && x._lado === m._lado);
+  function insigniaO(L, m) { const prev = compO(L, m).filter(x => ordenM(x, m) < 0); if (!prev.length) return "pri";
+    if (prev.every(x => mejorQ(m._v, x._v, m._mej))) return "rec"; return mejorQ(m._v, prev[prev.length - 1]._v, m._mej) ? "mej" : ""; }
+  const marcaTxt = m => m && m.testId === "MARCA" ? `${m.ejercicio} · ${valTxt(numOf(m.valor), UNI[m.tipo] ? m.tipo : "reps")}` : `${m.ejercicio} · ${kgTxt(numOf(m.e1rm))}`;
   function detalleTxt(m) {
     if (m._met === "rir") { const esf = m.esf !== null && m.esf !== undefined && m.esf !== "" ? ` @${m.escala || "RIR"} ${String(m.esf).replace(".", ",")}` : ""; return `${f1(numOf(m.kg))} kg × ${m.reps || 1}${esf}`; }
     if (m._met === "real") return `${f1(numOf(m.kg))} kg levantados`;
@@ -194,6 +206,9 @@
   async function grabar(m) { await write("metrics/" + m.id, m); S.metrics[m.id] = m; }
   async function borrar(m) { await remove("metrics/" + m.id); delete S.metrics[m.id]; }
   function toastMarca(m, antes) {
+    if (m.testId === "MARCA") { const L = otras(m.clientId); const nm = L.find(x => x.id === m.id); const ins = nm ? insigniaO(L, nm) : "";
+      const undo = async () => { try { if (antes) await grabar(antes); else await borrar(m); render(); } catch (e) {} };
+      toastUndo(`${ins === "rec" ? "🏆 Nuevo récord" : ins === "mej" ? "📈 Mejora" : "Marca guardada"}: ${marcaTxt(m)}`, undo, 6000); return; }
     const L = marcas(m.clientId); const nm = L.find(x => x.id === m.id); const ins = nm ? insignia(L, nm) : "";
     const pre = ins === "rec" ? "🏆 Nuevo récord" : ins === "mej" ? "📈 Mejora" : "Marca guardada";
     const undo = async () => { try { if (antes) await grabar(antes); else await borrar(m); render(); } catch (e) {} };
@@ -585,7 +600,7 @@
       if (t.id === "mc-d-ex") { leer(); const ex = EX.find(e => same(e.n, t.value)); const pf = perfilDe(t.value); S.mc.d.mvt = ex ? ex.mvt : pf ? pf.mvt : 0.25; pintar(); return; }
       leer(); calcular();
     }
-    if (t.closest && t.closest("#mq")) { leerMq(); prevMq(); if (t.name === "mq-met") pintarMq(); }
+    if (t.closest && t.closest("#mq")) { leerMq(); if (t.name === "mq-tipo" && S.mq.tipo !== "fuerza") { const u = otras(S.mq.cid).filter(o => o._k === key(S.mq.nombre) && o._t === S.mq.tipo).pop(); if (u) S.mq.mejor = u._mej; } prevMq(); if (t.name === "mq-met" || t.name === "mq-tipo") pintarMq(); }
     if (t.closest && t.closest("#mf")) filtrosLeer(t, true);
   });
   document.addEventListener("focusin", ev => { const t = ev.target; if (t && t.type === "search" && (t.closest("#mc") || t.closest("#mq"))) { const sg = q("#" + t.id + "-sug"); if (sg) { sg.innerHTML = sugHtml(t.id, t.value, t.dataset.kp === "1"); sg.hidden = false; } } });
@@ -597,41 +612,52 @@
      ====================================================================== */
   function abrirMq(o) {
     const c = S.draft && S.draft.scope === "client" ? S.draft.data : null;
-    S.mq = { cid: o.cid || (c && c.id) || "", nombre: o.ej || "", met: "real", fecha: hoy(), kg: "", reps: 1, rir: 0, lado: "bi", nota: "", recordar: "0", clin: false, editId: "" };
+    S.mq = { cid: o.cid || (c && c.id) || "", nombre: o.ej || "", tipo: "fuerza", val: "", min: "", seg: "", mejor: "mas", met: "real", fecha: hoy(), kg: "", reps: 1, rir: 0, lado: "bi", nota: "", recordar: "0", clin: false, editId: "" };
     if (o.edit) Object.assign(S.mq, o.edit);
     if (o.pre) Object.assign(S.mq, o.pre); // datos de partida (ejercicio de test en Registrar)
     pintarMq();
   }
   function pintarMq() {
     const m = S.mq; const c = S.clients && S.clients[m.cid]; const ed = !!m.editId; const old = ed ? norm(S.metrics[m.editId] || {}) : null;
-    const kp = ed && old && (MET[old._met].g === "vel" || old._met === "transf");
+    const kp = ed && old && old.testId === "RM" && (MET[old._met].g === "vel" || old._met === "transf"); const ot = m.tipo !== "fuerza";
     modal(`<div id="mq" class="mc mq"><div class="mc-top"><div><h2>${ed ? "Editar marca" : "Nueva marca"}</h2><p class="mc-sub">${esc(c ? c.nombre : "")}</p></div></div>
       ${kp ? `<p class="mk-pf">${esc(old.ejercicio)} · <b class="num">${esc(kgTxt(old._e))}</b> · ${esc(MET[old._met].t)} · ${esc(detalleTxt(old))}</p>
         <button type="button" class="btn" data-act="mq-recalc">Recalcular en la calculadora</button>` : `
       <label class="mk-l">Ejercicio</label>${buscador("mq-ej", m.nombre, false)}
+      <label class="mk-l">Qué mides</label><div class="mk-seg mk-tipos" role="radiogroup">${TIPOS.map(([v, l]) => `<label><input type="radio" name="mq-tipo" value="${v}" ${m.tipo === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
+      ${ot ? `<div class="mk-row2 mk-otr">${m.tipo === "tiempo" ? `<div class="mk-tt"><label class="mk-l" for="mq-min">Tiempo</label><span class="mk-mmss">${inp("mq-min", m.min, 'inputmode="numeric" aria-label="Minutos" placeholder="0"')}<small>min</small>${inp("mq-seg", m.seg, 'aria-label="Segundos" placeholder="0"')}<small>s</small></span></div>` : `<div><label class="mk-l" for="mq-val">${UNI[m.tipo].lab}</label>${inp("mq-val", m.val)}</div>`}
+        <div><label class="mk-l">Es mejor cuanto</label><div class="mk-seg" role="radiogroup">${[["mas", "Más"], ["menos", "Menos"]].map(([v, l]) => `<label><input type="radio" name="mq-mej" value="${v}" ${m.mejor === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div></div>
+      <div class="mq-prev" id="mq-prev"></div>` : `
       <label class="mk-l">Cómo lo has medido</label><div class="mk-seg" role="radiogroup">${[["real", "1RM real"], ["rir", "Reps + RIR"]].map(([v, l]) => `<label><input type="radio" name="mq-met" value="${v}" ${m.met === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
       <div class="mk-row3"><div><label class="mk-l" for="mq-kg">Carga (kg)</label>${inp("mq-kg", m.kg)}</div>
       ${m.met === "rir" ? `<div><label class="mk-l" for="mq-reps">Reps</label>${inp("mq-reps", m.reps, 'inputmode="numeric"')}</div><div><label class="mk-l" for="mq-rir">RIR</label>${inp("mq-rir", m.rir, 'inputmode="numeric"')}</div>` : ""}</div>
       ${m.met === "rir" ? `<label class="mk-check"><input type="checkbox" id="mq-clin" ${m.clin ? "checked" : ""}> Paciente clínico (−10 %)</label>` : ""}
       <div class="mq-prev" id="mq-prev"></div>
-      ${ed ? "" : `<p class="mk-note">¿Con K-Power? <button type="button" class="linkbtn" data-act="mq-kp">Abre la calculadora</button></p>`}`}
+      ${ed ? "" : `<p class="mk-note">¿Con K-Power? <button type="button" class="linkbtn" data-act="mq-kp">Abre la calculadora</button></p>`}`}`}
       <div class="mk-row2"><div><label class="mk-l" for="mq-fecha">Fecha</label><input id="mq-fecha" type="date" max="${hoy()}" value="${esc(m.fecha)}"></div><div><label class="mk-l" for="mq-hora">Hora</label><input id="mq-hora" type="time" value="${esc(horaForm(m))}"></div></div>
       <div><label class="mk-l" for="mq-lado">Lado</label><select id="mq-lado">${Object.entries({ bi: "Bilateral", izq: "Izquierdo", der: "Derecho" }).map(([v, l]) => `<option value="${v}" ${m.lado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <p class="mk-warn" id="mq-fw" ${c && c.inicio && m.fecha < c.inicio ? "" : "hidden"}>Es anterior a su alta (${esc(c && c.inicio ? fmt(c.inicio) : "")}). Revisa la fecha.</p>
       <label class="mk-l" for="mq-nota">Nota</label><input id="mq-nota" type="text" value="${esc(m.nota)}" placeholder="Opcional">
-      <label class="mk-l" for="mq-rec">Recordar re-test</label><select id="mq-rec">${[["0", "No"], ["4", "En 4 semanas"], ["6", "En 6 semanas"], ["8", "En 8 semanas"]].map(([v, l]) => `<option value="${v}" ${String(m.recordar) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      ${ot ? "" : `<label class="mk-l" for="mq-rec">Recordar re-test</label><select id="mq-rec">${[["0", "No"], ["4", "En 4 semanas"], ["6", "En 6 semanas"], ["8", "En 8 semanas"]].map(([v, l]) => `<option value="${v}" ${String(m.recordar) === v ? "selected" : ""}>${l}</option>`).join("")}</select>`}
       <div class="row mc-acts">${ed ? `<button type="button" class="btn mk-danger" data-act="mq-del">Borrar</button>` : ""}<button type="button" class="btn" data-act="modal-close">Cancelar</button><button type="button" class="btn primary" data-act="mq-save">${ed ? "Guardar cambios" : "Guardar marca"}</button></div></div>`);
     prepModal(); prevMq();
   }
   function leerMq() {
     const m = S.mq; if (!m || !q("#mq")) return; const v = id => { const el = q("#" + id); return el ? el.value : undefined; };
     if (v("mq-ej") !== undefined) m.nombre = v("mq-ej"); const r = q('#mq input[name="mq-met"]:checked'); if (r) m.met = r.value;
+    const rt = q('#mq input[name="mq-tipo"]:checked'); if (rt) m.tipo = rt.value; const rm = q('#mq input[name="mq-mej"]:checked'); if (rm) m.mejor = rm.value;
+    if (v("mq-val") !== undefined) m.val = v("mq-val"); if (v("mq-min") !== undefined) m.min = v("mq-min"); if (v("mq-seg") !== undefined) m.seg = v("mq-seg");
     if (v("mq-kg") !== undefined) m.kg = v("mq-kg"); if (v("mq-reps") !== undefined) m.reps = v("mq-reps"); if (v("mq-rir") !== undefined) m.rir = v("mq-rir");
     if (q("#mq-clin")) m.clin = q("#mq-clin").checked; m.fecha = v("mq-fecha") || hoy(); if (m.horaT) m.hora = v("mq-hora") || ""; m.lado = v("mq-lado") || "bi"; m.nota = v("mq-nota") || ""; m.recordar = v("mq-rec") || "0";
     const c = S.clients && S.clients[m.cid]; const w = q("#mq-fw"); if (w) w.hidden = !(c && c.inicio && m.fecha < c.inicio);
   }
   function calcMq() { const m = S.mq; const kg = num(m.kg); if (!(kg > 0)) return null; if (m.met === "real") return { res: kg, conf: "alta", msgs: [] }; return calcB(kg, num(m.reps), num(m.rir), m.clin); }
-  function prevMq() { const el = q("#mq-prev"); if (!el) return; const R = calcMq(); if (!R) { el.innerHTML = ""; return; }
+  function valorMq() { const m = S.mq; if (m.tipo === "tiempo") { const mi = num(m.min), sg = num(m.seg); const t = (Number.isFinite(mi) ? mi : 0) * 60 + (Number.isFinite(sg) ? sg : 0); return t > 0 ? Math.round(t * 10) / 10 : null; } const x = num(m.val); return x > 0 ? x : null; }
+  function prevMq() { const el = q("#mq-prev"); if (!el) return;
+    if (S.mq.tipo !== "fuerza") { const x = valorMq(); const L = otras(S.mq.cid).filter(o => o._k === key(S.mq.nombre) && o._t === S.mq.tipo && o.id !== S.mq.editId);
+      const best = L.reduce((p, o) => !p || mejorQ(o._v, p._v, o._mej) ? o : p, null);
+      el.innerHTML = (x === null ? "" : `<span class="mk-note">Marca</span><b class="mc-big num">${esc(valTxt(x, S.mq.tipo))}</b>`) + (best ? `<p class="mk-note">Su mejor marca: <b>${esc(valTxt(best._v, best._t))}</b> · ${esc(fechaL(best.fecha))}${x !== null && mejorQ(x, best._v, S.mq.mejor) ? " · 🏆 ¡la supera!" : ""}</p>` : ""); return; }
+    const R = calcMq(); if (!R) { el.innerHTML = ""; return; }
     el.innerHTML = `<span class="mk-note">1RM ${S.mq.met === "real" ? "real" : "estimado"}</span><b class="mc-big num">${f1(R.res)}<small> kg</small></b>${(R.msgs || []).filter(x => x[0] !== "k").map(x => `<p class="mk-warn">${esc(x[1])}</p>`).join("")}`; }
   A["mq-new"] = el => abrirMq({ cid: el.dataset.cid || "", ej: el.dataset.ej || "" });
   A["mq-kp"] = () => { leerMq(); const m = S.mq; abrir({ cid: m.cid, ej: m.nombre }); };
@@ -639,31 +665,40 @@
     leerMq(); const m = S.mq; const c = S.clients && S.clients[m.cid]; if (!c) return;
     if (!m.fecha || m.fecha > hoy()) { toast("La fecha no puede ser futura"); return; }
     const old = m.editId ? S.metrics[m.editId] : null; const oldN = old ? norm(old) : null; let nm;
-    if (old && (MET[oldN._met].g === "vel" || oldN._met === "transf")) nm = { ...old, fecha: m.fecha, hora: horaForm(m), lado: m.lado, nota: m.nota.trim() };
-    else {
+    if (old && old.testId === "RM" && (MET[oldN._met].g === "vel" || oldN._met === "transf")) nm = { ...old, fecha: m.fecha, hora: horaForm(m), lado: m.lado, nota: m.nota.trim() };
+    else if (m.tipo !== "fuerza") {
+      const ej = String(m.nombre || "").trim(); if (!ej) { toast("Pon el ejercicio"); return; } const x = valorMq(); if (x === null) { toast(m.tipo === "tiempo" ? "Pon el tiempo" : "Pon el resultado"); return; }
+      nm = { id: old ? old.id : "m_" + rid(), clientId: c.id, fecha: m.fecha, hora: horaForm(m), testId: "MARCA", test: ej, ejercicio: ej, tipo: m.tipo, valor: x, unidad: UNI[m.tipo].du, mejor: m.mejor === "menos" ? "menos" : "mas", lado: m.lado, nota: m.nota.trim(),
+        por: old ? (old.por || "") : yo(), registrado: old ? (old.registrado || "") : new Date().toISOString() };
+      if (old && old.sid) { nm.sid = old.sid; nm.deTest = !!old.deTest; }
+    } else {
       const ej = String(m.nombre || "").trim(); if (!ej) { toast("Pon el ejercicio"); return; } const R = calcMq(); if (!R) { toast("Pon la carga (y reps y RIR)"); return; }
-      nm = { ...(old || {}), id: old ? old.id : "m_" + rid(), clientId: c.id, fecha: m.fecha, hora: horaForm(m), testId: "RM", test: `RM ${ej}`, ejercicio: ej, metodo: m.met, e1rm: R.res, kg: num(m.kg), valor: num(m.kg), unidad: " kg",
+      nm = { ...(old && old.testId === "RM" ? old : old ? { sid: old.sid, deTest: old.deTest } : {}), id: old ? old.id : "m_" + rid(), clientId: c.id, fecha: m.fecha, hora: horaForm(m), testId: "RM", test: `RM ${ej}`, ejercicio: ej, metodo: m.met, e1rm: R.res, kg: num(m.kg), valor: num(m.kg), unidad: " kg",
         reps: m.met === "real" ? 1 : num(m.reps), escala: "RIR", esf: m.met === "real" ? 0 : num(m.rir), conf: R.conf, lado: m.lado, clinico: m.met === "rir" && !!m.clin, nota: m.nota.trim(),
         por: old ? (old.por || "") : yo(), registrado: old ? (old.registrado || "") : new Date().toISOString() };
     }
     if (m.sid && !old) { nm.sid = m.sid; nm.deTest = true; }
-    if (+m.recordar) nm.recordar = +m.recordar; else delete nm.recordar;
+    if (+m.recordar && nm.testId === "RM") nm.recordar = +m.recordar; else delete nm.recordar;
+    Object.keys(nm).forEach(k => nm[k] === undefined && delete nm[k]);
     if (old) { nm.editado = new Date().toISOString(); nm.editadoPor = yo(); if (old.fecha !== nm.fecha || old.recordar !== nm.recordar) delete nm.recordarHecho; }
-    closeModal(); const antes = old ? { ...old } : null; S.mq = null;
-    try { await grabar(nm); render(); if (S.mkd) setTimeout(abrirDetalle, 0); toastMarca(nm, antes); } catch (e) { toast("No se ha podido guardar"); }
+    closeModal(); const antes = old ? { ...old } : null; const vo = m.volverO; S.mq = null;
+    try { await grabar(nm); render(); if (S.mkd) setTimeout(abrirDetalle, 0); if (vo && S.mko) setTimeout(abrirODet, 0); toastMarca(nm, antes); } catch (e) { toast("No se ha podido guardar"); }
   };
-  A["mq-del"] = async () => { const m = S.mq; const old = S.metrics[m.editId]; if (!old) return; closeModal(); S.mq = null;
-    try { await borrar(old); render(); if (S.mkd) setTimeout(abrirDetalle, 0); toastUndo(`Marca borrada: ${old.ejercicio} · ${kgTxt(numOf(old.e1rm))}`, async () => { await grabar(old); render(); if (S.mkd && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
+  A["mq-del"] = async () => { const m = S.mq; const old = S.metrics[m.editId]; if (!old) return; closeModal(); const vo = m.volverO; S.mq = null;
+    try { await borrar(old); render(); if (S.mkd) setTimeout(abrirDetalle, 0); if (vo && S.mko) setTimeout(abrirODet, 0); toastUndo(`Marca borrada: ${marcaTxt(old)}`, async () => { await grabar(old); render(); if (S.mkd && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
   A["mq-recalc"] = () => {
     const old = norm(S.metrics[S.mq.editId] || {}); if (!old.id) return; const cid = old.clientId; S.mq = null;
     if (old._met === "transf") { abrir({ cid, edit: st => ({ modo: "c", editId: old.id, ejemplo: false, fecha: old.fecha, hora: horaDe(old), horaT: true, nota: old.nota || "", clin: !!old.clinico, c: { ...st.c, ref: (old.base || {}).perfil || "sq", rm: (old.base || {}).rm || 100, pct: (old.base || {}).pct || 70, tgt: String(Math.max(0, (TR[(old.base || {}).perfil] || []).findIndex(t => same(t[0], old.ejercicio)))) } }) }); return; }
     abrir({ cid, edit: st => ({ modo: "a", editId: old.id, ejemplo: false, fecha: old.fecha, hora: horaDe(old), horaT: true, lado: old._lado, nota: old.nota || "", clin: !!old.clinico, recordar: String(old.recordar || 0),
       a: { ...st.a, nombre: old.ejercicio, mvt: num(old.mvt) || 0.25, inc: String(old.inc || "2.5"), mcr: num(old.mcr) || 0.06, pts: (old.pts || []).map(p => p.slice()) } }) });
   };
-  A["mk-edit"] = el => { const m = S.metrics[el.dataset.id]; if (!m) return; const n = norm(m);
+  A["mk-edit"] = el => { const m = S.metrics[el.dataset.id]; if (!m) return;
+    if (m.testId === "MARCA") { const vo = !!q("#mko"); const o = normO(m); const mi = o._t === "tiempo" ? Math.floor(o._v / 60) : ""; closeModal();
+      abrirMq({ cid: m.clientId, edit: { volverO: vo, editId: m.id, nombre: m.ejercicio, tipo: o._t, val: o._t === "tiempo" ? "" : o._v, min: o._t === "tiempo" ? (mi || "") : "", seg: o._t === "tiempo" ? Math.round((o._v - mi * 60) * 10) / 10 : "", mejor: o._mej, fecha: m.fecha, hora: horaDe(m), horaT: true, lado: o._lado, nota: m.nota || "" } }); return; }
+    const n = norm(m);
     abrirMq({ cid: m.clientId, edit: { editId: m.id, nombre: m.ejercicio, met: n._met === "rir" ? "rir" : "real", fecha: m.fecha, hora: horaDe(m), horaT: true, kg: m.kg ?? "", reps: m.reps ?? 1, rir: n._met === "rir" ? (m.escala === "RPE" && numOf(m.esf) !== null ? 10 - numOf(m.esf) : m.esf ?? "") : 0, lado: n._lado, nota: m.nota || "", recordar: String(m.recordar || 0), clin: !!m.clinico } }); };
   A["mk-del"] = async el => { const m = S.metrics[el.dataset.id]; if (!m) return;
-    try { await borrar(m); render(); if (S.mkd && q("#md")) abrirDetalle(); toastUndo(`Marca borrada: ${m.ejercicio} · ${kgTxt(numOf(m.e1rm))}`, async () => { await grabar(m); render(); if (S.mkd && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
+    try { await borrar(m); render(); if (S.mkd && q("#md")) abrirDetalle(); toastUndo(`Marca borrada: ${marcaTxt(m)}`, async () => { await grabar(m); render(); if (S.mkd && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
 
   /* ======================================================================
      6 · CONSULTA: bloque «Marcas» (Evolución y Resumen)
@@ -731,12 +766,37 @@
       <select id="mf-per" aria-label="Periodo">${PER.map(([k, v]) => `<option value="${k}" ${f.per === k ? "selected" : ""}>${v}</option>`).join("")}</select>
       ${f.per === "rango" ? `<span class="mk-rango"><input type="date" id="mf-d" value="${esc(f.desde)}" max="${hoy()}" aria-label="Desde"><input type="date" id="mf-h" value="${esc(f.hasta)}" max="${hoy()}" aria-label="Hasta"></span>` : ""}</div>` : "";
     const lim = full ? G : G.slice(0, 4);
+    const OT = otrasHtml(c, full, f);
     const lista = lim.length ? `<div class="mk-list">${lim.map(a => filaEj(a, todas)).join("")}</div>`
-      : `<p class="mk-vacio">${todas.length ? "Ninguna marca con estos filtros." : "Sin marcas todavía. Mide con la calculadora (K-Power, RIR, otros patrones o asimetría) o apunta una con «+ Marca»."}</p>`;
+      : OT ? "" : `<p class="mk-vacio">${todas.length ? "Ninguna marca con estos filtros." : "Sin marcas todavía. Mide con la calculadora (K-Power, RIR, otros patrones o asimetría) o apunta una con «+ Marca»."}</p>`;
     const mas = !full && G.length > 4 ? `<button type="button" class="linkbtn mk-mas" data-act="fx-tab" data-v="evo">Ver las ${G.length} en Evolución</button>` : "";
     const head = full ? `<div class="row mk-h"><h3>Marcas</h3><span class="mk-n">${todas.length ? `${todas.length} marca${todas.length === 1 ? "" : "s"}` : ""}</span></div>` : "";
-    return `<div class="rmsec mk" data-mk="${donde}">${head}${lanzador(c, todas)}${rtH}${fil}<div id="mf-body">${lista}</div>${mas}${todas.length ? `<button type="button" class="btn mk-todos" data-act="mk-todos" data-cid="${esc(c.id)}">${ic("calendar", 17)} Todos los registros (${todas.length})</button>` : ""}</div>`;
+    return `<div class="rmsec mk" data-mk="${donde}">${head}${lanzador(c, todas)}${rtH}${fil}<div id="mf-body">${lista}${OT}</div>${mas}${todas.length ? `<button type="button" class="btn mk-todos" data-act="mk-todos" data-cid="${esc(c.id)}">${ic("calendar", 17)} Todos los registros (${todas.length})</button>` : ""}</div>`;
   }
+  // tiempo, distancia, salto y reps: una fila por ejercicio y tipo; al tocar, sus registros
+  function otrasHtml(c, full, f) {
+    let L = otras(c.id); if (full && f) { const k = key(f.q); const d = f.per === "rango" ? f.desde || "" : desdeDe(f.per), h = f.per === "rango" ? f.hasta || "" : ""; L = L.filter(m => (!k || m._k.includes(k)) && (!f.lado || m._lado === f.lado) && (!d || m.fecha >= d) && (!h || m.fecha <= h)); }
+    if (!L.length) return ""; const g = {}; L.forEach(m => (g[m._k + "|" + m._t + "|" + m._lado] ||= []).push(m));
+    let G = Object.values(g).sort((a, b) => ordenM(b[b.length - 1], a[a.length - 1])); const n = G.length; if (!full) G = G.slice(0, 3);
+    const fila = a => { const last = a[a.length - 1]; const best = a.reduce((p, x) => !p || mejorQ(x._v, p._v, x._mej) ? x : p, null); const ins = insigniaO(L, last);
+      const sp = spark(a.map(x => ({ _e: x._mej === "menos" ? -x._v : x._v })));
+      return `<button type="button" class="mk-row" data-act="mk-odet" data-cid="${esc(c.id)}" data-g="${esc(last._k + "|" + last._t + "|" + last._lado)}">
+        <span class="mk-rn"><b>${esc(last.ejercicio)}${last._lado !== "bi" ? ` <small>· ${LADO[last._lado]}</small>` : ""}</b><small><span class="mk-m1"><i class="mk-dot" style="--mc:#0F6E56"></i>${esc(UNI[last._t].t)}${last._mej === "menos" ? " · mejor cuanto menos" : ""}</span> · ${esc(fechaL(last.fecha))}</small>${nReg(a)}
+          ${best && best.id !== last.id ? `<small class="mk-best">🏆 Mejor: ${esc(valTxt(best._v, best._t))} · ${esc(fechaL(best.fecha))}</small>` : ""}</span>
+        <span class="mk-rv"><b class="num">${esc(valTxt(last._v, last._t))}</b>${sp}${ins === "rec" && a.length > 1 ? `<span class="mk-rec">🏆 Récord</span>` : ins === "mej" ? `<span class="mk-mej">📈 Mejora</span>` : ""}</span></button>`; };
+    return `<div class="mk-ot"><h4 class="mk-oth">Tiempo, distancia, salto y reps</h4><div class="mk-list">${G.map(fila).join("")}</div>${!full && n > 3 ? `<button type="button" class="linkbtn mk-mas" data-act="fx-tab" data-v="evo">Ver las ${n} en Evolución</button>` : ""}</div>`;
+  }
+  A["mk-odet"] = el => { S.mko = { cid: el.dataset.cid, g: el.dataset.g }; abrirODet(); };
+  function abrirODet() {
+    const st = S.mko; if (!st) return; const L = otras(st.cid).filter(m => m._k + "|" + m._t + "|" + m._lado === st.g); if (!L.length) { closeModal(); S.mko = null; return; }
+    const last = L[L.length - 1]; const c = S.clients && S.clients[st.cid];
+    modal(`<div id="mko" class="mc mq"><div class="mc-top"><div><h2>${esc(last.ejercicio)}</h2><p class="mc-sub">${esc(c ? c.nombre : "")} · ${esc(UNI[last._t].t)}${last._lado !== "bi" ? ` · ${LADO[last._lado]}` : ""} · mejor cuanto ${last._mej === "menos" ? "menos" : "más"}</p></div></div>
+      <div class="mk-list">${L.slice().reverse().map(m => { const ins = insigniaO(L, m); return `<button type="button" class="mk-row" data-act="mk-edit" data-id="${esc(m.id)}"><span class="mk-rn"><b>${esc(fechaL(m.fecha))}${horaDe(m) ? ` · ${esc(horaDe(m))}` : ""}</b><small>${m.deTest ? "Test en sesión" : "Apuntada a mano"}${m.por ? ` · ${esc(m.por)}` : ""}${m.nota && !(m.deTest && /^test en sesi/i.test(m.nota)) ? ` · ${esc(m.nota)}` : ""}</small><small class="mk-nr">Editar</small></span><span class="mk-rv"><b class="num">${esc(valTxt(m._v, m._t))}</b>${ins === "rec" && L.length > 1 ? `<span class="mk-rec">🏆 Récord</span>` : ins === "mej" ? `<span class="mk-mej">📈 Mejora</span>` : ""}</span></button>`; }).join("")}</div>
+      <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button><button type="button" class="btn primary" data-act="mk-onew">+ Nueva marca</button></div></div>`);
+    prepModal();
+  }
+  A["mk-onew"] = () => { const st = S.mko; if (!st) return; const L = otras(st.cid).filter(m => m._k + "|" + m._t + "|" + m._lado === st.g); const u = L[L.length - 1]; S.mko = null; closeModal();
+    if (u) abrirMq({ cid: st.cid, ej: u.ejercicio, pre: { tipo: u._t, mejor: u._mej, lado: u._lado } }); };
   function filtrosLeer(t, cambio) {
     const box = q("#mf"); if (!box) return; const cid = box.dataset.cid; const f = filtro(cid); const v = id => { const el = q("#" + id); return el ? el.value : ""; };
     f.q = v("mf-q"); f.met = v("mf-met"); f.lado = v("mf-lado"); const per = v("mf-per"); const cambiaPer = per !== f.per; f.per = per; f.desde = v("mf-d"); f.hasta = v("mf-h");
@@ -1271,7 +1331,7 @@
   const RX_T = /\s*\(\s*test\s*\)\s*/i;
   const esTest = it => RX_T.test(String((it && (it.alt || it.ejercicio)) || ""));
   const baseTest = it => String(it.alt || it.ejercicio || "").replace(RX_T, " ").replace(/\s+/g, " ").trim();
-  const marcaTest = (s, it) => { const k = key(baseTest(it)); return Object.values(S.metrics || {}).filter(m => m && m.testId === "RM" && m.sid === s.id && key(m.ejercicio) === k)
+  const marcaTest = (s, it) => { const k = key(baseTest(it)); return Object.values(S.metrics || {}).filter(m => m && (m.testId === "RM" || m.testId === "MARCA") && m.sid === s.id && key(m.ejercicio) === k)
     .sort((a, b) => String(b.registrado || "").localeCompare(String(a.registrado || "")))[0] || null; };
   (function () { const st = document.createElement("style"); st.id = "mk-test-css"; st.textContent = `
     .mk-test{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:8px 0 2px;padding:10px 12px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}
@@ -1285,15 +1345,25 @@
     .mk-test .go{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid currentColor;background:var(--surface)}
     @media (max-width:600px){ .mk-test{flex-wrap:wrap} .mk-test .t{flex:1 1 calc(100% - 40px)} .mk-test .go{flex-basis:100%;min-height:44px} }
     .mk-tdis{grid-column:1/-1;flex-basis:100%;margin:6px 0 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--ink)}
-    body.vis-reg .rbitems:not(.vr-items) .reg-item .mk-test{display:none}`; document.head.appendChild(st); })();
+    body.vis-reg .rbitems:not(.vr-items) .reg-item .mk-test{display:none}
+    .mk-tdis.met{margin:2px 0 8px;width:100%;box-sizing:border-box}
+    .lay-met .mk-tdis.met{color:#fff;background:rgba(255,255,255,.1)}
+    .mk-tipos{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+    .mk-tipos span{font-size:13px!important;padding:0 2px;text-align:center}
+    .mk-mmss{display:flex;align-items:center;gap:6px}.mk-mmss input{min-width:0;flex:1}.mk-mmss small{color:var(--muted);font-size:13px}
+    .mk-ot{margin-top:12px}.mk-oth{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+    #mq .mk-seg label>span{flex:1 1 auto;width:100%;box-sizing:border-box;border-color:color-mix(in srgb,var(--ink) 20%,var(--line))}
+    @media (max-width:360px){ .mk-otr{grid-template-columns:1fr!important} }
+    @media (max-width:340px){ .mk-tipos{grid-template-columns:repeat(3,minmax(0,1fr))!important} }`; document.head.appendChild(st); })();
   function cajaTest(s, it, bi, ii) {
     const m = marcaTest(s, it); const nm = baseTest(it);
-    if (m) { const n = norm(m); return `<button type="button" class="mk-test ok" data-act="mk-edit" data-id="${esc(m.id)}" aria-label="Cambiar la marca de ${esc(nm)}"><span class="i" aria-hidden="true">🏆</span><span class="t"><b>Marca guardada: ${esc(kgTxt(n._e))}</b><small>${esc(MET[n._met].t)} · ya está en sus Marcas como «${esc(nm)}»</small></span><span class="go">Cambiar</span></button>`; }
-    return `<button type="button" class="mk-test" data-act="mk-test" data-b="${bi}" data-i="${ii}"><span class="i" aria-hidden="true">🏆</span><span class="t"><b>Ejercicio de test</b><small>Apunta su marca: se guarda en sus Marcas como «${esc(nm)}»</small></span><span class="go">Apuntar marca</span></button>`;
+    if (m) { let v, t; if (m.testId === "MARCA") { const o = normO(m); v = valTxt(o._v, o._t); t = UNI[o._t].t; } else { const n = norm(m); v = kgTxt(n._e); t = MET[n._met].t; }
+      return `<button type="button" class="mk-test ok" data-act="mk-edit" data-id="${esc(m.id)}" aria-label="Cambiar la marca de ${esc(nm)}"><span class="i" aria-hidden="true">✓</span><span class="t"><b>Marca guardada: ${esc(v)}</b><small>${esc(t)} · ya está en sus Marcas como «${esc(nm)}»</small></span><span class="go">Cambiar</span></button>`; }
+    return `<button type="button" class="mk-test" data-act="mk-test" data-b="${bi}" data-i="${ii}"><span class="i" aria-hidden="true">🏆</span><span class="t"><b>Test: apunta su marca</b><small>Kilos, tiempo, distancia, salto o reps. Va a sus Marcas como «${esc(nm)}»</small></span><span class="go">Apuntar marca</span></button>`;
   }
   if (typeof itemRegHtml === "function") itemRegHtml = (function (prev) {
     return function (s, b, bi, it, ii) {
-      const h = prev(s, b, bi, it, ii); if (!h || !s || !s.clientId || !esTest(it)) return h;
+      const h = prev(s, b, bi, it, ii); if (!h || !s || !s.clientId || !esTest(it) || (b && b.grupo === "metabolico")) return h;
       const box = cajaTest(s, it, bi, ii); const j = h.indexOf('<div class="ritools">');
       if (j >= 0) return h.slice(0, j) + box + h.slice(j);
       const k = h.lastIndexOf("</div>"); return k > 0 ? h.slice(0, k) + box + h.slice(k) : h + box;
@@ -1301,9 +1371,12 @@
   })(itemRegHtml);
   if (typeof itemEditorHtml === "function") itemEditorHtml = (function (prev) {
     return function (data, scope, b, bi, it, ii) {
-      const h = prev(data, scope, b, bi, it, ii); if (!h || scope !== "session" || !esTest(it)) return h;
+      const h = prev(data, scope, b, bi, it, ii); if (!h || (scope !== "session" && scope !== "template") || !esTest(it)) return h;
       const k = h.lastIndexOf("</div>"); if (k < 0) return h;
-      return h.slice(0, k) + `<p class="mk-tdis">🏆 <b>Ejercicio de test.</b> En Registrar podrás apuntar la marca y se guardará en sus Marcas como «${esc(baseTest(it))}».</p>` + h.slice(k);
+      const txt = b && b.grupo === "metabolico" ? `En el bloque metabólico no se apuntan marcas. Si quieres medirlo, ponlo en otro bloque.`
+        : scope === "template" ? `En cada sesión con esta plantilla se podrá apuntar la marca en Registrar (kilos, tiempo, distancia, salto o reps). Irá a las Marcas del cliente como «${esc(baseTest(it))}».` : `En Registrar podrás apuntar su marca (kilos, tiempo, distancia, salto o reps). Irá a sus Marcas como «${esc(baseTest(it))}».`;
+      const p = b && b.grupo === "metabolico" ? `<p class="mk-tdis met">ℹ️ ${txt}</p>` : `<p class="mk-tdis">🏆 <b>Ejercicio de test.</b> ${txt}</p>`;
+      return b && b.grupo === "metabolico" ? h + p : h.slice(0, k) + p + h.slice(k); // la línea metabólica es una fila: el aviso va debajo
     };
   })(itemEditorHtml);
   A["mk-test"] = el => {
@@ -1311,6 +1384,23 @@
     // la serie con más carga: de ahí salen kg, reps y RIR
     const sets = it.sets || []; let k = -1, kg = null;
     sets.forEach((v, x) => { const n = numOf(v); if (n !== null && (kg === null || n > kg)) { kg = n; k = x; } });
+    // sin kilos por serie: ¿qué se mide? Manda lo apuntado a mano («Resultado»); si no, lo pautado
+    if (kg === null) {
+      const real = String(it.real || "").trim(); const paut = `${it.series || ""} × ${it.reps || ""} ${it.carga || ""}`;
+      const tipoDe = t => /\d\s*cm\b/i.test(t) ? "cm" : /\d\s*(m|metros?)\b/i.test(t) ? "m" : /\d\s*(["″'′]|s\b|seg|min)|\d\s*:\s*\d/i.test(t) ? "tiempo" : /\d\s*kg/i.test(t) ? "fuerza" : /\d\s*reps?\b/i.test(t) ? "reps" : "";
+      const nom = baseTest(it); const alt = (it.med || []).map(x => numOf(x && x.h)).filter(x => x !== null); // K-Deltas: la mejor altura
+      const tipo = alt.length ? "cm" : tipoDe(real) || tipoDe(paut) || (numOf(it.carga) !== null ? "fuerza" : /salt|jump|cmj|\bsj\b|abalakov|brinco/i.test(nom) ? "cm" : /plancha|plank|isom|colgad|hang|wall ?sit|sentadilla isom/i.test(nom) ? "tiempo" : "reps");
+      if (tipo !== "fuerza") {
+        const n1 = x => { const r = String(x || "").match(/\d+(?:[.,]\d+)?/); return r ? r[0] : ""; }; const pre = { tipo, val: "", min: "", seg: "" };
+        if (alt.length) pre.val = String(Math.max(...alt)).replace(".", ",");
+        else if (real && tipoDe(real) !== "fuerza") { if (tipo === "tiempo") { const mm = real.match(/(\d+)\s*[:'′]\s*(\d+(?:[.,]\d+)?)/), mi = real.match(/(\d+(?:[.,]\d+)?)\s*min/i);
+            if (mm) { pre.min = mm[1]; pre.seg = mm[2]; } else if (mi) pre.min = mi[1]; else pre.seg = n1(real); } else pre.val = n1(real); }
+        const u = otras(s.clientId).filter(o => o._k === key(baseTest(it)) && o._t === tipo).pop(); pre.mejor = u ? u._mej : "mas";
+        const fecha0 = s.fecha && s.fecha <= hoy() ? s.fecha : hoy();
+        abrirMq({ cid: s.clientId, ej: baseTest(it), pre: { ...pre, fecha: fecha0, sid: s.id, nota: "Test en sesión" } }); return;
+      }
+    }
+    if (kg === null) { const c = numOf(it.carga); if (c !== null) kg = c; } // sin series (movilidad, metabólico…): la carga pautada
     const reps = intOf(it.reps) || 1;
     const esc0 = k >= 0 ? String((it.rir || [])[k] ?? "").trim() : ""; let rir = numOf(esc0);
     if (rir !== null && typeof escalaOf === "function" && escalaOf(it) === "RPE") rir = rir >= 5 && rir <= 10 ? 10 - rir : null; // RPE 10 = RIR 0; un RPE raro no se usa
