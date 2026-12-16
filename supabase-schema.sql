@@ -27,7 +27,8 @@ language sql stable security definer set search_path = public as $$
   select rol from public.profiles where id = auth.uid()
 $$;
 
--- 4) Al crear una cuenta: perfil automático. La PRIMERA cuenta es admin; el resto, pendiente.
+-- 4) Al crear una cuenta: perfil automático, siempre «pendiente» (un admin la aprueba).
+--    (Antes la primera cuenta era admin: se quitó en dic. 2026 porque, sin admins, cualquiera que se registrara lo sería.)
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -35,7 +36,7 @@ begin
   values (
     new.id, new.email,
     coalesce(nullif(new.raw_user_meta_data->>'nombre',''), split_part(new.email,'@',1)),
-    case when exists (select 1 from public.profiles where rol = 'admin') then 'pendiente' else 'admin' end
+    'pendiente'
   );
   return new;
 end $$;
@@ -84,3 +85,80 @@ create policy "equipo borra" on public.docs for delete to authenticated
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+
+-- 7) Refuerzos de seguridad (auditoría dic. 2026) ------------------------------
+-- Se puede ejecutar más de una vez. Las funciones internas van en el esquema «privado»,
+-- que no está publicado en la API: nadie puede llamarlas desde fuera.
+create schema if not exists privado;
+revoke all on schema privado from public, anon;
+grant usage on schema privado to authenticated;
+
+-- 7a) Rol del usuario actual, ahora fuera de la API
+create or replace function privado.mi_rol() returns text
+language sql stable security definer set search_path = public as $$
+  select rol from public.profiles where id = auth.uid()
+$$;
+revoke execute on function privado.mi_rol() from public, anon;
+grant execute on function privado.mi_rol() to authenticated;
+
+-- 7b) Las políticas usan privado.mi_rol() (mismas reglas que arriba)
+drop policy if exists "ver perfiles" on public.profiles;
+create policy "ver perfiles" on public.profiles for select to authenticated
+  using (id = auth.uid() or privado.mi_rol() in ('admin','entrenador'));
+drop policy if exists "admin edita perfiles" on public.profiles;
+create policy "admin edita perfiles" on public.profiles for update to authenticated
+  using (privado.mi_rol() = 'admin') with check (privado.mi_rol() = 'admin');
+drop policy if exists "admin borra perfiles" on public.profiles;
+create policy "admin borra perfiles" on public.profiles for delete to authenticated
+  using (privado.mi_rol() = 'admin');
+drop policy if exists "equipo lee" on public.docs;
+create policy "equipo lee" on public.docs for select to authenticated
+  using (privado.mi_rol() in ('admin','entrenador'));
+drop policy if exists "equipo crea" on public.docs;
+create policy "equipo crea" on public.docs for insert to authenticated
+  with check (privado.mi_rol() in ('admin','entrenador'));
+drop policy if exists "equipo edita" on public.docs;
+create policy "equipo edita" on public.docs for update to authenticated
+  using (privado.mi_rol() in ('admin','entrenador'))
+  with check (privado.mi_rol() in ('admin','entrenador'));
+drop policy if exists "equipo borra" on public.docs;
+create policy "equipo borra" on public.docs for delete to authenticated
+  using (privado.mi_rol() = 'admin' or (privado.mi_rol() = 'entrenador' and collection <> 'clients'));
+
+-- 7c) Fuera las funciones antiguas de la API (ya no las usa ninguna política)
+drop function if exists public.mi_rol();
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- 7d) «Quién lo cambió» lo pone la base de datos, no la app (no se puede falsear)
+create or replace function privado.sellar_doc() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if auth.uid() is not null then new.updated_by := auth.uid(); end if;
+  new.updated_at := now();
+  return new;
+end $$;
+revoke execute on function privado.sellar_doc() from public, anon, authenticated;
+drop trigger if exists docs_sello on public.docs;
+create trigger docs_sello before insert or update on public.docs
+  for each row execute function privado.sellar_doc();
+
+-- 7e) Siempre tiene que quedar al menos un admin
+create or replace function privado.un_admin_siempre() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.rol = 'admin' and (tg_op = 'DELETE' or new.rol is distinct from 'admin')
+     and not exists (select 1 from public.profiles where rol = 'admin' and id <> old.id) then
+    raise exception 'Tiene que quedar al menos un admin en el equipo';
+  end if;
+  return coalesce(new, old);
+end $$;
+revoke execute on function privado.un_admin_siempre() from public, anon, authenticated;
+drop trigger if exists profiles_un_admin on public.profiles;
+create trigger profiles_un_admin before update or delete on public.profiles
+  for each row execute function privado.un_admin_siempre();
+
+-- 7f) Lo que se cree en el futuro en «public» nace cerrado para quien no ha entrado
+alter default privileges in schema public revoke all on tables from anon;
+alter default privileges in schema public revoke all on sequences from anon;
+alter default privileges in schema public revoke execute on functions from public, anon;
+alter default privileges in schema public grant execute on functions to authenticated;
