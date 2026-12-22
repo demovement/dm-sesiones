@@ -102,6 +102,7 @@
       const zon = [...(c.condiciones || []).slice(0, 2)].filter(Boolean).join(", ");
       const det = [c.perfil, faseName(c.fase), zon].filter(Boolean).join(" · ");
       const L = [`👤 *${c.nombre}*`]; if (det) L.push(`_${det}_`);
+      if (r.diasSust > 0) L.push(`📆 *Días que hay que cubrir:* ${r.diasSust}`);
       if (r.disponibilidad) L.push(`🗓 ${r.disponibilidad}`);
       L.push(`${al ? al[1] : "⚪"} *Alerta rápida:* ${r.alertaTxt || (al ? al[2] : "—")}`);
       const sec = (n, t, v) => L.push("", `*${n}. ${t}*`, v || "—");
