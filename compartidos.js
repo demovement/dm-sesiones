@@ -6,9 +6,9 @@
       La ficha sigue enseñando todas las sesiones a los dos, para seguir la progresión.
       Ficha › Contexto: «Quién entrena cada día» (L–V). Diseñar: fila `.qe-row` «Lo entrena …» con «Cambiar» (hoja `qe-open`).
    2. Chat del cliente entre los entrenadores que lo comparten. Colección `chatcli` = {id, cid, autor, txt, creado, fecha};
-      lo leído en `chatleido` (id = cid__nombre) = {cid, quien, hasta}. Hoja `cc-open` con mensajes y, en medio, sus sesiones
-      (quién, qué y cómo fue). Fila «Chat» en la cabecera de la ficha, botón en `.qe-row` y tarjeta `.cc-hero` en Hoy y Fases
-      cuando hay mensajes sin leer. Quitarlo de index.html lo revierte. */
+      lo leído en `chatleido` (id = cid__nombre) = {cid, quien, hasta}. Hoja `cc-open` con dos apartados (`cc-v`): Mensajes y
+      Sesiones (quién, qué y cómo fue). Se llega desde: botón `.cc-band` en la cabecera de la ficha, lista `.cc-todos` en Comunidad,
+      «⋯» de Registrar (y una línea arriba si hay algo sin leer), `.qe-row` de Diseñar y tarjeta `.cc-hero` en Hoy y Fases. Quitarlo de index.html lo revierte. */
 (function () {
   "use strict";
   if (typeof S === "undefined" || typeof A === "undefined") return;
@@ -104,17 +104,32 @@
   .cc-hero .cc-it span.t{flex:1;min-width:0;display:flex;flex-direction:column}
   .cc-hero .cc-it span.t small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cc-hoja h2{margin:0 0 2px}
-  .cc-tl{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,520px);overflow:auto;margin:10px 0;padding:10px;border-radius:12px;background:var(--surface-2,color-mix(in srgb,var(--ink) 4%,var(--surface)));overscroll-behavior:contain}
+  .cc-tl{display:flex;flex-direction:column;gap:8px;height:min(56vh,520px);height:min(56dvh,520px);box-sizing:border-box;overflow:auto;margin:10px 0;padding:10px;border-radius:12px;background:var(--surface-2,color-mix(in srgb,var(--ink) 4%,var(--surface)));overscroll-behavior:contain}
   .cc-dia{align-self:center;font-size:13px;font-weight:700;color:var(--muted);padding:2px 10px;border-radius:10px;background:var(--surface);margin-top:4px}
+  .cc-tl > *{flex:none}
+  .cc-cab{display:flex;align-items:flex-start;gap:10px} .cc-cab > div{flex:1;min-width:0} .cc-cab h2{overflow-wrap:anywhere} .cc-cab p{margin:0;font-size:15px;color:var(--muted)}
+  .cc-cx{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+  .cc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .cc-tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .cc-tabs button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 0 0 1px var(--line)}
+  .cc-au{display:block;font-size:13px;color:var(--accent);margin:0 0 2px}
+  .cc-m.sg{margin-top:-4px}
+  .cc-in[hidden]{display:none}
   .cc-m{max-width:85%;align-self:flex-start;padding:8px 12px;border-radius:14px 14px 14px 4px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
   .cc-m.yo{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--accent);border-color:var(--accent);color:#fff}
   .cc-m p{margin:0;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
   .cc-m small{display:flex;gap:8px;align-items:center;margin-top:2px;font-size:12px;opacity:.85}
   .cc-m .cc-x{font:inherit;font-size:12px;background:transparent;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0 2px;min-height:24px}
-  .cc-ses{font:inherit;align-self:stretch;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));background:transparent;color:var(--ink);text-align:left;cursor:pointer;min-height:44px;font-size:13px}
-  .cc-ses b{font-size:15px}
-  .cc-ses .t{flex:1;min-width:0;line-height:1.35}
-  .cc-ses .pill{flex:none}
+  .cc-ses{font:inherit;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;min-height:44px}
+  .cc-s1{display:flex;align-items:center;gap:8px} .cc-s1 b{flex:1;min-width:0;font-size:15px} .cc-s1 .pill{flex:none}
+  .cc-s2{font-size:15px;line-height:1.35;overflow-wrap:anywhere} .cc-s3{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+  .cc-band{font:inherit;grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:56px;margin:6px 0 0;padding:8px 12px;border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--ink);text-align:left;cursor:pointer}
+  .cc-band .i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--vis-acc-fill,var(--accent));color:var(--vis-acc-fill-ink,#fff)}
+  .cc-band .t{flex:1;min-width:0;display:flex;flex-direction:column} .cc-band b{font-size:15px} .cc-band small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cc-band .go{color:var(--muted);font-size:20px}
+  .cc-todos{margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .cc-todos h2{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}
+  .cc-todos .cc-band{margin:0;border-width:1px;border-color:var(--line);background:var(--surface)} .cc-todos .cc-band.nv{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
   .cc-vacio{margin:6px 0;color:var(--muted);font-size:15px;text-align:center}
   .cc-in{display:flex;gap:8px;align-items:flex-end}
   .cc-in textarea{flex:1;min-width:0;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:none;min-height:48px;max-height:140px;box-sizing:border-box}
@@ -180,41 +195,43 @@
   /* ---------- chat: hoja ---------- */
   const hora = iso => { try { return new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
   const diaDe = iso => String(iso || "").slice(0, 10);
+  /* dos apartados separados: «Mensajes» (solo la conversación) y «Sesiones» (quién la hizo y cómo fue) */
   function hiloHtml(c) {
-    const t = today(); const desde = addDays(t, -45), hastaF = addDays(t, 14);
-    const E = msgs(c.id).map(x => ({ k: diaDe(x.creado) + "|1|" + x.creado, d: diaDe(x.creado), m: x }));
-    Object.values(S.sessions || {}).filter(s => s.clientId === c.id && s.estado !== "cancelada" && s.fecha >= desde && s.fecha <= hastaF)
-      .forEach(s => E.push({ k: s.fecha + "|0|" + s.id, d: s.fecha, s }));
-    E.sort((a, b) => a.k.localeCompare(b.k));
+    const t = today(); const E = msgs(c.id);
     if (!E.length) return `<p class="cc-vacio">Aún no hay mensajes. Escribid aquí objetivos, cambios o lo que el otro deba saber de ${esc(nom1(c))}.</p>`;
-    let h = "", ult = "";
-    for (const e of E) {
-      if (e.d !== ult) { ult = e.d; h += `<span class="cc-dia">${e.d === t ? "Hoy" : esc(fmtLong(e.d))}</span>`; }
-      if (e.s) { const s = e.s; const q = quienEntrena(s); const r = s.registro || {};
-        const est = s.estado === "hecha" ? "Hecha" : s.fecha < t ? "Sin registrar" : "Planificada";
-        const dat = s.estado === "hecha" ? [r.rpe != null && r.rpe !== "" ? `RPE ${r.rpe}` : "", r.notaProxima ? `Próxima: ${r.notaProxima}` : ""].filter(Boolean).join(" · ") : "";
-        h += `<button type="button" class="cc-ses" data-act="cc-ses" data-id="${esc(s.id)}"><span aria-hidden="true">🏋️</span><span class="t"><b>${esc(q.n || "—")}</b> · ${esc(sesTitle(s))}${dat ? `<br>${esc(dat)}` : ""}</span><span class="pill ${esc(s.estado)}">${est}</span></button>`;
-      } else { const x = e.m; const mio = same(x.autor, yo());
-        h += `<div class="cc-m ${mio ? "yo" : ""}"><p>${esc(x.txt)}</p><small>${mio ? "" : `<b>${esc(x.autor)}</b>`}<span>${esc(hora(x.creado))}</span>${mio ? `<button type="button" class="cc-x" data-act="cc-borrar" data-id="${esc(x.id)}">Borrar</button>` : ""}</small></div>`; }
+    let h = "", ult = "", aut = "";
+    for (const x of E) {
+      const d = diaDe(x.creado); if (d !== ult) { ult = d; aut = ""; h += `<span class="cc-dia">${d === t ? "Hoy" : d === addDays(t, -1) ? "Ayer" : esc(fmtLong(d))}</span>`; }
+      const mio = same(x.autor, yo()); const sigue = same(aut, x.autor); aut = x.autor;
+      h += `<div class="cc-m ${mio ? "yo" : ""}${sigue ? " sg" : ""}">${mio || sigue ? "" : `<b class="cc-au">${esc(x.autor)}</b>`}<p>${esc(x.txt)}</p><small><span>${esc(hora(x.creado))}</span>${mio ? `<button type="button" class="cc-x" data-act="cc-borrar" data-id="${esc(x.id)}">Borrar</button>` : ""}</small></div>`;
     }
     return h;
   }
+  function sesHtml(c) {
+    const t = today(); const L = Object.values(S.sessions || {}).filter(s => s.clientId === c.id && s.estado !== "cancelada" && s.fecha >= addDays(t, -45) && s.fecha <= addDays(t, 14)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    if (!L.length) return `<p class="cc-vacio">No hay sesiones recientes.</p>`;
+    return L.map(s => { const q = quienEntrena(s); const r = s.registro || {}; const hecha = s.estado === "hecha";
+      const est = hecha ? "Hecha" : s.fecha < t ? "Sin registrar" : "Planificada"; const rpe = hecha && r.rpe != null && r.rpe !== "" ? ` · RPE ${esc(r.rpe)}` : "";
+      return `<button type="button" class="cc-ses" data-act="cc-ses" data-id="${esc(s.id)}"><span class="cc-s1"><b>${s.fecha === t ? "Hoy" : esc(fmtLong(s.fecha))} · ${esc(q.n || "—")}</b><span class="pill ${esc(s.estado)}">${est}</span></span><span class="cc-s2">${esc(sesTitle(s))}${rpe}</span>${hecha && r.notaProxima ? `<span class="cc-s3">Para la próxima: ${esc(r.notaProxima)}</span>` : ""}</button>`; }).join("");
+  }
   function pintarHilo() {
     const tl = document.getElementById("cc-tl"); const c = S.cc && S.clients[S.cc.cid]; if (!tl || !c) return;
-    const abajo = tl.scrollHeight - tl.scrollTop - tl.clientHeight < 40; const h = hiloHtml(c);
-    if (tl.dataset.h !== h) { tl.innerHTML = h; tl.dataset.h = h; if (abajo) tl.scrollTop = tl.scrollHeight; }
-    marcarLeido(c.id);
+    const abajo = tl.scrollHeight - tl.scrollTop - tl.clientHeight < 40; const enS = S.cc.v === "ses"; const h = enS ? sesHtml(c) : hiloHtml(c);
+    if (tl.dataset.h !== h) { tl.innerHTML = h; tl.dataset.h = h; if (enS) tl.scrollTop = 0; else if (abajo) tl.scrollTop = tl.scrollHeight; }
+    if (!enS) marcarLeido(c.id);
   }
   A["cc-open"] = el => {
     const cid = (el && el.dataset && el.dataset.cid) || (S.draft && S.draft.data && (S.draft.scope === "client" ? S.draft.data.id : S.draft.data.clientId)); const c = S.clients[cid]; if (!c) return;
-    S.cc = { cid }; const otros = grupo(c).filter(n => !same(n, yo()));
-    modal(`<div class="cc-hoja"><h2>Chat · ${esc(c.nombre || "")}</h2><p class="small muted" style="margin:0">${otros.length ? `Con ${esc(otros.join(" y "))}.` : ""} Mensajes y, en medio, sus sesiones: quién la hizo y cómo fue.</p>
+    S.cc = { cid, v: "msg" }; const otros = grupo(c).filter(n => !same(n, yo()));
+    modal(`<div class="cc-hoja"><div class="cc-cab"><div><h2>${esc(c.nombre || "")}</h2><p>${otros.length ? `Chat con ${esc(otros.join(" y "))}` : "Chat"}</p></div><button type="button" class="cc-cx" data-act="cc-cerrar" aria-label="Cerrar el chat">✕</button></div>
+      <div class="cc-tabs" role="group" aria-label="Qué ver"><button type="button" data-act="cc-v" data-v="msg" aria-pressed="true">Mensajes</button><button type="button" data-act="cc-v" data-v="ses" aria-pressed="false">Sesiones</button></div>
       <div class="cc-tl" id="cc-tl" role="log" aria-label="Mensajes"></div>
-      <div class="cc-in"><textarea id="cc-txt" rows="1" placeholder="Escribe ${otros.length ? "a " + esc(otros.join(" y ")) : "un mensaje"}…" aria-label="Mensaje"></textarea><button type="button" class="btn primary" data-act="cc-send">Enviar</button></div>
-      <div class="row" style="margin-top:10px"><span class="spacer"></span><button type="button" class="btn" data-act="cc-cerrar">Cerrar</button></div></div>`);
+      <div class="cc-in"><textarea id="cc-txt" rows="1" placeholder="Escribe ${otros.length ? "a " + esc(otros.join(" y ")) : "un mensaje"}…" aria-label="Mensaje"></textarea><button type="button" class="btn primary" data-act="cc-send">Enviar</button></div></div>`);
     pintarHilo(); const tl = document.getElementById("cc-tl"); if (tl) tl.scrollTop = tl.scrollHeight;
     const ta = document.getElementById("cc-txt"); if (ta) ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(140, ta.scrollHeight) + "px"; });
   };
+  A["cc-v"] = el => { if (!S.cc) return; S.cc.v = el.dataset.v; document.querySelectorAll(".cc-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.cc.v)));
+    const i = document.querySelector(".cc-in"); if (i) i.hidden = S.cc.v === "ses"; pintarHilo(); const tl = document.getElementById("cc-tl"); if (tl) tl.scrollTop = S.cc.v === "ses" ? 0 : tl.scrollHeight; };
   A["cc-cerrar"] = () => { S.cc = null; closeModal(); render(); };
   A["cc-send"] = async () => {
     const ta = document.getElementById("cc-txt"); const txt = ta ? ta.value.trim() : ""; if (!txt || !S.cc) return;
@@ -232,15 +249,45 @@
   document.addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && ev.target && ev.target.id === "cc-txt") { ev.preventDefault(); A["cc-send"](); } });
 
   /* ---------- chat: ficha, Hoy y Fases ---------- */
+  /* botón grande del chat: en la cabecera de la ficha (todas las pestañas) y en la lista de Comunidad */
+  function banda(c, titulo) {
+    const n = nuevos(c.id).length; const T = msgs(c.id); const u = T[T.length - 1];
+    return `<button type="button" class="cc-band${n ? " nv" : ""}" data-act="cc-open" data-cid="${esc(c.id)}"><span class="i">${IC_CH}</span><span class="t"><b>${esc(titulo)}</b><small>${u ? `${same(u.autor, yo()) ? "Tú" : esc(u.autor)}: ${esc(u.txt)}` : "Sin mensajes. Toca para escribir"}</small></span>${n ? `<span class="cc-b" aria-label="${n} sin leer">${n}</span>` : `<span class="go" aria-hidden="true">›</span>`}</button>`;
+  }
+  const conQuien = c => grupo(c).filter(x => !same(x, yo())).join(" y ") || "el equipo";
   function filaFicha() {
     if (S.view !== "cliente") return; const m = document.getElementById("main"); if (!m) return;
-    const c = S.draft && S.draft.scope === "client" && S.draft.data; const box = m.querySelector(":scope > .head .cx"); if (!box) return;
-    let fila = box.querySelector(":scope > .cx-ch");
-    if (!compartido(c)) { if (fila) fila.remove(); return; }
-    const n = nuevos(c.id).length; const tot = msgs(c.id).length; const otros = grupo(c).filter(x => !same(x, yo()));
-    const html = `<span class="cx-l">${IC_CH}Chat</span><button type="button" class="cx-lnk" data-act="cc-open" data-cid="${esc(c.id)}">Con ${esc(otros.join(" y ") || "el equipo")} · ${n ? `<span class="cc-b">${n}</span> nuevo${n > 1 ? "s" : ""}` : tot ? `${tot} mensaje${tot > 1 ? "s" : ""}` : "escribir"}</button>`;
-    if (!fila) { fila = document.createElement("div"); fila.className = "cx-r cx-ch"; box.appendChild(fila); }
-    if (fila.innerHTML !== html) fila.innerHTML = html;
+    const c = S.draft && S.draft.scope === "client" && S.draft.data; const head = m.querySelector(":scope > .head"); if (!head) return;
+    const old = head.querySelector(":scope > .cc-band"); if (!compartido(c)) { if (old) old.remove(); return; }
+    const T = document.createElement("template"); T.innerHTML = banda(c, `Chat con ${conQuien(c)}`); const nv = T.content.firstElementChild;
+    if (old) { if (old.outerHTML !== nv.outerHTML) old.replaceWith(nv); return; }
+    const cx = head.querySelector(":scope > .cx"); if (cx) cx.before(nv); else head.appendChild(nv);
+  }
+  /* Comunidad: todos los chats de mis clientes compartidos */
+  function listaChats() {
+    const m = document.getElementById("main"); if (!m) return; const old = m.querySelector(".cc-todos");
+    const X = S.view === "comunidad" && !(S.fo && S.fo.id) && yo() ? Object.values(S.clients || {}).filter(c => compartido(c) && enGrupo(c, yo()) && c.activo !== false) : [];
+    const head = m.querySelector(".fo-head"); if (!X.length || !head) { if (old) old.remove(); return; }
+    const ult = c => { const T = msgs(c.id); return T.length ? String(T[T.length - 1].creado) : ""; };
+    X.sort((a, b) => (nuevos(b.id).length > 0) - (nuevos(a.id).length > 0) || ult(b).localeCompare(ult(a)) || String(a.nombre).localeCompare(String(b.nombre), "es"));
+    const todos = !!S.ccTodos; const V = todos ? X : X.slice(0, 4);
+    const html = `<h2>${IC_CH}Chats de clientes compartidos</h2>${V.map(c => banda(c, `${c.nombre || ""} · con ${conQuien(c)}`)).join("")}${X.length > 4 ? `<button type="button" class="btn sm" data-act="cc-mas">${todos ? "Ver menos" : `Ver los ${X.length}`}</button>` : ""}`;
+    if (old && old.dataset.h === html) return; const sec = old || document.createElement("section"); sec.className = "cc-todos"; sec.setAttribute("aria-label", "Chats de clientes compartidos"); sec.innerHTML = html; sec.dataset.h = html; if (!old) head.after(sec);
+  }
+  A["cc-mas"] = () => { S.ccTodos = !S.ccTodos; listaChats(); };
+  /* Registrar: en «⋯», y si hay algo sin leer, una línea arriba */
+  function enRegistrar() {
+    const m = document.getElementById("main"); if (!m) return; const old = m.querySelector(":scope > .cc-band");
+    const s = S.view === "sesion" && S.mode === "registrar" && S.draft && S.draft.scope === "session" && S.draft.data; const c = s && S.clients[s.clientId];
+    if (!c || !compartido(c) || !enGrupo(c, yo()) || !nuevos(c.id).length) { if (old) old.remove(); return; }
+    const T = document.createElement("template"); T.innerHTML = banda(c, `Chat con ${conQuien(c)}`); const nv = T.content.firstElementChild; nv.style.margin = "0 0 12px";
+    if (old) { if (old.outerHTML !== nv.outerHTML) old.replaceWith(nv); return; } const st = m.querySelector(":scope > .stack"); if (st) st.before(nv);
+  }
+  function engancharMas() {
+    if (!A["ss-mas"] || A["ss-mas"]._cc) return; const prev = A["ss-mas"];
+    A["ss-mas"] = function (...a) { const r = prev.apply(this, a); const s = S.draft && S.draft.data; const c = s && S.clients[s.clientId]; const me = document.querySelector("#modal .ss-menu");
+      if (me && compartido(c)) me.insertAdjacentHTML("afterbegin", `<button type="button" data-act="cc-open" data-cid="${esc(c.id)}"><span class="i">${IC_CH}</span><span>Chat con ${esc(conQuien(c))}<small>Lo que os contáis de ${esc(nom1(c))}</small></span></button>`); return r; };
+    Object.assign(A["ss-mas"], prev, { _cc: true });
   }
   function tarjeta() {
     const m = document.getElementById("main"); if (!m) return; const old = m.querySelector(".cc-hero");
@@ -253,6 +300,6 @@
     if (!old) { const r = m.querySelector(":scope > .row") || m.querySelector("h1"); if (r) r.after(sec); else m.prepend(sec); }
   }
 
-  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { filaSesion(); filaFicha(); tarjeta(); } catch (e) { console.error(e); } return r; }; })(render);
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { filaSesion(); filaFicha(); listaChats(); enRegistrar(); engancharMas(); tarjeta(); } catch (e) { console.error(e); } return r; }; })(render);
   window.DMcomp2 = { quienEntrena, visible, msgs, nuevos, sinLeer, M, L };
 })();

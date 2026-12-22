@@ -4,7 +4,9 @@
    - «En su ficha»: fila «Notas» en la tarjeta del cliente. Fija (siempre) o hasta una fecha
      (después deja de verse, pero no se borra).
    - «Al diseñar»: recuadro «Para las sesiones de…» al abrir Diseñar en sus sesiones aún sin hacer,
-     hasta que se borra. También se ve en la tarjeta del cliente.
+     hasta que se marca «Solucionado». También se ve en la tarjeta del cliente.
+   - Aviso `.nt-pop` cada vez que se abre al cliente (ficha o sesión sin hacer) con todas sus notas vigentes y las «para varios»:
+     sale hasta «Solucionado» (`nt-ok` → `resuelta` {fecha, por}, con Deshacer) o hasta su fecha.
    Tocar una nota → editar, cambiar de tipo o borrar (con Deshacer).
    Se carga tras nueva.js y antes de arrastre.js. Quitarlo de index.html lo revierte (los datos quedan).
    ============================================================ */
@@ -14,9 +16,9 @@
   const coarse = () => matchMedia("(pointer:coarse)").matches;
   const nom1 = c => { const s = String((c && c.nombre) || "").split(" ")[0] || "el cliente"; return s.charAt(0) + s.slice(1).toLowerCase(); };
   const hoy = () => today();
-  const vigente = x => x.donde === "ses" || !x.hasta || x.hasta >= hoy();
+  const vigente = x => !x.resuelta && (x.donde === "ses" || !x.hasta || x.hasta >= hoy());
   const notas = (c, donde) => (Array.isArray(c && c.notasRapidas) ? c.notasRapidas : []).filter(x => vigente(x) && (!donde || x.donde === donde));
-  const DUR = [["siempre", "Siempre"], ["7", "1 semana"], ["14", "2 semanas"], ["30", "1 mes"], ["fecha", "Hasta…"]];
+  const DUR = [["siempre", "Hasta solucionarlo"], ["7", "1 semana"], ["14", "2 semanas"], ["30", "1 mes"], ["fecha", "Hasta…"]];
   const IC_NT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
   const IC_PIN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2H6z"/></svg>`;
   const IC_CAL = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>`;
@@ -54,6 +56,14 @@
   .nt-ses li p{margin:0;font-size:15px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
   .nt-ses li small{display:block;margin-top:2px;color:var(--muted);font-size:13px}
   .nt-ses li .btn{flex:none}
+  .nt-ay{margin:14px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+  /* aviso al abrir al cliente */
+  .nt-pop h2{margin:0 0 2px} .nt-pop > p{margin:0 0 12px;font-size:15px;color:var(--muted)}
+  .nt-pl{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-height:56vh;overflow:auto}
+  .nt-pi{border:1px solid var(--line);border-left:5px solid var(--warn,#B45309);border-radius:12px;padding:12px;background:color-mix(in srgb,var(--warn,#B45309) 6%,var(--surface))}
+  .nt-pi p{margin:0 0 6px;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+  .nt-pi .btn{width:100%;margin-top:10px;min-height:44px;display:flex;justify-content:center;align-items:center}
+  .nt-pop .nt-pie .btn{flex:1;min-height:48px;display:flex;justify-content:center;align-items:center}
   /* hoja */
   .nt-hoja h2{margin:0 0 12px}
   #nt-txt{width:100%;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical;box-sizing:border-box;min-height:88px}
@@ -109,7 +119,7 @@
     const c = S.clients[S.draft.data.clientId]; const L = notas(c, "ses"); const X = window.DMcom ? DMcom.sesItems(c) : { n: 0, html: "" }; if (!L.length && !X.n) return;
     const sec = document.createElement("section"); sec.className = "nt-ses"; sec.setAttribute("role", "note"); sec.setAttribute("aria-label", "Notas para sus sesiones");
     sec.innerHTML = `<div class="nt-sh">${IC_NT}<b>Para las sesiones de ${esc(nom1(c))}</b><small>· ${L.length + X.n}</small><span class="spacer"></span><button type="button" class="cx-lnk" data-act="nt-new" data-d="ses">+ Nota</button></div>
-      <ul>${L.map(x => `<li><button type="button" class="nt-sb" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Cambiar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><small>${esc(quien(x))} · tocar para cambiar</small></button><button type="button" class="btn sm" data-act="nt-borrar" data-id="${esc(x.id)}" aria-label="Borrar nota: ${esc(x.txt)}">Borrar</button></li>`).join("")}${X.html}</ul>`;
+      <ul>${L.map(x => `<li><button type="button" class="nt-sb" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Cambiar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><small>${esc(quien(x))} · tocar para cambiar</small></button><button type="button" class="btn sm" data-act="nt-ok" data-id="${esc(x.id)}" aria-label="Solucionado: ${esc(x.txt)}">Solucionado</button></li>`).join("")}${X.html}</ul>`;
     const ancla = m.querySelector(":scope > #vd-av") || m.querySelector(":scope > .stack");
     if (ancla) ancla.before(sec); else { const h = m.querySelector(":scope > .head"); if (h) h.after(sec); else m.prepend(sec); }
   }
@@ -122,10 +132,11 @@
       <textarea id="nt-txt" rows="3" maxlength="300" aria-label="Texto de la nota" placeholder="Ej.: prefiere que no le corrijan delante de otros · esta semana duerme poco por el bebé">${esc(n.txt || "")}</textarea>
       <div class="nt-sub">¿Dónde la quieres ver?</div>
       <div class="nt-dn" role="group" aria-label="Dónde se ve la nota">
-        <button type="button" class="nt-op" data-act="nt-donde" data-v="ficha" aria-pressed="${n.donde === "ficha"}"><b>En su ficha</b><small>En su tarjeta, siempre o hasta una fecha</small></button>
-        <button type="button" class="nt-op" data-act="nt-donde" data-v="ses" aria-pressed="${n.donde === "ses"}"><b>Al diseñar</b><small>Te sale en sus sesiones hasta que la borres</small></button>
+        <button type="button" class="nt-op" data-act="nt-donde" data-v="ficha" aria-pressed="${n.donde === "ficha"}"><b>En su ficha</b><small>En su tarjeta, hasta que se solucione o hasta una fecha</small></button>
+        <button type="button" class="nt-op" data-act="nt-donde" data-v="ses" aria-pressed="${n.donde === "ses"}"><b>Al diseñar</b><small>También en sus sesiones, hasta que se solucione</small></button>
       </div>
       ${n.donde === "ficha" ? `<div class="nt-sub">¿Cuánto tiempo?</div><div class="nt-du" role="group" aria-label="Cuánto tiempo">${DUR.map(([v, l]) => `<button type="button" class="chip" data-act="nt-dur" data-v="${v}" aria-pressed="${n.dur === v}">${l}</button>`).join("")}${n.dur === "fecha" ? `<input type="date" id="nt-fecha" aria-label="Hasta qué día" min="${hoy()}" value="${esc(n.fecha || addDays(hoy(), 7))}">` : ""}</div>` : ""}
+      <p class="nt-ay">Saltará un aviso cada vez que se abra al cliente, hasta que alguien pulse «Solucionado»${n.donde === "ficha" && n.dur !== "siempre" ? " o pase la fecha" : ""}.</p>
       <div class="nt-pie">${n.id ? `<button type="button" class="btn nt-del" data-act="nt-borrar" data-id="${esc(n.id)}">Borrar</button>` : `<button type="button" class="btn" data-act="modal-close">Cancelar</button>`}<span class="spacer"></span><button type="button" class="btn primary" data-act="nt-save">Guardar</button></div></div>`;
     const abierta = document.querySelector("#modal .nt-hoja");
     if (abierta) { const box = abierta.parentElement; box.innerHTML = html; }
@@ -176,7 +187,42 @@
     if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && ev.target && ev.target.id === "nt-txt") { ev.preventDefault(); A["nt-save"](); }
   });
 
+  /* ---------- solucionado (se guarda quién y cuándo; deja de verse) ---------- */
+  A["nt-ok"] = async el => {
+    const cid = (document.querySelector("#modal .nt-pop") && ctxCid) || cidActual(); if (!cid) return; const { c, guardar } = cliente(cid); if (!c) return;
+    const x = (c.notasRapidas || []).find(o => o.id === el.dataset.id); if (!x) return;
+    x.resuelta = { fecha: hoy(), por: window.dmYo ? dmYo() : "" }; await guardar(); render(); repintaPop();
+    toastUndo("Nota solucionada", async () => { const r = cliente(cid); const y = r.c && (r.c.notasRapidas || []).find(o => o.id === x.id); if (!y) return; delete y.resuelta; await r.guardar(); render(); });
+  };
+  /* ---------- aviso al abrir al cliente ----------
+     Salta cada vez que se entra en él (ficha o sesión sin hacer), hasta «Solucionado» o su fecha. Pasar de su ficha a su sesión,
+     de Diseñar a Registrar o de un compañero DUO al otro no lo repite: para eso `ctx` guarda los clientes con los que se está. */
+  let ctx = new Set(), ctxCid = "", tPop = 0;
+  const itemsPop = c => ({ L: notas(c), com: window.DMcom ? DMcom.fichaHtml(c) : "" });
+  function popHtml(c) {
+    const { L, com } = itemsPop(c); if (!L.length && !com) return "";
+    const n = L.length + (com.match(/class="nt-c"/g) || []).length;
+    return `<div class="nt-pop"><h2>${n > 1 ? `${n} notas` : "Nota"} de ${esc(nom1(c))}</h2><p>Volverá a salir al abrir al cliente hasta que esté solucionado${L.some(x => x.hasta) ? " o pase su fecha" : ""}.</p>
+      <div class="nt-pl">${L.map(x => `<div class="nt-pi"><p>${esc(x.txt)}</p><span class="nt-m">${etiqueta(x)}<span>${esc(quien(x))}</span></span><button type="button" class="btn" data-act="nt-ok" data-id="${esc(x.id)}">✓ Solucionado</button></div>`).join("")}${com}</div>
+      <div class="nt-pie"><button type="button" class="btn primary" data-act="modal-close">Visto, recuérdamelo</button></div></div>`;
+  }
+  const deCid = cid => S.draft && S.draft.scope === "client" && S.draft.data.id === cid ? S.draft.data : S.clients && S.clients[cid];
+  let ultPop = "";
+  function repintaPop() { const p = document.querySelector("#modal .nt-pop"); if (!p) return; const c = deCid(ctxCid); const h = c ? popHtml(c) : ""; if (h === ultPop) return; ultPop = h; if (h) p.outerHTML = h; else closeModal(); }
+  function saltaPop() {
+    const cid = cidActual(); if (!cid || cid !== ctxCid) return; const c = deCid(cid); if (!c) return;
+    const mo = document.getElementById("modal"); if (!mo) return; if (mo.innerHTML.trim()) { tPop = setTimeout(saltaPop, 700); return; }
+    const h = popHtml(c); if (h) { ultPop = h; modal(h); }
+  }
+  function vigilaCliente() {
+    const cid = cidActual(); if (!cid) { if (!["cliente", "sesion", "valoracion"].includes(S.view)) { ctx.clear(); ctxCid = ""; clearTimeout(tPop); } return; }
+    if (S.view === "sesion" && S.draft.data.estado === "hecha" && !ctx.has(cid)) return; // una sesión ya hecha es para consultar
+    if (ctx.has(cid)) { ctxCid = cid; return; }
+    const du = S.view === "sesion" && S.draft.data.duo; const p = du && S.sessions[du.sid]; if (!(p && ctx.has(p.clientId))) ctx.clear();
+    ctx.add(cid); ctxCid = cid; clearTimeout(tPop); tPop = setTimeout(saltaPop, 250);
+  }
+
   /* ---------- enganche ---------- */
-  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { filaFicha(); cajaSesion(); } catch (e) { console.error(e); } return r; }; })(render);
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { filaFicha(); cajaSesion(); vigilaCliente(); repintaPop(); } catch (e) { console.error(e); } return r; }; })(render);
   window.DMnotas = { notas };
 })();

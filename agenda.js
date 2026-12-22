@@ -132,7 +132,10 @@
   })(viewCliente);
 
   A["ag-mes"] = el => { const d = +el.dataset.d; if (!d) S.ag.mes = hoy().slice(0, 7); else { const [y, m] = S.ag.mes.split("-").map(Number); const x = new Date(y, m - 1 + d, 1); S.ag.mes = `${x.getFullYear()}-${pad(x.getMonth() + 1)}`; } S.ag.dia = ""; render(); };
-  A["ag-dia"] = el => { const f = el.dataset.f; S.ag.dia = S.ag.dia === f ? "" : f; render(); };
+  A["ag-dia"] = el => { const f = el.dataset.f;
+    // día con una sesión hecha y sin eventos: abre directamente esa sesión
+    const c = S.draft && S.draft.scope === "client" && S.draft.data; if (c && !evDe(c).some(e => e.fecha === f)) { const H = sessionsOf(c.id).filter(s => s.fecha === f && s.estado === "hecha"); if (H.length === 1) { go("sesion", { id: H[0].id, mode: "registrar" }); window.scrollTo(0, 0); return; } }
+    S.ag.dia = S.ag.dia === f ? "" : f; render(); };
 
   /* ---------- hoja para crear o editar ---------- */
   function hoja(e) {

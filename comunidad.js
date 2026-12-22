@@ -319,7 +319,7 @@
   }
   function insignia() {
     const b = document.querySelector('#tabs button[data-v="comunidad"]'); if (!b) return;
-    const n = listo ? hilos().filter(sinLeer).length : 0; let i = b.querySelector(".fo-badge");
+    /* + chats de clientes compartidos */ const n = (listo ? hilos().filter(sinLeer).length : 0) + (window.DMcomp2 ? DMcomp2.sinLeer().length : 0); let i = b.querySelector(".fo-badge");
     if (!n) { if (i) i.remove(); b.setAttribute("aria-label", "Comunidad"); return; }
     if (!i) { i = document.createElement("span"); i.className = "fo-badge"; b.appendChild(i); }
     i.textContent = n > 9 ? "9+" : String(n); b.setAttribute("aria-label", `Comunidad, ${n} sin leer`);

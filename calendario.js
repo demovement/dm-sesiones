@@ -4,6 +4,7 @@
       (respeta «Clientes de» de book.js y, en compartidos, quién dio la sesión). Un mes a la vez; pestañas con 3 meses
       y flechas para saltar al trimestre anterior. Tocar un día saca la lista y desde ahí se abre la sesión.
    2. Ficha › Sesiones: tarjeta `.eh-cli` con lo mismo de ese cliente (los 3 meses juntos en pantalla ancha, uno en el móvil).
+      Tocar un día abre directamente la sesión registrada; si ese día hay varias, sale la lista.
    Solo lee: cuenta sesiones con estado «hecha» por su `fecha`. No guarda nada. Sábado y domingo solo salen si hay algún entreno.
    Estado en `S.eh` = {eq, cli}: {tri (0 = los últimos 3 meses, -1 = los 3 anteriores…), mes "AAAA-MM", dia}. Quitarlo de index.html lo revierte. */
 (function () {
@@ -75,7 +76,7 @@
     const cal = k === "eq" ? mesHtml(k, E.mes, porDia, finde, E, max)
       : `<div class="eh-3">${M.map(m => `<div class="eh-uno${m === E.mes ? " sel" : ""}"><h3>${nomMes(m)} <small class="num">${cuenta(m).length}</small></h3>${mesHtml(k, m, porDia, finde, E, max)}</div>`).join("")}</div>`;
     const visto = k === "eq" && E.dia.slice(0, 7) !== E.mes ? "" : listaDia(k, E, porDia);
-    return `<section class="card eh ${k === "eq" ? "eh-eq" : "eh-cli"}" data-k="${k}">${k === "eq" ? cambio() : ""}<h2>Entrenos hechos</h2><p class="eh-s">${res}</p>${pest}${cal}${visto || (enV.length ? `<p class="eh-h">Toca un día marcado para ver ${k === "eq" ? "quién entrenó" : "qué hizo"}.</p>` : `<p class="eh-h">No hay entrenos registrados en estos 3 meses.</p>`)}</section>`;
+    return `<section class="card eh ${k === "eq" ? "eh-eq" : "eh-cli"}" data-k="${k}">${k === "eq" ? cambio() : ""}<h2>Entrenos hechos</h2><p class="eh-s">${res}</p>${pest}${cal}${visto || (enV.length ? `<p class="eh-h">Toca un día marcado para ${k === "eq" ? "ver quién entrenó" : "abrir esa sesión"}.</p>` : `<p class="eh-h">No hay entrenos registrados en estos 3 meses.</p>`)}</section>`;
   }
   const html = k => tarjeta(k, k === "eq" ? delEquipo() : hechas().filter(s => s.clientId === S.eh.cid));
 
@@ -86,7 +87,9 @@
   }
   A["eh-mes"] = el => { const { k, m } = el.dataset; S.eh[k].mes = m; S.eh[k].dia = ""; repinta(k, `[data-m="${m}"]`); };
   A["eh-tri"] = el => { const { k, d } = el.dataset; const E = S.eh[k]; E.tri = Math.min(0, E.tri + +d); E.mes = meses3(E)[2]; E.dia = ""; repinta(k, `[data-m="${E.mes}"]`); };
-  A["eh-dia"] = el => { const { k, f } = el.dataset; const E = S.eh[k]; E.dia = E.dia === f ? "" : f; repinta(k, `[data-f="${f}"]`);
+  const abrir = id => { go("sesion", { id, mode: "registrar" }); window.scrollTo(0, 0); };
+  A["eh-dia"] = el => { const { k, f } = el.dataset; const E = S.eh[k];
+    if (k === "cli") { const L = hechas().filter(s => s.clientId === S.eh.cid && s.fecha === f); if (L.length === 1) return abrir(L[0].id); } // un entreno: se abre; si hay varios, sale la lista E.dia = E.dia === f ? "" : f; repinta(k, `[data-f="${f}"]`);
     const l = E.dia && document.querySelector(`#main .eh[data-k="${k}"] .eh-l`); if (l && l.getBoundingClientRect().top > innerHeight - 160) l.scrollIntoView({ block: "center", behavior: "smooth" }); };
 
   /* ---------- dónde sale ---------- */
