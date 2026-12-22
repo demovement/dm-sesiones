@@ -152,7 +152,7 @@
         if (G[i] && G[i].pos === "first") L.push(`🔗 _Superserie ${NU[i].n} (alternar)_`);
         const pauta = [it.series && it.reps ? `${it.series}×${it.reps}` : (it.series || it.reps || ""), it.carga, it.rpe ? `RPE ${it.rpe}` : "", it.rir ? `RIR ${it.rir}` : ""].filter(Boolean).join(" · ");
         const hecho = real(it); const hTxt = hecho.length ? hecho.join(" / ") : (it.real ? limpio(it.real) : "");
-        L.push(`${NU ? NU[i].lab + "." : "•"} ${name}${!it.hecho && b.grupo !== "metabolico" && !hTxt ? "  _(no se hizo)_" : ""}`);
+        L.push(`${NU ? NU[i].lab + "." : "•"} ${name}${(it.noHecho || (!it.hecho && b.grupo !== "metabolico" && !hTxt)) ? "  _(no se hizo)_" : ""}`);
         if (pauta) L.push(`      Pauta: ${pauta}`);
         if (hTxt) L.push(`      Hecho: *${hTxt}*`);
         if (it.cue) L.push(`      📝 _${limpio(it.cue)}_`);

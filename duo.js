@@ -86,7 +86,7 @@
   const st = document.createElement("style"); st.id = "duo-css"; st.textContent = css; document.head.appendChild(st);
 
   /* ---------- utilidades ---------- */
-  const actItems = s => (s.bloques || []).filter(b => b.activo !== false && !b.noRealizado && b.grupo !== "metabolico").flatMap(b => b.items || []).filter(it => it.ejercicio || it.cat);
+  const actItems = s => (s.bloques || []).filter(b => b.activo !== false && !b.noRealizado && b.grupo !== "metabolico").flatMap(b => b.items || []).filter(it => !it.noHecho && (it.ejercicio || it.cat));
   const avance = s => { const L = actItems(s); return { h: L.filter(it => it.hecho).length, t: L.length }; };
   function itemDe(ses, bi, it, ii) {
     const pb = (ses.bloques || [])[bi]; if (!pb) return null; const L = pb.items || [];

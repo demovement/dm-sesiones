@@ -13,9 +13,9 @@
     const P = []; let nb = 0;
     (s.bloques || []).forEach((b, bi) => {
       if (!vale(b)) return; const its = b.items || [];
-      if (b.grupo === "metabolico") { const L = its.filter(nombre); if (L.length) P.push({ met: true, bi, n: "", bn: b.nombre || "Metabólico", L: L.map((it, k) => ({ it, ii: k })) }); return; }
+      if (b.grupo === "metabolico") { const L = its.filter(it => nombre(it) && !it.noHecho); if (L.length) P.push({ met: true, bi, n: "", bn: b.nombre || "Metabólico", L: L.map((it, k) => ({ it, ii: k })) }); return; }
       nb++; let g = [];
-      its.forEach((it, ii) => { if (nombre(it)) g.push({ it, ii }); if (!it.ss || ii === its.length - 1) { if (g.length) P.push({ bi, n: `B${nb}`, bn: b.nombre || (typeof BLK_LABEL !== "undefined" && BLK_LABEL[b.grupo]) || "Bloque", L: g }); g = []; } });
+      its.forEach((it, ii) => { if (nombre(it) && !it.noHecho) g.push({ it, ii }); if (!it.ss || ii === its.length - 1) { if (g.length) P.push({ bi, n: `B${nb}`, bn: b.nombre || (typeof BLK_LABEL !== "undefined" && BLK_LABEL[b.grupo]) || "Bloque", L: g }); g = []; } });
     });
     return P;
   }

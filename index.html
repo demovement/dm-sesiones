@@ -2848,9 +2848,9 @@ function histFor(cid, name, excludeId){
   const key = normName(name); if(!key || !cid) return [];
   const out = [];
   sessionsOf(cid).filter(x=>x.id!==excludeId && x.estado==="hecha").sort(byFechaDesc).forEach(x=>(x.bloques||[]).forEach(b=>{
-    if(b.activo===false) return;
+    if(b.activo===false || b.noRealizado) return;
     (b.items||[]).forEach(it=>{
-      if(normName(it.alt||it.ejercicio)!==key) return;
+      if(it.noHecho || normName(it.alt||it.ejercicio)!==key) return;
       const sets = (it.sets||[]).filter(v=>String(v||"").trim());
       const setKg = sets.map(firstNum).filter(v=>v!==null);
       const realKg = kgIn(it.real);
@@ -2947,7 +2947,7 @@ function heroHtml(c){
   </section>`;
 }
 Object.assign(A, {
-  "dup-item": el => { const arr=S.draft.data.bloques[+el.dataset.b].items, i=+el.dataset.i; const x=clone(arr[i]); delete x.hecho; delete x.real; delete x.sets; delete x.nota; arr.splice(i+1,0,x); queueSave(); render(); toast("Ejercicio duplicado"); },
+  "dup-item": el => { const arr=S.draft.data.bloques[+el.dataset.b].items, i=+el.dataset.i; const x=clone(arr[i]); delete x.hecho; delete x.noHecho; delete x.recuperado; delete x.real; delete x.sets; delete x.nota; arr.splice(i+1,0,x); queueSave(); render(); toast("Ejercicio duplicado"); },
   "hist": el => openHist(+el.dataset.b, +el.dataset.i),
   "add-diary": () => { const t=$("#dia-txt"); const v=t.value.trim(); if(!v){ t.focus(); return; } (S.draft.data.diario ||= []).push({fecha:today(), ts:new Date().toISOString(), texto:v}); queueSave(); render(); },
   "del-diary": el => { const d=S.draft, i=+el.dataset.i; const [x]=d.data.diario.splice(i,1); queueSave(); render(); toastUndo("Anotación eliminada", ()=>{ if(S.draft!==d) return; d.data.diario.splice(i,0,x); queueSave(); render(); }); },
@@ -4315,7 +4315,7 @@ function regProgUpd(bi){
 Object.assign(A, {
   "reg-go": el => { const bi=+el.dataset.b; const f=regFold(S.draft.data.id); if(f[bi]){ f[bi]=false; render(); } const sec=document.getElementById("rb-"+bi); if(sec) sec.scrollIntoView({behavior:"smooth", block:"start"}); },
   "reg-fold": el => { const bi=+el.dataset.b; const f=regFold(S.draft.data.id); f[bi]=!f[bi]; render(); },
-  "reg-all": el => { const bi=+el.dataset.b; const b=S.draft.data.bloques[bi]; const its=(b.items||[]).filter(it=>it.ejercicio||it.ejemplos||it.cat); const all = its.length && its.every(it=>it.hecho); its.forEach(it=>it.hecho=!all); queueSave(); render(); if(!all){ const nx=(S.draft.data.bloques||[]).findIndex((x,i)=>i>bi && x.activo!==false); toast("Bloque completado"); if(nx>=0){ regFold(S.draft.data.id)[bi]=true; render(); const sec=document.getElementById("rb-"+nx); if(sec) sec.scrollIntoView({behavior:"smooth", block:"start"}); } } }
+  "reg-all": el => { const bi=+el.dataset.b; const b=S.draft.data.bloques[bi]; const its=(b.items||[]).filter(it=>!it.noHecho&&(it.ejercicio||it.ejemplos||it.cat)); const all = its.length && its.every(it=>it.hecho); its.forEach(it=>it.hecho=!all); queueSave(); render(); if(!all){ const nx=(S.draft.data.bloques||[]).findIndex((x,i)=>i>bi && x.activo!==false); toast("Bloque completado"); if(nx>=0){ regFold(S.draft.data.id)[bi]=true; render(); const sec=document.getElementById("rb-"+nx); if(sec) sec.scrollIntoView({behavior:"smooth", block:"start"}); } } }
 });
 
 /* ---------- Registrar v2: deslizadores, K-Deltas en sala, alternativo, etiquetas, Sí/No, progreso, test ---------- */
@@ -6201,7 +6201,7 @@ duoMirror = function(path, old, nv){
   const d = S.draft; if(!d || d.scope!=="session") return; const s = d.data; const du = duoOf(s); if(!du) return;
   const p = clone(S.sessions[du.sid]); let ch = false; let m;
   if((m = path.match(/^bloques\.(\d+)\.items\.(\d+)\.hecho$/))){ if(S.duoMark===false) return; const it = s.bloques[+m[1]].items[+m[2]]; const pb = (p.bloques||[])[+m[1]]; if(!pb || pb.activo===false || pb.noRealizado) return;
-    const pit = (it.uid && (pb.items||[]).find(x=>x.uid===it.uid)) || (pb.items||[]).find(x=>same(x.ejercicio, it.ejercicio)); if(pit){ pit.hecho = nv; ch = true; } }
+    const pit = (it.uid && (pb.items||[]).find(x=>x.uid===it.uid)) || (pb.items||[]).find(x=>same(x.ejercicio, it.ejercicio)); if(pit && !pit.noHecho){ pit.hecho = nv; ch = true; } }
   else if((m = path.match(/^bloques\.(\d+)\.resultado\.(rondas|reps|tiempo)$/))){ const b = s.bloques[+m[1]]; if(((b.metodo||{}).duo)==="relevos" && (p.bloques||[])[+m[1]]){ setPath(p, path, nv); ch = true; } }
   else if(/^(fecha|dia)$/.test(path)){ if(S.duoSync===false || S.mode!=="disenar" || du.rol==="B") return; if(same(getPath(p, path), old)){ setPath(p, path, nv); ch = true; } }
   if(ch) duoSave(p); };
@@ -6970,7 +6970,7 @@ applyField = (function(prev){ return function(el){ const mark = el && el.dataset
   const s = S.draft && S.draft.data; const bl = m && s && (s.bloques||[])[+m[1]]; if(!m || !bl || bl.grupo==="metabolico") return prev(el);
   const bi = +m[1], ii = +m[2]; const G = ssGroups(bl.items); const g = G[ii]; if(!g) return prev(el);
   let a = ii; while(a>0 && G[a-1] && G[a].pos!=="first") a--; const idx = []; for(let k=a;k<bl.items.length && G[k];k++){ idx.push(k); if(G[k].pos==="last") break; }
-  const others = idx.filter(k=>k!==ii); const nv = !!el.checked; const before = others.map(k=>!!bl.items[k].hecho);
+  const others = idx.filter(k=>k!==ii && !bl.items[k].noHecho); const nv = !!el.checked; const before = others.map(k=>!!bl.items[k].hecho);
   others.forEach(k=>{ const p = `bloques.${bi}.items.${k}.hecho`; const old = !!bl.items[k].hecho; if(old===nv) return; setPath(s, p, nv); try{ duoMirror(p, old, nv); }catch(e){} });
   prev(el);
   if(!nv || S.showDone.has(doneKey(bi))) return;
@@ -7125,7 +7125,7 @@ function designActsHtml(s){ const done = s.estado==="hecha"; const t = (ic, act,
     </div>
     <div class="dfoot"><button type="button" class="ddel" data-act="del-session">${DAI.del}Borrar sesión</button></div></section>`; }
 /* patch91: pestañas Diseñar / Registrar más claras */
-function modeTabsHtml(s){ const its = (s.bloques||[]).filter(b=>b.activo!==false && b.grupo!=="metabolico").flatMap(b=>(b.items||[]).filter(it=>it.ejercicio||it.ejemplos||it.cat));
+function modeTabsHtml(s){ const its = (s.bloques||[]).filter(b=>b.activo!==false && !b.noRealizado && b.grupo!=="metabolico").flatMap(b=>(b.items||[]).filter(it=>!it.noHecho&&(it.ejercicio||it.ejemplos||it.cat)));
   const n = its.length, d = its.filter(it=>it.hecho).length; const done = s.estado==="hecha";
   const nB = (s.bloques||[]).filter(b=>b.activo!==false).length;
   const badge = done ? `<span class="mbadge ok">✓ Hecha</span>` : d ? `<span class="mbadge">${d}/${n}</span>` : "";
@@ -7566,6 +7566,7 @@ boot();
 <script src="compartidos.js"></script>
 <script src="calendario.js"></script>
 <script src="siguientes.js"></script>
+<script src="norealizado.js"></script>
 <script src="arrastre.js"></script>
 </body>
 </html>

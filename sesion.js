@@ -144,7 +144,7 @@
   /* ================= 2 · franja fija y marco ================= */
   function progreso(s) {
     let d = 0, t = 0;
-    (s.bloques || []).forEach(b => { if (b.activo === false || b.noRealizado || b.grupo === "metabolico") return; (b.items || []).forEach(it => { if (it.ejercicio || it.ejemplos || it.cat || it.alt) { t++; if (it.hecho) d++; } }); });
+    (s.bloques || []).forEach(b => { if (b.activo === false || b.noRealizado || b.grupo === "metabolico") return; (b.items || []).forEach(it => { if (!it.noHecho && (it.ejercicio || it.ejemplos || it.cat || it.alt)) { t++; if (it.hecho) d++; } }); });
     return { d, t, pct: t ? Math.round(d / t * 100) : 0 };
   }
   const corto = n => { const w = String(n || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
@@ -329,13 +329,13 @@
     /* «Ejercicio hecho» grande en «Ahora» */
     const now = document.getElementById("vr-now");
     if (now && !now.querySelector(".ss-hecho") && now.querySelector("input[data-mark]:not(:checked)")) {
-      const n = now.querySelectorAll(".reg-item").length;
+      const n = now.querySelectorAll(".reg-item:not(.nh)").length;
       now.insertAdjacentHTML("beforeend", `<button type="button" class="btn primary ss-hecho" data-act="ss-hecho">${I.ok}${n > 1 ? "Superserie hecha" : "Ejercicio hecho"}</button>`);
     }
     /* el resto de la sesión, plegado */
     if (now && !stack.querySelector(".ss-resto")) {
       const bl = [...stack.querySelectorAll(":scope > .rblk")]; if (!bl.length) return;
-      const quedan = bl.reduce((a, b) => a + b.querySelectorAll(".reg-item:not(.done)").length, 0);
+      const quedan = bl.reduce((a, b) => a + b.querySelectorAll(".reg-item:not(.done):not(.nh)").length, 0);
       const box = document.createElement("div"); box.className = "ss-resto"; box.id = "ss-resto";
       const ab = !!S.ssResto[s.id]; box.hidden = !ab;
       bl[0].before(box); bl.forEach(b => box.appendChild(b));

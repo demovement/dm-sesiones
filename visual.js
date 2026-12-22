@@ -191,7 +191,7 @@
   /* lista ordenada de ejercicios registrables */
   function todos(s) {
     const L = [];
-    (s.bloques || []).forEach((b, bi) => { if (!cuenta(b)) return; (b.items || []).forEach((it, ii) => { if (nombre(it)) L.push({ b, bi, it, ii }); }); });
+    (s.bloques || []).forEach((b, bi) => { if (!cuenta(b)) return; (b.items || []).forEach((it, ii) => { if (nombre(it) && !it.noHecho) L.push({ b, bi, it, ii }); }); });
     return L;
   }
   /* grupo de superserie que contiene el ejercicio ii */
@@ -209,8 +209,7 @@
   }
   function siguiente(s, cur) {
     const L = todos(s); const g = grupo(cur.b.items, cur.ii); const last = g[g.length - 1];
-    const i = L.findIndex(e => e.bi === cur.bi && e.ii === last);
-    return L.slice(i + 1).find(e => !e.it.hecho) || null;
+    return L.find(e => (e.bi > cur.bi || (e.bi === cur.bi && e.ii > last)) && !e.it.hecho) || null;
   }
 
   /* cabecera: X de Y ejercicios */
@@ -351,7 +350,7 @@
   document.addEventListener("click", ev => {
     if (!document.body.classList.contains("vis-reg")) return;
     const row = ev.target.closest && ev.target.closest(".rbitems:not(.vr-items) .reg-item"); if (!row) return;
-    if (ev.target.closest(".rnum,.rgrip,.ssrg")) return;
+    if (ev.target.closest(".rnum,.rgrip,.ssrg,.nh")) return;
     ev.preventDefault(); ev.stopPropagation();
     S.vrPick[S.draft.data.id] = `${row.dataset.b}.${row.dataset.i}`;
     render();
