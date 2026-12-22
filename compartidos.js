@@ -37,6 +37,13 @@
   /* sesión visible en Hoy para quien se está mirando */
   function visible(s, quien) {
     if (!quien) return true; const c = S.clients && S.clients[s.clientId];
+    // sustitución repartida por días: a cada uno, solo las sesiones de los días que cubre
+    const rv = c && (c.relevo || c.sustitucion), D = (rv && rv.dias || []).filter(d => d && d.q);
+    if (D.length && !(c.relevo && enGrupo(c, quien)) && window.dmCubre && (dmCubre(c, quien) || same(c.entrenador, quien))) {
+      if (s.estado === "hecha" && s.registradaPor) return same(s.registradaPor, quien);
+      const d = D.find(x => x.f === s.fecha), q = d ? d.q : c.relevo ? rv.sustituto : c.entrenador;
+      return q ? same(q, quien) : same(s.creadaPor, quien);
+    }
     if (!compartido(c) || !enGrupo(c, quien)) return true; // no compartido, o lo ve por otro motivo (sustitución…): como antes
     if (s.duo) return true; // los DUO van por su cuenta
     return same(quienEntrena(s).n, quien);

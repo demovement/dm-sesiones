@@ -1056,7 +1056,7 @@
       const c = S.clients && S.clients[x.clientId]; if (!c || x._e === null) return false;
       if (desde && x.fecha < desde) return false; if (hasta && x.fecha > hasta) return false;
       if (qq && !nrm(c.nombre).includes(qq)) return false;
-      if (!todos && !(same(c.entrenador, ent) || (c.compartidoCon || []).some(n => same(n, ent)) || (c.relevo && same(c.relevo.sustituto, ent)) || same(x.por, ent))) return false;
+      if (!todos && !(same(c.entrenador, ent) || (c.compartidoCon || []).some(n => same(n, ent)) || (window.dmCubre && dmCubre(c, ent)) || same(x.por, ent))) return false;
       return true;
     }).sort((a, b) => ordenM(b, a));
     let box = m.querySelector(":scope > .mk-team"); if (!box) { box = document.createElement("section"); box.className = "card mk-team"; fil.after(box); }

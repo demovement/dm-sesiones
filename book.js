@@ -50,11 +50,15 @@
   const ver = () => BK.ver || yo() || TODOS;
   const titular = c => (c && c.entrenador) || "";
   // un cliente es «de» X si X es su entrenador, o si X lo está sustituyendo
+  // ¿cubre `quien` a este cliente, entero o solo algún día? (días sueltos: campo `dias` = [{f, q}] de cubrir.js)
+  const cubre = (c, quien) => !!(c.relevo && same(c.relevo.sustituto, quien)) || ((c.relevo || c.sustitucion || {}).dias || []).some(d => d && same(d.q, quien));
+  window.dmCubre = cubre;
   function esDe(c, quien) {
     if (quien === TODOS) return true;
+    if (cubre(c, quien)) return true;
     if (c.tipo === "sustitucion" && !titular(c) && (c.sustitucion || {}).pendiente) return false; // libre para el equipo: solo en Sustituciones
     if (!titular(c)) return true; // sin entrenador asignado: visible para todos hasta que alguien lo asigne
-    return same(titular(c), quien) || !!(c.relevo && same(c.relevo.sustituto, quien)) || (c.compartidoCon || []).some(n => same(n, quien));
+    return same(titular(c), quien) || (c.compartidoCon || []).some(n => same(n, quien));
   }
   function conClientes(pred, fn) {
     return function (...a) {
@@ -78,7 +82,7 @@
   clientCard = (function (prev) {
     return function (c) {
       const h = prev(c); let tag = "";
-      if (c.relevo && c.relevo.sustituto && same(c.relevo.sustituto, ver()) && !same(titular(c), ver())) tag = `<span class="bkown sub">Sustitución · titular ${esc(titular(c))}</span>`;
+      if (c.relevo && cubre(c, ver()) && !same(titular(c), ver())) tag = `<span class="bkown sub">Sustitución · titular ${esc(titular(c))}</span>`;
       else if (ver() === TODOS) tag = `<span class="bkown">${esc([titular(c) || "Sin entrenador", ...(c.compartidoCon || [])].join(" + "))}</span>`;
       else if ((c.compartidoCon || []).length) { const otros = [titular(c), ...(c.compartidoCon || [])].filter(n => n && !same(n, ver())); if (otros.length) tag = `<span class="bkown sub">👥 Compartido con ${esc(otros.join(", "))}</span>`; }
       if (!tag) return h;

@@ -7,6 +7,8 @@
      pendiente  = true: sin sustituto, «lo elige el equipo» (sale en Libres)
      asignado / asignadoPor = cuándo y quién puso al sustituto; visto = cuándo pulsó «Lo tengo 👍🏽»
      diasSust   = cuántos días de entreno hay que cubrir (número; solo en `relevo`, B ya tiene `sesiones`)
+     dias       = días sueltos [{f: fecha, q: quién lo cubre ("" = quien cubra el resto o libre), por, asignado, visto, s: lo propuso el sustituto}].
+                  Quien no tiene día propio lo cubre `sustituto`/`entrenador`. avisosDia = [{tipo, por, f:[fechas]}] para el titular.
      avisoTit   = {tipo:"cogido"|"soltado", por, fecha}: aviso para el titular hasta «Vale»
    - Pestaña «Sustituciones» (vista `relevos`, S.rvw = cub | lib | vac; null = la que toque) con número
      (nuevas para mí + libres).
@@ -36,7 +38,23 @@
   const todas = () => Object.values(S.clients || {}).filter(c => c && c.activo !== false && K(c));
   const titular = c => R(c).titular || (esB(c) ? "" : c.entrenador) || "";
   const sust = c => (esB(c) ? c.entrenador : R(c).sustituto) || "";
-  const libre = c => !sust(c) && !!R(c).pendiente;
+  const libre = c => !sust(c) && !!R(c).pendiente && resto(c) !== 0;
+  /* días sueltos: cada día puede tener su entrenador */
+  const MAXD = 60, aDias = v => { const n = parseInt(v, 10); return n > 0 ? Math.min(MAXD, n) : 0; };
+  const dsDe = r => (r.dias || []).filter(d => d && d.f).sort((a, b) => a.f.localeCompare(b.f));
+  const ds = c => dsDe(R(c)), puestos = c => ds(c).filter(d => d.q), misDias = c => ds(c).filter(d => same(d.q, yo()));
+  const nDias = c => Math.max(aDias(esB(c) ? R(c).sesiones : R(c).diasSust), ds(c).length); // 0 = no se sabe
+  const resto = c => nDias(c) ? nDias(c) - puestos(c).length : null; // null = no se sabe
+  const txDias = c => nDias(c) ? pl(nDias(c), "día", "días") : "";
+  const txResto = c => { const n = resto(c); return !n ? "" : puestos(c).length ? `${n === 1 ? "Queda" : "Quedan"} ${n} de ${txDias(c)} por cubrir` : `${txDias(c)} por cubrir`; };
+  const quienDia = (c, f) => (ds(c).find(d => d.f === f) || {}).q || sust(c);
+  const todoYo = c => same(sust(c), yo()); // el cliente entero (o lo que no tenga otro)
+  const dTx = f => String(fmtLong(f)).replace(",", ""), dsTx = L => lista(L.map(f => dTx(f.f || f)));
+  const esLab = f => { const w = new Date(f + "T12:00:00").getDay(); return w > 0 && w < 6; };
+  function rangoLab(c, desdeHoy) { // L–V entre sus fechas; sin fechas, las 3 próximas semanas
+    const F = fechas(c), t = today(); let d = F.d || t; if (desdeHoy && d < t) d = t; const h = F.h || addDays(d, 20), o = [];
+    for (let i = 0; d <= h && i < 62; i++, d = addDays(d, 1)) if (esLab(d)) o.push(d); return o;
+  }
   function fechas(c) {
     const r = R(c); if (esB(c)) return { d: r.desde || "", h: r.hasta || r.desde || "" };
     const q = conf(), v = (q.vacacionesPor || {})[nrm(titular(c))] || (same(titular(c), "David") ? q.vacaciones || {} : {});
@@ -53,15 +71,20 @@
   }
   const rango = c => { const { d, h } = fechas(c); return d && h && h !== d ? `${fmt(d)} → ${fmt(h)}` : d ? fmt(d) : "sin fechas"; };
   const orden = (a, b) => (fechas(a).d || "9999").localeCompare(fechas(b).d || "9999") || (a.nombre || "").localeCompare(b.nombre || "");
-  const mias = () => todas().filter(c => same(sust(c), yo()) && !same(titular(c), yo())).sort(orden);
+  const acabadaYo = c => acabada(c) || (!todoYo(c) && misDias(c).every(d => d.f < today()));
+  const rangoYo = c => todoYo(c) ? rango(c) : dsTx(misDias(c));
+  const cuandoYo = c => { if (todoYo(c)) return cuando(c); const t = today(), L = misDias(c).filter(d => d.f >= t); if (!L.length) return { k: "fin", t: "Terminada" }; const n = dias(t, L[0].f); return { k: n ? "prox" : "ya", t: n ? (n === 1 ? "Mañana" : `En ${n} días`) : "Hoy", n }; };
+  const mias = () => todas().filter(c => (todoYo(c) || misDias(c).length) && !same(titular(c), yo())).sort(orden);
   const libres = () => todas().filter(c => libre(c) && !acabada(c)).sort(orden);
-  const libresParaMi = () => libres().filter(c => !same(titular(c), yo()));
+  const libresParaMi = () => libres().filter(c => !same(titular(c), yo()) && !misDias(c).length); // si ya cubro algún día suyo, no se insiste con el resto
   // «nueva»: me la ha puesto otra persona y aún no he pulsado «Lo tengo»
-  const nueva = c => { const r = R(c); return !r.visto && !acabada(c) && !same(r.asignadoPor, yo()) && (!esB(c) || !!r.asignado); };
+  const nueva = c => { const r = R(c); if (acabadaYo(c)) return false; return (todoYo(c) && !r.visto && !same(r.asignadoPor, yo()) && (!esB(c) || !!r.asignado)) || misDias(c).some(d => !d.visto && !same(d.por, yo()) && d.f >= today()); };
+  const claveN = c => c.id + (R(c).asignado || "") + misDias(c).map(d => d.f + (d.asignado || "")).join("");
   const nuevas = () => mias().filter(nueva);
-  const avisosTit = () => todas().filter(c => R(c).avisoTit && same(titular(c), yo()) && !same(R(c).avisoTit.por, yo()));
-  const MAXD = 60, aDias = v => { const n = parseInt(v, 10); return n > 0 ? Math.min(MAXD, n) : 0; };
-  const nDias = c => aDias(R(c).diasSust), txDias = c => nDias(c) ? pl(nDias(c), "día", "días") : "";
+  const avisosTit = () => todas().filter(c => same(titular(c), yo()) && avisosDe(c).length);
+  const avisosDe = c => [...(R(c).avisoTit ? [R(c).avisoTit] : []), ...(R(c).avisosDia || [])].filter(a => a && !same(a.por, yo()));
+  const avisoTx = (c, a) => { const n = esc(capi(c.nombre)), q = `<b style="display:inline;font-size:15px">${esc(a.por)}</b>`, f = a.f && a.f.length ? esc(dsTx(a.f)) : "";
+    return a.tipo === "cogido" ? (f ? `${q} cubre a ${n} el ${f}` : `${q} se queda con ${n}`) : a.tipo === "parcial" ? `${q} solo puede cubrir a ${n} el ${f}` : `${q} no puede cubrir a ${n}${f ? ` el ${f}` : ""}${libre(c) ? ": vuelve a estar libre" : ""}`; };
   const etAlerta = { rojo: ["Alerta alta", "r"], amarillo: ["Alerta media", "a"], verde: ["Sin alertas", "v"] };
 
   async function poner(id, fn) { const c = copia(S.clients[id]); fn(c, R(c)); await saveClientObj(c); return c; }
@@ -157,6 +180,16 @@
   .cb-dias:focus-within{border-color:var(--cb)}
   .cb-dias button{border:0;background:var(--surface-2);width:48px;height:44px;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer}
   html body .rvsec .cb-dias input{width:64px;height:44px;min-height:44px;border:0;border-radius:0;padding:0;margin:0;text-align:center;font-size:17px;font-weight:700;background:transparent;color:var(--ink);outline:0;box-shadow:none}
+  .cb-ds{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+  .cb-ds li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);min-height:44px;box-sizing:border-box}
+  .cb-ds li > span{flex:1;min-width:120px;font-size:15px;font-weight:600}
+  .cb-ds li > span small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+  .cb-ds li .btn{min-height:44px;justify-content:center}
+  .cb-ds li select{flex:0 1 190px;min-width:0;min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 8px}
+  .cb-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:4px 0}
+  .cb-dg button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:4px 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+  .cb-dg button[aria-pressed="true"]{background:var(--cb);border-color:var(--cb);color:#fff}
+  .cb-lks{display:flex;flex-wrap:wrap;gap:0 18px}
   .cb-ay{margin:6px 0 0;font-size:14px;color:var(--muted)}
   #tabs button[data-v="relevos"]{position:relative}
   #tabs button[data-v="relevos"] .cb-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--cb);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1;box-sizing:border-box}
@@ -177,50 +210,54 @@
   /* ---------- tarjetas ---------- */
   const alertaHtml = r => { const a = etAlerta[r.alerta]; if (!a && !r.alertaTxt) return ""; if (a && a[1] === "v" && !r.alertaTxt) return ""; return `<p class="cb-al ${a ? a[1] : ""}">${a && a[1] !== "v" ? `${a[0]}${r.alertaTxt ? ": " : ""}` : ""}${esc(r.alertaTxt || "")}</p>`; };
   const tipoTxt = c => [c.perfil, faseName(c.fase)].filter(x => x && x !== "—").join(" · ");
-  const cab = (c, chip) => `<div class="cb-hd"><div><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")}${tipoTxt(c) ? " · " + esc(tipoTxt(c)) : ""}</small><div class="cb-f"><span>${esc(rango(c))}</span>${chip}</div></div></div>`;
+  const cab = (c, chip, ra) => `<div class="cb-hd"><div><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")}${tipoTxt(c) ? " · " + esc(tipoTxt(c)) : ""}</small><div class="cb-f"><span>${esc(ra || rango(c))}</span>${chip}</div></div></div>`;
   const dato = (t, v) => String(v || "").trim() ? `<li><i>${t}</i>${esc(v)}</li>` : "";
   const informe = c => { const r = R(c); return esB(c)
     ? dato("Sesiones", r.sesiones ? pl(r.sesiones, "sesión", "sesiones") : "") + dato("Informe del titular", r.informe && r.informe.length > 180 ? r.informe.slice(0, 180) + "…" : r.informe)
     : dato("Días que hay que cubrir", txDias(c)) + dato("Disponibilidad", r.disponibilidad) + dato("Objetivo", r.objetivo) + dato("Qué no hacer", r.noHacer); };
 
   function tarjetaMia(c) {
-    const q = cuando(c), n = nueva(c); const T = today();
-    const P = sessionsOf(c.id).filter(s => s.estado === "plan" && s.fecha >= addDays(T, -7)).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 3);
+    const q = cuandoYo(c), n = nueva(c), todo = todoYo(c), D = misDias(c), otros = puestos(c).filter(d => !same(d.q, yo())); const T = today();
+    const P = sessionsOf(c.id).filter(s => s.estado === "plan" && s.fecha >= addDays(T, -7) && (same(quienDia(c, s.fecha), yo()) || (!quienDia(c, s.fecha) && same(s.creadaPor, yo())))).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 3);
     const ses = P.map(s => `<div class="cb-s"><span>${esc(s.fecha === T ? "Hoy" : fmtLong(s.fecha))}<small>${esc(s.plantilla || (s.fecha < T ? "Sin registrar" : "Preparada"))}</small></span>
       <button type="button" class="btn sm" data-act="open-session" data-id="${esc(s.id)}" data-mode="disenar" aria-label="Diseñar la sesión del ${esc(fmt(s.fecha))} de ${esc(capi(c.nombre))}">Diseñar</button>
       <button type="button" class="btn sm primary" data-act="open-session" data-id="${esc(s.id)}" data-mode="registrar" aria-label="Registrar la sesión del ${esc(fmt(s.fecha))} de ${esc(capi(c.nombre))}">Registrar</button></div>`).join("");
-    return `<article class="cb-card${n ? " new" : ""}">${cab(c, n ? `<span class="cb-st n">Nueva</span>` : `<span class="cb-st">${esc(q.t)}</span>`)}
+    return `<article class="cb-card${n ? " new" : ""}">${cab(c, n ? `<span class="cb-st n">Nueva</span>` : `<span class="cb-st">${esc(q.t)}</span>`, rangoYo(c))}
       ${alertaHtml(R(c))}<ul class="cb-dt">${informe(c)}</ul>
+      ${todo ? "" : `<ul class="cb-ds" aria-label="Tus días">${D.map(d => `<li><span>${esc(dTx(d.f))}<small>Lo cubres tú</small></span>${d.f >= T ? `<button type="button" class="btn sm" data-act="cb-sd" data-id="${esc(c.id)}" data-f="${esc(d.f)}" aria-label="No puedo cubrir el ${esc(dTx(d.f))}">No puedo</button>` : ""}</li>`).join("")}</ul>`}
+      ${otros.length ? `<p class="cb-no">${esc(otros.map(d => `${dTx(d.f)}: ${capi(d.q)}`).join(" · "))}</p>` : ""}
       ${ses ? `<div class="cb-ss">${ses}</div>` : `<p class="cb-no">Aún no tiene ninguna sesión preparada.</p>`}
       <div class="cb-bt">${n ? `<button type="button" class="btn primary" data-act="cb-visto" data-id="${esc(c.id)}">${OK}</button>` : ""}<button type="button" class="btn${ses || n ? "" : " primary"}" data-act="cb-nueva" data-id="${esc(c.id)}">${ses ? "Diseñar otra" : "Diseñar sesión"}</button><button type="button" class="btn" data-act="open-client" data-id="${esc(c.id)}">Ver ficha</button>${esB(c) ? "" : `<button type="button" class="btn" data-act="rv-open" data-id="${esc(c.id)}">Informe</button>`}</div>
-      <button type="button" class="cb-lk" data-act="cb-soltar" data-id="${esc(c.id)}">No puedo cubrirlo: dejarlo libre</button></article>`;
+      ${todo ? `<div class="cb-lks">${resto(c) === 1 ? "" : `<button type="button" class="cb-lk" data-act="cb-elegir" data-m="dejar" data-id="${esc(c.id)}">Solo puedo algunos días</button>`}<button type="button" class="cb-lk" data-act="cb-soltar" data-id="${esc(c.id)}">No puedo cubrirlo: dejarlo libre</button></div>` : libre(c) ? `<button type="button" class="cb-lk" data-act="cb-ir" data-v="lib">${esc(txResto(c) || "Faltan días por cubrir")}: ver en Libres</button>` : ""}</article>`;
   }
   function tarjetaLibre(c) {
-    const r = R(c), mio = same(titular(c), yo());
+    const r = R(c), mio = same(titular(c), yo()), D = ds(c), P = puestos(c), n = resto(c), T = today(), sinFecha = !nDias(c) || nDias(c) > D.length;
+    const filas = D.map(d => `<li><span>${esc(dTx(d.f))}<small>${d.q ? (same(d.q, yo()) ? "Lo cubres tú" : `Lo cubre ${esc(capi(d.q))}`) : d.f < T ? "Ya ha pasado" : "Libre"}</small></span>${!d.q && !mio && d.f >= T ? `<button type="button" class="btn sm" data-act="cb-dia" data-id="${esc(c.id)}" data-f="${esc(d.f)}" aria-label="Me quedo el ${esc(dTx(d.f))}">Me quedo este día</button>` : ""}</li>`).join("");
     return `<article class="cb-card">${cab(c, `<span class="cb-st">${esc(cuando(c).t)}</span>`)}
       ${alertaHtml(r)}<ul class="cb-dt">${informe(c) || `<li><i>Disponibilidad</i>Sin indicar</li>`}</ul>
+      ${filas ? `<ul class="cb-ds" aria-label="Días por cubrir">${filas}</ul>` : ""}${P.length && txResto(c) ? `<p class="cb-no">${esc(txResto(c))}${sinFecha && D.length ? " (sin fecha elegida)" : ""}.</p>` : ""}
       <div class="cb-bt">${mio ? `<span class="cb-no" style="flex:1 1 100%;margin:0">Es tu cliente. Espera a que alguien se lo quede.</span><button type="button" class="btn" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${esc(c.id)}">Cambiar o asignar</button>`
-        : `<button type="button" class="btn primary" data-act="cb-coger" data-id="${esc(c.id)}">🙋 Me lo quedo</button><button type="button" class="btn" data-act="open-client" data-id="${esc(c.id)}">Ver ficha</button>`}</div></article>`;
+        : `<button type="button" class="btn primary" data-act="cb-coger" data-id="${esc(c.id)}">🙋 ${P.length ? (n === 1 ? "Me quedo el que falta" : "Me quedo lo que falta") : n > 1 ? `Me quedo los ${n} días` : "Me lo quedo"}</button>${sinFecha && n !== 1 ? `<button type="button" class="btn" data-act="cb-elegir" data-m="coger" data-id="${esc(c.id)}">Solo algunos días</button>` : ""}<button type="button" class="btn" data-act="open-client" data-id="${esc(c.id)}">Ver ficha</button>`}</div></article>`;
   }
 
   /* ---------- la página ---------- */
   const vacBase = viewRelevos;
-  const actual = () => S.rvw || (mias().some(c => !acabada(c)) ? "cub" : libresParaMi().length ? "lib" : "vac");
+  const actual = () => S.rvw || (mias().some(c => !acabadaYo(c)) ? "cub" : libresParaMi().length ? "lib" : "vac");
   const misRel = () => todas().filter(c => !esB(c) && same(titular(c), yo()));
   viewRelevos = function () {
-    const v = actual(), M = mias(), ya = M.filter(c => !acabada(c)), fin = M.filter(acabada).reverse(), Lb = libres(), V = misRel();
+    const v = actual(), M = mias(), ya = M.filter(c => !acabadaYo(c)), fin = M.filter(acabadaYo).reverse(), Lb = libres(), V = misRel();
     const tab = (k, n, t) => `<button type="button" class="cb-tab" data-act="rvw" data-v="${k}" aria-pressed="${v === k}"><span class="n">${n}</span><b>${t}</b></button>`;
     let h = "";
     if (v === "cub") {
       const N = ya.filter(nueva), O = [...N, ...ya.filter(c => !N.includes(c))];
       h = `${ya.length ? `<p class="cb-in">Diseña y registra desde aquí. Al terminar, rellena el registro de vuelta para el titular.</p><div class="cb-list">${O.map(tarjetaMia).join("")}</div>` : `<div class="cb-vac"><b>Ahora no cubres a nadie</b>${libresParaMi().length ? `Hay ${pl(libresParaMi().length, "cliente libre", "clientes libres")} esperando sustituto.` : "Cuando un compañero te deje un cliente, lo verás aquí."}</div>`}
-        ${fin.length ? `<details class="cb-mas"${fin.some(c => !esB(c) && !String(R(c).vuelta || "").trim()) ? " open" : ""}><summary>Terminadas (${fin.length})</summary>${fin.map(c => { const hay = String(R(c).vuelta || R(c).informeFinal || "").trim(); return `<div class="cb-r"><span><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")} · ${esc(rango(c))}${hay ? " · registro de vuelta hecho" : ""}</small></span><button type="button" class="btn sm${hay || esB(c) ? "" : " primary"}" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${esc(c.id)}">${hay ? "Ver" : esB(c) ? "Abrir ficha" : "Registro de vuelta"}</button></div>`; }).join("")}</details>` : ""}
+        ${fin.length ? `<details class="cb-mas"${fin.some(c => !esB(c) && !String(R(c).vuelta || "").trim()) ? " open" : ""}><summary>Terminadas (${fin.length})</summary>${fin.map(c => { const hay = String(R(c).vuelta || R(c).informeFinal || "").trim(); return `<div class="cb-r"><span><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")} · ${esc(rangoYo(c))}${hay ? " · registro de vuelta hecho" : ""}</small></span><button type="button" class="btn sm${hay || esB(c) ? "" : " primary"}" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${esc(c.id)}">${hay ? "Ver" : esB(c) ? "Abrir ficha" : "Registro de vuelta"}</button></div>`; }).join("")}</details>` : ""}
         <button type="button" class="btn" data-act="sust-new">+ Cliente de sustitución</button>
         <p class="cb-ay">Para un cliente que todavía no está en la app.</p>`;
     } else if (v === "lib") {
-      const A1 = todas().filter(c => !acabada(c) && sust(c) && titular(c)).sort(orden); const g = {}; A1.forEach(c => (g[capi(sust(c))] ||= []).push(c));
-      h = `${Lb.length ? `<p class="cb-in">Clientes sin sustituto. Mira los días y quédate con los que te encajen.</p><div class="cb-list">${Lb.map(tarjetaLibre).join("")}</div>` : `<div class="cb-vac"><b>No hay clientes libres</b>Todo está cubierto. Para dejar uno aquí, en «Mis vacaciones» elige «Lo elige el equipo» como sustituto.</div>`}
-        ${A1.length ? `<details class="cb-mas"><summary>Quién cubre a quién (${A1.length})</summary>${Object.keys(g).sort().map(n => `<div class="cb-r"><span><b>${esc(n)}</b><small>${g[n].map(c => `${esc(capi(c.nombre))} (de ${esc(titular(c))}, ${esc(rango(c))})`).join(" · ")}</small></span></div>`).join("")}</details>` : ""}`;
+      const A1 = todas().filter(c => !acabada(c) && (sust(c) || puestos(c).length) && titular(c)).sort(orden); const g = {}; A1.forEach(c => { const x = {}; if (sust(c)) x[capi(sust(c))] = [rango(c)]; puestos(c).forEach(d => { if (!same(d.q, sust(c))) (x[capi(d.q)] ||= []).push(dTx(d.f)); }); Object.keys(x).forEach(n => (g[n] ||= []).push({ c, t: x[n].join(", ") })); });
+      h = `${Lb.length ? `<p class="cb-in">Clientes sin sustituto. Quédate con el cliente entero o solo con los días que te encajen.</p><div class="cb-list">${Lb.map(tarjetaLibre).join("")}</div>` : `<div class="cb-vac"><b>No hay clientes libres</b>Todo está cubierto. Para dejar uno aquí, en «Mis vacaciones» elige «Lo elige el equipo» como sustituto.</div>`}
+        ${A1.length ? `<details class="cb-mas"><summary>Quién cubre a quién (${A1.length})</summary>${Object.keys(g).sort().map(n => `<div class="cb-r"><span><b>${esc(n)}</b><small>${g[n].map(({ c, t }) => `${esc(capi(c.nombre))} (de ${esc(titular(c))}, ${esc(t)})`).join(" · ")}</small></span></div>`).join("")}</details>` : ""}`;
     } else {
       const g = S.rvw; S.rvw = "vac"; let t = ""; try { t = vacBase(); } finally { S.rvw = g; }
       const i = t.indexOf('<ol class="rvw-steps">'); h = i >= 0 ? t.slice(i) : t;
@@ -234,12 +271,16 @@
     m.querySelectorAll(".rvrow[data-id]").forEach(b => { const c = S.clients[b.dataset.id]; if (!c || !c.relevo) return; const r = c.relevo;
       const sm = b.querySelector(".rvnm small"); if (sm && !sm.dataset.cbd) { sm.dataset.cbd = "1"; sm.textContent = `${txDias(c) || "Faltan los días"} · ${sm.textContent}`; }
       if (b.querySelector(".cb-lib")) return;
-      const t = libre(c) ? "Libre" : r.sustituto ? (r.visto ? "Lo sabe ✓" : "Sin confirmar") : ""; if (t) b.querySelector(".rvnm").insertAdjacentHTML("afterend", `<span class="rvst cb-lib">${t}</span>`); });
-    const F = misRel().filter(c => !sust(c) && !libre(c));
+      const t = puestos(c).length ? (resto(c) === 0 || sust(c) ? "Cubierto" : `${puestos(c).length} de ${nDias(c) || "?"}`) : libre(c) ? "Libre" : r.sustituto ? (r.visto ? "Lo sabe ✓" : "Sin confirmar") : ""; if (t) b.querySelector(".rvnm").insertAdjacentHTML("afterend", `<span class="rvst cb-lib">${t}</span>`); });
+    const PD = [...m.querySelectorAll(".rvrow[data-id]")].filter(b => { const c = S.clients[b.dataset.id]; return c && c.relevo && !sust(c) && puestos(c).length; }); // repartidos por días: grupo aparte
+    if (PD.length && !m.querySelector(".cb-pd")) { const o = PD[0].closest(".rvgrp"), g = document.createElement("div"); g.className = "rvgrp cb-pd"; g.innerHTML = `<div class="rvgh"><b>Repartidos por días</b><span class="small muted">${pl(PD.length, "cliente", "clientes")}</span></div>`;
+      PD.forEach(b => { const c = S.clients[b.dataset.id], x = b.querySelector(".rvnm small"); if (x) x.textContent = puestos(c).map(d => `${dTx(d.f)}: ${capi(d.q)}`).join(" · "); g.appendChild(b); });
+      o.before(g); const q = o.querySelectorAll(".rvrow").length; if (!q) o.remove(); else { const s = o.querySelector(".rvgh .muted"); if (s) s.textContent = pl(q, "cliente", "clientes"); } }
+    const F = misRel().filter(c => !sust(c) && !R(c).pendiente && resto(c) !== 0);
     m.querySelectorAll(".rvgh").forEach(h => { const b = h.querySelector("b"); if (b && b.textContent === "Sin sustituto" && F.length && !h.querySelector("[data-act=cb-todos]")) h.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm" data-act="cb-todos">Que lo elija el equipo</button>`); });
   }
   A["cb-todos"] = async () => {
-    const F = misRel().filter(c => !sust(c) && !libre(c)).map(c => c.id);
+    const F = misRel().filter(c => !sust(c) && !R(c).pendiente && resto(c) !== 0).map(c => c.id);
     for (const id of F) await poner(id, (c, r) => { r.pendiente = true; r.libreDesde = new Date().toISOString(); });
     render(); toastUndo(`${pl(F.length, "cliente queda libre", "clientes quedan libres")} para el equipo`, async () => { for (const id of F) if (S.clients[id] && !sust(S.clients[id])) await poner(id, (c, r) => { delete r.pendiente; }); render(); });
   };
@@ -247,7 +288,7 @@
   /* ---------- acciones del sustituto ---------- */
   A["cb-visto"] = async el => {
     const ids = String(el.dataset.ids || el.dataset.id || "").split(",").filter(Boolean); if (el.closest && el.closest("#modal")) closeModal();
-    for (const id of ids) if (S.clients[id]) await poner(id, (c, r) => { r.visto = new Date().toISOString(); });
+    for (const id of ids) if (S.clients[id]) await poner(id, (c, r) => { const h = new Date().toISOString(); if (todoYo(c)) r.visto = h; (r.dias || []).forEach(d => { if (same(d.q, yo())) d.visto = h; }); });
     render(); toast("Anotado 👍🏽 Lo tienes en Sustituciones");
   };
   A["cb-ir"] = el => { closeModal(); S.rvw = el.dataset.v || null; go("relevos"); };
@@ -267,7 +308,64 @@
     await poner(id, (c, r) => { ponSust(c, ""); r.pendiente = true; delete r.visto; delete r.asignado; delete r.asignadoPor; r.avisoTit = { tipo: "soltado", por: yo(), fecha: today() }; });
     render(); toastUndo(`${capi(c0.nombre)} queda libre para el equipo`, async () => { await poner(id, (c, r) => { c[K(c)] = R(ant); if (esB(c)) c.entrenador = ant.entrenador; }); render(); });
   };
-  A["cb-vale"] = async el => { for (const id of String(el.dataset.ids || "").split(",")) if (S.clients[id]) await poner(id, (c, r) => { delete r.avisoTit; }); render(); };
+  /* ---------- solo algunos días ---------- */
+  const ponDia = (r, f, x) => { r.dias = (r.dias || []).filter(d => d && d.f); let d = r.dias.find(y => y.f === f); if (!d) r.dias.push(d = { f, s: true }); Object.assign(d, x); r.dias.sort((a, b) => a.f.localeCompare(b.f)); };
+  const quitaDia = (r, f) => { r.dias = (r.dias || []).filter(d => !(d.f === f && d.s)).map(d => d.f === f ? { f } : d); if (!r.dias.length) delete r.dias; };
+  const avisaDia = (r, tipo, F) => { r.avisosDia = [...(r.avisosDia || []), { tipo, por: yo(), f: F, fecha: today() }].slice(-12); };
+  // m = "coger" (está libre) | "dejar" (me lo pusieron entero y solo puedo esos días: el resto queda libre)
+  async function tomarDias(id, F, m) {
+    const c0 = S.clients[id]; if (!c0 || !F.length) return; const sv = await delServidor(id), base = sv || c0; if (sv) S.clients[id] = sv;
+    if (m === "dejar" ? !todoYo(base) : !libre(base)) { render(); toast("Esta sustitución ha cambiado: míralo otra vez"); return; }
+    let ok = F.filter(f => { const d = ds(base).find(x => x.f === f); return !d || !d.q || same(d.q, yo()); }); const q = m === "coger" ? resto(base) : null; if (q !== null) ok = ok.slice(0, q);
+    if (!ok.length) { render(); toast("Ese día ya lo cubre otro entrenador"); return; }
+    const ant = copia(base), h = new Date().toISOString(), mio = { q: yo(), por: yo(), asignado: h, visto: h };
+    await poner(id, (c, r) => {
+      ok.forEach(f => ponDia(r, f, mio));
+      if (m === "dejar") { ponSust(c, ""); r.pendiente = true; r.libreDesde = h; delete r.visto; delete r.asignado; delete r.asignadoPor; }
+      avisaDia(r, m === "dejar" ? "parcial" : "cogido", ok);
+    });
+    if (m !== "dejar") S.rvw = "cub"; render();
+    toastUndo(`${capi(base.nombre)}: cubres el ${dsTx(ok)}`, async () => {
+      await poner(id, (c, r) => { ok.forEach(f => quitaDia(r, f)); r.avisosDia = (r.avisosDia || []).filter(a => !(same(a.por, yo()) && String(a.f) === String(ok))); if (!r.avisosDia.length) delete r.avisosDia;
+        if (m === "dejar" && !sust(c)) { ponSust(c, yo()); ["pendiente", "libreDesde", "visto", "asignado", "asignadoPor"].forEach(k => { if (R(ant)[k] === undefined) delete r[k]; else r[k] = R(ant)[k]; }); } });
+      if (m !== "dejar") S.rvw = "lib"; render();
+    });
+    // si otro entrenador guardó a la vez, se juntan los dos (salvo que sea el mismo día)
+    setTimeout(async () => {
+      const mios = ok.filter(f => misDias(S.clients[id] || {}).some(d => d.f === f)); if (!mios.length) return; // ya deshecho
+      const g = await delServidor(id); if (!g || !K(g)) return; const de = f => (ds(g).find(d => d.f === f) || {}).q;
+      const perd = mios.filter(f => de(f) && !same(de(f), yo())), falta = mios.filter(f => !de(f)); if (!perd.length && !falta.length) return;
+      S.clients[id] = g; if (falta.length) await poner(id, (c, r) => { falta.forEach(f => ponDia(r, f, mio)); avisaDia(r, "cogido", falta); }); render();
+      if (perd.length) toast(`${capi(de(perd[0]))} se ha quedado antes con el ${dsTx(perd)}`);
+    }, 2500);
+  }
+  A["cb-dia"] = el => { el.disabled = true; return tomarDias(el.dataset.id, [el.dataset.f], "coger"); };
+  A["cb-elegir"] = el => { S.cbD = { id: el.dataset.id, m: el.dataset.m, sel: [] }; hojaDias(); };
+  function hojaDias() {
+    const { id, m, sel } = S.cbD, c = S.clients[id]; if (!c) return; const D = ds(c), T = today(), cerrado = nDias(c) && D.length >= nDias(c);
+    const L = [...new Set([...(cerrado ? [] : rangoLab(c, true)), ...D.map(d => d.f)])].filter(f => f >= T && !(D.find(d => d.f === f) || {}).q).sort(); const n = resto(c);
+    modal(`<div class="cb-hoja"><h2>¿Qué días puedes cubrir a ${esc(capi(c.nombre))}?</h2>
+      <p class="cb-in">${esc([txResto(c), R(c).disponibilidad].filter(Boolean).join(" · ") || "Marca los días que te encajen.")}</p>
+      ${L.length ? `<div class="cb-dg" role="group" aria-label="Días">${L.map(f => `<button type="button" data-act="cb-dtog" data-f="${esc(f)}" aria-pressed="${sel.includes(f)}">${esc(dTx(f))}</button>`).join("")}</div>` : `<p class="cb-in">No quedan días por elegir.</p>`}
+      <p class="cb-ay">Los días que no marques quedan libres para otro entrenador.</p>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" id="cb-dok" data-act="cb-dok" disabled>Elige los días</button></div></div>`);
+    void m; void n;
+  }
+  A["cb-dtog"] = el => {
+    const X = S.cbD, f = el.dataset.f, c = S.clients[X.id], n = resto(c); const i = X.sel.indexOf(f);
+    if (i >= 0) X.sel.splice(i, 1); else { if (n && X.sel.length >= n) { toast(n === 1 ? "Solo hay 1 día por cubrir" : `Solo hay ${n} días por cubrir`); return; } X.sel.push(f); }
+    el.setAttribute("aria-pressed", String(i < 0)); const b = document.getElementById("cb-dok"), k = X.sel.length; if (b) { b.disabled = !k; b.textContent = k ? `Cubro ${pl(k, "día", "días")}` : "Elige los días"; }
+  };
+  A["cb-dok"] = () => { const X = S.cbD; if (!X || !X.sel.length) return; const F = [...X.sel].sort(), c = S.clients[X.id]; closeModal();
+    if (X.m === "dejar" && resto(c) && F.length >= resto(c)) { toast("Son todos sus días: lo sigues cubriendo entero"); return; }
+    return tomarDias(X.id, F, X.m); };
+  A["cb-sd"] = async el => { // devolver un día
+    const id = el.dataset.id, f = el.dataset.f, c0 = S.clients[id]; if (!c0) return; const sv = await delServidor(id); if (sv) S.clients[id] = sv;
+    const ant = copia(ds(S.clients[id]).find(d => d.f === f) || {}); if (!same(ant.q, yo())) { render(); return; } const pe = R(S.clients[id]).pendiente;
+    await poner(id, (c, r) => { quitaDia(r, f); if (!sust(c)) { r.pendiente = true; r.libreDesde = new Date().toISOString(); } avisaDia(r, "soltado", [f]); });
+    render(); toastUndo(`El ${dTx(f)} de ${capi(c0.nombre)} queda libre`, async () => { await poner(id, (c, r) => { if (!(ds(c).find(d => d.f === f) || {}).q) ponDia(r, f, ant); if (!pe) delete r.pendiente; r.avisosDia = (r.avisosDia || []).slice(0, -1); if (!r.avisosDia.length) delete r.avisosDia; }); render(); });
+  };
+  A["cb-vale"] = async el => { for (const id of String(el.dataset.ids || "").split(",")) if (S.clients[id]) await poner(id, (c, r) => { delete r.avisoTit; delete r.avisosDia; }); render(); };
 
   /* ---------- elegir sustituto en la ficha del titular ---------- */
   A["rv-open"] = (prev => function (el) {
@@ -278,17 +376,39 @@
     const dp = document.getElementById("rv-disp"), lb = dp && dp.closest("label"); // casilla: cuántos días hay que cubrir
     if (lb) lb.insertAdjacentHTML("beforebegin", `<div class="rvsec"><label class="rvlab" for="rv-dias">¿Cuántos días necesita sustitución?</label>
       <div class="cb-dias"><button type="button" data-act="cb-dias" data-v="-1" aria-label="Un día menos">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" id="rv-dias" autocomplete="off" placeholder="0" value="${nDias(c) || ""}" aria-describedby="rv-dias-ay"><button type="button" data-act="cb-dias" data-v="1" aria-label="Un día más">+</button></div>
-      <p class="cb-ay" id="rv-dias-ay" style="margin:0">Los días de entreno que hay que cubrir, no los de vacaciones.</p></div>`);
+      <p class="cb-ay" id="rv-dias-ay" style="margin:0">Los días de entreno que hay que cubrir, no los de vacaciones.</p><div id="rv-dd"></div></div>`);
+    S.rvForm.dias = ds(c).map(d => ({ f: d.f, q: d.q || "", q0: d.q || "" })); S.rvForm.ini = S.rvForm.dias.map(d => d.f); pintaDd();
     return r;
   })(A["rv-open"]);
-  A["cb-dias"] = el => { const i = document.getElementById("rv-dias"); if (i) i.value = Math.max(0, Math.min(MAXD, aDias(i.value) + (+el.dataset.v))) || ""; };
+  A["cb-dias"] = el => { const i = document.getElementById("rv-dias"); if (!i) return; const k = S.rvForm.dias.length, n = aDias(i.value) + (+el.dataset.v); if (n < k) { toast("Quita antes uno de los días marcados"); return; } i.value = Math.max(0, Math.min(MAXD, n)) || ""; };
+  // qué días son y, si hace falta, quién cubre cada uno
+  function pintaDd() {
+    const z = document.getElementById("rv-dd"), c = S.clients[S.rvId]; if (!z || !c) return; const D = S.rvForm.dias, F = fechas(c);
+    const L = [...new Set([...(F.d ? rangoLab(c) : []), ...D.map(d => d.f)])].sort(); const eq = [...new Set([...ENTRENADORES, ...D.map(d => d.q)])].filter(n => n && !same(n, titular(c)));
+    z.innerHTML = `<div class="rvlab" id="rv-dd-l" style="margin:10px 0 6px">¿Qué días son?</div>${L.length ? `<div class="cb-dg" role="group" aria-labelledby="rv-dd-l">${L.map(f => `<button type="button" data-act="rv-dtog" data-f="${esc(f)}" aria-pressed="${D.some(d => d.f === f)}">${esc(dTx(f))}</button>`).join("")}</div>` : ""}
+      <p class="cb-ay" style="margin:6px 0 0">${L.length ? "Márcalos y cada entrenador podrá quedarse solo con los que le encajen." : "Pon tus fechas de vacaciones en «Mis vacaciones» para poder marcarlos."}</p>
+      ${D.length ? `<ul class="cb-ds" aria-label="Quién cubre cada día">${D.map(d => `<li><span>${esc(dTx(d.f))}</span><select data-cbq="${esc(d.f)}" aria-label="Quién cubre el ${esc(dTx(d.f))}"><option value="">Quien elijas arriba</option>${eq.map(n => `<option value="${esc(n)}"${same(n, d.q) ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></li>`).join("")}</ul>` : ""}`;
+  }
+  A["rv-dtog"] = el => {
+    const D = S.rvForm.dias, f = el.dataset.f, i = D.findIndex(d => d.f === f), n = document.getElementById("rv-dias"), v = aDias(n && n.value), k = D.length;
+    if (i >= 0) { D.splice(i, 1); if (n && v === k) n.value = D.length || ""; } else { D.push({ f, q: "", q0: "" }); D.sort((a, b) => a.f.localeCompare(b.f)); if (n && v < D.length) n.value = D.length; }
+    pintaDd(); const b = document.querySelector(`#rv-dd [data-act="rv-dtog"][data-f="${f}"]`); if (b) b.focus({ preventScroll: true });
+  };
+  document.addEventListener("change", ev => { const t = ev.target, f = t && t.dataset && t.dataset.cbq; if (!f || !S.rvForm || !S.rvForm.dias) return; const d = S.rvForm.dias.find(x => x.f === f); if (d) d.q = t.value; });
+  // junta lo que has tocado tú con lo que hayan cogido otros mientras tenías la ficha abierta
+  function leeDias(r, a) {
+    if (!S.rvForm || !S.rvForm.dias) return; const cur = dsDe(a), F = S.rvForm.dias, h = new Date().toISOString();
+    const L = F.map(d => { const x = cur.find(y => y.f === d.f); if (d.q === d.q0) return x ? copia(x) : { f: d.f }; return d.q ? { f: d.f, q: d.q, por: yo(), asignado: h } : { f: d.f }; });
+    cur.forEach(x => { if (!S.rvForm.ini.includes(x.f) && !L.some(y => y.f === x.f)) L.push(copia(x)); });
+    if (L.length) { r.dias = L.sort((p, q) => p.f.localeCompare(q.f)); r.diasSust = Math.max(aDias(r.diasSust), L.length); } else delete r.dias;
+  }
   const pintaPend = () => { const b = document.querySelector("#rv-sub .cb-eq"); if (b) b.setAttribute("aria-pressed", String(!!S.rvForm.pend)); };
   A["cb-pend"] = () => { S.rvForm.pend = !S.rvForm.pend; if (S.rvForm.pend) { S.rvForm.sustituto = ""; const i = document.getElementById("rv-sub-in"); if (i) i.remove(); document.querySelectorAll("#rv-sub .rvch[data-v]").forEach(b => b.setAttribute("aria-pressed", "false")); } pintaPend(); };
   A["rv-sub"] = (prev => function (el) { const r = prev.call(this, el); if (S.rvForm.sustituto) S.rvForm.pend = false; pintaPend(); return r; })(A["rv-sub"]);
   document.addEventListener("input", ev => { if (ev.target && ev.target.id === "rv-sub-in" && S.rvForm) { if (ev.target.value.trim()) S.rvForm.pend = false; pintaPend(); } });
   rvRead = (prev => function () {
     const r = prev(); if (!r) return r; const a = (S.clients[S.rvId] || {}).relevo || {};
-    const nd = document.getElementById("rv-dias"); if (nd) { const n = aDias(nd.value); if (n) r.diasSust = n; else delete r.diasSust; }
+    const nd = document.getElementById("rv-dias"); if (nd) { const n = aDias(nd.value); if (n) r.diasSust = n; else delete r.diasSust; leeDias(r, a); }
     if (r.sustituto) { delete r.pendiente; if (!same(r.sustituto, a.sustituto)) { r.asignado = new Date().toISOString(); r.asignadoPor = yo(); delete r.visto; delete r.avisoTit; } }
     else { if (S.rvForm && S.rvForm.pend) { r.pendiente = true; if (!a.pendiente) r.libreDesde = new Date().toISOString(); } else delete r.pendiente; delete r.visto; delete r.asignado; delete r.asignadoPor; }
     return r;
@@ -319,14 +439,14 @@
   function heroes() {
     const m = document.getElementById("main"); if (!m) return; m.querySelectorAll(":scope > .cb-hero").forEach(x => x.remove());
     if (S.view !== "hoy" && S.view !== "panel") return;
-    const L = mias().filter(c => !acabada(c) && (nueva(c) || cuando(c).k !== "prox" || dias(today(), fechas(c).d) <= 7)), N = L.filter(nueva), F = libresParaMi(), V = avisosTit(); let h = "";
+    const L = mias().filter(c => !acabadaYo(c) && (nueva(c) || cuandoYo(c).k !== "prox" || (todoYo(c) ? dias(today(), fechas(c).d) : cuandoYo(c).n) <= 7)), N = L.filter(nueva), F = libresParaMi(), V = avisosTit(); let h = "";
     if (L.length) {
       const X = N.length ? N : L; const T = [...new Set(X.map(c => titular(c)).filter(Boolean))];
-      h += `<div class="cb-hero" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>${N.length ? "Nueva sustitución" : "Estás cubriendo"}${T.length ? ` · ${N.length ? "de " : "a "}${esc(lista(T))}` : ""}</small><b>${esc(X.slice(0, 4).map(c => capi(c.nombre)).join(" · "))}${X.length > 4 ? ` y ${X.length - 4} más` : ""}</b><span>${esc(X.length === 1 ? `${rango(X[0])} · ${cuando(X[0]).t}` : [...new Set(X.map(rango))].slice(0, 2).join(" · "))}</span></div>
+      h += `<div class="cb-hero" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>${N.length ? "Nueva sustitución" : "Estás cubriendo"}${T.length ? ` · ${N.length ? "de " : "a "}${esc(lista(T))}` : ""}</small><b>${esc(X.slice(0, 4).map(c => capi(c.nombre)).join(" · "))}${X.length > 4 ? ` y ${X.length - 4} más` : ""}</b><span>${esc(X.length === 1 ? `${rangoYo(X[0])} · ${cuandoYo(X[0]).t}` : [...new Set(X.map(rangoYo))].slice(0, 2).join(" · "))}</span></div>
         <div class="bt">${N.length ? `<button type="button" class="btn" data-act="cb-visto" data-ids="${esc(N.map(c => c.id).join(","))}">${OK}</button><button type="button" class="btn l" data-act="cb-ir" data-v="cub">Ver</button>` : `<button type="button" class="btn" data-act="cb-ir" data-v="cub">Diseñar y registrar</button>`}</div></div>`;
     }
     if (F.length) h += `<div class="cb-hero lib" role="note"><span class="e" aria-hidden="true">🙋</span><div class="t"><small>Sin sustituto</small><b>${pl(F.length, "cliente libre", "clientes libres")}: ¿puedes tú?</b><span>${esc(F.slice(0, 3).map(c => `${capi(c.nombre)} (${rango(c)})`).join(" · "))}${F.length > 3 ? "…" : ""}</span></div><div class="bt"><button type="button" class="btn" data-act="cb-ir" data-v="lib">Ver libres</button></div></div>`;
-    if (V.length) h += `<div class="cb-hero lib" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>Tus sustituciones</small>${V.map(c => `<span>${R(c).avisoTit.tipo === "cogido" ? `<b style="display:inline;font-size:15px">${esc(R(c).avisoTit.por)}</b> se queda con ${esc(capi(c.nombre))}` : `<b style="display:inline;font-size:15px">${esc(R(c).avisoTit.por)}</b> no puede cubrir a ${esc(capi(c.nombre))}${libre(c) ? ": vuelve a estar libre" : ""}`}</span>`).join("")}</div><div class="bt"><button type="button" class="btn" data-act="cb-vale" data-ids="${esc(V.map(c => c.id).join(","))}">Vale</button></div></div>`;
+    if (V.length) h += `<div class="cb-hero lib" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>Tus sustituciones</small>${V.map(c => avisosDe(c).map(a => `<span>${avisoTx(c, a)}</span>`).join("")).join("")}</div><div class="bt"><button type="button" class="btn" data-act="cb-vale" data-ids="${esc(V.map(c => c.id).join(","))}">Vale</button></div></div>`;
     if (!h) return; const h1 = m.querySelector(":scope > h1"); if (h1) h1.insertAdjacentHTML("afterend", h); else m.insertAdjacentHTML("afterbegin", h);
   }
 
@@ -336,13 +456,13 @@
   const saltado = new Set(); let tS = 0; const programar = (ms = 1800) => { clearTimeout(tS); tS = setTimeout(saltar, ms); };
   function saltar() {
     if (!yo() || !S.clients || !Object.keys(S.clients).length) return;
-    const vl = yaVisto(); const N = nuevas().filter(c => !saltado.has(c.id + (R(c).asignado || ""))), F = libresParaMi().filter(c => !vl.includes(claveLibre(c)));
+    const vl = yaVisto(); const N = nuevas().filter(c => !saltado.has(claveN(c))), F = libresParaMi().filter(c => !vl.includes(claveLibre(c)));
     if (!N.length && !F.length) return;
     if (!["hoy", "panel", "clientes", "relevos", "comunidad"].includes(S.view)) return; // dentro de una sesión o ficha no se interrumpe
     const mo = document.getElementById("modal"); if (!mo || mo.innerHTML.trim()) return programar(2000);
-    N.forEach(c => saltado.add(c.id + (R(c).asignado || "")));
+    N.forEach(c => saltado.add(claveN(c)));
     if (F.length) try { localStorage.setItem(LSK, JSON.stringify([...vl, ...F.map(claveLibre)].slice(-200))); } catch (e) {}
-    const item = c => `<div class="cb-pi"><b>${esc(capi(c.nombre))}</b><p>De ${esc(titular(c) || "—")} · ${esc(rango(c))} · ${esc(cuando(c).t)}</p>${txDias(c) || R(c).disponibilidad ? `<p>${esc([txDias(c) && `${txDias(c)} por cubrir`, R(c).disponibilidad].filter(Boolean).join(" · "))}</p>` : ""}${alertaHtml(R(c))}</div>`;
+    const item = c => `<div class="cb-pi"><b>${esc(capi(c.nombre))}</b><p>De ${esc(titular(c) || "—")} · ${esc(misDias(c).length ? rangoYo(c) : rango(c))} · ${esc((misDias(c).length ? cuandoYo(c) : cuando(c)).t)}</p>${txDias(c) || R(c).disponibilidad ? `<p>${esc([misDias(c).length && !todoYo(c) ? `Solo ${pl(misDias(c).length, "día", "días")} de ${nDias(c)}` : txResto(c), R(c).disponibilidad].filter(Boolean).join(" · "))}</p>` : ""}${alertaHtml(R(c))}</div>`;
     const T = [...new Set(N.map(titular).filter(Boolean))];
     modal(`<div class="cb-pop"><div class="cb-big"><span aria-hidden="true">${N.length ? "🤝" : "🙋"}</span><h2>${N.length ? `Te toca cubrir a ${pl(N.length, "cliente", "clientes")}` : `${pl(F.length, "cliente busca", "clientes buscan")} sustituto`}</h2><p>${N.length ? (T.length ? `De ${esc(lista(T))}` : "Sustitución nueva") : "Quédate con los que te encajen por horario."}</p></div>
       ${N.length ? `<div class="cb-pl">${N.map(item).join("")}</div>` : ""}${F.length ? `${N.length ? `<h3>Y ${F.length === 1 ? "hay 1 cliente libre" : `hay ${F.length} clientes libres`}</h3>` : ""}<div class="cb-pl">${F.slice(0, 4).map(item).join("")}</div>${F.length > 4 ? `<p class="cb-ay">Y ${F.length - 4} más.</p>` : ""}` : ""}
