@@ -36,7 +36,7 @@
   .head > .cx{grid-column:1/-1;flex-basis:100%;margin:4px 0 0;padding-top:8px;border-top:1px solid var(--line)}
   .cx-r{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
   .fx-meta > .cx-hide{display:none!important}
-  .cx-l{display:inline-flex;align-items:center;gap:4px;width:100px;flex:none;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .cx-l{display:inline-flex;align-items:center;gap:4px;width:100px;flex:none;font-size:13px;font-weight:500;color:var(--muted)}
   .cx-c{display:inline-flex;align-items:center;padding:4px 8px;border-radius:8px;font-size:13px;font-weight:700;line-height:1.5;background:var(--warn-soft,#FFF4E0);color:color-mix(in srgb,var(--warn,#B45309) 85%,var(--ink));border:1px solid color-mix(in srgb,var(--warn,#B45309) 35%,transparent)}
   .cx-0{font-size:13px;color:var(--muted)}
   .cx-lnk{border:0;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 4px;min-height:32px}
@@ -47,7 +47,7 @@
   .cx-hb p{margin:4px 0 0;line-height:1.6}
   .cx-hb.cond{border-left:4px solid var(--warn,#B45309)}
   .cx-hb.et{border-left:4px solid var(--accent)}
-  @media (max-width:400px){.cx-l{width:90px;font-size:13px;letter-spacing:.02em}.cx-l svg{display:none}}
+  @media (max-width:760px){.cx-l{width:72px}.cx-l svg{display:none}.head > .cx{margin:0;padding-top:4px;gap:0}.cx-q{margin-left:0}}
   @media (max-width:1024px),(pointer:coarse){.cx-lnk{min-height:44px}.cx-q{width:44px;height:44px;border-color:transparent;background:transparent;position:relative}.cx-q::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:50%;background:var(--surface);z-index:-1}.cx-q{z-index:0}}
   .et-fic{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 12px}
   .et-fic .et-add{border:1px dashed var(--line-2,var(--line));background:transparent;color:var(--accent);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}

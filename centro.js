@@ -25,11 +25,14 @@
   st.textContent = `
   body.ce-on #main > :not(.ce):not(.ce-seg){display:none!important}
   .ce-seg{display:flex;max-width:420px;margin:0 0 16px;border:1px solid var(--ink);border-radius:12px;overflow:hidden}
-  .ce-seg button{flex:1;min-height:46px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:650;cursor:pointer}
+  .ce-seg button{flex:1;min-height:46px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
   .ce-seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
   .ce :focus-visible,.ce-seg :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-  .ce h1{font-size:26px;margin:0}
-  .ce h2{font-size:17px;font-weight:650;margin:0}
+  /* un solo texto grande: «Actúa hoy»; lo demás, 15 y 13 */
+  .ce h1{font-size:15px;font-weight:600;color:var(--muted);margin:0}
+  .ce h2{font-size:15px;font-weight:650;margin:0}
+  .ce #ce-1{font-size:26px;font-weight:700;line-height:1.2}
+  .ce-l.ya{border:2px solid var(--accent)}
   .ce p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.45}
   .ce-s{margin-top:24px}
   .ce-s > header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}
@@ -42,11 +45,11 @@
   .ce-l > li + li{border-top:1px solid var(--line)}
   .ce-i{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px}
   .ce-t{flex:1;min-width:0;overflow-wrap:anywhere}
-  .ce-t b{display:block;font-size:17px;font-weight:650;color:var(--ink);line-height:1.3}
-  .ce-t small{display:block;font-size:15px;color:var(--muted);line-height:1.4;margin-top:4px}
+  .ce-t b{display:block;font-size:15px;font-weight:650;color:var(--ink);line-height:1.3}
+  .ce-t small{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px}
   .ce-i .btn{flex:none;min-height:44px}
   .ce-f{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-  .ce-f .n{flex:none;min-width:34px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+  .ce-f .n{flex:none;min-width:24px;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
   .ce-f i{flex:none;font-style:normal;font-size:15px;font-weight:650;color:var(--accent)}
   .ce-d{border-top:1px solid var(--line);background:var(--surface-2)}
   .ce-d ul{list-style:none;margin:0;padding:0}
@@ -119,7 +122,7 @@
       return `<li><button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" aria-expanded="${!!ab}"><span class="n">${m}</span><span class="ce-t"><b>${r.t}</b><small>${esc(r.s)}</small></span><i>${ab ? "Cerrar" : "Ver"}</i></button>${ab ? `<div class="ce-d">${r.nota ? `<p>${r.nota}</p>` : ""}<ul>${V.map(x => it(x)).join("")}</ul>${todo ? "" : `<button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" data-v="todo">Ver los ${m - MAX} restantes</button>`}</div>` : ""}</li>`; };
     return `<h1>Centro</h1><p>${n ? `${n === 1 ? "1 cosa necesita" : `${n} cosas necesitan`} que actúes hoy.` : D.length ? "Todavía no está todo comprobado." : "Hoy no hay nada que te necesite."} Cuenta a todo el equipo.</p>
       <section class="ce-s" aria-labelledby="ce-1"><header><h2 id="ce-1">Actúa hoy</h2>${n ? tag("ro", OJO, `${n} por resolver`) : D.length ? "" : tag("ve", OK, "Al día")}</header>
-        ${n ? `<ul class="ce-l">${L.map((x, i) => it(x, !i)).join("")}</ul>` : D.length ? "" : `<p>Aquí saldrán los clientes sin sustituto, las incidencias y las cuentas por aprobar.</p>`}
+        ${n ? `<ul class="ce-l ya">${L.map((x, i) => it(x, !i)).join("")}</ul>` : D.length ? "" : `<p>Aquí saldrán los clientes sin sustituto, las incidencias y las cuentas por aprobar.</p>`}
         ${esp.length ? `<p role="status">Comprobando ${esp.join(" y ")}…</p>` : ""}${mal.length ? `<p role="alert">${tag("ro", OJO, `No se han podido comprobar ${mal.join(" ni ")}.`)}</p><button type="button" class="btn" style="margin-top:8px" data-act="ce-otra">Volver a cargar</button>` : ""}</section>
       <div class="ce-dos"><section class="ce-s" aria-labelledby="ce-2"><header><h2 id="ce-2">Se está quedando atrás</h2>${hay ? tag("am", REL, "Atención") : tag("ve", OK, "Al día")}</header><ul class="ce-l">${R.map(grupo).join("")}</ul></section>
       <section class="ce-s" aria-labelledby="ce-3"><header><h2 id="ce-3">El equipo</h2></header><ul class="ce-l">${E.map(e => { const x = `<span class="ce-t"><b>${esc(e.q)}</b><small>${esc(e.tx)}</small><small>${esc(e.va)}</small>${e.cb ? `<small>${e.mal ? tag("am", REL, e.cb) : esc(e.cb)}</small>` : ""}</span>`; return `<li>${e.n ? `<button type="button" class="ce-f" data-act="ce-cli" data-q="${esc(e.q)}" aria-label="Ver los clientes de ${esc(e.q)}">${x}<i>Ver clientes</i></button>` : `<div class="ce-i">${x}</div>`}</li>`; }).join("")}

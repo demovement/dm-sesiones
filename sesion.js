@@ -81,8 +81,8 @@
   body.ss-reg.vis-reg .regtop{display:none!important}
   body.ss-reg.vis-reg #main > .inc-row > .inc-btn,body.ss-reg.vis-reg #main > .inc-row > .anu-btn{display:none!important}
   body.ss-reg.vis-reg #main > .inc-row:not(:has(> :not(.inc-btn):not(.anu-btn))){display:none!important}
-  .ss-hecho{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;font-size:17px;font-weight:700;margin-top:4px}
-  .ss-resto-t{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;margin:4px 0 8px;text-align:left}
+  .ss-hecho{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;font-size:15px;font-weight:700;margin-top:4px}
+  .ss-resto-t{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;margin:4px 0 8px;text-align:left}
   .ss-resto-t small{color:var(--muted);font-weight:500;font-size:13px}
   .ss-resto-t .sp{flex:1}
   .ss-resto-t svg{transition:transform .2s;color:var(--muted)}

@@ -1,5 +1,5 @@
 /* siguientes.js — Registrar: lo que viene después del ejercicio en curso (tras calendario.js, antes de arrastre.js).
-   Casilla azul `#sg-box` bajo «Ahora» y el descanso, con los 3 siguientes pasos sin hacer (una superserie cuenta como un paso),
+   Apartado `#sg-box` bajo «Ahora» y el descanso, con los 3 siguientes pasos sin hacer (una superserie cuenta como un paso),
    de uno en uno: se desliza con el dedo o con las flechas. «Hacer ya» lo pasa a «Ahora» (`S.vrPick`, no guarda nada).
    Primero lo que queda por detrás del actual y, si no llega a 3, lo que se dejó sin hacer antes. La caja mide
    lo que ocupa el paso que se ve (`alto`), no el más largo; el metabólico se resume en dos líneas. Quitarlo de index.html lo revierte. */
@@ -46,16 +46,16 @@
 
   const st = document.createElement("style"); st.id = "sg-css";
   st.textContent = `
-  .sg-box{--az:#2F7BF6;margin:0 0 12px;padding:4px 12px 12px;border:1px solid color-mix(in srgb,var(--az) 38%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--az) 12%,var(--surface));min-width:0}
+  .sg-box{margin:0 0 8px;padding:4px 0 8px;border-top:1px solid var(--line);min-width:0}
   .sg-t{display:flex;align-items:center;gap:8px;min-height:44px} .sg-t .sp{flex:1}
-  .sg-t b{font-size:15px;color:color-mix(in srgb,var(--az) 62%,var(--ink))} .sg-n{font-size:13px;color:color-mix(in srgb,var(--ink) 75%,var(--surface))}
+  .sg-t b{font-size:13px;color:var(--muted)} .sg-n{font-size:13px;color:color-mix(in srgb,var(--ink) 75%,var(--surface))}
   .sg-t button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer} .sg-t button:disabled{opacity:.3;cursor:default}
   .sg-car{display:flex;align-items:flex-start;overflow-y:hidden;transition:height .18s ease;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain} .sg-car::-webkit-scrollbar{display:none}
   .sg-c{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;gap:8px;padding:0 1px} .sg-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   @media (prefers-reduced-motion:reduce){.sg-car{transition:none}}
   .sg-x > small{font-size:13px;color:color-mix(in srgb,var(--ink) 75%,var(--surface))}
-  .sg-e{display:flex;flex-direction:column;gap:4px} .sg-e b{font-size:17px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere} .sg-e.met b{font-size:15px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .sg-e .num{font-size:15px;color:var(--ink)}
-  .sg-go{flex:none;min-height:44px;padding:4px 12px;border:1px solid color-mix(in srgb,var(--az) 45%,var(--line));border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-e{display:flex;flex-direction:column;gap:4px} .sg-e b{font-size:15px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere} .sg-e.met b{font-size:15px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .sg-e .num{font-size:15px;color:var(--ink)}
+  .sg-go{flex:none;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   body:has(#sg-box) #vr-rest:not(.on):not([data-act]){display:none}`;
   document.head.appendChild(st);
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pinta(); } catch (e) { console.error("siguientes.js", e); } return r; }; })(render);

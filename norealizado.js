@@ -67,7 +67,7 @@
     if (!it.noHecho) {
       if (it.hecho || !nombre(it)) return h;
       const k = h.lastIndexOf("</div>", h.lastIndexOf("</div>") - 1); if (k < 0) return h; // dentro de .rbody, al final
-      return h.slice(0, k) + `<button type="button" class="nh-b" data-act="nh-no" data-b="${bi}" data-i="${ii}" aria-label="Apagar ${esc(nombre(it))}: hoy no se hace">${PW(true)}<span>Apagar<small> · hoy no se hace</small></span></button>` + h.slice(k);
+      return h.slice(0, k) + `<button type="button" class="nh-b" data-act="nh-no" data-b="${bi}" data-i="${ii}" aria-label="Apagar ${esc(nombre(it))}: hoy no se hace">${PW(true)}<span>Apagar</span></button>` + h.slice(k);
     }
     const cl = ((h.match(/class="reg-item([^"]*)"/) || [])[1] || "").replace(/\b(done|rgone)\b/g, "");
     const lab = (h.match(/<span class="rnb num[^"]*">([^<]*)<\/span>/) || [])[1] || String(ii + 1); const grip = (h.match(/<button type="button" class="rgrip"[\s\S]*?<\/button>/) || [""])[0];
@@ -167,6 +167,10 @@
     try { const d = ses(); if (S.mode !== "registrar" && S.draft && S.draft.data && document.getElementById("blocks")) interruptores(S.draft.data); if (d) { if (S.mode === "registrar") { resumen(d); ULT = { id: d.id, f: firma(d) }; } else { enDisenar(d); resumen(d); if (ULT && ULT.id === d.id) ULT.dis = true; } } } catch (e) { console.error("norealizado.js", e); }
     return r; }; })(render);
 
+  /* «Apagar» comparte fila con «+ Serie» y las notas, para no alargar la tarjeta */
+  const junta = () => document.querySelectorAll("#vr-now .reg-item .rbody > .nh-b").forEach(b => { const t = b.parentElement.querySelector(":scope > .ritools:not(.rimore)"); if (t) t.append(b); });
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { junta(); } catch (e) { console.error("norealizado.js", e); } return r; }; })(render);
+
   const st = document.createElement("style"); st.id = "nh-css";
   st.textContent = `
   .nh-ico{flex:none;display:block} .nh-ico.on{color:var(--ok)} .nh-ico.off{color:var(--muted)}
@@ -179,11 +183,12 @@
   .item.nh-off .vd-sum .vd-nm b{text-decoration:line-through;color:var(--muted)} .item.nh-off .vd-sum .vd-lab,.item.nh-off .vd-sum .vd-rx,.item.nh-off .vd-sum small:not(.nh-offt){opacity:.55} .vd-nm .nh-offt{display:block;color:var(--ink)!important;font-size:13px}
   .bbs .bbn .nh-ico{width:16px;height:16px}
   .btn .nh-ico{width:18px;height:18px} .nh-u,.nh-enc,.rbnr,.nh-n1 .btn,.nh-f .btn{display:inline-flex!important;align-items:center;gap:4px}
-  .nh-b{gap:8px;} .nh-b small{font-size:13px;font-weight:500;color:var(--muted)}
+  .nh-b{gap:8px;}
   .nh-met .chip{display:inline-flex;align-items:center;gap:4px} .nh-met .chip .nh-ico{width:16px;height:16px}
   .rblk.nr .rbh > .nh-n{display:flex;justify-content:center} .rblk.nr .rbn{text-decoration:line-through;color:var(--muted)}
   .nh-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   body.vis-reg .rbitems:not(.vr-items) .reg-item .nh-b{display:none}
+  #vr-now .ritools > .nh-b{width:auto;margin:0 0 0 auto} #vr-now .ritools:has(> .nh-b) > .rplus{margin-left:0!important}
   .reg-item.nh.nh{display:flex!important;align-items:center;gap:8px;min-height:52px;padding:4px 8px!important;background:transparent}
   .nh-n{flex:none;min-width:26px;text-align:center;font-size:13px;color:var(--muted)}
   .nh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .nh-t s{font-size:15px;color:var(--muted);overflow-wrap:anywhere} .nh-t small{font-size:13px;color:var(--ink)}

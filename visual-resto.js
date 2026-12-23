@@ -71,7 +71,7 @@
 
   /* cabecera y filtros de las pantallas de lista */
   ${CL} #main > .row:first-child,${V("plantillas")} #main > .row:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-  html.vis body[data-vrv] #main > .row:first-child h1,html.vis body[data-vrv] .fo-head h1,html.vis body[data-vrv] .viewhead h1{font-size:26px;letter-spacing:-.02em}
+  html.vis body[data-vrv]:not([data-vrv="hoy"]) #main > .row:first-child h1,html.vis body[data-vrv] .fo-head h1,html.vis body[data-vrv] .viewhead h1{font-size:26px;letter-spacing:-.02em}
   ${CL} .seg:not(.clvista),${V("historico")} .seg,${V("guia")} #main > .row .seg{background:none!important;border:0!important;padding:0!important;gap:4px;display:flex;flex-wrap:wrap;box-shadow:none!important}
   ${CL} .seg:not(.clvista) button,${V("historico")} .seg button,${V("guia")} #main > .row .seg button,${V("comunidad")} .fo-flt button{min-height:34px;padding:4px 12px;border:1px solid var(--line)!important;border-radius:999px!important;
     background:var(--surface)!important;color:var(--muted)!important;font-size:13px;font-weight:600;box-shadow:none!important}
@@ -82,7 +82,7 @@
     ${CL} #main > .row:first-child h1{flex:1 1 auto!important;flex-basis:auto!important;font-size:26px}
     ${CL} #main > .row:first-child .btn.primary{flex:none!important;order:1}
     ${CL} #main > .row:first-child .bkver{order:3;flex-basis:100%;white-space:nowrap}
-    html.vis body[data-vrv] #main > .row:first-child h1,html.vis body[data-vrv] .fo-head h1,html.vis body[data-vrv] .viewhead h1{font-size:26px}
+    html.vis body[data-vrv]:not([data-vrv="hoy"]) #main > .row:first-child h1,html.vis body[data-vrv] .fo-head h1,html.vis body[data-vrv] .viewhead h1{font-size:26px}
   }
 
   /* ================= CLIENTES ================= */

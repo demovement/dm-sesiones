@@ -23,7 +23,7 @@
   body.vis-fic .head.fx-id .fx-avatar{width:56px!important;height:56px!important;border-radius:50%!important;background:var(--accent-soft)!important;color:var(--accent)!important;
     border:0!important;box-shadow:none!important;font-family:var(--f-num);font-size:20px!important;font-weight:600;display:grid;place-items:center;outline:0!important}
   body.vis-fic .head.fx-id h1{margin:0 0 4px!important}
-  body.vis-fic .head.fx-id h1 input{font-family:var(--f-display)!important;font-size:26px!important;font-weight:650!important;letter-spacing:-.02em;line-height:1.2;padding:0!important;min-height:0!important}
+  body.vis-fic .head.fx-id h1 input{font-family:var(--f-display)!important;font-size:26px!important;font-weight:700!important;letter-spacing:-.02em;line-height:1.2;padding:0!important;min-height:0!important}
   body.vis-fic .head.fx-id .row.small.muted,body.vis-fic .head.fx-id .fx-meta{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px!important;margin:0 0 4px!important}
   body.vis-fic .head.fx-id .fx-meta > *,body.vis-fic .head.fx-id .fx-fase,body.vis-fic .head.fx-id .pillbtn,body.vis-fic .vf-tag{
     font-size:13px!important;font-weight:600!important;border-radius:999px!important;padding:4px 8px!important;min-height:0!important;line-height:1.5;
@@ -37,11 +37,11 @@
   /* cifras clave */
   .vf-kpis{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
   .vf-k{display:flex;flex-direction:column;gap:4px;min-width:0}
-  .vf-k .v{font-family:var(--f-num);font-size:26px;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+  .vf-k .v{font-family:var(--f-num);font-size:20px;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
   .vf-k .v small{font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
   .vf-k .l{font-size:13px;color:var(--muted);font-weight:500}
   .vf-k.obj{flex:1 1 220px;max-width:460px}
-  .vf-k.obj .v{font-family:var(--f-body);font-size:17px;font-weight:600;line-height:1.3;color:var(--ok);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vf-k.obj .v{font-family:var(--f-body);font-size:15px;font-weight:600;line-height:1.3;color:var(--ok);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .vf-k.obj.vacio .v{color:var(--muted);font-weight:500}
   /* botones */
   body.vis-fic #main > .head.fx-id > .row{grid-column:3;grid-row:1;display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:8px!important;margin:0!important}
@@ -54,7 +54,26 @@
     body.vis-fic #main > .head.fx-id > .row{grid-column:1/-1;grid-row:auto;justify-content:stretch}
     body.vis-fic .head.fx-id > .row > *{flex:1 1 auto;justify-content:center}
     .vf-kpis{grid-column:1/-1;gap:8px 24px}
-    .vf-k .v{font-size:26px}
+  }
+  /* con sesión a la vista en Resumen, el botón principal es el suyo y no el de la cabecera */
+  html.vis body.vis-fic[data-vft="res"]:has(.card.now .nb .btn.primary:not([data-act="new-session"])) .head.fx-id > .row .btn[data-act="new-session"]{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+  /* móvil: los mismos datos en menos filas. Entrenador, meses y entrenos en una línea (.vf-lin); etiquetas y botones, una fila cada uno; objetivo en una línea */
+  .vf-lin{display:none}
+  body.vis-fic .head.fx-id .fx-meta:has(> .vf-comp) > .cmp-meta{display:none!important}
+  @media (max-width:760px){
+    body.vis-fic #main > .head.fx-id{align-items:center;gap:4px 12px;border:0!important;background:none!important;padding:0!important}
+    body.vis-fic .head.fx-id > .row{flex-wrap:nowrap!important} body.vis-fic .head.fx-id > .row > *{padding-left:12px!important;padding-right:12px!important;white-space:nowrap}
+    html body.vis-fic .head.fx-id > .row .inc-btn{border-radius:12px;font-size:15px;font-weight:600}
+    body.vis-fic #main > .head.fx-id > .vf-id{display:contents}
+    body.vis-fic .head.fx-id .fx-avatar{grid-row:1/3}
+    body.vis-fic .head.fx-id .vf-id > h1{grid-column:2;margin:0!important;align-self:end}
+    body.vis-fic .head.fx-id .vf-id > .vf-lin{display:block;grid-column:2;align-self:start;font-size:13px;line-height:1.4;color:var(--muted)}
+    body.vis-fic .head.fx-id .vf-id > *{grid-column:1/-1}
+    /* de esa fila solo queda lo que no está ya en la línea ni en «Condición» (titular de una sustitución, compartido) */
+    body.vis-fic .head.fx-id .fx-meta > :is([title="Entrenador titular"],.hi-chip),body.vis-fic .head.fx-id .fx-meta:not(:has(> :not([title="Entrenador titular"]):not(.hi-chip):not(.cond):not(.cx-hide))){display:none!important}
+    .vf-kpis{margin:0;padding-top:8px} .vf-kpis .vf-k:not(.obj){display:none}
+    @media (max-width:360px){body.vis-fic .head.fx-id > .row svg{display:none}body.vis-fic .head.fx-id > .row > *{padding-left:8px!important;padding-right:8px!important}}
+    .vf-k.obj{flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:12px;max-width:none} .vf-k.obj .l{flex:none}
   }
 
   /* ---------- pestañas ---------- */
@@ -90,11 +109,13 @@
   body.vis-fic #main .rz-grip,body.vis-fic #main .cdrag{opacity:.45;color:var(--muted)!important}
   body.vis-fic #main .rz-grip:hover,body.vis-fic #main .cdrag:hover,body.vis-fic #main .rz-grip:focus-visible{opacity:1}
   /* Próxima sesión */
-  body.vis-fic #main .card.now{background:var(--surface)!important}
+  body.vis-fic #main .card.now{background:var(--surface)!important;border:2px solid var(--accent)!important}
   body.vis-fic #main .card.now .btn.ghost{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
   body.vis-fic #main .card.now .btn.dangertxt{color:var(--vf-bad)!important;border:0!important;background:none!important}
   /* A tener en cuenta: ámbar suave, sin cajas dentro */
   body.vis-fic #main .rz-aten{background:var(--warn-soft)!important;border-color:transparent!important}
+  body.vis-fic #main .rz-aten.ok{background:var(--surface)!important;border-color:var(--line)!important}
+  body.vis-fic #main .rz-aten.ok .rz-ah .i{color:var(--ok)!important}
   body.vis-fic #main .rz-aten .rz-ah .i{background:transparent!important;color:var(--warn)!important;box-shadow:none!important}
   body.vis-fic #main .rz-aten .rz-ah .n{background:var(--warn)!important;color:#fff!important;font-family:var(--f-num)}
   body.vis-fic #main .rz-aten .rz-ab > :not(.nk){background:transparent!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--warn) 22%,transparent)!important;
@@ -177,6 +198,8 @@
     if (C && C.a) k.push(`<div class="vf-k" title="Desde el alta: ${esc(fmt(C.a))}"><span class="v num">${C.meses || "<1"}</span><span class="l">${C.meses === 1 ? "mes" : "meses"} con nosotros</span></div>`);
     if (C) k.push(`<div class="vf-k"${C.completo ? "" : ` title="Entrenos registrados en la app desde el ${esc(fmt(C.desde))}"`}><span class="v num">${C.entrenos}</span><span class="l">${C.entrenos === 1 ? "entreno" : "entrenos"}${C.completo ? "" : " en la app"}</span></div>`);
     k.push(`<div class="vf-k obj${om ? "" : " vacio"}"><span class="v">${om ? esc(om) : "Sin objetivo este mes"}</span><span class="l">Objetivo principal del mes</span></div>`);
+    const h1 = head.querySelector("h1"), id = h1 && h1.parentElement;
+    if (id && id !== head) { id.classList.add("vf-id"); h1.insertAdjacentHTML("afterend", `<div class="vf-lin">${[c.entrenador ? esc(c.entrenador) : "Sin entrenador", C && C.a ? `${C.meses || "<1"} ${C.meses === 1 ? "mes" : "meses"} con nosotros` : "", C ? `${C.entrenos} ${C.entrenos === 1 ? "entreno" : "entrenos"}${C.completo ? "" : " en la app"}` : ""].filter(Boolean).join(" · ").replace(/<1/g, "&lt;1")}</div>`); }
     if (!head.querySelector(".vf-kpis")) head.insertAdjacentHTML("beforeend", `<div class="vf-kpis">${k.join("")}</div>`);
   }
 

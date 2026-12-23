@@ -71,11 +71,12 @@
   }
 
   /* ================= HOY ================= */
-  body.vis-hoy #main > .row:first-child h1{font-size:26px;letter-spacing:-.02em}
+  /* un solo texto grande: el nombre del siguiente cliente (26 px); títulos y nombres, 15 en negrita; el resto, 15 o 13 */
+  body.vis-hoy #main > .row:first-child h1{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
   body.vis-hoy .bkver{white-space:nowrap}
   body.vis-hoy .bkver select{white-space:normal}
   body.vis-hoy .hsec{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
-  body.vis-hoy .hsec.hv2 h2,body.vis-hoy .hsec-week > .row h2{font-size:17px;font-weight:650}
+  body.vis-hoy .hsec.hv2 h2,body.vis-hoy .hsec-week > .row h2{font-size:15px;font-weight:650}
   body.vis-hoy .hv-cnt{font-family:var(--f-num);font-size:13px;font-weight:600}
   body.vis-hoy .hv-hint{font-size:13px}
   body.vis-hoy .hv2 .hlist,body.vis-hoy .hv2 .hvlist{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none!important}
@@ -85,7 +86,7 @@
   .vh-ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--grey);display:grid;place-items:center;flex:none;color:#fff;font-size:13px;font-weight:700;line-height:1}
   .vh-ck.ok{background:var(--ok);border-color:var(--ok)}
   .vh-ck.no{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
-  body.vis-hoy .hv-nm{font-size:17px;font-weight:600}
+  body.vis-hoy .hv-nm{font-size:15px;font-weight:600}
   body.vis-hoy .hv-l2{gap:8px}
   body.vis-hoy .hv-slot{font-family:var(--f-num);font-size:13px;font-weight:600;color:var(--muted)}
   body.vis-hoy .hv-ses{font-size:13px;color:var(--muted)}
@@ -102,7 +103,8 @@
   html body.vis-hoy .hv2 .srow.hrow .hv-go.tx{color:var(--accent)!important;font-size:15px;font-weight:650;white-space:nowrap}
   /* siguiente */
   .vh-sig{border:2px solid var(--accent);border-radius:12px;background:var(--surface);padding:16px}
-  .vh-cab{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:650;color:var(--accent)}
+  .vh-cab{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;color:var(--accent)}
+  .vh-cab span + span{color:var(--muted);font-weight:500}
   .vh-sig h2{margin:4px 0 4px!important;font-size:26px!important;font-weight:700!important;line-height:1.2;overflow-wrap:anywhere}
   .vh-sub{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}
   html body.vis-hoy .vh-sub .hv-ses{font-size:15px;color:var(--ink);flex:0 1 auto!important;margin:0!important;padding:0;text-align:left;white-space:normal;overflow:visible;max-width:100%}
@@ -112,10 +114,10 @@
   .vh-ojo li{display:flex;align-items:center;gap:8px;margin-top:4px;overflow-wrap:anywhere}
   .vh-ojo li > span{flex:1;min-width:0;white-space:pre-line}
   .vh-ojo li .btn{flex:none}
-  .vh-ult,.vh-sin{margin:12px 0;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+  .vh-ult{margin:8px 0;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
   .vh-bt{display:flex;gap:8px;margin-top:12px}
   .vh-bt .btn{flex:1;min-height:48px;justify-content:center;text-align:center}
-  .vh-bt .btn.primary{flex:2}
+  .vh-bt .btn.primary{flex:3}
   .vh-des > .vh-h{display:flex;align-items:center;gap:8px;margin:16px 0 8px}
   .vh-des > .vh-h h2{margin:0;flex:1}
   .vh-lk{border:0;background:none;font:inherit;font-size:15px;font-weight:650;color:var(--accent);min-height:44px;min-width:44px;padding:0 4px;cursor:pointer}
@@ -126,10 +128,10 @@
     .vh-dos > .vh-des > .vh-h{margin-top:0}
   }
   /* lo que puede esperar y la semana */
-  .vh-pl{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .vh-pl{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .vh-pl > span:first-child{flex:1;min-width:0}
-  .vh-pl b{display:block;font-size:17px;font-weight:650}
-  .vh-pl small{display:block;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+  .vh-pl b{display:block;font-size:15px;font-weight:650}
+  .vh-pl small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
   .vh-pl i{font-style:normal;font-weight:650;color:var(--accent);flex:none}
   .vh-in{padding:12px 0 0}
   .vh-in > ul{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -144,7 +146,7 @@
   .vh-x > *,.vh-x .fx-av{margin:0!important} .vh-x > * + *{margin-top:12px!important}
   .vh-urg{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 12px;border:1px solid var(--bad);border-radius:12px;background:var(--surface)}
   .vh-urg > span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .vh-urg b{display:flex;align-items:center;gap:4px;font-size:17px;font-weight:650;color:var(--bad)}
+  .vh-urg b{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:650;color:var(--bad)}
   .vh-urg small{display:block;font-size:15px;color:var(--ink)}
   .vh-urg .btn{flex:none;min-height:44px}
   @media (min-width:900px){.vh-dos > .vh-des > .vh-urg{margin-top:0} .vh-dos > .vh-des > .vh-urg + .vh-h{margin-top:16px}}
@@ -162,7 +164,6 @@
   body.vis-hoy .hsec-week .wday.today{background:var(--accent-soft)}
   body.vis-hoy .bdays{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none}
   @media (max-width:760px){
-    body.vis-hoy #main > .row:first-child h1{font-size:26px}
     body.vis-hoy .hv2 .srow.hrow{padding:8px 12px!important;gap:8px!important}
     body.vis-hoy .hv-l2{flex-wrap:wrap}
     body.vis-hoy .hv-l2 > .hv-ses{flex-basis:100%;margin-left:0;padding-left:0;text-align:left}
@@ -221,7 +222,7 @@
     const sub = [...fila.querySelectorAll(".hv-pf,.hv-ph,.hv-ses")].map(x => x.outerHTML).join("");
     const el = document.createElement("section"); el.className = "vh-sig"; el.setAttribute("aria-label", "Siguiente sesión");
     el.innerHTML = `<div class="vh-cab"><span>Siguiente</span><span>${quedan === 1 ? "La última de hoy" : `Quedan ${quedan}`}</span></div><h2>${esc(c.nombre || "")}</h2><div class="vh-sub">${sub}</div>
-      ${T.length ? `<div class="vh-ojo"><b>${OJO}Ten en cuenta</b><ul>${T.join("")}</ul></div>` : `<p class="vh-sin">Sin zonas afectadas ni notas.</p>`}
+      ${T.length ? `<div class="vh-ojo"><b>${OJO}Ten en cuenta</b><ul>${T.join("")}</ul></div>` : ""}
       ${u ? `<p class="vh-ult">La última vez (${esc(fmt(u.s.fecha))})${ult ? `: ${esc(ult.length > 180 ? ult.slice(0, 179) + "…" : ult)}` : ""}</p>` : ""}${reg ? "" : `<p class="vh-ult">Esta sesión todavía no tiene ejercicios.</p>`}
       <div class="vh-bt">${reg ? `<button type="button" class="btn primary" data-act="vh-reg" data-id="${esc(s.id)}">Registrar a ${esc(nom1(c))}</button>${fino() ? `<button type="button" class="btn" data-act="vh-dis" data-id="${esc(s.id)}">Diseñar</button>` : ""}` : `<button type="button" class="btn primary" data-act="vh-dis" data-id="${esc(s.id)}">Diseñar la sesión</button>`}</div>`;
     return el;

@@ -939,7 +939,7 @@ body.lg .iosw{background:none!important;box-shadow:none!important;border:0!impor
 /* patch37 · ficha «Ahora» */
 .card.now{position:relative;overflow:hidden;padding:16px 16px}
 .now .ngrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;position:relative;z-index:1}
-.now .nk{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.now .nk{display:block;font-size:13px;font-weight:700;color:var(--accent)}
 .now .nk.warn{color:var(--warn)}
 .now .nt{display:block;font-family:var(--f-display);font-size:20px;font-weight:800;margin:4px 0 8px;line-height:1.15}
 .now .nb{display:flex;gap:8px;flex-wrap:wrap}
@@ -972,9 +972,7 @@ body.lg .iosw{background:none!important;box-shadow:none!important;border:0!impor
 .favbtn{border:0;background:none;font-size:20px;line-height:1;padding:4px 4px;margin-left:auto;cursor:pointer;color:var(--muted)}
 .favbtn[aria-pressed="true"]{color:#F5B301}
 .rtitle{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.ritools [data-act="add-set"]{background:#4341EC!important;color:#fff!important;border:0!important;border-radius:999px!important;font-weight:700;padding:4px 12px!important;box-shadow:none!important}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ritools [data-act="add-set"]{background:var(--accent)!important;color:#0E0E16!important}}
-:root[data-theme="dark"] .ritools [data-act="add-set"]{background:var(--accent)!important;color:#0E0E16!important}
+.ritools [data-act="add-set"]{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:999px!important;font-weight:700;padding:4px 12px!important}
 .radd{margin:4px 0 4px;border:1px dashed var(--accent)!important;color:var(--accent)!important;background:transparent!important;font-weight:700}
 .rnew{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px auto;gap:4px;margin:4px 0 8px}
 @media (max-width:600px){.rnew{grid-template-columns:1fr 1fr auto}.rnew .c-ej{grid-column:1/-1}}

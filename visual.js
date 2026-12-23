@@ -78,15 +78,18 @@
   .vr-bar i{display:block;height:100%;background:var(--vis-acc-fill);border-radius:3px;transition:width .3s}
 
   /* Ahora */
-  .vr-now{position:relative;z-index:0;border:1px solid var(--accent);border-radius:12px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:4px;scroll-margin-top:calc(var(--navh,58px) + 70px)}
-  .vr-k{font-family:var(--f-num);font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;overflow-wrap:anywhere}
+  .vr-now{position:relative;z-index:0;border:2px solid var(--accent);border-radius:12px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:4px;scroll-margin-top:calc(var(--navh,58px) + 70px)}
+  .vr-k{font-family:var(--f-num);font-size:13px;font-weight:500;color:var(--muted);overflow-wrap:anywhere}
   .vr-k b{color:var(--accent);font-weight:700}
   .vr-now .vr-items{display:flex;flex-direction:column;gap:12px}
   .vr-now .reg-item{border:0;padding:0;grid-template-columns:34px minmax(0,1fr);gap:8px}
   .vr-now .reg-item + .reg-item{border-top:1px solid var(--line);padding-top:12px}
   .vr-now .rgrip,.vr-now .rtmini{display:none!important}
-  .vr-now .rname,.vr-now .rtitle b{font-size:20px;font-weight:650;line-height:1.25;letter-spacing:-.01em}
-  .vr-now .rx,.vr-now .rxbtn{font-family:var(--f-num);font-size:15px;color:var(--ink)}
+  .vr-now .rname,.vr-now .rtitle b{font-size:26px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+  .vr-now .rx,.vr-now .rxbtn{font-family:var(--f-num);font-size:15px;font-weight:600;font-style:normal;color:var(--ink)}
+  /* un solo ejercicio: el número del círculo sobra (el bloque ya se dice encima); en superserie sí hace falta */
+  .vr-now .vr-items:not(:has(.reg-item + .reg-item)) > .reg-item{grid-template-columns:minmax(0,1fr)}
+  .vr-now .vr-items:not(:has(.reg-item + .reg-item)) > .reg-item > .rnum{display:none}
   .vr-now .cue,.vr-now .rn1t{font-size:13px;color:var(--muted)}
   .vr-now .reg-item .last{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:4px}
   .vr-now .reg-item .last b{display:inline;font-size:13px;color:var(--ink);font-weight:600;font-family:var(--f-num)}
@@ -426,7 +429,7 @@
   }
   @media (max-width:560px){ html.vis .item > .c-ser.stp,html.vis .item > .c-rep{grid-column:span 3} html.vis button.stpb{min-width:44px!important} }
   /* --- un solo botón principal por pantalla: los de las tarjetas pasan a secundarios --- */
-  html.vis :is(.hi-ac,.pmv-sh,.dadd,.card.now .nb) .btn.primary,html.vis .btn.primary[data-act="pc-open"],html.vis body.vis-reg .finend .btn.primary,
+  html.vis :is(.hi-ac,.pmv-sh,.dadd) .btn.primary,html.vis .btn.primary[data-act="pc-open"],html.vis body.vis-reg .finend .btn.primary,
   html.vis #main .btn.primary[data-act="fo-new"]:not(.fo-head *){background:var(--surface);border-color:var(--line);color:var(--ink)}
   @media (max-width:760px){ html.vis body.con-fab .btn.primary:is(.fx-new,.es-nuevo){background:var(--surface);border-color:var(--line);color:var(--ink)} }
   /* --- ámbar = atención (también en DUO) --- */

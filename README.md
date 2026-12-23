@@ -154,6 +154,13 @@ Una medida nueva sale siempre de esta lista, y se escribe en el archivo de su pa
 - **Bordes de 1 px y sin sombras, degradados ni desenfoques.** Se conservan los que tienen función: contornos de foco y selección, lo que se está arrastrando, los interruptores y deslizadores, las escalas de dolor de verde a rojo, el rayado de «no realizado» y de la leyenda, y el cumpleaños.
 - `arrastre.js` aún tiene sus medidas de antes. Los avisos del equipo (`comunicados.js`) conservan sus degradados hasta que se rediseñen los avisos.
 
+## Jerarquía: una sola cosa manda en cada pantalla
+El texto de 26 px se reserva para lo principal. Los títulos de apartado y los nombres van a 15 px en negrita, y el detalle a 15 o 13.
+- **Hoy** (`visual-dash.js`): el nombre del siguiente cliente. La fecha y «Quedan 4» van en gris; «Cuando tengas un momento» y «Semana y mes», sin caja. Si no hay zonas afectadas ni notas, no se dice nada.
+- **Registrar** (`visual.js`, `cierre.js`): el nombre del ejercicio y sus kilos. Sin número en círculo cuando el ejercicio va solo (en superserie sí sale); «Apagar» comparte fila con «+ Serie» y las notas (`norealizado.js`); «Siguiente» va sin fondo de color (`siguientes.js`).
+- **Ficha** (`visual-ficha.js`): el nombre del cliente y, a 20 px, la próxima sesión, con el borde y el botón principal; entonces «Diseñar» de la cabecera es secundario. En el móvil la cabecera va sin caja y en menos filas: entrenador, meses y entrenos en una línea (`.vf-lin`).
+- **Centro** (`centro.js`): «Actúa hoy», con su lista enmarcada.
+
 ## Nueva línea visual y Registrar (`visual.js`)
 - **Base común (toda la app):** fondo blanco o gris muy claro, texto casi negro, índigo como único color de acción, ámbar solo para avisos y verde solo para lo hecho. Letra Roboto en todo (la de la marca para web), con las cifras del mismo ancho para que las columnas queden alineadas; se carga y se define en un solo sitio, al principio de `index.html`. Los títulos en Nebulica quedan pendientes de confirmar su licencia web. Botón principal relleno en índigo y secundarios con borde fino (44 px al tocar). Sin degradados ni sombras fuertes. Modo oscuro con los mismos criterios.
 - **Registrar, de arriba abajo:** cabecera (cliente, plantilla, fecha y «X de Y ejercicios» con barra fina) → «Ahora» (el ejercicio en curso en grande, series en tarjetas con los kg: verde = hecha, borde discontinuo = la siguiente; «La última vez») → franja de descanso (usa el temporizador de siempre: «Iniciar», cuenta atrás, «luego: …», «Saltar») → lista corta del resto (✓ hechos, círculo pendientes; tocar uno lo pasa a «Ahora») → barra fija «Nota» / «Finalizar sesión».

@@ -198,16 +198,18 @@
   const st = document.createElement("style"); st.id = "cierre-css";
   st.textContent = `
   .cr-ser{display:grid;gap:8px;margin:8px 0 0 -38px}
-  .cr-s{display:grid;grid-template-columns:26px 44px minmax(52px,1fr) 44px 52px 44px;gap:4px;align-items:center}
+  .cr-s{display:grid;grid-template-columns:22px 44px minmax(52px,1fr) 44px 46px 44px;gap:4px;align-items:center}
   .cr-s .cr-n{font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--muted)}
   .cr-s .cr-pm{height:48px;min-width:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;line-height:1;cursor:pointer}
   .cr-s input{width:100%;min-width:0;height:48px;padding:0 4px;border:1px solid var(--grey);border-radius:12px;background:var(--surface);color:var(--ink);text-align:center;font-family:var(--f-num);font-size:17px}
-  .cr-s input[data-f*=".sets."]{font-size:20px;font-weight:600}
+  .cr-s input[data-f*=".sets."]{padding:0;font-size:26px!important;font-weight:700}
   .vr-now input.cr-p{border:1px dashed var(--muted)}
-  .vr-now input.cr-p::placeholder{color:var(--muted);opacity:1;font-weight:500}
+  .vr-now input.cr-p::placeholder{color:color-mix(in srgb,var(--ink) 75%,var(--surface));opacity:1;font-weight:700}
+  .vr-items:not(:has(.reg-item + .reg-item)) :is(.cr-ser,.cr-de){margin-left:0}
   .cr-s .rmb{min-width:0;width:100%;height:48px;padding:0;font-size:13px}
   .cr-de{margin:8px 0 0 -38px;font-size:15px;color:var(--muted);line-height:1.35}.cr-de:empty{display:none}
   @media (min-width:700px){.cr-ser,.cr-de{margin-left:0;max-width:560px}}
+  @media (min-width:351px) and (max-width:374px){.cr-s input[data-f*=".sets."]{font-size:20px!important}}
   @media (max-width:350px){.cr-s{grid-template-columns:24px minmax(52px,1fr) 56px 48px}.cr-s .cr-pm{display:none}}
   .cr-m .cr-quien{margin:0 0 4px;font-size:15px;color:var(--muted)}
   .cr-m .cr-c{margin:12px 0 0}.cr-m .cr-c > h3{margin:0 0 8px}.cr-m h3 small{font-size:13px;font-weight:500;color:var(--muted)}
