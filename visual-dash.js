@@ -71,7 +71,7 @@
 
   /* ================= HOY ================= */
   /* un solo texto grande: el nombre del siguiente cliente (26 px); títulos y nombres, 15 en negrita; el resto, 15 o 13 */
-  body.vis-hoy #main > .row:first-child h1{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+  body.vis-hoy #main > :is(.row:first-child,.esq-hoy) h1{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
   body.vis-hoy .bkver{white-space:nowrap}
   body.vis-hoy .bkver select{white-space:normal}
   body.vis-hoy .hsec{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
@@ -151,10 +151,6 @@
   .vh-sem[aria-expanded="false"] + :is(.hsec-week,.eh-eq){display:none!important}
   body.vis-hoy .vh-ver{margin-top:4px}
   /* sin sesiones hoy */
-  .vh-empty{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
-  .vh-empty .t{flex:1 1 220px;min-width:0}
-  .vh-empty b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
-  .vh-empty span{font-size:13px;color:var(--muted)}
   /* semana */
   body.vis-hoy .hsec-week{margin-top:4px}
   body.vis-hoy .hsec-week .week{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
@@ -300,10 +296,10 @@
     if (ver && st && !m.querySelector(".bkbanner") && !(typeof dmAdmin === "function" && dmAdmin())) { const d = document.createElement("div"); d.className = "vh-ver"; d.append(ver); st.append(d); }
     // sin sesiones hoy
     const sec = m.querySelector(".hsec-hoy");
-    if (sec && !sec.querySelector(".srow.hrow, .hallok, .vh-empty")) {
+    if (sec && !sec.querySelector(".srow.hrow, .hallok, .nohay")) {
       const p = sec.querySelector(":scope > p.muted");
       if (p) {
-        p.outerHTML = `<div class="vh-empty"><div class="t"><b>Hoy no hay sesiones planificadas.</b><span>Se planifican desde la ficha de cada cliente, con «Planificar mes».</span></div><button class="btn" data-act="cl-tab">Ir a mis clientes</button></div>`;
+        p.outerHTML = vacio("Hoy no hay sesiones planificadas.", "cl-tab", "Ir a mis clientes");
         sec.querySelectorAll(":scope > .hv-hint").forEach(x => x.remove());
       }
     }

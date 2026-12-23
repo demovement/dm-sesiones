@@ -151,11 +151,11 @@
     const L = Object.entries(Z).sort((a, b) => b[1].c - a[1].c);
     const col = v => v === null ? "var(--muted)" : v >= 5 ? "var(--bad)" : v >= 3 ? "var(--warn)" : "var(--ok)";
     return `<section class="ev-c"><div class="ev-hd"><h3>${ic("alert", 17)}Zonas con dolor</h3></div><p class="ev-sub">En sus últimas ${ss.length || 10} sesiones.</p>${L.length ? `<div class="ev-zs">${L.map(([z, o]) => { const u = o.v.length ? o.v[o.v.length - 1] : null;
-      return `<div class="ev-z" style="--c:${col(u)}"><b>${esc(z)}</b><span class="m">${o.c} sesi${o.c > 1 ?"ones":"ón"}${o.v.length ? `<br>EVA <b>${o.v.length > 1 ? `${o.v[0]} → ${u}` : u}</b>` : ""}</span></div>`; }).join("")}</div>` : `<p class="ev-vac">Sin zonas con dolor registradas. 👍</p>`}</section>`;
+      return `<div class="ev-z" style="--c:${col(u)}"><b>${esc(z)}</b><span class="m">${o.c} sesi${o.c > 1 ?"ones":"ón"}${o.v.length ? `<br>EVA <b>${o.v.length > 1 ? `${o.v[0]} → ${u}` : u}</b>` : ""}</span></div>`; }).join("")}</div>` : `<p class="ev-vac">Sin zonas con dolor registradas.</p>`}</section>`;
   }
   function tendencias(c) {
     const T = (c.tendencias || []).filter(t => !t.hasta);
-    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("trend", 17)}Tendencias articulares</h3><span class="spacer"></span><button type="button" class="btn sm" data-act="tend-add">＋ Añadir</button></div>${T.length ? `<div class="ev-td">${T.map(t => `<div class="ev-tr"><b>${esc(t.txt)}</b>${t.zona ? `<span class="z">${esc(t.zona)}</span>` : ""}<span class="d">desde ${esc(fmt(t.desde))}${(t.obs || []).length ? " · " : ""}${(t.obs || []).slice(-6).map(o => `<i style="${o.r === "controlado" ? "background:var(--ok)" : "box-sizing:border-box;border:2px solid var(--bad)"}" title="${esc(fmt(o.fecha))}: ${o.r === "controlado" ? "controlada" : "aparece"}"></i>`).join("")}</span></div>`).join("")}</div><p class="ev-sub" style="margin:8px 0 0">● verde = controlada · ○ rojo = aparece. Se dan por resueltas en el Resumen.</p>` : `<p class="ev-vac">Ninguna activa. Anota en sala lo que veas que se repite (p. ej. «la rodilla se le va hacia dentro al bajar»).</p>`}</section>`;
+    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("trend", 17)}Tendencias articulares</h3><span class="spacer"></span><button type="button" class="btn sm" data-act="tend-add">＋ Añadir</button></div>${T.length ? `<div class="ev-td">${T.map(t => `<div class="ev-tr"><b>${esc(t.txt)}</b>${t.zona ? `<span class="z">${esc(t.zona)}</span>` : ""}<span class="d">desde ${esc(fmt(t.desde))}${(t.obs || []).length ? " · " : ""}${(t.obs || []).slice(-6).map(o => `<i style="${o.r === "controlado" ? "background:var(--ok)" : "box-sizing:border-box;border:2px solid var(--bad)"}" title="${esc(fmt(o.fecha))}: ${o.r === "controlado" ? "controlada" : "aparece"}"></i>`).join("")}</span></div>`).join("")}</div><p class="ev-sub" style="margin:8px 0 0">● verde = controlada · ○ rojo = aparece. Se dan por resueltas en el Resumen.</p>` : `<p class="ev-vac">Ninguna activa.</p>`}</section>`;
   }
 
   evolucionBody = function (c) {
@@ -165,8 +165,8 @@
     try { tests = testsHtml(c); } catch (e) {}
     try { vals = valsHtml(c); } catch (e) {}
     return `<div class="ev">
-      ${kpis(c, todos)}
-      ${dolor(D, todos.length)}${bienestar(D)}${zonas(c)}
+      ${todos.length ? `${kpis(c, todos)}
+      ${dolor(D, todos.length)}${bienestar(D)}${zonas(c)}` : vacio("Las gráficas aparecen al registrar su primera sesión.")}
       ${tendencias(c)}${rm ? `<section class="ev-c ev-alto">${rm}</section>` : ""}
       <section class="ev-c">${tests}</section><section class="ev-c">${vals}</section>
     </div>`;

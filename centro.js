@@ -56,7 +56,6 @@
   .ce-d ul{list-style:none;margin:0;padding:0}
   .ce-d > p{padding:8px 12px;margin:0}
   .ce-d .ce-f{min-height:48px;justify-content:center;color:var(--accent);font-size:15px;font-weight:650}
-  .ce-sk{height:64px;border-radius:12px;background:var(--surface-2);margin-top:12px}
   @media (min-width:900px){.ce-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}`;
   document.head.appendChild(st);
 
@@ -116,7 +115,7 @@
   const it = (x, p) => `<li class="ce-i"><span class="ce-t"><b>${esc(x.t)}</b>${x.s.some(Boolean) ? `<small>${esc(x.s.filter(Boolean).join(" · "))}</small>` : ""}</span><button type="button" class="btn${p ? " primary" : ""}" data-act="${x.a}"${x.id ? ` data-id="${esc(x.id)}" data-c="${esc(x.id)}"` : ""} aria-label="${esc(`${x.b}: ${x.t}`)}">${x.b}</button></li>`;
   const tag = (k, i, t) => `<span class="ce-e ${k}">${i}${t}</span>`;
   function html() {
-    if (!listo()) return `<h1>Centro</h1>${S.slow ? `<p role="alert">Los datos tardan en llegar. Revisa la conexión.</p><button type="button" class="btn primary" style="margin-top:12px" data-act="ce-otra">Volver a cargar</button>` : `<p role="status">Cargando los datos del equipo…</p><div class="ce-sk"></div><div class="ce-sk"></div><div class="ce-sk"></div>`}`;
+    if (!listo()) return esqueleto("Cargando los datos del equipo…", 3, "", "<h1>Centro</h1>");
     const L = actua(), D = dudas(), R = atras(), E = equipo(), n = L.length, hay = R.some(r => r.v.length), mal = D.filter(d => d[1]).map(d => d[0]), esp = D.filter(d => !d[1]).map(d => d[0]);
     const grupo = r => { const m = r.v.length, ab = !!S.ceAb[r.k] && m, todo = S.ceAb[r.k] === "todo" || m <= MAX + 1, V = todo ? r.v : r.v.slice(0, MAX);
       if (!m) return `<li class="ce-i"><span class="ce-t"><b>${r.t}</b></span>${tag("ve", OK, "Al día")}</li>`;
@@ -151,7 +150,6 @@
   /* ---------- acciones ---------- */
   A["ce-ver"] = el => { S.ce = !!el.dataset.v; render(); scrollTo(0, 0); const b = document.querySelector('.ce-seg [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); };
   A["ce-ab"] = el => { const k = el.dataset.k; S.ceAb[k] = el.dataset.v || !S.ceAb[k]; repasa(); const b = document.querySelector(`.ce [data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); };
-  A["ce-otra"] = () => location.reload();
   A["ce-inc"] = () => { if (S.inc) S.inc.todo = true; DMdh.abrir("incid"); };
   A["ce-ses"] = el => A["open-session"]({ dataset: { id: el.dataset.id, mode: "registrar" }, textContent: "Registrar" });
   A["ce-plan"] = el => A["pm-open"]({ dataset: { c: el.dataset.id } });

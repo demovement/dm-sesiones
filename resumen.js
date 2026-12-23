@@ -194,7 +194,7 @@
     const nAct = tend.querySelectorAll(":scope > .tdr").length;
     tdh.insertAdjacentHTML("afterbegin", `<div class="rz-th"><span class="i" aria-hidden="true">${ic("trend", 18) || "↗"}</span><h2>Tendencias articulares</h2>${nAct ? `<span class="n" aria-label="${nAct} activas">${nAct}</span>` : ""}</div>`);
     if (nAct) [...tend.querySelectorAll(":scope > .tdr")].pop().insertAdjacentHTML("afterend", `<div class="rz-tleg"><span>Últimas sesiones:</span><span><i style="background:var(--ok)"></i>controlada</span><span><i style="box-sizing:border-box;border:2px solid var(--bad)"></i>aparece</span></div>`);
-    else tdh.insertAdjacentHTML("afterend", `<p class="rz-tvac">Ninguna activa. Anota lo que veas en sala (p. ej. «la rodilla se le va hacia dentro al bajar»): aquí o en Registrar con «Nota · Tendencia».</p>`);
+    else tdh.insertAdjacentHTML("afterend", `<p class="rz-tvac">Ninguna activa.</p>`);
   }
 
   /* una columna sin bloques a la vista no deja hueco */

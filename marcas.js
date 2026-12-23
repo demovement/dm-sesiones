@@ -768,7 +768,7 @@
     const lim = full ? G : G.slice(0, 4);
     const OT = otrasHtml(c, full, f);
     const lista = lim.length ? `<div class="mk-list">${lim.map(a => filaEj(a, todas)).join("")}</div>`
-      : OT ? "" : `<p class="mk-vacio">${todas.length ? "Ninguna marca con estos filtros." : "Sin marcas todavía. Mide con la calculadora (K-Power, RIR, otros patrones o asimetría) o apunta una con «+ Marca»."}</p>`;
+      : OT ? "" : `<p class="mk-vacio">${todas.length ? "Ninguna marca con estos filtros." : "Sin marcas todavía."}</p>`;
     const mas = !full && G.length > 4 ? `<button type="button" class="linkbtn mk-mas" data-act="fx-tab" data-v="evo">Ver las ${G.length} en Evolución</button>` : "";
     const head = full ? `<div class="row mk-h"><h3>Marcas</h3><span class="mk-n">${todas.length ? `${todas.length} marca${todas.length === 1 ? "" : "s"}` : ""}</span></div>` : "";
     return `<div class="rmsec mk" data-mk="${donde}">${head}${lanzador(c, todas)}${rtH}${fil}<div id="mf-body">${lista}${OT}</div>${mas}${todas.length ? `<button type="button" class="btn mk-todos" data-act="mk-todos" data-cid="${esc(c.id)}">${ic("calendar", 17)} Todos los registros (${todas.length})</button>` : ""}</div>`;

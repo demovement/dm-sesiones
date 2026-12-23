@@ -64,10 +64,7 @@
   html.vis .dmx-box .f{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
   html.vis .dmx-box input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 12px}
   html.vis #main > .banner{text-align:center;padding:64px 16px;background:none;border:0;box-shadow:none}
-  html.vis #main > .banner::before{content:"";display:block;width:56px;height:56px;margin:0 auto 16px;border-radius:12px;background:url(apple-touch-icon.png) center/cover;animation:vrPulse 1.6s ease-in-out infinite}
   html.vis #main > .banner h2{font-size:20px;font-weight:650}
-  @keyframes vrPulse{50%{opacity:.55}}
-  @media (prefers-reduced-motion:reduce){html.vis #main > .banner::before{animation:none}}
 
   /* cabecera y filtros de las pantallas de lista */
   ${CL} #main > .row:first-child,${V("plantillas")} #main > .row:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
@@ -93,7 +90,7 @@
   .clmas{display:grid;gap:8px;margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
   .clmas .clseg,.clmas .et-filt{margin:0}
   ${CL} .cqbox{border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
-  ${V("clientes")} .cllist,${V("clientes")} .card:has(.clrow){border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:none!important;padding:0!important}
+  ${V("clientes")} .cllist:not(:has(> .esq)),${V("clientes")} .card:has(.clrow){border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:none!important;padding:0!important}
   ${V("clientes")} .clrow{border-bottom:1px solid var(--line);padding:12px 12px;gap:12px;min-height:60px}
   ${V("clientes")} .clrow:last-child{border-bottom:0}
   ${V("clientes")} .clav{width:34px!important;height:34px!important;background:var(--surface-2)!important;color:var(--ink)!important;font-family:var(--f-num);font-weight:600}
@@ -166,7 +163,7 @@
   ${V("comunidad")} .fo-esp button[aria-pressed="true"] .ei{background:var(--accent-soft)!important;color:var(--accent)!important}
   ${V("comunidad")} .fo-q{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
   ${V("comunidad")} .fo-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-  ${V("comunidad")} .fo-list:has(.fo-empty){border:0;background:none}
+  ${V("comunidad")} .fo-list:has(.nohay,.esq){border:0;background:none}
   ${V("comunidad")} .fo-card{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:var(--surface)!important;margin:0!important;padding:12px 16px!important}
   ${V("comunidad")} .fo-card:last-child{border-bottom:0!important}
   ${V("comunidad")} .fo-card:hover{background:var(--surface-2)!important}
@@ -197,7 +194,6 @@
   ${V("comunidad")} .fo-estsel button{border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--ink)!important;border-radius:999px!important;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px;box-shadow:none!important}
   ${V("comunidad")} .fo-estsel button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ec);flex:none}
   ${V("comunidad")} .fo-estsel button[aria-pressed="true"]{border-color:var(--ink)!important;background:var(--ink)!important;color:var(--surface)!important}
-  ${V("comunidad")} .fo-empty{border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
   ${V("comunidad")} .fo-back{color:var(--accent);font-weight:600}
   @media (pointer:coarse){${V("comunidad")} .fo-pill{min-height:40px}}
 

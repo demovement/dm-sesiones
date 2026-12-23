@@ -204,7 +204,7 @@
   /* dos apartados separados: «Mensajes» (solo la conversación) y «Sesiones» (quién la hizo y cómo fue) */
   function hiloHtml(c) {
     const t = today(); const E = msgs(c.id);
-    if (!E.length) return `<p class="cc-vacio">Aún no hay mensajes. Escribid aquí objetivos, cambios o lo que el otro deba saber de ${esc(nom1(c))}.</p>`;
+    if (!E.length) return `<p class="cc-vacio">Aún no hay mensajes sobre ${esc(nom1(c))}.</p>`;
     let h = "", ult = "", aut = "";
     for (const x of E) {
       const d = diaDe(x.creado); if (d !== ult) { ult = d; aut = ""; h += `<span class="cc-dia">${d === t ? "Hoy" : d === addDays(t, -1) ? "Ayer" : esc(fmtLong(d))}</span>`; }

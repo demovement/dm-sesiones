@@ -86,6 +86,19 @@ main{max-width:1400px;margin:0 auto;padding:16px 16px 60px}
 
 input[type=text],input[type=date],input[type=number],input:not([type]),select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 8px;min-height:36px;width:100%}
 textarea{min-height:64px;resize:vertical}
+/* Carga: silueta quieta que solo sale si la espera pasa de 0,3 s. Vacío: una frase y, si hace falta, un botón */
+.esq{animation:esqVer 0s linear var(--esq-t,.3s) both!important} /* no es movimiento: también vale con «reducir movimiento» */
+@keyframes esqVer{from{visibility:hidden}to{visibility:visible}}
+.esq p{margin:0;font-size:15px;color:var(--muted)}
+.esq i{display:block;height:64px;border-radius:12px;background:var(--line);margin-top:12px}
+.esq .bkver{display:none}
+#clist:has(> .esq){border:0;background:none;padding:0}
+.esq-hoy i:first-of-type{height:184px;margin-bottom:24px}
+#main:has(> .esq-hoy) > :not(.esq-hoy,.ce,.ce-seg){display:none}
+.nohay{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);grid-column:1/-1}
+.esq-lista{grid-column:1/-1}
+.nohay p{margin:0;font-size:15px;color:var(--muted)}
+#clist > .nohay{border:0;background:none;padding:12px}
 /* Estados, iguales en toda la app (ningún otro archivo los repite). Foco: contorno de acción. Pulsado: baja el tono, sin encoger. Desactivado: se apaga. Ocupado: baja el tono y el botón dice qué hace. Error: rojo, con icono y texto. */
 :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):focus-visible{outline-offset:-1px}
 :is(button,summary,.btn,[role=button],.ccard,.clrow,.srow,.hrow,.wses,.bkrow,.alert):active:not(:disabled,:has(:is(button,a,input,select,textarea,summary):active)){opacity:.7}
@@ -1961,7 +1974,7 @@ body.lg .radd{display:flex;width:100%;justify-content:center;min-height:42px;bor
   <div class="mnu"><button class="thbtn mnubtn" data-act="mnu" id="mnubtn" aria-label="Menú" title="Menú" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="mnupop" id="mnupop" hidden><button data-act="nav" data-v="plantillas"><span aria-hidden="true">📋</span>Plantillas</button><button data-act="nav" data-v="guia"><span aria-hidden="true">❓</span>Guía</button></div></div>
 </div></header>
-<main id="main"><div class="banner"><h2>Cargando tu cartera…</h2><p class="muted">Conectando con la base de datos de la app.</p></div></main>
+<main id="main"><div class="esq esq-hoy"><div class="row"><h1>Hoy</h1></div><p role="status">Cargando tus sesiones…</p><i></i><i></i><i></i><i></i></div></main>
 <div id="modal"></div>
 <datalist id="dl-ej"></datalist>
 <datalist id="dl-test"></datalist><datalist id="dl-post"></datalist>
@@ -2206,7 +2219,7 @@ function render(){
   S.rendering = true;
   const ae = document.activeElement; const fkey = ae && m.contains(ae) && ae.dataset ? (ae.dataset.f || (ae.id ? "#"+ae.id : "")) : ""; let fsel = null; try{ fsel = ae.selectionStart; }catch(e){}
   if(S.view==="panel") m.innerHTML = viewPanel();
-  else if(S.view==="hoy") m.innerHTML = viewHoy();
+  else if(S.view==="hoy") m.innerHTML = cargando() ? esqueleto("Cargando tus sesiones…", 4, "esq-hoy", `<div class="row"><h1>Hoy · ${esc(fmtLong(today()))}</h1></div>`) : viewHoy();
   else if(S.view==="plantillas") m.innerHTML = viewPlantillas();
   else if(S.view==="cliente") m.innerHTML = viewCliente();
   else if(S.view==="sesion") m.innerHTML = viewSesion();
@@ -2219,7 +2232,16 @@ function render(){
   if(fkey){ const el = fkey[0]==="#" ? document.getElementById(fkey.slice(1)) : m.querySelector(`[data-f="${CSS.escape(fkey)}"]`); if(el && el.type!=="checkbox"){ el.focus({preventScroll:true}); try{ if(fsel!==null && fsel!==undefined) el.setSelectionRange(fsel,fsel); }catch(e){} } }
   setTimeout(()=>{ S.rendering = false; }, 0);
 }
-function loadingNote(){ return S.slow ? `<p class="small muted">Los datos tardan en llegar; lo que ves puede no estar actualizado.</p>` : ""; }
+/* Aún faltan clientes o sesiones: no se puede decir que «no hay» */
+const cargando = () => !!S.db && ["clients","sessions"].some(k=>!S.loaded[k] && !Object.keys(S[k]||{}).length);
+function esqueleto(txt, n=3, extra="", titulo=""){ // el retraso cuenta desde que se abrió la app: así no parpadea al ir llegando los datos
+  if(S.slow) return `<div class="esq ${extra}" style="--esq-t:0s">${titulo}<p role="alert">Los datos tardan en llegar. Revisa la conexión.</p><button type="button" class="btn primary" style="margin-top:12px" data-act="ce-otra">Volver a cargar</button></div>`;
+  return `<div class="esq ${extra}" style="--esq-t:${Math.max(0, 300-Math.round(performance.now()))}ms">${titulo}<p role="status">${txt}</p>${"<i></i>".repeat(n)}</div>`; }
+const vacio = (txt, act="", label="", v="") => `<div class="nohay"><p>${txt}</p>${act ? `<button type="button" class="btn" data-act="${act}"${v ? ` data-v="${v}"` : ""}>${label}</button>` : ""}</div>`;
+function vacioCli(q, filtro, act){ q = (q||"").trim(); if(q) return vacio(`Nadie coincide con «${esc(q)}».`);
+  if(filtro!=="todos") return vacio("Nadie con este filtro.", act, "Ver todos", "todos"); if((S.etF||[]).length) return vacio("Nadie con estas etiquetas.", "et-fil-x", "Quitar filtro");
+  return vacio("Aquí todavía no hay clientes."); }
+function loadingNote(){ if(cargando()) return ""; return S.slow ? `<p class="small muted">Los datos tardan en llegar; lo que ves puede no estar actualizado.</p>` : ""; }
 
 /* ---------- Panel ---------- */
 function viewPanel(){
@@ -2240,7 +2262,8 @@ function renderBoard(){
   const board = $("#board"); if(!board) return;
   const list = filteredClients();
   const cnt = $("#count"); if(cnt) cnt.textContent = `${list.length} cliente${list.length===1?"":"s"}`;
-  if(!Object.keys(S.clients).length){ board.innerHTML = `<div class="card empty" style="grid-column:1/-1">Todavía no hay clientes. Crea el primero con «+ Cliente».</div>`; return; }
+  if(cargando()){ if(cnt) cnt.textContent = ""; board.innerHTML = esqueleto("Cargando clientes…", 5, "esq-lista"); return; }
+  if(!list.length) board.innerHTML = vacioCli(S.filter.q, S.filter.perfil, "perfil"); else {
   const reg = list.filter(c=>c.tipo!=="canjeo"&&c.tipo!=="sustitucion"), cj = list.filter(c=>c.tipo==="canjeo"), su = list.filter(c=>c.tipo==="sustitucion");
   board.innerHTML = FASES.map(f=>{
     const cs = reg.filter(c=>(c.fase||"F1")===f.id);
@@ -2248,7 +2271,7 @@ function renderBoard(){
       <div class="col-h"><span class="ph ${f.id}"></span><h3>${esc(f.largo)}</h3><span class="n num">${cs.length}</span></div>
       ${cs.length ? cs.map(clientCard).join("") : `<div class="empty">Nadie en esta fase</div>`}
     </section>`;
-  }).join("") + (cj.length ? `<section class="col canjeo-col" aria-label="PT canjeo"><div class="col-h"><span class="ph CANJEO"></span><h3>PT canjeo</h3><span class="n num">${cj.length}</span></div><div class="cj-grid">${cj.map(clientCard).join("")}</div></section>` : "") + (su.length ? `<section class="col sust-col" aria-label="Sustituciones"><div class="col-h"><span class="ph SUST"></span><h3>Sustituciones</h3><span class="n num">${su.length}</span></div><div class="cj-grid">${su.map(clientCard).join("")}</div></section>` : "");
+  }).join("") + (cj.length ? `<section class="col canjeo-col" aria-label="PT canjeo"><div class="col-h"><span class="ph CANJEO"></span><h3>PT canjeo</h3><span class="n num">${cj.length}</span></div><div class="cj-grid">${cj.map(clientCard).join("")}</div></section>` : "") + (su.length ? `<section class="col sust-col" aria-label="Sustituciones"><div class="col-h"><span class="ph SUST"></span><h3>Sustituciones</h3><span class="n num">${su.length}</span></div><div class="cj-grid">${su.map(clientCard).join("")}</div></section>` : ""); }
   const oe = $("#old"); if(oe){ const q=S.filter.q.trim(); const olds = Object.values(S.clients).filter(c=>c.activo===false).filter(c=>cliMatch(c, q)).sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||""));
     oe.innerHTML = olds.length ? `<details class="olds" id="old-clients" ${S.oldOpen||q?"open":""}><summary><span>Clientes antiguos</span><span class="n num">${olds.length}</span></summary><div class="cj-grid">${olds.map(clientCard).join("")}</div></details>` : ""; }
 }
@@ -3035,7 +3058,7 @@ function testsHtml(c){
         <span class="tn">${esc(t.n)}<small>${esc(t.g)} · ${arr.length} registro${arr.length>1?"s":""} · ${esc(fmt(last.fecha))}</small></span>
         ${arr.length>1 ? spark(series,null,true) : `<span></span>`}
         <span class="tv num">${esc(valsText(t,last.vals))}${L!==null?` <span class="lsi ${lsiClass(L)}">LSI ${L}%</span>`:""}</span>
-      </button>`; }).join("") : `<p class="small muted" style="margin:4px 0 0">Sin tests todavía. Regístralos sueltos o dentro de una valoración.</p>`}
+      </button>`; }).join("") : `<p class="small muted" style="margin:4px 0 0">Sin tests todavía.</p>`}
   </div>`;
 }
 function fieldsInputs(t, vals, prefix){
@@ -3311,7 +3334,7 @@ function diaryBody(c){
         ${e.feedback?`<div class="dq">Cliente: «${esc(e.feedback)}»</div>`:""}${(e.notes||[]).length?`<div class="dm">${e.notes.map(esc).join("<br>")}</div>`:""}`;
       return `<div class="dentry" style="--dc:${e.color}"><span class="dd num">${esc(fmt(e.fecha))}</span>
         <div class="dc">${e.sid?`<button class="open" data-act="open-session" data-id="${esc(e.sid)}">${body}</button>`:e.vid?`<button class="open" data-act="open-val" data-id="${esc(e.vid)}">${body}</button>`:body}</div>
-        <span>${e.tipo==="nota"?`<button class="iconbtn trash" data-act="del-diary" data-i="${e.idx}" aria-label="Eliminar anotación">${TRASH_SVG}</button>`:""}</span></div>`; }).join("") || `<p class="small muted">Aún no hay entradas. Las sesiones registradas, los cambios de fase, las valoraciones y los tests aparecerán aquí solos.</p>`}</div>
+        <span>${e.tipo==="nota"?`<button class="iconbtn trash" data-act="del-diary" data-i="${e.idx}" aria-label="Eliminar anotación">${TRASH_SVG}</button>`:""}</span></div>`; }).join("") || `<p class="small muted">Aún no hay entradas: aparecen solas al registrar.</p>`}</div>
     ${E.length>3?`<button class="btn sm ghost" data-act="diary-all">${S.diaryAll?"Ver menos":"Ver todo ("+E.length+")"}</button>`:""}`;
 }
 function sesionesBody(c){
@@ -3392,8 +3415,8 @@ function clientHead(c){
   </div>`;
 }
 function viewCliente(){
-  const d = S.draft; if(!d){ return `<div class="banner"><h2>Este cliente ya no existe</h2><button class="btn" data-act="nav" data-v="panel">Volver al dashboard</button></div>`; }
-  const c = d.data;
+  const d = S.draft; if(!d) return vacio("Este cliente ya no existe.", "cl-tab", "Volver a Clientes");
+  const c = d.data; if(cargando()) return esqueleto("Cargando su ficha…", 4, "", `<h1>${esc(c.nombre||"")}</h1>`);
   if(c.tipo==="canjeo") return viewCanjeo(c);
   const alerts = alertsFor(c); const l = layout();
   const done = sessionsOf(c.id).filter(s=>s.estado==="hecha").length;
@@ -6061,6 +6084,7 @@ function clFiltros(){ const fa = clEnFases(), cur = fa ? S.filter.perfil : S.cf,
   return `<div class="cqbox">${SRCH_I}<input id="${fa?"q":"cq"}" type="search" placeholder="Buscar por nombre, zona o condición" value="${esc(fa?S.filter.q:S.cq)}" aria-label="Buscar cliente" autocomplete="off"></div>
   <div class="seg clseg" role="group" aria-label="Filtrar">${chips([["todos","Todos"],["READ","READ"],["AFS","AFS"]])}<button data-act="cl-mas" class="${n?"con":""}" aria-expanded="${!!S.clMas}">Filtros${n?` · ${n}`:""}</button></div>
   ${S.clMas ? `<div class="clmas"><div class="seg clseg" role="group" aria-label="Más filtros">${chips(mas)}</div><!--et--></div>` : ""}`; }
+A["ce-otra"] = () => location.reload();
 A["cl-tab"] = () => go(lsGet("dm-cli-vista","panel")==="clientes" ? "clientes" : "panel");
 A["cl-vista"] = el => { const v = el.dataset.v; lsSet("dm-cli-vista", v); if(v===S.view) return;
   if(v==="panel"){ S.filter.q = S.cq; S.filter.perfil = S.cf==="antiguos" ? "todos" : S.cf; } else { S.cq = S.filter.q; S.cf = S.filter.perfil; }
@@ -6068,10 +6092,10 @@ A["cl-vista"] = el => { const v = el.dataset.v; lsSet("dm-cli-vista", v); if(v==
 A["cl-mas"] = () => { S.clMas = !S.clMas; render(); const b = document.querySelector('[data-act="cl-mas"]'); if(b) b.focus({preventScroll:true}); };
 function viewClientes(){ const L = cliList(S.cq, S.cf);
   return `<div class="row"><h1>Clientes</h1><span class="spacer"></span><button class="btn" data-act="new-client">+ Cliente</button></div>${loadingNote()}${clVista()}${clFiltros()}
-  <p class="small muted" id="clcount">${L.length} cliente${L.length===1?"":"s"}</p>
+  <p class="small muted" id="clcount">${cargando()?"":`${L.length} cliente${L.length===1?"":"s"}`}</p>
   <div class="card cllist" id="clist">${cliRows(L)}</div>`; }
-function cliRows(L){ return L.length ? L.map(c=>cliRow(c)).join("") : `<p class="muted" style="padding:12px">Nadie coincide con la búsqueda.</p>`; }
-function cliRefresh(){ const L = cliList(S.cq, S.cf); const el=$("#clist"); if(el) el.innerHTML = cliRows(L); const n=$("#clcount"); if(n) n.textContent = `${L.length} cliente${L.length===1?"":"s"}`; }
+function cliRows(L){ return cargando() ? esqueleto("Cargando clientes…", 5, "esq-lista") : L.length ? L.map(c=>cliRow(c)).join("") : vacioCli(S.cq, S.cf, "cl-f"); }
+function cliRefresh(){ const L = cliList(S.cq, S.cf); const el=$("#clist"); if(el) el.innerHTML = cliRows(L); const n=$("#clcount"); if(n) n.textContent = cargando() ? "" : `${L.length} cliente${L.length===1?"":"s"}`; }
 A["cl-f"] = el => { S.cf = el.dataset.v; render(); };
 render = (function(prev){ return function(){ prev(); if(S.view!=="clientes" || S.noDb || S.err || !S.db) return; const m=$("#main"); const had = document.activeElement && document.activeElement.id==="cq"; const pos = had ? document.activeElement.selectionStart : null;
   m.innerHTML = viewClientes(); markProv(m); if(had){ const i=$("#cq"); if(i){ i.focus({preventScroll:true}); try{ i.setSelectionRange(pos,pos); }catch(e){} } } }; })(render);

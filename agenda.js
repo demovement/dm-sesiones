@@ -107,7 +107,7 @@
       <div class="ag-ley" aria-hidden="true">${Object.values(TIPOS).map(T => `<span><b style="--k:${T.c}"></b>${T.t.split(" ")[0]}</span>`).join("")}<span><u></u>Sesión</span></div>
     </div>
     ${E.dia ? `<div class="ag-dia"><div class="ag-dh"><b>${esc(fmtLong ? fmtLong(E.dia) : fechaCorta(E.dia))}</b><span class="spacer"></span><button type="button" class="btn sm primary" data-act="ag-nuevo" data-f="${E.dia}">＋ Evento este día</button></div>${delDia.length ? delDia.map(fila).join("") : `<p class="small muted" style="margin:4px 0 0">Nada apuntado este día.</p>`}</div>` : ""}
-    <div class="ag-prox"><h3>Próximos</h3>${prox.length ? prox.map(fila).join("") : `<p class="small muted" style="margin:0">Sin eventos próximos. Toca un día del calendario o «＋ Evento» para apuntar una carrera, una cita médica o un viaje.</p>`}${pasados ? `<p class="small muted" style="margin:8px 0 0">${pasados} evento${pasados === 1 ? "" : "s"} pasado${pasados === 1 ? "" : "s"}: los ves en el calendario.</p>` : ""}</div>`;
+    <div class="ag-prox"><h3>Próximos</h3>${prox.length ? prox.map(fila).join("") : `<p class="small muted" style="margin:0">Sin eventos próximos: toca un día para apuntar uno.</p>`}${pasados ? `<p class="small muted" style="margin:8px 0 0">${pasados} evento${pasados === 1 ? "" : "s"} pasado${pasados === 1 ? "" : "s"}: los ves en el calendario.</p>` : ""}</div>`;
   }
 
   // registro del bloque

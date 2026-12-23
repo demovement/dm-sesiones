@@ -37,7 +37,7 @@
     return `${so} · ${nav} · ${innerWidth} px${inst}`;
   }
   const H = {}, M = {}; // hilos y respuestas (id → datos)
-  let db = null, listo = false;
+  let db = null, listo = false, fallo = false;
   S.fo = S.fo || { f: "todo", q: "", id: null, draft: {}, esp: "equipo" };
 
   /* ---------- utilidades ---------- */
@@ -94,9 +94,6 @@
   .fo-cli{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 8px 4px 4px;font-size:13px;font-weight:650;color:var(--ink);background:var(--surface-2)}
   .fo-cli i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font-style:normal;font-size:13px;font-weight:800}
   button.fo-cli{cursor:pointer;font:inherit;font-size:13px;font-weight:650}
-  .fo-empty{text-align:center;padding:40px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
-  .fo-empty b{display:block;color:var(--ink);font-size:17px;margin:8px 0 4px}
-  .fo-empty .bki{color:var(--accent)}
   /* hilo */
   .fo-back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--accent);font:inherit;font-weight:650;cursor:pointer;padding:4px 0;margin-bottom:4px;min-height:36px}
   .fo-post{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;border-top:4px solid var(--tc)}
@@ -181,7 +178,7 @@
   /* ---------- datos ---------- */
   window.claude.use("db").then(d => {
     db = d;
-    db.collection("foro").onSnapshot(s => { for (const k in H) delete H[k]; s.forEach(x => { H[x.id] = x.data(); }); listo = true; refrescar(); }, () => {});
+    db.collection("foro").onSnapshot(s => { for (const k in H) delete H[k]; s.forEach(x => { H[x.id] = x.data(); }); listo = true; fallo = false; refrescar(); }, () => { fallo = true; refrescar(); });
     db.collection("foromsg").onSnapshot(s => { for (const k in M) delete M[k]; s.forEach(x => { M[x.id] = x.data(); }); refrescar(); }, () => {});
   }).catch(() => {});
   async function escribir(path, data) { try { await db.doc(path).set(data); return true; } catch (e) { toast("No se ha podido guardar. Revisa la conexión."); return false; } }
@@ -226,14 +223,13 @@
           ${APP(h.tipo) ? `${estChip(h)}${nVotos(h) ? `<span class="fo-votos" title="A ${nVotos(h)} les pasa o les interesa">＋${nVotos(h)}</span>` : ""}${h.donde ? `<span>${esc(h.donde)}</span>` : ""}` : h.resuelto ? `<span class="fo-ok">${ic("check", 13)}Resuelto</span>` : ""}</span>
       </span></button>`;
   }
+  const espera = () => fallo ? vacio("No se ha podido cargar la comunidad.", "ce-otra", "Volver a cargar") : esqueleto("Cargando consultas…");
   function listaHtml() {
-    if (!listo) return `<p class="muted">Cargando…</p>`;
+    if (!listo) return espera();
     const L = filtrar();
     const app = S.fo.esp === "app";
-    if (!hilos().some(h => APP(h.tipo) === app)) return app
-      ? `<div class="fo-empty">${ic("sparkle", 34)}<b>Aún no hay ideas ni errores</b>¿Algo que mejorarías o que no funciona bien? Cuéntalo aquí y lo vemos.<div style="margin-top:12px"><button class="btn primary" data-act="fo-new">Nueva propuesta</button></div></div>`
-      : `<div class="fo-empty">${ic("chat", 34)}<b>Todavía no hay nada</b>Abre el primer caso o pregunta: el equipo lo verá al momento.<div style="margin-top:12px"><button class="btn primary" data-act="fo-new">Nueva consulta</button></div></div>`;
-    if (!L.length) return `<div class="fo-empty">${ic("help", 30)}<b>Nada con este filtro</b>Prueba con «Todo» o con otra búsqueda.</div>`;
+    if (!hilos().some(h => APP(h.tipo) === app)) return vacio(app ? "Aún no hay ideas ni errores." : "Aún no hay consultas."); // «Nueva…» ya está arriba
+    if (!L.length) return S.fo.f !== "todo" ? vacio("Nada con este filtro.", "fo-f", "Ver todo", "todo") : vacio("Nada coincide con la búsqueda.");
     return L.map(tarjeta).join("");
   }
   function viewLista() {
@@ -284,7 +280,7 @@
         <div class="row"><small>⌘/Ctrl + Enter para enviar</small><button class="btn primary" data-act="fo-send">${ic("send", 15)} Responder</button></div></div>`;
   }
   function viewComunidad() {
-    if (S.fo.id) { const h = H[S.fo.id]; if (h) return viewHilo({ id: S.fo.id, ...h }); if (listo) S.fo.id = null; else return `<p class="muted">Cargando…</p>`; }
+    if (S.fo.id) { const h = H[S.fo.id]; if (h) return viewHilo({ id: S.fo.id, ...h }); if (listo) S.fo.id = null; else return espera(); }
     return viewLista();
   }
 

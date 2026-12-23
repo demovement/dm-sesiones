@@ -179,6 +179,14 @@ Se definen una sola vez en `index.html` (bloque «Estados»). Ningún otro archi
 - **Color:** rojo, actuar ya; ámbar, atención; verde, hecho. Nunca solo: tendencia controlada = punto lleno, aparece = punto hueco; mes con objetivo = lleno con ✓, sin objetivo = hueco.
 - Conservan lo suyo `arrastre.js` y la pantalla de la sala.
 
+## Carga y pantallas vacías (Hoy, Clientes, Ficha, Comunidad)
+Se definen una sola vez en `index.html` (bloque «Carga»).
+- **Carga:** `esqueleto("Cargando clientes…", 5)` pinta una silueta quieta, sin brillo ni movimiento. Solo se ve si la espera pasa de 0,3 s, contados desde que se abre la app. A los 10 s cambia a «Los datos tardan en llegar» con «Volver a cargar». Centro usa la misma.
+- **`cargando()`** dice si aún faltan clientes o sesiones. Mientras sea así, ninguna de estas pantallas puede decir que «no hay» algo.
+- **Vacío:** `vacio("frase", "accion", "Botón", "valor")`: una frase y, como mucho, un botón que ya exista. Sin dibujos ni emojis. Si el botón ya está a la vista en la misma pantalla («Nuevo», «Nueva consulta»), no se repite.
+- En Clientes la frase distingue entre búsqueda sin resultados, filtro («Ver todos»), etiquetas («Quitar filtro») y cartera sin nadie.
+- Dentro de una tarjeta de la ficha basta la frase, sin otra caja. Evolución sin sesiones enseña una sola frase en lugar de cuatro gráficas en blanco.
+
 ## Nueva línea visual y Registrar (`visual.js`)
 - **Base común (toda la app):** fondo blanco o gris muy claro, texto casi negro, índigo como único color de acción, ámbar solo para avisos y verde solo para lo hecho. Letra Roboto en todo (la de la marca para web), con las cifras del mismo ancho para que las columnas queden alineadas; se carga y se define en un solo sitio, al principio de `index.html`. Los títulos en Nebulica quedan pendientes de confirmar su licencia web. Botón principal relleno en índigo y secundarios con borde fino (44 px al tocar). Sin degradados ni sombras fuertes. Modo oscuro con los mismos criterios.
 - **Registrar, de arriba abajo:** cabecera (cliente, plantilla, fecha y «X de Y ejercicios» con barra fina) → «Ahora» (el ejercicio en curso en grande, series en tarjetas con los kg: verde = hecha, borde discontinuo = la siguiente; «La última vez») → franja de descanso (usa el temporizador de siempre: «Iniciar», cuenta atrás, «luego: …», «Saltar») → lista corta del resto (✓ hechos, círculo pendientes; tocar uno lo pasa a «Ahora») → barra fija «Nota» / «Finalizar sesión».
