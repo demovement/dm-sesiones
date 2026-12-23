@@ -9,7 +9,7 @@
      incluido y después desaparece; salta una vez y «Hecho 👍🏽» solo evita que vuelva a saltar).
    - Para el equipo (cualquiera puede escribir a todo el equipo o a algunos; de un admin = «Comunicado DE
      MOVEMENT», campo adm): salta al abrir la app con el estilo del aviso de cumpleaños (.bdmodal) y queda
-     como tarjeta .bdparty arriba en Hoy y Fases hasta «Hecho 👍🏽» (colección `comleido`, una fila por
+     como tarjeta .bdparty en Hoy hasta «Hecho 👍🏽» (colección `comleido`, una fila por
      persona y comunicado: {com, quien, fecha}).
    - Entrenadores: todos sus clientes, algunos o todo el equipo (no hay mensajes privados entre
      entrenadores: lo que escribe un entrenador lo ve todo el equipo, administración incluida). Admins además: todos
@@ -156,7 +156,7 @@
     toastUndo(`Hecho con ${nom1(c)}`, async () => { delete c.comHechos[id]; await g(); render(); });
   };
 
-  /* ---------- tarjeta del equipo en Hoy y Fases ---------- */
+  /* ---------- tarjeta del equipo en Hoy ---------- */
   const esAdm = x => !!x.adm;
   const etiq = x => esAdm(x) ? "Comunicado DE MOVEMENT" : `Mensaje de ${x.autor || "un compañero"}`;
   const emoji = x => esAdm(x) ? "📣" : "💬";
@@ -164,7 +164,7 @@
   function tarjetaEquipo() {
     const m = document.getElementById("main"); if (!m) return;
     m.querySelectorAll(".cm-party").forEach(x => x.remove());
-    if (S.view !== "hoy" && S.view !== "panel") return;
+    if (S.view !== "hoy") return;
     const X = pendientesMios(); if (!X.length) return;
     const html = X.map(x => `<div class="bdparty cm-party${esAdm(x) ? " adm" : ""}" role="note"><span class="bdconf" aria-hidden="true">${emoji(x)}</span>
       <div class="bdpt"><small>${esc(etiq(x))}</small><b>${esc(x.txt)}</b><span>${esc(esAdm(x) ? (x.autor || "") + " · " : "")}${esc(fmt(x.fecha || today()))}${porFecha(x) ? " · se ve hasta el " + esc(fmt(x.hasta)) : ""}</span></div>
@@ -240,7 +240,7 @@
       <div class="cm-sub">¿Hasta cuándo?</div><div class="nt-du">${DUR.map(([v, l]) => `<button type="button" class="chip" data-act="cm-dur" data-v="${v}" aria-pressed="${n.dur === v}">${l}</button>`).join("")}${n.dur === "fecha" ? `<input type="date" id="cm-fecha" aria-label="Hasta qué día" min="${today()}" value="${esc(n.fecha || addDays(today(), 14))}">` : ""}</div>
       <p class="cm-aviso">En cada cliente se quita al pulsar «Hecho».</p>` : (admin() ? `<div class="cm-sub">¿Cuánto tiempo lo ven?</div><div class="cm-ops"><button type="button" class="cm-op" data-act="cm-dura" data-v="una" aria-pressed="${n.dura !== "fecha"}"><b>Una sola vez</b><small>Hasta que pulsen «${OK}»</small></button><button type="button" class="cm-op" data-act="cm-dura" data-v="fecha" aria-pressed="${n.dura === "fecha"}"><b>Hasta una fecha</b><small>Desaparece de su app ese día</small></button></div>
       ${n.dura === "fecha" ? `<div class="nt-du"><label class="cm-hl" for="cm-fecha">Se ve hasta el</label><input type="date" id="cm-fecha" min="${today()}" value="${esc(n.fecha || addDays(today(), 7))}"></div>` : ""}` : "")
-      + `<p class="cm-aviso">${n.dura === "fecha" && admin() ? `Les salta al abrir la app (como el aviso de cumpleaños) y queda arriba en Hoy y Fases hasta ese día incluido; después desaparece solo.` : `Les salta al abrir la app (como el aviso de cumpleaños) y queda arriba en Hoy hasta que pulsen «${OK}».`} No aparece en las fichas de sus clientes.${admin() ? " Sale como «Comunicado DE MOVEMENT»." : ""}</p>`;
+      + `<p class="cm-aviso">${n.dura === "fecha" && admin() ? `Les salta al abrir la app (como el aviso de cumpleaños) y queda en Hoy hasta ese día incluido; después desaparece solo.` : `Les salta al abrir la app (como el aviso de cumpleaños) y queda arriba en Hoy hasta que pulsen «${OK}».`} No aparece en las fichas de sus clientes.${admin() ? " Sale como «Comunicado DE MOVEMENT»." : ""}</p>`;
     const cuantos = cli ? destino(n).length : (n.modo === "equipo" ? equipo().filter(e => !same(e, yo())).length : n.ents.length);
     const enviar = cuantos ? `Enviar a ${cuantos} ${cli ? (cuantos === 1 ? "cliente" : "clientes") : (cuantos === 1 ? "entrenador" : "entrenadores")}` : "Enviar";
     const html = `<div class="cm-hoja"><h2>${admin() ? "Nota o comunicado" : "Nota o mensaje"}</h2>
@@ -330,8 +330,8 @@
   /* ---------- menú de cuenta ---------- */
   function menu() {
     const pop = document.getElementById("mnupop"); if (!pop || pop.querySelector('[data-act="cm-lista"]')) return;
-    const ref = pop.querySelector('[data-act="fo-app-new"]') || pop.querySelector('[data-v="guia"]'); if (!ref) return;
-    const b = document.createElement("button"); b.type = "button"; b.className = ref.className; b.dataset.act = "cm-lista"; b.setAttribute("role", ref.getAttribute("role") || "menuitem");
+    const ref = pop.querySelector('[data-g="equipo"]'), otro = pop.querySelector("button"); if (!ref || !otro) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = otro.className; b.dataset.act = "cm-lista"; b.setAttribute("role", otro.getAttribute("role") || "menuitem");
     b.innerHTML = `${IC.replace('width="14" height="14"', 'width="18" height="18"').replace("<svg", '<svg class="bki"')}Notas y comunicados`; ref.after(b);
   }
 

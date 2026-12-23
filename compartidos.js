@@ -8,7 +8,7 @@
    2. Chat del cliente entre los entrenadores que lo comparten. Colección `chatcli` = {id, cid, autor, txt, creado, fecha};
       lo leído en `chatleido` (id = cid__nombre) = {cid, quien, hasta}. Hoja `cc-open` con dos apartados (`cc-v`): Mensajes y
       Sesiones (quién, qué y cómo fue). Se llega desde: botón `.cc-band` en la cabecera de la ficha, lista `.cc-todos` en Comunidad,
-      «⋯» de Registrar (y una línea arriba si hay algo sin leer), `.qe-row` de Diseñar y tarjeta `.cc-hero` en Hoy y Fases. Quitarlo de index.html lo revierte. */
+      «⋯» de Registrar (y una línea arriba si hay algo sin leer), `.qe-row` de Diseñar y tarjeta `.cc-hero` en Hoy. Quitarlo de index.html lo revierte. */
 (function () {
   "use strict";
   if (typeof S === "undefined" || typeof A === "undefined") return;
@@ -255,7 +255,7 @@
     go("sesion", { id: s.id, mode: s.estado === "hecha" ? "registrar" : "disenar" }); window.scrollTo(0, 0); };
   document.addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && ev.target && ev.target.id === "cc-txt") { ev.preventDefault(); A["cc-send"](); } });
 
-  /* ---------- chat: ficha, Hoy y Fases ---------- */
+  /* ---------- chat: ficha y Hoy ---------- */
   /* botón grande del chat: en la cabecera de la ficha (todas las pestañas) y en la lista de Comunidad */
   function banda(c, titulo) {
     const n = nuevos(c.id).length; const T = msgs(c.id); const u = T[T.length - 1];
@@ -298,7 +298,7 @@
   }
   function tarjeta() {
     const m = document.getElementById("main"); if (!m) return; const old = m.querySelector(".cc-hero");
-    const X = ["hoy", "panel"].includes(S.view) ? sinLeer() : [];
+    const X = S.view === "hoy" ? sinLeer() : [];
     if (!X.length) { if (old) old.remove(); return; }
     const html = `<h2>${IC_CH}Mensajes de clientes compartidos</h2>${X.map(({ c, L: l }) => { const u = l[l.length - 1];
       return `<button type="button" class="cc-it" data-act="cc-open" data-cid="${esc(c.id)}"><span class="t"><b>${esc(c.nombre || "")}</b><small>${esc(u.autor)}: ${esc(u.txt)}</small></span><span class="cc-b">${l.length}</span></button>`; }).join("")}`;

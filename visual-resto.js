@@ -11,6 +11,7 @@
   if (!document.documentElement.classList.contains("vis")) return; // necesita la base de visual.js
 
   const V = s => `body[data-vrv="${s}"]`;
+  const CL = `body:is([data-vrv="clientes"],[data-vrv="panel"])`; // las dos vistas de Clientes: Lista y Fases
   const css = `
   /* ================= COMÚN ================= */
   /* barra de pestañas */
@@ -69,23 +70,29 @@
   @media (prefers-reduced-motion:reduce){html.vis #main > .banner::before{animation:none}}
 
   /* cabecera y filtros de las pantallas de lista */
-  ${V("clientes")} #main > .row:first-child,${V("plantillas")} #main > .row:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  ${CL} #main > .row:first-child,${V("plantillas")} #main > .row:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
   html.vis body[data-vrv] #main > .row:first-child h1,html.vis body[data-vrv] .fo-head h1,html.vis body[data-vrv] .viewhead h1{font-size:28px;letter-spacing:-.02em}
-  ${V("clientes")} .seg,${V("historico")} .seg,${V("guia")} #main > .row .seg{background:none!important;border:0!important;padding:0!important;gap:6px;display:flex;flex-wrap:wrap;box-shadow:none!important}
-  ${V("clientes")} .seg button,${V("historico")} .seg button,${V("guia")} #main > .row .seg button,${V("comunidad")} .fo-flt button{min-height:34px;padding:3px 13px;border:1px solid var(--line)!important;border-radius:999px!important;
+  ${CL} .seg:not(.clvista),${V("historico")} .seg,${V("guia")} #main > .row .seg{background:none!important;border:0!important;padding:0!important;gap:6px;display:flex;flex-wrap:wrap;box-shadow:none!important}
+  ${CL} .seg:not(.clvista) button,${V("historico")} .seg button,${V("guia")} #main > .row .seg button,${V("comunidad")} .fo-flt button{min-height:34px;padding:3px 13px;border:1px solid var(--line)!important;border-radius:999px!important;
     background:var(--surface)!important;color:var(--muted)!important;font-size:13px;font-weight:600;box-shadow:none!important}
-  ${V("clientes")} .seg button[aria-pressed="true"],${V("historico")} .seg button[aria-pressed="true"],${V("guia")} #main > .row .seg button[aria-pressed="true"],${V("comunidad")} .fo-flt button[aria-pressed="true"],
+  ${CL} .seg:not(.clvista) button[aria-pressed="true"],${CL} .clseg button.con,${V("historico")} .seg button[aria-pressed="true"],${V("guia")} #main > .row .seg button[aria-pressed="true"],${V("comunidad")} .fo-flt button[aria-pressed="true"],
   ${V("guia")} #main > .row .seg button.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--surface)!important}
-  @media (pointer:coarse){${V("clientes")} .seg button,${V("comunidad")} .fo-flt button,${V("guia")} #main > .row .seg button{min-height:40px}}
+  @media (pointer:coarse){${CL} .seg:not(.clvista) button,${V("comunidad")} .fo-flt button,${V("guia")} #main > .row .seg button{min-height:40px}}
   @media (max-width:760px){
-    ${V("clientes")} #main > .row:first-child h1{flex:1 1 auto!important;flex-basis:auto!important;font-size:24px}
-    ${V("clientes")} #main > .row:first-child .es-nuevo{flex:none!important;order:1}
-    ${V("clientes")} #main > .row:first-child .bkver{order:3;flex-basis:100%;white-space:nowrap}
+    ${CL} #main > .row:first-child h1{flex:1 1 auto!important;flex-basis:auto!important;font-size:24px}
+    ${CL} #main > .row:first-child .btn.primary{flex:none!important;order:1}
+    ${CL} #main > .row:first-child .bkver{order:3;flex-basis:100%;white-space:nowrap}
     html.vis body[data-vrv] #main > .row:first-child h1,html.vis body[data-vrv] .fo-head h1,html.vis body[data-vrv] .viewhead h1{font-size:24px}
   }
 
   /* ================= CLIENTES ================= */
-  ${V("clientes")} .cqbox{border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
+  html.vis .seg.clvista{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:12px 0;padding:0;gap:0;border:1px solid var(--grey);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:none}
+  html.vis .seg.clvista button{min-height:44px;border:0;border-radius:0;background:var(--surface);color:var(--ink);font-size:15px;font-weight:650;box-shadow:none}
+  html.vis .seg.clvista button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+  html.vis .seg.clvista button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+  .clmas{display:grid;gap:8px;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .clmas .clseg,.clmas .et-filt{margin:0}
+  ${CL} .cqbox{border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
   ${V("clientes")} .cllist,${V("clientes")} .card:has(.clrow){border:1px solid var(--line)!important;border-radius:14px!important;background:var(--surface)!important;box-shadow:none!important;padding:0!important}
   ${V("clientes")} .clrow{border-bottom:1px solid var(--line);padding:12px 14px;gap:12px;min-height:60px}
   ${V("clientes")} .clrow:last-child{border-bottom:0}
@@ -206,7 +213,7 @@
     "Listo": "Hecho", "OK": "Hecho",
     "Eliminar": "Borrar", "Eliminar 🗑": "Borrar", "Eliminarla": "Borrarla",
     "+ Cliente": "Nuevo cliente", "+ Plantilla": "Nueva plantilla", "+ Sustitución": "Nueva sustitución",
-    "Volver al dashboard": "Volver a Fases", "Volver al Dashboard": "Volver a Fases", "ver todo": "Ver todo", "+ Ejercicio": "+ Añadir ejercicio"
+    "Volver al dashboard": "Volver a Clientes", "Volver al Dashboard": "Volver a Clientes", "ver todo": "Ver todo", "+ Ejercicio": "+ Añadir ejercicio"
   };
   function rotulos(root) {
     (root || document).querySelectorAll("button, .btn").forEach(b => {

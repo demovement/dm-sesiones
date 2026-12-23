@@ -1040,7 +1040,7 @@
      ====================================================================== */
   function atajoMenu() {
     const pop = q("#mnupop"); if (!pop || pop.querySelector('[data-act="mc-open-menu"]')) return;
-    const ref = pop.querySelector('[data-v="plantillas"]') || pop.querySelector('[data-v="guia"]'); if (!ref) return;
+    const ref = pop.querySelector('[data-v="historico"]') || pop.querySelector('[data-v="guia"]'); if (!ref) return;
     const b = document.createElement("button"); b.type = "button"; b.className = ref.className; b.dataset.act = "mc-open-menu"; b.setAttribute("role", ref.getAttribute("role") || "menuitem");
     b.innerHTML = `${ic("trend", 18)}Calculadora de RM`; ref.after(b);
   }

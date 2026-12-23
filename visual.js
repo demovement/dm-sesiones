@@ -407,13 +407,13 @@
   /* --- toques de 44 px (móvil y tablet) --- */
   @media (max-width:1024px),(pointer:coarse){
     html.vis :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select){min-height:44px!important}
-    html.vis button:is(.btn,.chip,.pkb,.zb,.rvch,.al-chip,.c-pat,.iosw,.linkbtn,.lnk,.gx-back,.ddel,.inc-btn,.srow,.ag-d,.rdone),html.vis .seg>button,html.vis .toolbar .seg button{min-height:44px!important}
+    html.vis button:is(.btn,.chip,.pkb,.zb,.rvch,.al-chip,.c-pat,.iosw,.linkbtn,.lnk,.gx-back,.ddel,.inc-btn,.srow,.ag-d,.rdone,.fx-x),html.vis .seg>button,html.vis .toolbar .seg button{min-height:44px!important}
     html.vis button:is(.iconbtn,.drag,.bnmenu,.rgrip,.rz-grip,.sdup,.sldx,.thbtn,.dmx-teambtn,.mnubtn),html.vis button.btn.sm{min-width:44px!important;min-height:44px!important}
     html.vis button.stpb{min-width:40px!important;min-height:44px!important}
     html.vis .fx-tabs button{min-width:44px}
     html.vis label:not([hidden]):has(> input[type=checkbox]),html.vis label:not([hidden]):has(> input[type=radio]){min-height:44px;display:inline-flex;align-items:center}
     html.vis .brand,html.vis #hdr .brand{min-height:44px}
-    html.vis .bk-phj button,html.vis body.vis-dash .bk-phj button,html.vis .fo-flt button,html.vis .ev-leg button,html.vis :is(.kchips,.scale,.sem,.anu-mot,.qd) button,html.vis button:is(.open,.smetabar,.cdrag,.vd-prev,.si,.no,.fqx),html.vis .dh-c button,html.vis #tabs button,html.vis .mnupop button,html.vis body.vis-fic .head.fx-id .wzbtn{min-height:44px!important}
+    html.vis .bk-phj button,html.vis body.vis-dash .bk-phj button,html.vis .fo-flt button,html.vis .fx-flt button,html.vis .inc-seg button,html.vis .ev-leg button,html.vis :is(.kchips,.scale,.sem,.anu-mot,.qd) button,html.vis button:is(.open,.smetabar,.cdrag,.vd-prev,.si,.no,.fqx),html.vis .dh-c button,html.vis #tabs button,html.vis .mnupop button,html.vis body.vis-fic .head.fx-id .wzbtn{min-height:44px!important}
     html.vis #main .reg-item .rgrip{min-height:44px!important;align-self:stretch}
     html.vis :is(.pillbtn,.zx,.fqx,.hgrip,.cdrag){position:relative}
     html.vis .ssrg::after{content:"";position:absolute;inset:-6px}
@@ -433,7 +433,7 @@
   /* --- un solo botón principal por pantalla: los de las tarjetas pasan a secundarios --- */
   html.vis :is(.hi-ac,.pmv-sh,.dadd,.card.now .nb) .btn.primary,html.vis .btn.primary[data-act="pc-open"],html.vis body.vis-reg .finend .btn.primary,
   html.vis #main .btn.primary[data-act="fo-new"]:not(.fo-head *){background:var(--surface);border-color:var(--line);color:var(--ink)}
-  @media (max-width:760px){ html.vis body.con-fab .btn.primary.fx-new{background:var(--surface);border-color:var(--line);color:var(--ink)} }
+  @media (max-width:760px){ html.vis body.con-fab .btn.primary:is(.fx-new,.es-nuevo){background:var(--surface);border-color:var(--line);color:var(--ink)} }
   /* --- ámbar = atención (también en DUO) --- */
   html.vis .duo-tag.dif{color:var(--warn);background:var(--warn-soft)}
   html.vis .duo-pend .warn{background:var(--warn-soft)}

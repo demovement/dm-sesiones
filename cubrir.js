@@ -22,7 +22,7 @@
      (nuevas para mí + libres).
    - Sin ventanas al abrir (dic. 2026). En Hoy: lo que me asignan sale en una tarjeta .cb-hero bajo las sesiones hasta
      «Lo tengo»; lo libre, lo que ya cubro y las novedades, en «Cuando tengas un momento» (`lineas`, lo pinta
-     visual-dash.js). En Fases sigue la tarjeta .cb-hero con todo.
+     visual-dash.js).
    - «Me lo quedo»: lee el cliente del servidor antes y después de guardar, por si otro se adelanta.
    Se carga tras comunicados.js y antes de arrastre.js. Quitarlo de index.html deja la página de antes.
    ============================================================ */
@@ -135,7 +135,7 @@
   /* aviso grande */
   body:has(#modal > *) .fabnext{display:none!important} /* «Registrar» flotante tapaba las ventanas */
   .cb-hero .btn,.cb-card .btn{justify-content:center;text-align:center;gap:6px}
-  /* tarjeta fija en Hoy y Fases */
+  /* tarjeta en Hoy */
   .cb-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0;padding:14px 16px;border-radius:16px;background:var(--cb);color:#fff}
   .cb-hero .e{font-size:30px;line-height:1;flex:none}
   .cb-hero .t{flex:1;min-width:190px}
@@ -231,15 +231,14 @@
   .cb-rep summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--muted);cursor:pointer}.cb-rep summary::before{content:"›";margin-right:8px;font-size:18px}.cb-rep[open] summary::before{transform:rotate(90deg)}.cb-rep .cb-ds{margin-top:0}
   .cb-ay{margin:6px 0 0;font-size:14px;color:var(--muted)}
   #tabs button[data-v="relevos"]{position:relative}
-  #tabs button[data-v="relevos"] .cb-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--cb);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1;box-sizing:border-box}
-  /* con 5 pestañas, en pantallas medianas solo la actual lleva texto (la cabecera sigue en una línea) */
+  #tabs button[data-v="relevos"] .cb-badge{position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--cb);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1;box-sizing:border-box}
+  /* pantallas medianas: todas las pestañas con su nombre; por debajo de 1100 px, sin icono para que quepan */
   @media (min-width:761px) and (max-width:1279px){
-    #tabs.tabs button:not([aria-current="page"]) > span:not([class]){display:none}
-    #tabs.tabs button{padding:8px 11px}
-    #tabs.tabs button > .cb-badge,#tabs.tabs button > .inc-badge,#tabs.tabs button > .fo-badge{display:grid!important;right:0!important}
+    #tabs.tabs button{padding:8px 11px;gap:6px}
     .dmx-teambtn .dmx-tl{display:none}.dmx-teambtn{width:38px;padding:0;justify-content:center}
   }
-  @media (min-width:761px) and (max-width:880px){#tabs.tabs button > span:not([class]){display:none}.top .save{display:none}html body .top .top-in{gap:8px}html body .top .top-in > *{margin-left:0;margin-right:0}html body #tabs.tabs button{padding:8px 9px}html body .top .mnu{margin-left:0}}
+  @media (min-width:761px) and (max-width:1099px){#tabs.tabs button > .bki{display:none}}
+  @media (min-width:761px) and (max-width:1000px){.top .save,.top .brand > span{display:none}html body .top .top-in{gap:8px}html body .top .top-in > *{margin-left:0;margin-right:0}html body #tabs.tabs button{padding:8px 9px}html body .top .mnu{margin-left:0}}
   @media (max-width:1024px),(pointer:coarse){.cb-s .btn,.cb-lk{min-height:44px}}
   @media (max-width:760px){#tabs button[data-v="relevos"] .cb-badge{top:0;right:calc(50% - 27px)}html body #tabs.tabs button{flex:1 1 auto}.cb-tab{padding:8px 10px}}
   @media (max-width:360px){.cb-tab b{font-size:13px}.cb-tabs{gap:6px}.cb-tab{padding:8px}}
@@ -614,7 +613,7 @@ ${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="
   }
   A["rvw"] = el => { S.rvw = el.dataset.v; render(); };
 
-  /* ---------- tarjeta en Hoy y Fases ---------- */
+  /* ---------- tarjeta en Hoy ---------- */
   const cubroYa = () => mias().filter(c => !acabadaYo(c) && (nueva(c) || cuandoYo(c).k !== "prox" || (todoYo(c) ? dias(today(), fechas(c).d) : cuandoYo(c).n) <= 7));
   const proxCitas = X => X.flatMap(c => misCitas(c).filter(x => x.f >= today() && !falta(c, x.f, yo())).map(x => ({ c, x }))).sort((a, b) => (a.x.f + a.x.h).localeCompare(b.x.f + b.x.h));
   const citasTx = X => proxCitas(X).slice(0, 3).map(({ c, x }) => `${X.length > 1 ? capi(c.nombre) + ": " : ""}${citaTx(x)}`).join(" · ");
@@ -629,7 +628,7 @@ ${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="
   }
   function heroes() {
     const m = document.getElementById("main"); if (!m) return; m.querySelectorAll(".cb-hero").forEach(x => x.remove());
-    if (S.view !== "hoy" && S.view !== "panel") return;
+    if (S.view !== "hoy") return;
     const enHoy = S.view === "hoy" && !!window.DMvisDash, L = cubroYa(), N = L.filter(nueva), F = enHoy ? [] : libresParaMi(), V = enHoy ? [] : avisosTit(); let h = "";
     if (L.length && (N.length || !enHoy)) { // en Hoy solo la sustitución nueva, hasta «Lo tengo»; el resto va en `lineas`
       const X = N.length ? N : L; const T = [...new Set(X.map(c => titular(c)).filter(Boolean))];
@@ -642,7 +641,7 @@ ${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="
     if (!h) return; if (enHoy) { const d = document.createElement("div"); d.innerHTML = h; if (DMvisDash.trasHoy(d)) return; } const h1 = m.querySelector(":scope > h1"); if (h1) h1.insertAdjacentHTML("afterend", h); else m.insertAdjacentHTML("afterbegin", h);
   }
 
-  const mqM = matchMedia("(max-width:760px)"); // en la barra del móvil «Sustituciones» no cabe holgado: «Relevos»
+  const mqM = matchMedia("(max-width:1000px)"); // en el móvil y en el iPad vertical «Sustituciones» no cabe holgado: «Relevos»
   mqM.addEventListener("change", () => insignia());
   function insignia() {
     const b = document.querySelector('#tabs button[data-v="relevos"]'); if (!b) return; const corto = mqM.matches, tx = b.querySelector("span:not([class])"), nom = corto ? "Relevos" : "Sustituciones"; if (tx && tx.textContent !== nom) tx.textContent = nom;

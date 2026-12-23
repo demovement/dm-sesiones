@@ -250,13 +250,13 @@
     if (!porAprobar) return; const count = porAprobar.length;
     const b = document.querySelector("#dmx-team .dmx-badge"); if (!b) return;
     b.textContent = count || ""; b.hidden = !count;
-    document.querySelector("#dmx-team").setAttribute("aria-label", count ? `Equipo · ${count} pendiente${count > 1 ? "s" : ""} de aprobar` : "Equipo");
+    document.querySelector("#dmx-team").setAttribute("aria-label", count ? `Personas y copias · ${count} pendiente${count > 1 ? "s" : ""} de aprobar` : "Personas y copias");
   }
   function addUserMenu() {
     onReady(() => {
       const bar = document.querySelector(".top-in"); if (!bar || bar.querySelector(".dmx-me")) return;
       if (me.rol !== "admin") return;
-      const m = el(`<div class="dmx-me"><button class="dmx-teambtn" id="dmx-team" aria-label="Equipo" title="Equipo">${USERS_I}<span class="dmx-tl">Equipo</span><span class="dmx-badge" hidden></span></button></div>`);
+      const m = el(`<div class="dmx-me"><button class="dmx-teambtn" id="dmx-team" aria-label="Personas y copias" title="Personas y copias">${USERS_I}<span class="dmx-tl">Personas</span><span class="dmx-badge" hidden></span></button></div>`);
       const mnu = bar.querySelector(".mnu"); mnu ? bar.insertBefore(m, mnu) : bar.appendChild(m);
       m.querySelector("#dmx-team").onclick = openTeam;
       refreshPendientes(); setInterval(refreshPendientes, 60000);
@@ -309,7 +309,7 @@
   async function openTeam() {
     if (!me || me.rol !== "admin" || document.querySelector(".dmx-team")) return;
     const antes = document.activeElement;
-    const bg = el(`<div class="modal-bg"><div class="modal dmx-team" role="dialog" aria-modal="true" aria-labelledby="dmx-h"><div class="row"><h2 id="dmx-h" tabindex="-1">Equipo</h2><span class="spacer"></span><button class="iconbtn" data-x aria-label="Cerrar">✕</button></div>
+    const bg = el(`<div class="modal-bg"><div class="modal dmx-team" role="dialog" aria-modal="true" aria-labelledby="dmx-h"><div class="row"><h2 id="dmx-h" tabindex="-1">Personas y copias</h2><span class="spacer"></span><button class="iconbtn" data-x aria-label="Cerrar">✕</button></div>
       <div id="dmx-eq"><p class="dmx-msg" id="dmx-msg-eq" role="status"></p><div id="dmx-list"><p class="dmx-p">Cargando el equipo…</p></div>
       <section class="dmx-sec"><h3>Exportar copia</h3>
         <p class="dmx-p">Descarga un archivo con todos los datos de la app. No cambia nada. No incluye las cuentas ni las contraseñas.</p>
@@ -401,14 +401,14 @@
       X.huella = new Set(X.distintos.map(d => clave(d) + (H.get(clave(d)).updated_at || ""))); // lo que se va a sustituir, tal como está ahora
       const E = new Set(X.L.map(clave)); X.solo = hoy.filter(d => !E.has(clave(d))).length;
     }
-    const volver = () => { $("#dmx-iv").hidden = true; $("#dmx-iv").innerHTML = ""; $("#dmx-eq").hidden = false; $("#dmx-h").textContent = "Equipo"; $("#dmx-impl").scrollIntoView({ block: "center" }); $("#dmx-impl").focus({ preventScroll: true }); };
+    const volver = () => { $("#dmx-iv").hidden = true; $("#dmx-iv").innerHTML = ""; $("#dmx-eq").hidden = false; $("#dmx-h").textContent = "Personas y copias"; $("#dmx-impl").scrollIntoView({ block: "center" }); $("#dmx-impl").focus({ preventScroll: true }); };
     function previa(X, hoy, aviso) {
       if (hoy) compara(X, hoy); const v = $("#dmx-iv"), N = X.nuevos.length, D = X.distintos.length, sus = X.modo === "todo" && D > 0; $("#dmx-eq").hidden = true; v.hidden = false; $("#dmx-h").textContent = "Importar copia";
       const gn = Object.fromEntries(porTipo(X.nuevos)), gd = Object.fromEntries(porTipo(X.distintos)), T = porTipo([...X.nuevos, ...X.distintos]).map(x => x[0]);
       const op = (k, t, s) => `<label class="dmx-op"><input type="radio" name="dmx-modo" value="${k}"${X.modo === k ? " checked" : ""}><span><b>${t}</b><small>${s}</small></span></label>`;
       v.innerHTML = `${aviso ? `<p class="dmx-msg mal" role="alert">${esc(aviso)}</p>` : ""}<p class="dmx-p"><b>${esc(X.f)}</b><br>${cuandoTx(X.creada) ? `Copia del ${esc(cuandoTx(X.creada))}` : "Sin fecha"} · ${pl(X.L.length, "registro", "registros")}</p>
         ${X.mal ? `<p class="dmx-msg mal">⚠ ${X.mal === 1 ? "Falta 1 registro o está dañado" : `Faltan ${X.mal} registros o están dañados`} en el archivo. No se ${X.mal === 1 ? "importará" : "importarán"}.</p>` : ""}
-        ${!N && !D ? `<p class="dmx-msg bien">✓ Todo lo que hay en esta copia ya está igual en la app. No hay nada que importar.</p><div class="row"><button type="button" class="btn" data-no>Volver a Equipo</button></div>` : `
+        ${!N && !D ? `<p class="dmx-msg bien">✓ Todo lo que hay en esta copia ya está igual en la app. No hay nada que importar.</p><div class="row"><button type="button" class="btn" data-no>Volver a Personas y copias</button></div>` : `
         <table class="dmx-t"><thead><tr><th scope="col">En la copia</th><th scope="col">No están en la app</th><th scope="col">Son distintos</th></tr></thead><tbody>${T.map(t => `<tr><th scope="row">${t}</th><td>${gn[t] || "–"}</td><td>${gd[t] || "–"}</td></tr>`).join("")}<tr class="s"><th scope="row">Total</th><td>${N}</td><td>${D}</td></tr></tbody></table>
         <p class="dmx-p">${X.iguales ? `${pl(X.iguales, "registro ya está igual", "registros ya están iguales")}. ` : ""}${X.solo ? `Lo que está en la app y no en la copia (${pl(X.solo, "registro", "registros")}) no se borra.` : ""}</p>
         ${D ? `<fieldset class="dmx-fs"><legend>¿Qué quieres hacer?</legend>${N ? op("faltan", `Añadir solo lo que falta (${N})`, "No toca nada de lo que hay ahora. Puede volver a aparecer algo que se borró a propósito.") : ""}${op("todo", N ? `Añadir lo que falta y sustituir lo distinto (${N + D})` : `Sustituir lo distinto (${D})`, `${pl(D, "registro volverá", "registros volverán")} a como ${D === 1 ? "estaba" : "estaban"} en la copia.`)}</fieldset>` : `<p class="dmx-p">Se ${N === 1 ? "añadirá 1 registro" : `añadirán ${N} registros`}. No se sustituye nada. Puede volver a aparecer algo que se borró a propósito.</p>`}

@@ -1,16 +1,15 @@
-/* visual-dash.js — FASE 4 de la nueva línea visual: DASHBOARD y HOY (se carga justo después de visual-ficha.js).
+/* visual-dash.js — FASE 4 de la nueva línea visual: FASES y HOY (se carga justo después de visual-ficha.js).
    Solo cambia el aspecto y la colocación: no toca datos, campos ni base de datos.
    Quitar su <script> de index.html deja el Dashboard y Hoy como estaban (con la base de visual.js).
 
-   Dashboard: título corto, «Clientes de» y «Nuevo» (botón principal) en una línea. Tarjeta «Hoy» tranquila: cada
-   apartado (Avisos, Celebrar, Incidencias, Viernes, Cumpleaños) es una etiqueta con su número, en rojo solo si es
-   urgente; al abrir uno se pliegan los demás (lo sigue haciendo dashboard.js). Filtros y saltos a cada fase como
-   etiquetas finas. Tarjetas de cliente limpias: punto de estado, nombre, READ/AFS y UN dato clave (el aviso más
-   importante o la última sesión); los compartidos llevan una marca discreta. Columnas de fase con título y número.
+   Fases (vista «panel», dentro de Clientes desde la fase 5 de UX): tarjetas limpias: punto de estado, nombre, READ/AFS y UN
+   dato clave (el aviso más importante o la última sesión); los compartidos llevan una marca discreta. Columnas de fase con
+   título y número. La cabecera y los filtros, comunes con Lista, están en index.html (clVista, clFiltros).
    Hoy (fase 1 de UX, dic. 2026): arriba la tarjeta «Siguiente» (.vh-sig: cliente, qué tener en cuenta, última vez y un
    solo botón lleno, `vh-reg`); debajo «Después» (.vh-des) con el resto; «Ordenar» (`vh-ord`, S.vhOrd) enseña la lista entera
    con las asas. Lo que puede esperar va plegado en «Cuando tengas un momento» (.vh-mom, `vh-mom`, S.vhMom): sesiones pasadas
-   sin registrar (.hsec-pend, movida dentro), sustituciones (DMcubrir.lineas) e incidencias (DMinc). La semana se pliega con
+   sin registrar (.hsec-pend, movida dentro), avisos, celebraciones, incidencias y viernes (DMdh.lineas; el detalle se abre
+   debajo, `li.vh-x`) y sustituciones (DMcubrir.lineas). El aviso urgente va siempre a la vista: urgente() = .vh-urg. La semana se pliega con
    `vh-sem` (localStorage dm-vh-sem; de serie, abierta solo en ordenador). Avisos de otros archivos: DMvisDash.trasHoy(el)
    los pone detrás de las sesiones. «Clientes de» baja al final para los entrenadores que miran los suyos. */
 (function () {
@@ -19,41 +18,8 @@
 
   const css = `
   /* ================= DASHBOARD ================= */
-  body.vis-dash #main > .row:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-  body.vis-dash #main > .row:first-child h1{margin:0;font-size:28px;letter-spacing:-.02em}
-  body.vis-dash #main > .row:first-child .bkver{font-weight:500;color:var(--muted)}
-  body.vis-dash #main > .row:first-child .bkver select{min-height:40px;border-radius:10px!important;border:1px solid var(--line);background-color:var(--surface);font-weight:600}
-  body.vis-dash #main > .row:first-child .btn.ghost{color:var(--muted)}
-  body.vis-dash #main > .row:first-child .fx-new{padding:0 18px}
 
-  /* tarjeta «Hoy» */
-  body.vis-dash .dh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-  body.vis-dash .dh-h{margin:0;gap:8px}
-  body.vis-dash .dh-h b{font-size:15px;font-weight:650}
-  body.vis-dash .dh-h small{font-size:13px;color:var(--muted)}
-  body.vis-dash .dh-c{display:flex!important;flex-wrap:wrap;gap:8px;flex:1 1 auto}
-  body.vis-dash .dh-c button{min-height:36px;padding:4px 12px;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;
-    font-size:15px;font-weight:600;color:var(--ink);justify-content:flex-start}
-  body.vis-dash .dh-c button .ico{display:none}
-  body.vis-dash .dh-c button i{min-width:0;height:auto;padding:0;border-radius:0;background:none!important;color:var(--muted);
-    font-family:var(--f-num);font-size:15px;font-weight:600}
-  body.vis-dash .dh-c button small{font-size:13px;font-weight:500;color:var(--muted)}
-  body.vis-dash .dh-c button:hover{border-color:var(--grey)}
-  body.vis-dash .dh-c button.urg{border-color:color-mix(in srgb,var(--vf-bad) 35%,var(--line));background:var(--vf-bad-soft)}
-  body.vis-dash .dh-c button.urg i,body.vis-dash .dh-c button.urg small{color:var(--vf-bad)!important}
-  body.vis-dash .dh-c button.urg::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--vf-bad);flex:none}
-  body.vis-dash .dh-c button[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-  body.vis-dash .dh-c button[aria-expanded="true"] i,body.vis-dash .dh-c button[aria-expanded="true"] small{color:var(--surface)!important;opacity:.8}
-  body.vis-dash .dh-ok{font-size:15px}
-
-  /* filtros y saltos a fases */
-  body.vis-dash .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px}
-  body.vis-dash .toolbar .seg{display:flex;flex-wrap:wrap;gap:6px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
-  body.vis-dash .toolbar .seg button{min-height:34px;padding:3px 13px;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--surface)!important;
-    color:var(--muted)!important;font-size:13px;font-weight:600;box-shadow:none!important}
-  body.vis-dash .toolbar .seg button[aria-pressed="true"]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--surface)!important}
-  body.vis-dash .toolbar #count{font-family:var(--f-num);color:var(--muted)}
-  @media (pointer:coarse){body.vis-dash .toolbar .seg button{min-height:40px}}
+  /* saltos a fases */
   body.vis-dash .bk-phj{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;border-bottom:1px solid var(--line);box-shadow:none!important}
   body.vis-dash .bk-phj button{min-height:34px;padding:3px 12px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600}
   body.vis-dash .bk-phj button i{width:7px;height:7px;border-radius:50%}
@@ -102,19 +68,12 @@
   html.vis .fabnext.mini{border-radius:50%}
 
   @media (max-width:760px){
-    body.vis-dash #main > .row:first-child h1{flex:1 1 auto!important;flex-basis:auto!important;font-size:24px}
-    body.vis-dash #main > .row:first-child .fx-new{flex:none!important;order:1}
-    body.vis-dash #main > .row:first-child .bkver{order:3;flex-basis:100%}
-    body.vis-dash #main > .row:first-child .bkver select{flex:1;min-width:0}
-    body.vis-dash .dh{padding:10px 12px;gap:8px}
-    body.vis-dash .dh-h{flex-basis:100%}
-    body.vis-dash .dh-c button small{display:none}
   }
 
   /* ================= HOY ================= */
   body.vis-hoy #main > .row:first-child h1{font-size:28px;letter-spacing:-.02em}
-  body.vis-hoy .bkver,body.vis-dash .bkver{white-space:nowrap}
-  body.vis-hoy .bkver select,body.vis-dash .bkver select{white-space:normal}
+  body.vis-hoy .bkver{white-space:nowrap}
+  body.vis-hoy .bkver select{white-space:normal}
   body.vis-hoy .hsec{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
   body.vis-hoy .hsec.hv2 h2,body.vis-hoy .hsec-week > .row h2{font-size:17px;font-weight:650}
   body.vis-hoy .hv-cnt{font-family:var(--f-num);font-size:13px;font-weight:600}
@@ -176,11 +135,19 @@
   .vh-in > ul{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
   .vh-in > ul > li{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:64px}
   .vh-in > ul > li + li{border-top:1px solid var(--line)}
-  .vh-in li > span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .vh-in li b{display:block;font-size:15px}
-  .vh-in li small{display:block;font-size:13px;color:var(--muted)}
-  .vh-in li small b{display:inline!important;font-size:inherit!important}
-  .vh-in li .btn{flex:none;min-height:44px}
+  .vh-in > ul > li > span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .vh-in > ul > li > span b{display:block;font-size:15px}
+  .vh-in > ul > li > span small{display:block;font-size:13px;color:var(--muted)}
+  .vh-in > ul > li > span small b{display:inline!important;font-size:inherit!important}
+  .vh-in > ul > li > .btn{flex:none;min-height:44px}
+  .vh-in > ul > li.vh-x{display:block;border-top:0;padding:0 12px 12px}
+  .vh-x > *,.vh-x .fx-av{margin:0!important} .vh-x > * + *{margin-top:12px!important}
+  .vh-urg{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--bad);border-radius:14px;background:var(--surface)}
+  .vh-urg > span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .vh-urg b{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:650;color:var(--bad)}
+  .vh-urg small{display:block;font-size:15px;color:var(--ink)}
+  .vh-urg .btn{flex:none;min-height:44px}
+  @media (min-width:900px){.vh-dos > .vh-des > .vh-urg{margin-top:0} .vh-dos > .vh-des > .vh-urg + .vh-h{margin-top:18px}}
   .vh-sem[aria-expanded="false"] + :is(.hsec-week,.eh-eq){display:none!important}
   body.vis-hoy .vh-ver{margin-top:4px}
   /* sin sesiones hoy */
@@ -227,8 +194,6 @@
   }
 
   function dash() {
-    const h1 = document.querySelector("#main > .row:first-child h1");
-    if (h1 && /^(Dashboard clientes|Dashboard)$/.test(h1.textContent.trim())) h1.textContent = "Fases";
     tarjetas();
   }
 
@@ -280,15 +245,23 @@
   function momento(m) {
     const st = m.querySelector(":scope > .stack"), sec = m.querySelector(".hsec-hoy"); if (!st || !sec || st.querySelector(".vh-mom")) return;
     const pen = st.querySelector(".hsec-pend"), nP = pen ? pen.querySelectorAll(".srow.hrow").length : 0;
-    const L = window.DMcubrir && DMcubrir.lineas ? DMcubrir.lineas() : [], I = window.DMinc ? DMinc.pendientes(false) : [];
-    if (I.length) L.push({ r: `${pl(I.length, "incidencia", "incidencias")} por pasar a Notion`, t: `${pl(I.length, "incidencia", "incidencias")} por pasar a Notion`, s: esc([...new Set(I.map(x => x.cliente || "").filter(Boolean))].slice(0, 3).join(" · ")), b: `<button type="button" class="btn" data-act="vh-inc" aria-label="Ver las incidencias">Ver</button>` });
+    const bd = m.querySelector(":scope > .bdays"); if (bd) bd.remove(); // próximos cumpleaños: dentro del recuadro, con los logros
+    const L = [...(window.DMdh ? DMdh.lineas(bd) : []), ...(window.DMcubrir && DMcubrir.lineas ? DMcubrir.lineas() : [])];
     if (!nP && !L.length) return;
     const R = [nP ? `${pl(nP, "sesión pasada", "sesiones pasadas")} sin registrar` : "", ...L.map(x => x.r)].filter(Boolean), ab = !!S.vhMom;
     const d = document.createElement("section"); d.className = "vh-mom";
-    d.innerHTML = `<button type="button" class="vh-pl" data-act="vh-mom" aria-expanded="${ab}"><span><b>Cuando tengas un momento</b><small>${esc(R.join(" · "))}</small></span><i>${ab ? "Cerrar" : "Ver"}</i></button><div class="vh-in"${ab ? "" : " hidden"}>${L.length ? `<ul>${L.map(x => `<li><span><b>${esc(x.t)}</b>${x.s ? `<small>${x.s}</small>` : ""}</span>${x.b}</li>`).join("")}</ul>` : ""}</div>`;
+    d.innerHTML = `<button type="button" class="vh-pl" data-act="vh-mom" aria-expanded="${ab}"><span><b>Cuando tengas un momento</b><small>${esc(R.join(" · "))}</small></span><i>${ab ? "Cerrar" : "Ver"}</i></button><div class="vh-in"${ab ? "" : " hidden"}>${L.length ? `<ul>${L.map(x => `<li><span><b>${esc(x.t)}</b>${x.s ? `<small>${x.s}</small>` : ""}</span>${x.b}</li>${x.x ? `<li class="vh-x">${x.x}</li>` : ""}`).join("")}</ul>` : ""}</div>`;
     if (pen) d.querySelector(".vh-in").append(pen);
     sec.after(d);
   }
+  // avisos urgentes de los clientes: a la vista, justo debajo de «Siguiente»
+  function urgente(m) {
+    const sec = m.querySelector(".hsec-hoy"), U = window.DMavisos ? DMavisos.datos().urg : []; if (!sec || !U.length || m.querySelector(".vh-urg")) return;
+    const u = U[0], d = document.createElement("section"); d.className = "vh-urg"; d.setAttribute("aria-label", "Avisos urgentes");
+    d.innerHTML = `<span><b>${OJO}${pl(U.length, "aviso urgente", "avisos urgentes")}</b><small>${U.length === 1 ? `${esc(u.c.nombre || "")}: ${esc(u.txt)}` : esc([...new Set(U.map(x => x.c.nombre || ""))].slice(0, 3).join(" · "))}</small></span>${U.length === 1 ? `<button type="button" class="btn" data-act="open-client" data-id="${esc(u.c.id)}" aria-label="Ver a ${esc(u.c.nombre || "")}">Ver</button>` : `<button type="button" class="btn" data-act="vh-urg" aria-label="Ver los avisos urgentes">Ver</button>`}`;
+    const des = sec.querySelector(".vh-des"); if (des) des.prepend(d); else sec.after(d);
+  }
+  A["vh-urg"] = () => { S.fxAvF = "alta"; DMdh.abrir("avisos"); };
   const LSEM = "dm-vh-sem", ancho = matchMedia("(min-width:1025px)");
   const semAb = () => { let v = null; try { v = localStorage.getItem(LSEM); } catch (e) {} return v ? v === "1" : ancho.matches && fino(); };
   function semana(m) {
@@ -303,7 +276,6 @@
   A["vh-ord"] = () => { S.vhOrd = !S.vhOrd; render(); foco('[data-act="vh-ord"]'); };
   A["vh-mom"] = () => { S.vhMom = !S.vhMom; render(); foco('[data-act="vh-mom"]'); };
   A["vh-sem"] = () => { const v = !semAb(); try { localStorage.setItem(LSEM, v ? "1" : "0"); } catch (e) {} render(); foco('[data-act="vh-sem"]'); };
-  A["vh-inc"] = () => { if (S.dh) S.dh.open = "incid"; go("panel"); };
 
   function hoy() {
     const m = document.getElementById("main"); if (!m) return;
@@ -323,8 +295,7 @@
       btn.insertAdjacentHTML("afterbegin", `<span class="vh-ck no" aria-hidden="true">!</span>`);
       accion(btn);
     });
-    siguiente(m); momento(m); semana(m);
-    m.querySelectorAll(":scope > .bdays").forEach(trasHoy);
+    siguiente(m); momento(m); urgente(m); semana(m);
     // «Clientes de»: quien mira a los suyos lo tiene al final; los admins, y quien mira a otros, arriba
     const ver = m.querySelector(".bkver"), st = m.querySelector(":scope > .stack");
     if (ver && st && !m.querySelector(".bkbanner") && !(typeof dmAdmin === "function" && dmAdmin())) { const d = document.createElement("div"); d.className = "vh-ver"; d.append(ver); st.append(d); }
@@ -333,7 +304,7 @@
     if (sec && !sec.querySelector(".srow.hrow, .hallok, .vh-empty")) {
       const p = sec.querySelector(":scope > p.muted");
       if (p) {
-        p.outerHTML = `<div class="vh-empty"><div class="t"><b>Hoy no hay sesiones planificadas.</b><span>Se planifican desde la ficha de cada cliente, con «Planificar mes».</span></div><button class="btn" data-act="nav" data-v="panel">Ir a mis clientes</button></div>`;
+        p.outerHTML = `<div class="vh-empty"><div class="t"><b>Hoy no hay sesiones planificadas.</b><span>Se planifican desde la ficha de cada cliente, con «Planificar mes».</span></div><button class="btn" data-act="cl-tab">Ir a mis clientes</button></div>`;
         sec.querySelectorAll(":scope > .hv-hint").forEach(x => x.remove());
       }
     }

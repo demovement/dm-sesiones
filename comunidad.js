@@ -167,17 +167,7 @@
   @media (max-width:640px){.fo-fx .l{display:none}.fo-fx .s{display:inline}}
   /* pestaña: insignia de no leídos */
   #tabs button[data-v="comunidad"]{position:relative}
-  #tabs button[data-v="comunidad"] .fo-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
-  /* con 4 pestañas, en pantallas medianas la cabecera debe seguir cabiendo en una línea */
-  @media (min-width:761px) and (max-width:1180px){
-    #tabs.tabs button{padding:8px 11px;gap:6px}
-    .dmx-teambtn .dmx-tl{display:none}
-    .dmx-teambtn{width:38px;padding:0;justify-content:center}
-  }
-  @media (min-width:761px) and (max-width:1060px){
-    #tabs.tabs button:not([aria-current="page"]) > span{display:none}
-    #tabs.tabs button{padding:8px 10px}
-  }
+  #tabs button[data-v="comunidad"] .fo-badge{position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
   @media (max-width:760px){
     .fo-post{padding:16px}
     .fo-post h1{font-size:21px}

@@ -148,7 +148,7 @@
   A["ce-ver"] = el => { S.ce = !!el.dataset.v; render(); scrollTo(0, 0); const b = document.querySelector('.ce-seg [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); };
   A["ce-ab"] = el => { const k = el.dataset.k; S.ceAb[k] = el.dataset.v || !S.ceAb[k]; repasa(); const b = document.querySelector(`.ce [data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); };
   A["ce-otra"] = () => location.reload();
-  A["ce-inc"] = () => { if (S.inc) S.inc.todo = true; if (S.dh) S.dh.open = "incid"; go("panel"); };
+  A["ce-inc"] = () => { if (S.inc) S.inc.todo = true; DMdh.abrir("incid"); };
   A["ce-ses"] = el => A["open-session"]({ dataset: { id: el.dataset.id, mode: "registrar" }, textContent: "Registrar" });
   A["ce-plan"] = el => A["pm-open"]({ dataset: { c: el.dataset.id } });
   A["ce-eq"] = () => { S.rvw = "eq"; go("relevos"); };

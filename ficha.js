@@ -30,7 +30,6 @@
   .fx-opt .go{margin-left:auto;color:var(--muted)}.fx-opt .go .bki{transform:rotate(-90deg)}
 
   /* avisos */
-  .fincbox{display:none!important}
   .fx-av{margin:14px 0 18px;padding:0;overflow:hidden;border-radius:18px}
   .fx-avh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 10px}
   .fx-avh h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
@@ -50,11 +49,11 @@
   .fx-row .alert:hover{background:var(--surface-2)}
   .fx-row .alert:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .fx-row .dotk{width:10px;height:10px;border-radius:50%;background:var(--k)}
-  .fx-row .who b{display:block;font-size:14.5px}.fx-row .who span{display:block;font-size:13px;color:var(--muted)}
+  .fx-row .who b{display:block;color:var(--ink);font-size:14.5px}.fx-row .who span{display:block;font-size:13px;color:var(--muted)}
   .fx-row .chev{color:var(--muted)}.fx-row .chev .bki{transform:rotate(-90deg)}
-  .fx-x{border:0;background:transparent;color:var(--muted);width:40px;height:40px;border-radius:10px;margin-right:6px;cursor:pointer;display:grid;place-items:center;flex:none}
+  .fx-x{border:0;background:transparent;color:var(--muted);width:44px;height:44px;border-radius:10px;margin-right:6px;cursor:pointer;display:grid;place-items:center;flex:none}
   .fx-x:hover{background:var(--surface-2);color:var(--ink)}
-  .fx-lvl{padding:8px 16px 4px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 80%,var(--ink));background:var(--surface)}
+  .fx-lvl{padding:8px 16px 4px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 45%,var(--ink));background:var(--surface)}
   .fx-avf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);font-size:13px}
   .fx-avf .lnk{font-size:13px}
   .fx-empty{padding:14px 16px;color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center}
@@ -141,13 +140,16 @@
     </div>
     <div class="row"><span class="spacer"></span><button class="btn ghost" data-act="modal-close">Cancelar</button></div></div>`);
 
-  /* ---------- 3 · avisos del Dashboard ---------- */
+  /* ---------- 3 · avisos de los clientes ---------- */
   const NIV = { alta: ["Urgente", "var(--bad)"], media: ["Atención", "var(--warn)"], ok: ["Listo para subir", "var(--ok)"], baja: ["Pendiente", "var(--grey)"] };
   const ORDEN = ["alta", "media", "ok", "baja"];
   S.fxAvF = S.fxAvF || "todos"; S.fxAvAll = false;
+  function todos() {
+    const al = []; Object.values(S.clients).filter(c => c.activo !== false && c.tipo !== "canjeo").sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "")).forEach(c => alertsFor(c).forEach(a => al.push({ ...a, c })));
+    return al.sort((a, b) => ALERT_ORDER[a.nivel] - ALERT_ORDER[b.nivel]);
+  }
   function avisosHtml() {
-    const al = []; filteredClients().filter(c => c.tipo !== "canjeo").forEach(c => alertsFor(c).forEach(a => al.push({ ...a, c })));
-    al.sort((a, b) => ALERT_ORDER[a.nivel] - ALERT_ORDER[b.nivel]);
+    const al = todos();
     const vis = al.filter(a => !avHidden(a.c, a)), hid = al.filter(a => avHidden(a.c, a));
     const cnt = k => vis.filter(a => a.nivel === k).length;
     if (S.fxAvF !== "todos" && !cnt(S.fxAvF)) S.fxAvF = "todos";
@@ -160,7 +162,7 @@
         <button class="fx-x" data-act="${h ? "av-show" : "av-hide"}" data-id="${esc(a.c.id)}" data-k="${esc(avKey(a))}" aria-label="${h ? "Volver a mostrar" : "Quitar"} aviso de ${esc(a.c.nombre)}" title="${h ? "Volver a mostrar" : "Quitar aviso"}">${ic(h ? "refresh" : "trash", 16)}</button></div></div>`; };
     let body = "", prevNiv = null;
     L.forEach(a => { if (S.fxAvF === "todos" && a.nivel !== prevNiv) { const [t, k] = NIV[a.nivel] || NIV.baja; body += `<div class="fx-lvl" style="--k:${k}">${t}</div>`; prevNiv = a.nivel; } body += fila(a); });
-    const task = S.fxFinc || "";
+    const fp = fichasPend(); const task = fp ? `<div class="fx-task">${ic("note", 18)}<span class="tx"><b>${fp.n} ficha${fp.n === 1 ? "" : "s"} incompleta${fp.n === 1 ? "" : "s"}</b> · primero las que tienen sesión antes</span><button class="btn sm" data-act="wz-open" data-id="${esc(fp.c.id)}">Completar ${esc(duoShort(fp.c.nombre))} (${fp.pct} %)</button></div>` : "";
     if (!vis.length && !hid.length && !task) return "";
     return `<section class="card fx-av" aria-label="Avisos">
       <div class="fx-avh"><h2>${ic("alert", 18)}Avisos <span class="n">${vis.length}</span></h2></div>
@@ -170,17 +172,12 @@
       ${(corto || S.fxAvAll || hid.length) ? `<div class="fx-avf">${corto ? `<button class="lnk" data-act="fx-avall">Ver los ${total} avisos</button>` : S.fxAvAll ? `<button class="lnk" data-act="fx-avall">Ver menos</button>` : ""}<span class="spacer"></span>${hid.length ? `<button class="lnk" data-act="av-tog">${S.avShow ? "Ocultar los quitados" : `${hid.length} quitado${hid.length > 1 ? "s" : ""} · Ver`}</button>` : ""}</div>` : ""}
     </section>`;
   }
-  function tarea() {
-    const fb = document.querySelector("#main .fincbox"); if (!fb) return;
-    const txt = fb.querySelector("b") ? fb.querySelector("b").textContent : "Fichas incompletas"; const b = fb.querySelector("button");
-    S.fxFinc = `<div class="fx-task">${ic("note", 18)}<span class="tx"><b>${esc(txt)}</b> · primero las que tienen sesión antes</span>${b ? b.outerHTML : ""}</div>`;
-    fb.remove();
-  }
-  const pintarAvisos = function () { const ae = $("#alerts"); if (!ae) return; tarea(); ae.innerHTML = avisosHtml(); };
-  renderBoard = (function (prev) { const inner = function () { prev(); pintarAvisos(); }; return window.DMscope ? DMscope(inner) : inner; })(renderBoard);
-  viewPanel = (function (prev) { return function () { S.fxFinc = ""; return prev(); }; })(viewPanel);
-  A["fx-avf"] = el => { S.fxAvF = el.dataset.v; S.fxAvAll = false; renderBoard(); };
-  A["fx-avall"] = () => { S.fxAvAll = !S.fxAvAll; renderBoard(); };
+  // los pinta visual-dash.js en Hoy: los urgentes a la vista y todos en «Cuando tengas un momento»
+  const deVista = fn => () => (window.DMscope ? DMscope(fn) : fn)();
+  window.DMavisos = { html: deVista(avisosHtml), datos: deVista(() => { const v = todos().filter(a => !avHidden(a.c, a)), f = fichasPend(); return { n: v.length, urg: v.filter(a => a.nivel === "alta"), fichas: f ? f.n : 0, quitados: todos().length - v.length }; }) };
+  const foco = s => { const b = document.querySelector(s); if (b) b.focus({ preventScroll: true }); };
+  A["fx-avf"] = el => { const v = el.dataset.v; S.fxAvF = v; S.fxAvAll = false; render(); foco(`[data-act="fx-avf"][data-v="${v}"]`); };
+  A["fx-avall"] = () => { S.fxAvAll = !S.fxAvAll; render(); foco('[data-act="fx-avall"]'); };
 
   /* ---------- 4 · ficha: cabecera de identidad ---------- */
   clientHead = (function (prev) {

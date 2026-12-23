@@ -1,6 +1,6 @@
 /* DE MOVEMENT book · interfaz
    - Barra de pestañas con iconos (abajo en el móvil, como en iOS).
-   - Menú de cuenta: usuario, Histórico, Sustituciones, Plantillas, Guía, Equipo y Cerrar sesión.
+   - Menú de cuenta: usuario, por grupos (Trabajo, Equipo, Ayuda, Este dispositivo).
    - Logo más grande.
    - Iconos de línea en lugar de emojis.
    - Oculta los botones que dependen de Claude (no existen fuera de claude.ai).
@@ -65,7 +65,7 @@
     #tabs.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:0;justify-content:space-around;gap:0;
       padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 84%,transparent);
       -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
-    #tabs.tabs button{flex:1;flex-direction:column;gap:3px;min-height:50px;padding:4px 0;font-size:11px;font-weight:600;background:transparent!important;box-shadow:none!important}
+    #tabs.tabs button{flex:1;flex-direction:column;gap:3px;min-height:50px;padding:4px 0;font-size:13px;font-weight:600;background:transparent!important;box-shadow:none!important}
     #tabs.tabs button .bki{width:24px;height:24px}
     body:not(.bk-tb) #tabs.tabs{display:none}
     body.bk-tb #main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -84,7 +84,9 @@
   .bkm-role{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 7px}
   .mnupop button .bki{color:var(--muted)}
   .mnupop button[aria-current] .bki{color:inherit}
-  .mnupop hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+  .mnupop{max-height:calc(100dvh - 84px);overflow-y:auto}
+  .mnupop .bkm-g{margin:6px 0 0;padding:8px 12px 2px;font-size:13px;font-weight:650;color:var(--muted);border-top:1px solid var(--line)}
+  .mnupop .bkm-user + .bkm-g{border-top:0;margin-top:0}
   .mnupop button.bkm-out{color:var(--bad)}.mnupop button.bkm-out .bki{color:var(--bad)}
   /* Iconos en lugar de emojis */
   .bki{display:inline-block;vertical-align:-.18em;flex:none}
@@ -116,7 +118,7 @@
   document.head.appendChild(st);
 
   /* ---------- pestañas ---------- */
-  const TAB_I = { panel: "grid", clientes: "users", hoy: "today", relevos: "relevo" };
+  const TAB_I = { clientes: "users", hoy: "today", relevos: "relevo" };
   function prepararTabs() {
     const tabs = $("#tabs"); if (!tabs || tabs.dataset.bk) return;
     tabs.dataset.bk = "1";
@@ -146,9 +148,12 @@
     if (pop.dataset.bk === me.nombre + me.rol) return;
     pop.dataset.bk = me.nombre + me.rol;
     const it = (v, n, l) => `<button data-act="nav" data-v="${v}">${icon(n, 18)}${l}</button>`;
+    const gr = (k, t) => `<p class="bkm-g" data-g="${k}">${t}</p>`; // otros archivos añaden sus entradas a cada grupo
     pop.innerHTML = `<div class="bkm-user"><span class="bkav2">${esc(ini)}</span><div><b>${esc(me.nombre || "")}</b><small>${esc(me.email || "")}</small><span class="bkm-role">${esc(ROL[me.rol] || me.rol)}</span></div></div>
-      ${it("historico", "history", "Histórico")}${it("plantillas", "clipboard", "Plantillas")}${it("guia", "help", "Guía")}
-      <hr>${me.rol === "admin" ? `<button data-act="bk-team">${icon("users", 18)}Equipo</button>` : ""}<button data-act="bk-logout" class="bkm-out">${icon("logout", 18)}Cerrar sesión</button>`;
+      ${gr("trabajo", "Trabajo")}${it("plantillas", "clipboard", "Plantillas")}${it("historico", "history", "Histórico")}
+      ${gr("equipo", "Equipo")}${me.rol === "admin" ? `<button data-act="bk-team">${icon("users", 18)}Personas y copias</button>` : ""}
+      ${gr("ayuda", "Ayuda")}${it("guia", "help", "Guía")}
+      ${gr("aqui", "Este dispositivo")}<button data-act="bk-logout" class="bkm-out">${icon("logout", 18)}Cerrar sesión</button>`;
   }
   A["bk-team"] = () => window.DM && DM.openTeam();
   A["bk-logout"] = () => window.DM && DM.logout();
@@ -194,27 +199,27 @@
   bkCard = function () {
     const adm = window.DM && DM.me && DM.me.rol === "admin";
     return `<section class="card bkcard" style="margin-top:14px"><div class="row" style="gap:10px;align-items:center"><div><h2 style="margin:0">Copias de seguridad</h2>
-      <span class="small muted">${adm ? "Descarga una copia de todos los datos desde Equipo → Exportar copia. Guárdala en un sitio privado: son datos de salud." : "Las copias las hace un admin del equipo desde el panel Equipo."}</span></div>
-      <span class="spacer"></span>${adm ? `<button class="btn sm" data-act="bk-team">Abrir Equipo</button>` : ""}</div></section>`;
+      <span class="small muted">${adm ? "Descarga una copia de todos los datos desde Personas y copias → Exportar copia. Guárdala en un sitio privado: son datos de salud." : "Las copias las hace un admin del equipo desde «Personas y copias»."}</span></div>
+      <span class="spacer"></span>${adm ? `<button class="btn sm" data-act="bk-team">Abrir Personas y copias</button>` : ""}</div></section>`;
   };
 
   /* ---------- Guía actualizada ---------- */
   GUIA.splice(0, GUIA.length,
-    { t: "Tu cuenta y el menú", d: "Entras con tu email y contraseña. Arriba a la derecha, el círculo con tu inicial abre el menú: ahí están tu usuario, Histórico, Sustituciones, Plantillas, esta Guía y «Cerrar sesión». Si eres admin, el botón «Equipo» de la barra te lleva a la gestión del equipo (y te avisa con un número cuando alguien espera aprobación). En el móvil, las secciones principales (Hoy, Fases, Clientes y Comunidad) están en la barra de abajo. Para tener la app en la pantalla de inicio: en el iPhone, Safari → Compartir → «Añadir a pantalla de inicio»; en el ordenador, Chrome → «Instalar DE MOVEMENT book».", go: "panel", cta: "Ir al dashboard" },
-    { t: "Fases", d: "Cada columna es una fase AMMMA: Valoración, Aprender, Fijar, Retar, Híbrido y Smart Ticket. Arriba aparecen los avisos ordenados por gravedad: dolor 24/48 h repetido, EVA que no baja en READ, días sin sesión, retest pendiente y clientes que ya cumplen criterios para subir de fase. Filtra por READ, AFS o Canjeos y busca por nombre o condición. Si desmarcas «Cliente activo» en una ficha, pasa a «Clientes antiguos», plegado al final. Los cumpleaños de los próximos 7 días salen arriba.", go: "panel", cta: "Ir al dashboard" },
-    { t: "Tus clientes y los del equipo", d: "Cada cliente tiene un entrenador titular (Ficha › Contexto › «Entrenador titular») y puede estar «Compartido con» otros compañeros: lo verán también en Fases y, al diseñar, un recuadro les enseña lo último que hizo el otro. Por defecto, Hoy, Fases y Clientes muestran solo los tuyos. Con el selector «Clientes de», junto al título, puedes abrir el dashboard de un compañero o el de todo el equipo; un aviso azul te recuerda que no estás en los tuyos y te deja volver con un toque. Los clientes que creas quedan a tu nombre. Para pasar un cliente a otro entrenador, cambia el campo «Entrenador» en su ficha.", go: "panel", cta: "Ir al dashboard" },
+    { t: "Tu cuenta y el menú", d: "Entras con tu email y contraseña. Arriba a la derecha, el círculo con tu inicial abre el menú: ahí están tu usuario, Plantillas, Histórico, la calculadora de RM, las notas y comunicados, esta Guía y «Cerrar sesión». Si eres admin, «Personas y copias» te lleva a las cuentas del equipo (y te avisa con un número cuando alguien espera aprobación). En el móvil, las secciones principales (Hoy, Clientes, Relevos y Comunidad) están en la barra de abajo. Para tener la app en la pantalla de inicio: en el iPhone, Safari → Compartir → «Añadir a pantalla de inicio»; en el ordenador, Chrome → «Instalar DE MOVEMENT book».", go: "panel", cta: "Ir a Clientes" },
+    { t: "Clientes: lista y fases", d: "Arriba eliges «Lista» o «Fases»; la app recuerda la última en cada dispositivo. En «Fases», cada columna es una fase AMMMA: Valoración, Aprender, Fijar, Retar, Híbrido y Smart Ticket. Los avisos están en Hoy, ordenados por gravedad: dolor 24/48 h repetido, EVA que no baja en READ, días sin sesión, retest pendiente y clientes que ya cumplen criterios para subir de fase. Filtra por READ o AFS (Canjeos, Antiguos y etiquetas, en «Filtros») y busca por nombre, zona o condición. Si desmarcas «Cliente activo» en una ficha, pasa a «Clientes antiguos», plegado al final. Los cumpleaños de los próximos 7 días salen en Hoy.", go: "panel", cta: "Ir a Clientes" },
+    { t: "Tus clientes y los del equipo", d: "Cada cliente tiene un entrenador titular (Ficha › Contexto › «Entrenador titular») y puede estar «Compartido con» otros compañeros: lo verán también en Clientes y, al diseñar, un recuadro les enseña lo último que hizo el otro. Por defecto, Hoy y Clientes muestran solo los tuyos. Con el selector «Clientes de», junto al título, puedes ver los de un compañero o los de todo el equipo; un aviso azul te recuerda que no estás en los tuyos y te deja volver con un toque. Los clientes que creas quedan a tu nombre. Para pasar un cliente a otro entrenador, cambia el campo «Entrenador» en su ficha.", go: "panel", cta: "Ir a Clientes" },
     { t: "La ficha del cliente", d: "Toca un cliente. Arriba ves sus iniciales, perfil, fase y entrenador. La información va por pestañas (Resumen, Sesiones, Evolución y Ficha) y todos los bloques salen plegados al entrar: toca su título para abrirlo. Con el botón «Bloques» quitas o añades bloques en cada cliente sin borrar nada; en el ordenador puedes arrastrarlos para cambiar el orden. «Consultar al equipo» abre un caso de ese cliente en Comunidad. Los clientes de PT canjeo tienen una ficha corta: nº de sesiones a canjear y un objetivo por sesión. Cambias perfil y fase desde la cabecera (cada cambio queda en su historial). En la pestaña Ficha rellenas objetivo, limitaciones directas e indirectas y los niveles AMMMA (estrés mecánico N1-N4, coordinativo F1-F3, CC/CR y nivel de pliometría) y las banderas rojas. Todo se guarda solo; el punto de arriba a la derecha dice «Guardado».", go: "cliente", cta: "Abrir un cliente" },
     { t: "Diseñar una sesión", d: "«Diseñar» crea la sesión: eliges el día y, en un toque, «Seguir donde lo dejó» copia el diseño de su última sesión para progresar sin reescribir. En «Otra forma de empezar»: otra sesión suya, plantilla limpia u otro cliente.", go: "cliente", cta: "Abrir un cliente" },
-    { t: "Editar la sesión", d: "En modo Diseñar cada bloque tiene un interruptor para activarlo o desactivarlo, nombre, tipo, minutos y casilla de EVA. Cada ejercicio tiene categoría, patrón, ejercicio (con autocompletado), series, reps, carga, RPE, descanso y cue. Los campos cambian según el bloque: en movilidad, activación y pliometría no hay carga, RPE ni descanso por ejercicio (el descanso va al final de la serie); en potencia puedes medir con K-Power y en pliometría con K-Deltas; en metabólico eliges método (AMRAP, AFAP, EMOM, RFT, Tabata…). Los ejercicios nuevos que escribas se guardan en el catálogo para el autocompletado. El contador avisa en rojo si pasas de 60′. Puedes duplicarla a otra fecha, copiarla como texto o guardarla como plantilla nueva." },
+    { t: "Editar la sesión", d: "En modo Diseñar cada bloque tiene un interruptor para activarlo o desactivarlo, nombre, tipo, minutos y casilla de EVA. Cada ejercicio tiene categoría, patrón, ejercicio (con autocompletado), series, reps, carga, RPE, descanso y cue. Los campos cambian según el bloque: en movilidad, activación y pliometría no hay carga, RPE ni descanso por ejercicio (el descanso va al final de la serie); en potencia puedes medir con K-Power y en pliometría con K-Deltas; en metabólico eliges método (AMRAP, AFAP, EMOM, RFT, Tabata…). Los ejercicios nuevos que escribas se guardan en el catálogo para el autocompletado. El contador avisa en rojo si pasas de 60′. En «⋯», abajo, puedes cambiar la fecha, duplicarla, copiarla a otro cliente, enviarla, guardarla como plantilla o anularla." },
     { t: "Registrar en sala", d: "En el iPhone o iPad pasa a modo Registrar. Empieza por «Cómo llega hoy»: EVA inicial y zona del dolor, cansancio físico, cansancio emocional y sueño (1-5, cuanto más alto mejor). Si llega mal, la app te avisa para que bajes RPE o volumen. Los kilos ya salen puestos (los previstos o los de la última vez): corrígelos si hace falta y pulsa «Hecho con… kg». Al finalizar, pon esfuerzo y dolor; el estado y lo demás están en «Añadir más». Al cerrar ves su próxima sesión y tu siguiente cliente. Eso alimenta los avisos, las gráficas y el Histórico." },
-    { t: "Hoy", d: "Arriba, «Siguiente»: a quién entrenas ahora, qué tener en cuenta y el botón para registrar. Debajo, el resto del día («Ordenar» cambia el orden). Lo que puede esperar (sesiones pasadas sin registrar, sustituciones e incidencias) está en «Cuando tengas un momento», y la semana y el mes, plegados al final. Si eres admin, arriba puedes pasar de «Mi día» a «Centro», con lo que necesita tu atención en todo el equipo.", go: "hoy", cta: "Ir a Hoy" },
+    { t: "Hoy", d: "Arriba, «Siguiente»: a quién entrenas ahora, qué tener en cuenta y el botón para registrar. Debajo, el resto del día («Ordenar» cambia el orden). Lo que puede esperar (sesiones pasadas sin registrar, avisos de clientes, cumpleaños, logros, incidencias y sustituciones) está en «Cuando tengas un momento», y la semana y el mes, plegados al final. Si eres admin, arriba puedes pasar de «Mi día» a «Centro», con lo que necesita tu atención en todo el equipo.", go: "hoy", cta: "Ir a Hoy" },
     { t: "Histórico", d: "En el menú → Histórico ves las sesiones hechas, agrupadas por entrenador titular. Filtra por periodo (30 días, este mes, mes pasado, 90 días o todo), por entrenador y por cliente. Si una sesión la dio un sustituto, aparece la etiqueta «Dada por…». Toca cualquier sesión para abrirla.", go: "historico", cta: "Ver el histórico" },
-    { t: "Sustituciones", d: "Pestaña Sustituciones. «Cubro yo»: los clientes que te han dejado, para diseñar y registrar desde ahí. «Libres»: clientes sin sustituto; pulsa «Me lo quedo» si te encajan los días. «Mis vacaciones»: pon tus fechas, añade a tus clientes y elige sustituto o «Lo elige el equipo». Al sustituto le sale un aviso al abrir la app y una tarjeta fija en Hoy y Fases mientras dure.", go: "relevos", cta: "Ir a Sustituciones" },
+    { t: "Sustituciones", d: "Pestaña Sustituciones. «Cubro yo»: los clientes que te han dejado, para diseñar y registrar desde ahí. «Libres»: clientes sin sustituto; pulsa «Me lo quedo» si te encajan los días. «Mis vacaciones»: pon tus fechas, añade a tus clientes y elige sustituto o «Lo elige el equipo». Al sustituto le sale un aviso al abrir la app y una tarjeta en Hoy.", go: "relevos", cta: "Ir a Sustituciones" },
     { t: "Valoración, tests y K-Grip", d: "En «Evolución» de la ficha creas la valoración inicial o un retest (ISA, estática postural, patrón respiratorio, goniometría, dinamometría, K-Deltas, K-Grip y K-Power) y registras tests sueltos de Kinvent. Cada test con lado derecho e izquierdo calcula el LSI (verde ≥ 90 %, ámbar 80-89 %, rojo < 80 %). En Registrar, el interruptor «K-Grip pre-sesión» compara la prensión de hoy con la referencia y estima la fatiga con la que llega." },
     { t: "Criterios y evolución", d: "En la ficha, «Criterios para pasar de fase» marca qué falta. Algunos se calculan solos con los niveles AMMMA (Smart Ticket = N2 + F3). Todo lo que lleva «provisional» sale en rojo: está pendiente de validar. Debajo verás la evolución de EVA y RPE y podrás apuntar a mano las métricas de Kinvent que decidan el cambio de fase." },
     { t: "Plantillas", d: "En el menú → Plantillas: READ base, AFS Parkinson y CIRCUIT, HIGH y FAST para A1, A2, B1 y B2. Edítalas o duplícalas para crear variantes (por ejemplo, READ lumbar). Cambiar una plantilla no toca las sesiones ya creadas. Las plantillas son comunes a todo el equipo.", go: "plantillas", cta: "Ver plantillas" },
     { t: "Comunidad", d: "La pestaña Comunidad es el espacio del equipo para consultar, preguntar y compartir casos. Pulsa «Nueva consulta» y elige Caso de cliente, Pregunta o Idea o recurso; desde la ficha, «Consultar al equipo» lo enlaza al cliente. Responde, marca como «Útil» lo que te sirva y, si la consulta es tuya, elige la respuesta clave para darla por resuelta. El número rojo de la pestaña cuenta lo que no has leído.", go: "comunidad", cta: "Ir a Comunidad" },
-    { t: "Equipo, roles y copias (admin)", d: "El botón «Equipo» abre la lista de personas. Quien crea una cuenta queda «Pendiente de aprobar» y no ve nada hasta que pulsas «Aprobar»; «Sin acceso» da de baja. Todo cambio de rol pide confirmación. El nombre de cada persona es el que se usa como entrenador en las fichas, así que debe coincidir (por ejemplo, «David»). «Exportar copia» descarga todos los datos sin cambiar nada. «Importar copia» puede sustituir datos: antes de guardar te enseña qué cambiaría." }
+    { t: "Personas y copias (admin)", d: "El botón «Personas» abre la lista de personas. Quien crea una cuenta queda «Pendiente de aprobar» y no ve nada hasta que pulsas «Aprobar»; «Sin acceso» da de baja. Todo cambio de rol pide confirmación. El nombre de cada persona es el que se usa como entrenador en las fichas, así que debe coincidir (por ejemplo, «David»). «Exportar copia» descarga todos los datos sin cambiar nada. «Importar copia» puede sustituir datos: antes de guardar te enseña qué cambiaría." }
   );
 
   /* ---------- enganche con el render ---------- */

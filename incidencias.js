@@ -1,7 +1,7 @@
 /* DE MOVEMENT book · Incidencias (recordatorio para pasarlas a Notion)
    - Botón «⚠ Incidencia» en Registrar (debajo de la cabecera de la sesión) y en la ficha del cliente.
      Un toque abre una hoja corta: cliente y fecha ya puestos; una línea de qué ha pasado (opcional).
-   - Queda «pendiente de pasar a Notion»: tarjeta roja arriba de Fases, aviso en la ficha y número
+   - Queda «pendiente de pasar a Notion»: línea en Hoy › «Cuando tengas un momento», aviso en la ficha y número
      rojo en la pestaña Dashboard, hasta que se pulsa «Hecho · ya en Notion».
    - «Copiar y abrir Notion»: copia el texto con los campos de la base del mes (Cliente, Fecha de apertura,
      Servicio, Apertura incidencia, Encargado, Estado) y abre la base de incidencias del mes (o la página del año si no hay enlace).
@@ -79,9 +79,9 @@
   .znote .inc-mini.sutil{border:0;background:none;color:var(--muted);padding:2px 0;min-height:30px;font-weight:600;font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
   .znote .inc-mini.sutil .bki{color:var(--bad)}
   .znote .inc-ok{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--bad)}
-  #tabs button[data-v="panel"]{position:relative}
-  #tabs button[data-v="panel"] .inc-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
-  @media (max-width:760px){#tabs button[data-v="panel"] .inc-badge{top:0;right:calc(50% - 22px)}}
+  #tabs button[data-v="hoy"]{position:relative}
+  #tabs button[data-v="hoy"] .inc-badge{position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
+  @media (max-width:760px){#tabs button[data-v="hoy"] .inc-badge{top:0;right:calc(50% - 22px)}}
   @media (max-width:640px){.inc-row .inc-btn{flex:1 1 auto;justify-content:center}}`;
   document.head.appendChild(st);
 
@@ -121,7 +121,10 @@
         ${L.length ? `<ul class="inc-l">${L.map(x => filaHtml(x, todo)).join("")}</ul>` : `<p class="small muted" style="margin:10px 0 0">No tienes ninguna pendiente.</p>`}
         <div class="inc-foot"><span>Se abre ${E.mes ? "la base de incidencias de este mes" : "INCIDENCIAS 2026 (elige el mes)"}.</span>${esAdmin() ? `<button type="button" class="lnk linkbtn" data-act="inc-enlace">Cambiar enlace del mes</button>` : ""}</div></section>`;
     }
-    if (esViernes() && !viernesHecho()) {
+    return h;
+  }
+  function tarjetaViernes() {
+    let h = ""; if (esViernes() && !viernesHecho()) {
       h += `<section class="inc-card vie" aria-label="Recordatorio de los viernes"><div class="inc-h"><h2>${ic("calendar", 19)}Es viernes: actualiza tus incidencias abiertas</h2>
         <p>Escribe en «Actualizaciones» qué se ha hecho esta semana (aunque sea «sin cambios») y cambia el estado si toca.</p></div>
         <div class="inc-foot" style="margin-top:8px"><button type="button" class="btn sm primary" data-act="inc-abrir">${ic("link", 15)} Abrir Notion</button><button type="button" class="btn sm" data-act="inc-viernes">${ic("check", 15)} Hecho esta semana</button></div></section>`;
@@ -136,7 +139,7 @@
     return `<section class="info inc-card" aria-label="Incidencias de este cliente"><div class="inc-h"><h2>${ic("alert", 18)}Incidencia${L.length > 1 ? "s" : ""} pendiente${L.length > 1 ? "s" : ""} de pasar a Notion</h2></div><ul class="inc-l">${L.map(x => filaHtml(x, true)).join("")}</ul></section>`;
   }
   function insignia() {
-    const b = document.querySelector('#tabs button[data-v="panel"]'); if (!b) return;
+    const b = document.querySelector('#tabs button[data-v="hoy"]'); if (!b) return;
     const n = listo ? pendientes(false).length : 0; let i = b.querySelector(".inc-badge");
     if (!n) { if (i) i.remove(); return; }
     if (!i) { i = document.createElement("span"); i.className = "inc-badge"; b.appendChild(i); }
@@ -145,11 +148,8 @@
 
   function pintar() {
     insignia(); const m = $("#main"); if (!m) return;
-    m.querySelectorAll(".inc-card,.inc-row").forEach(x => x.remove());
-    if (S.view === "panel") {
-      const h = tarjetaDashboard(); if (!h) return; const a = m.querySelector("#alerts");
-      if (a) a.insertAdjacentHTML("beforebegin", h); else { const r = m.querySelector(":scope > .row"); if (r) r.insertAdjacentHTML("afterend", h); }
-    } else if (S.view === "sesion" && S.mode === "registrar" && S.draft && S.draft.scope === "session") {
+    m.querySelectorAll(":scope > .inc-card,.inc-row").forEach(x => x.remove());
+    if (S.view === "sesion" && S.mode === "registrar" && S.draft && S.draft.scope === "session") {
       const s = S.draft.data; const n = delCliente(s.clientId).length; const head = m.querySelector(":scope > .head");
       const row = `<div class="inc-row"><button type="button" class="inc-btn" data-act="inc-nueva" data-c="${esc(s.clientId)}">${ic("alert", 18)} Incidencia</button>${n ? `<span class="inc-p"><b>${n}</b> pendiente${n > 1 ? "s" : ""} de pasar a Notion</span>` : `<span class="inc-p">¿Te ha contado algo que afecte a su continuidad? Apúntalo con un toque.</span>`}</div>`;
       if (head) head.insertAdjacentHTML("afterend", row);
@@ -160,7 +160,7 @@
       const caja = cajaCliente(c.id); if (caja && head) head.insertAdjacentHTML("afterend", caja);
     }
   }
-  function refrescar() { if (S.db && !S.rendering) { try { pintar(); botonAviso(); } catch (e) { console.error(e); } } }
+  function refrescar() { if (S.db && !S.rendering) { try { if (S.view === "hoy") scheduleRender(); else pintar(); botonAviso(); } catch (e) { console.error(e); } } }
 
   /* ---------- acciones ---------- */
   A["inc-nueva"] = el => {
@@ -169,7 +169,7 @@
     modal(`<div class="inc-new"><h2>${ic("alert", 20)} Nueva incidencia</h2>
       <div class="inc-ctx"><span>${esc(capi(c.nombre))}</span><span>${esc(fmt(today()))}</span><span>${esc(yo())}</span></div>
       <label class="f">¿Qué ha pasado? <span class="muted">(opcional)</span><textarea id="inc-txt" maxlength="400" placeholder="Ej.: se opera el día 15 y estará 3 semanas sin venir">${esc(el.dataset.t || "")}</textarea></label>
-      <p class="small muted" style="margin:4px 0 0">Te lo recordaremos en Fases hasta que la registres en Notion.</p>
+      <p class="small muted" style="margin:4px 0 0">Te lo recordaremos en Hoy hasta que la registres en Notion.</p>
       <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="inc-guardar">Guardar incidencia</button></div></div>`);
     setTimeout(() => { const t = $("#inc-txt"); if (t && !matchMedia("(pointer:coarse)").matches) t.focus(); }, 60);
   };
@@ -178,7 +178,7 @@
     const b = document.querySelector('[data-act="inc-guardar"]'); if (b) b.disabled = true;
     const x = { clientId: cid, cliente: c.nombre || "", fecha: today(), texto: (($("#inc-txt") || {}).value || "").trim(), autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid: S.draft && S.draft.scope === "session" ? S.draft.data.id : "", origen: S.inc.origen || "boton" };
     S.inc.origen = "";
-    if (await guardar("i_" + rid(), x)) { closeModal(); render(); toast("Incidencia guardada. Pásala hoy a Notion desde Fases."); }
+    if (await guardar("i_" + rid(), x)) { closeModal(); render(); toast("Incidencia guardada. Pásala hoy a Notion desde Hoy › «Cuando tengas un momento»."); }
     else if (b) b.disabled = false;
   };
   A["inc-notion"] = el => {
@@ -225,7 +225,7 @@
     const m = $("#modal .modal"); if (!m || m.querySelector(".inc-fin") || !S.draft || S.draft.scope !== "session") return;
     const anchor = m.querySelector("#fin-nota") && m.querySelector("#fin-nota").closest("label"); if (!anchor) return;
     const ya = deSesion(S.draft.data.id).length;
-    anchor.insertAdjacentHTML("afterend", ya ? `<div class="inc-fin"><p class="ya">${ic("check", 15)} Ya hay una incidencia abierta desde esta sesión. La verás en Fases hasta pasarla a Notion.</p></div>`
+    anchor.insertAdjacentHTML("afterend", ya ? `<div class="inc-fin"><p class="ya">${ic("check", 15)} Ya hay una incidencia abierta desde esta sesión. La verás en Hoy hasta pasarla a Notion.</p></div>`
       : `<div class="inc-fin" id="inc-fin"><label><input type="checkbox" id="fin-inc"> ${ic("alert", 17)} Esto es una incidencia: avisarme para pasarla a Notion</label><p id="fin-inc-hint" hidden></p></div>`);
     sugerir();
   }
@@ -244,7 +244,7 @@
       const r = await prev.apply(this, a);
       if (crear && c && db) {
         const x = { clientId: cid, cliente: c.nombre || "", fecha: today(), texto: txt, autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid, origen: "cierre" };
-        if (await guardar("i_" + rid(), x)) { render(); setTimeout(() => toast("Incidencia guardada: pásala a Notion desde Fases"), 1200); }
+        if (await guardar("i_" + rid(), x)) { render(); setTimeout(() => toast("Incidencia guardada: pásala a Notion desde Hoy"), 1200); }
       }
       return r;
     };
@@ -278,7 +278,7 @@
   html body .inc-card:not(.vie),html body.vis-fic #main > .inc-card:not(.vie){border-color:var(--inc-yb)!important;border-left-color:var(--inc-y)!important;background:var(--inc-ys)!important}
   html body .inc-card:not(.vie) .inc-h h2,html body.vis-fic #main > .inc-card:not(.vie) .inc-h h2,html body .inc-card:not(.vie) .inc-h h2 .bki{color:var(--inc-y)!important}
   html body .inc-card .inc-l .t b{color:var(--inc-y)!important}
-  html body #tabs button[data-v="panel"] .inc-badge{background:var(--inc-y)!important;color:var(--inc-ys)!important}
+  html body #tabs button[data-v="hoy"] .inc-badge{background:var(--inc-y)!important;color:var(--inc-ys)!important}
   html body .dh-c button[data-k="incid"],html body.vis-dash .dh-c button[data-k="incid"]{color:var(--inc-y)!important;border-color:var(--inc-yb)!important;background:var(--inc-ys)!important}
   html body .dh-c button[data-k="incid"][data-act][type] :is(span,small,i),html body.vis-dash #main .dh-c button.urg[data-k="incid"][data-act][aria-expanded] :is(span,small,i){color:var(--inc-y)!important;-webkit-text-fill-color:var(--inc-y)!important;background:none!important;opacity:1!important}
   html body.vis-dash #main .dh-c button[data-k="incid"][data-act][aria-expanded]::before{background:var(--inc-y)!important}
@@ -294,5 +294,5 @@
 
   /* ---------- enganche ---------- */
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); botonAviso(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMinc = { I, pendientes, textoNotion, get listo() { return listo; } };
+  window.DMinc = { I, pendientes, tarjeta: tarjetaDashboard, viernes: tarjetaViernes, textoNotion, get listo() { return listo; } };
 })();

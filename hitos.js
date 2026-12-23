@@ -91,14 +91,13 @@
       <div class="hi-ac"><button type="button" class="btn sm primary" data-act="hi-copiar" data-c="${esc(c.id)}">${ic("clipboard", 15)} Copiar mensaje</button><button type="button" class="btn sm" data-act="hi-wa" data-c="${esc(c.id)}">${ic("send", 15)} WhatsApp</button><button type="button" class="btn sm ghost" data-act="hi-hecho" data-c="${esc(c.id)}" data-m="${h.meses}">${ic("check", 15)} Hecho</button></div></section>`;
   }
   function tarjetaDashboard() {
-    const L = (typeof filteredClients === "function" ? filteredClients() : Object.values(S.clients)).map(c => ({ c, h: hito(c) })).filter(x => x.h);
+    const L = Object.values(S.clients).filter(c => c.activo !== false).map(c => ({ c, h: hito(c) })).filter(x => x.h);
     if (!L.length) return "";
     return `<section class="hi-card" aria-label="Para celebrar"><div class="hi-h"><span class="em" aria-hidden="true">🎉</span><h2>Para celebrar con tus clientes</h2><p>Cumplen meses entrenando: abre su ficha para ver lo que han conseguido y enviarles un mensaje.</p></div>
       <div class="hi-rows">${L.map(({ c, h }) => `<div class="hi-row"><b>${esc(nombre1(c))}</b><small>${tiempo(h.meses)}${contador(c).completo ? ` · ${hechas(c).length} entrenos` : ""}</small><button type="button" class="btn sm" data-act="hi-ver" data-c="${esc(c.id)}">Ver logros</button></div>`).join("")}</div></section>`;
   }
   function pintar() {
     const m = $("#main"); if (!m) return; m.querySelectorAll(":scope > .hi-card").forEach(x => x.remove());
-    if (S.view === "panel") { const h = tarjetaDashboard(); if (h) { const a = m.querySelector("#alerts"); if (a) a.insertAdjacentHTML("beforebegin", h); } return; }
     let c = null; if (S.view === "cliente" && S.draft && S.draft.scope === "client") c = S.draft.data; else if (S.view === "sesion" && S.draft && S.draft.scope === "session") c = S.clients[S.draft.data.clientId];
     if (!c || !c.id) return;
     if (S.view === "cliente") { // contador en la cabecera
@@ -122,5 +121,5 @@
   };
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMhitos = { contador, hito, logros, mensaje };
+  window.DMhitos = { tarjeta: () => (window.DMscope ? DMscope(tarjetaDashboard) : tarjetaDashboard)(), contador, hito, logros, mensaje };
 })();

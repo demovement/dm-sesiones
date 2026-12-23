@@ -222,13 +222,13 @@
       ${S.etF.length ? `<button class="et-lnk" data-act="et-fil-x">Quitar filtro</button>` : ""}<button class="et-lnk" data-act="et-gestor">Gestionar</button></div>`;
   }
   if (typeof cliList === "function") cliList = (function (prev) { return function (q, f) { const L = prev(q, f); return S.view === "clientes" && S.etF.length && !document.getElementById("gq") ? L.filter(tiene) : L; }; })(cliList);
-  if (typeof viewClientes === "function") viewClientes = (function (prev) {
-    return function () {
-      let h = prev(); S.etF = S.etF.filter(porId);
-      const res = S.etF.length ? `<p class="et-res" id="et-res">Con ${S.etF.map(id => `<b>${esc(porId(id).nombre)}</b>`).join(" y ")}</p>` : "";
-      return h.replace(/(<p class="small muted" id="clcount">)/, filtroHtml() + res + "$1");
-    };
-  })(viewClientes);
+  const conFiltro = prev => function () {
+    S.etF = S.etF.filter(porId); const h = prev();
+    const res = S.etF.length ? `<p class="et-res" id="et-res">Con ${S.etF.map(id => `<b>${esc(porId(id).nombre)}</b>`).join(" y ")}</p>` : "";
+    return h.replace("<!--et-->", () => filtroHtml()).replace(/(<p class="small muted" id="(?:clcount|count)">)/, m => res + m);
+  };
+  viewClientes = conFiltro(viewClientes); viewPanel = conFiltro(viewPanel);
+  filteredClients = (prev => function () { const L = prev(); return S.view === "panel" && S.etF.length ? L.filter(tiene) : L; })(filteredClients);
   A["et-fil"] = el => { const id = el.dataset.id; S.etF = S.etF.includes(id) ? S.etF.filter(x => x !== id) : [...S.etF, id]; if (S.etF.length && S.cf === "antiguos") S.cf = "todos"; render(); };
   A["et-fil-x"] = () => { S.etF = []; render(); };
 

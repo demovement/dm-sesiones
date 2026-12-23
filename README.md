@@ -9,7 +9,7 @@ Nace del artefacto de Claude «DE MOVEMENT SesioneS».
 ## Roles
 | Rol | Qué puede hacer |
 |---|---|
-| Admin | Todo + vista **Centro** (en Hoy) + panel **Equipo**: aprobar cuentas, cambiar roles, exportar/importar copia |
+| Admin | Todo + vista **Centro** (en Hoy) + panel **Personas y copias**: aprobar cuentas, cambiar roles, exportar/importar copia |
 | Entrenador/a | Ver y editar clientes, sesiones, plantillas y valoraciones |
 | Pendiente | Ha creado cuenta; espera aprobación. No ve datos |
 | Sin acceso | Cuenta dada de baja |
@@ -22,24 +22,24 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 3. Authentication → URL Configuration → *Site URL* = la dirección de GitHub Pages.
 4. Rellena `config.js` con *Project URL* y *anon public key*.
 5. GitHub → Settings → Pages → rama `main`, carpeta raíz.
-6. Entra, crea tu cuenta, hazla admin en Supabase y en **Equipo → Importar copia** sube la copia de datos.
+6. Entra, crea tu cuenta, hazla admin en Supabase y en **Personas y copias → Importar copia** sube la copia de datos.
 
 ## Diferencias con el artefacto
 - Las funciones de IA (Claude) y la conexión con Google Drive y Notion solo existían dentro de claude.ai; aquí están desactivadas.
-  Para copias de seguridad usa **Equipo → Exportar copia**.
+  Para copias de seguridad usa **Personas y copias → Exportar copia**.
 
 > Los datos de clientes son datos de salud. No los subas nunca al repositorio (el `.gitignore` bloquea los `.json`).
 
 ## Equipo y clientes por entrenador (`book.js`)
-- Cada cliente tiene un entrenador titular (campo *Entrenador* de la ficha). Cada entrenador ve por defecto **sus** clientes en Dashboard, Clientes y Hoy.
+- Cada cliente tiene un entrenador titular (campo *Entrenador* de la ficha). Cada entrenador ve por defecto **sus** clientes en Clientes (Lista y Fases) y Hoy.
 - Con el selector **«Clientes de»** se puede abrir el dashboard de un compañero o de todo el equipo.
 - **Histórico**: sesiones hechas agrupadas por entrenador titular; si la dio un sustituto, aparece «Dada por…».
-- **Sustituciones**: cada entrenador tiene sus fechas de vacaciones y sus clientes a cubrir. El sustituto ve esos clientes en su Dashboard y en Hoy, y en «Sustituyo a…».
-- Móvil (`movil.js`): zonas táctiles de 40-44 px, ventanas como hojas desde abajo (se cierran deslizando), barra de fases en el Dashboard y ajustes para pantallas de 320 px.
-- Dashboard y ficha (`ficha.js`): el logo vuelve al Dashboard, botón «Nuevo» (cliente o sustitución), avisos en una tarjeta por prioridad, cabecera de identidad del cliente y bloques en pestañas (Resumen, Sesiones, Evolución, Ficha). Al entrar en una ficha todos los bloques salen plegados; el botón «Bloques» añade o quita bloques de cada cliente (se guarda en `bloquesOcultos` del cliente).
+- **Sustituciones**: cada entrenador tiene sus fechas de vacaciones y sus clientes a cubrir. El sustituto ve esos clientes en Clientes y en Hoy, y en «Sustituyo a…».
+- Móvil (`movil.js`): zonas táctiles de 40-44 px, ventanas como hojas desde abajo (se cierran deslizando), barra de fases en Clientes › Fases y ajustes para pantallas de 320 px.
+- Clientes y ficha (`ficha.js`): el logo vuelve a Hoy, botón «Nuevo» (cliente o sustitución), avisos por prioridad (se enseñan en Hoy), cabecera de identidad del cliente y bloques en pestañas (Resumen, Sesiones, Evolución, Ficha). Al entrar en una ficha todos los bloques salen plegados; el botón «Bloques» añade o quita bloques de cada cliente (se guarda en `bloquesOcultos` del cliente).
 - Guía visual (`guia.js`): recorrido de un día, temas en tarjetas y pasos cortos con muestras de pantalla.
-- Interfaz (`ui.js`): barra de pestañas con iconos (abajo en el móvil), menú de cuenta con Histórico, Plantillas, Guía, Equipo y Cerrar sesión; iconos de línea en lugar de emojis; Guía actualizada.
-- El nombre de cada persona en **Equipo** debe coincidir con el usado en las fichas (p. ej. «David»).
+- Interfaz (`ui.js`): barra de pestañas con iconos (abajo en el móvil), menú de cuenta por grupos (Trabajo, Equipo, Ayuda, Este dispositivo); iconos de línea en lugar de emojis; Guía actualizada.
+- El nombre de cada persona en **Personas y copias** debe coincidir con el usado en las fichas (p. ej. «David»).
 
 ## Comunidad (`comunidad.js`)
 - Pestaña **Comunidad**: el equipo abre consultas de tipo *Caso de cliente*, *Pregunta* o *Idea o recurso* y las demás personas responden.
@@ -55,7 +55,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - Hoy, «Favoritos que caducan» y móviles de 320 px: los textos saltan de línea en vez de salirse.
 
 ## Mejoras (`mejoras.js`)
-- **Conversación** (Registrar → lápiz → «Conversación»): lo que te cuenta el cliente y no quieres olvidar. Sale como recuadro «Para no olvidar» en su ficha y en sus sesiones, y como aviso en el Dashboard, hasta que pulsas «Hecho».
+- **Conversación** (Registrar → lápiz → «Conversación»): lo que te cuenta el cliente y no quieres olvidar. Sale como recuadro «Para no olvidar» en su ficha y en sus sesiones, y como aviso en Hoy, hasta que pulsas «Hecho».
 - **＋ Añadir tendencia**: crea frases de tendencia articular propias, compartidas por todo el equipo (✕ para quitarlas).
 - **Rotación tibial** en Patrones › Articulación.
 
@@ -67,7 +67,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 
 ## Incidencias (`incidencias.js`)
 - Botón **«⚠ Incidencia»** en Registrar (debajo de la cabecera) y en la ficha del cliente: cliente y fecha ya puestos, una línea opcional de qué ha pasado.
-- Queda **pendiente de pasar a Notion**: tarjeta roja arriba del Dashboard, aviso en la ficha y número rojo en la pestaña Dashboard.
+- Queda **pendiente de pasar a Notion**: línea en «Cuando tengas un momento» de Hoy, aviso en la ficha y número en la pestaña Hoy.
 - **Copiar y abrir Notion** copia el texto con los campos de la base del mes (Cliente, Fecha de apertura, Servicio, Apertura incidencia, Encargado, Estado) y la abre; **Hecho · ya en Notion** cierra el aviso.
 - Los viernes recuerda actualizar las incidencias abiertas. Los admins ven las del equipo y pueden cambiar el enlace del mes.
 
@@ -84,19 +84,19 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 
 ## Antigüedad y logros (`hitos.js`)
 - En la ficha: **«X meses · Y entrenos»** desde la fecha de alta.
-- Cada **3 meses**, aviso 🎉 en el Dashboard, la ficha y sus sesiones con lo conseguido y un **mensaje listo** para el cliente (copiar o WhatsApp). «Hecho» lo quita.
+- Cada **3 meses**, aviso 🎉 en Hoy, la ficha y sus sesiones con lo conseguido y un **mensaje listo** para el cliente (copiar o WhatsApp). «Hecho» lo quita.
 
 ## Deportes y calendario de eventos (`agenda.js`)
 - **Deportes:** en «Ficha» › Contexto y en el asistente de ficha se pueden marcar **varios deportes** (y añadir otros con «＋ Otro»). En el asistente también «No practica». Se guardan en `deportes` (y el primero en `deporte`, para lo que ya lo usaba).
 - **Calendario:** bloque «Calendario» en la pestaña Resumen, con el mes, puntos de color por tipo (carrera, cita médica, viaje, otro) y la lista de próximos. Toca un día → «＋ Evento» (título, fecha, hora opcional y nota). Se guardan en `eventos` del cliente.
-- **Avisos:** la semana antes del evento sale en el Dashboard, y en Diseñar y Registrar aparece un recuadro si hay un evento cerca de esa sesión (en Registrar, dentro de «Ten en cuenta»).
+- **Avisos:** la semana antes del evento sale en Hoy, y en Diseñar y Registrar aparece un recuadro si hay un evento cerca de esa sesión (en Registrar, dentro de «Ten en cuenta»).
 - Sustituye al antiguo campo de texto «Calendario o próxima competición» del asistente.
 
 ## Planificar el mes (`periodo.js`)
 - **«Planificar mes»** (en la tarjeta «Próxima» y en «Plan mes a mes» de la ficha): se marcan los días habituales (L–V), **una plantilla para todo el mes** (progresa sobre ella) **o una por día**, y las fechas. Propone tantas sesiones como su servicio (p. ej. «1:1 · 8 sesiones» → 8), contando las que ya tiene ese mes, y evita los días con un viaje en el Calendario. Crea todas las sesiones de una vez (con «Deshacer»).
 - Tres pasos numerados (días · plantilla · fechas). La plantilla se elige con dos tarjetas («La misma todo el mes» / «Una distinta cada día») y el punto de partida con otras dos: **«Seguir donde lo dejó»** (copia la última con esa plantilla, con sus cargas) o **«Plantilla limpia»**. Abajo, «Se crearán: …» con las fechas y si las cargas pasarán solas.
 - **Progresión:** al registrar una sesión, las cargas logradas pasan a la siguiente sesión planificada con la misma plantilla. Si no hay ninguna, se crea la copia para el mismo día de la semana siguiente (como antes).
-- Aviso en el Dashboard a partir del día 22 si un cliente que planifica por meses no tiene el mes siguiente.
+- Aviso en Hoy a partir del día 22 si un cliente que planifica por meses no tiene el mes siguiente.
 - Datos del cliente: `diasEntreno`, `plantillaDia` = {L: plantilla, …}, `baseDia`; en la sesión, `planMes`.
 
 ## Plan mes a mes (`plan.js`)
@@ -104,7 +104,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - **Meta a largo plazo** arriba y aparte: se pone al principio y solo cambia al conseguirla («✓ Conseguida» la pasa a «Conseguidas» con la fecha).
 - **Tira de meses** (desde el alta, hasta 5 atrás, más el siguiente): cada mes con su punto (verde = tiene objetivo primario, ámbar = le falta) y sus sesiones hechas sobre las del servicio.
 - **Cada mes**: objetivo primario y secundarios propios («Copiar los de …» trae los del mes anterior) y una **línea de sesiones** (hechas, la siguiente, planificadas, sin registrar y huecos hasta el servicio) que se abren con un toque. Botón «Planificar mes» y progresión de cargas.
-- Aviso en el Dashboard si el mes en curso no tiene objetivo primario (solo en clientes que ya usan objetivos).
+- Aviso en Hoy si el mes en curso no tiene objetivo primario (solo en clientes que ya usan objetivos).
 - **Tocar una sesión** del mes: Diseñar / Registrar, **cambiarla por otra plantilla** (avisa de que se pierde la creada y ofrece pasarla a otro día) o **moverla de día** (si ese día tiene sesión, se intercambian).
 - **Arrastrar**: mantener pulsada una sesión y soltarla sobre otra; las dos intercambian el día. Las hechas no se mueven. Todo con «Deshacer».
 - **Objetivo principal del mes** en una tarjeta verde grande (✎ para editarlo); secundarios como etiquetas con ✓.
@@ -128,9 +128,9 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - **Página Sustituciones:** «Me voy de vacaciones» (pasos 1-2-3 que se marcan solos + lo de siempre) o «Cubro a un compañero» (tus sustituciones actuales, las anteriores plegadas y el botón para crear una).
 - «Bloques» sigue quitando bloques por cliente.
 
-## Dashboard ligero (`dashboard.js`)
-- Tarjeta **«Hoy»** bajo el título: un botón por Avisos, Celebrar, Incidencias, Viernes y Cumpleaños con su número (en rojo si es urgente). Al tocarlo se abre su apartado; los demás quedan plegados, así el tablero de fases sale en la primera pantalla.
-- En el móvil, el botón flotante **«Registrar»** deja sitio debajo de las listas y se encoge a un círculo al bajar.
+## Avisos en Hoy y botón flotante (`dashboard.js`)
+- Los avisos de clientes, cumpleaños y logros, incidencias y el recordatorio del viernes salen en Hoy, en «Cuando tengas un momento» (una línea cada uno; «Ver» lo abre debajo). Antes estaban en la tarjeta «Hoy» del Dashboard.
+- Botón flotante «Registrar» en Clientes (Lista y Fases), que se encoge al bajar.
 
 ## Registrar en sala (`sala.js`)
 - **«Ten en cuenta»** (antes «Antes de empezar»): un solo aviso con zonas afectadas, Recuerda, calendario, «Para no olvidar», la nota de la última sesión, el objetivo y el 🎉 de logros. Enseña las dos cosas más importantes; «Ver todo» abre los recuadros de siempre con sus botones. «¿Cómo llega hoy?» va en la última línea.
@@ -178,13 +178,13 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-ficha.js` de `index.html`.
 
-## Dashboard y Hoy con la nueva línea visual (`visual-dash.js`)
+## Fases y Hoy con la nueva línea visual (`visual-dash.js`)
 - Se carga justo después de `visual-ficha.js` y usa la misma base de `visual.js`.
-- **Dashboard:** título «Dashboard», «Clientes de» y «Nuevo» (botón principal) en una línea. La tarjeta «Hoy» muestra Avisos, Celebrar, Incidencias, Viernes y Cumpleaños como etiquetas con su número, en rojo solo si hay algo urgente; al abrir una se pliegan las demás.
+- **Fases:** desde la fase 5 de UX es una vista de Clientes; los avisos pasaron a Hoy.
 - **Filtros** (Todos, READ, AFS, Canjeos) y saltos a cada fase como etiquetas finas; columnas de fase con punto de color, título y número de clientes.
 - **Tarjetas de cliente:** punto de estado, nombre, READ/AFS y un solo dato (por orden: aviso «revisar», sustitución, canjeo, cumpleaños o última sesión). Las condiciones y el anillo de «ficha completa» no se ven aquí (siguen en la ficha). Los compartidos llevan un icono de personas con el nombre al pasar el ratón.
 - **Hoy:** ver «Hoy: la siguiente sesión primero», más abajo. Sin sesiones: mensaje tranquilo y botón «Ir a mis clientes».
-- Botón flotante «Registrar» (Fases y Clientes; en Hoy ya no sale) con el nuevo estilo; se sigue encogiendo al bajar.
+- Botón flotante «Registrar» (en Clientes, Lista y Fases; en Hoy no sale) con el nuevo estilo; se sigue encogiendo al bajar.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-dash.js` de `index.html`.
 
@@ -212,7 +212,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 
 ## Clientes compartidos (`compartir.js`)
 - Ficha › Contexto: **Entrenador titular** y **Compartido con** (uno o varios compañeros; campo `compartidoCon`).
-- El cliente sale en el Dashboard, Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».
+- El cliente sale en Clientes y Hoy de todos ellos, con la etiqueta «👥 Compartido con…».
 - En **Diseñar**, recuadro «Compartido con X · lo último»: la última sesión hecha por el otro entrenador (ejercicios, cargas, notas y «Para la próxima») y acceso a las anteriores. Se puede plegar.
 
 ## Textos de WhatsApp (`whatsapp.js`)
@@ -227,7 +227,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 
 
 ## Sesión: dónde estás, deslizar, cambiar fecha y Registrar sencillo (`sesion.js`)
-- **Inicio:** la app se abre en **Hoy** (primera pestaña); el antiguo Dashboard se llama **Fases**. El logo lleva a Hoy.
+- **Inicio:** la app se abre en **Hoy** (primera pestaña); el antiguo Dashboard es **Clientes › Fases**. El logo lleva a Hoy.
 - **Modo al abrir:** desde cualquier lista, Diseñar en el ordenador y Registrar en móvil o iPad (pantalla táctil). Los botones que ya dicen «Registrar» o «Diseñar» se respetan; una sesión sin ejercicios se abre siempre en Diseñar.
 - **Franja fija y marco:** arriba, siempre visible, el modo (DISEÑAR índigo · REGISTRAR verde azulado), el cliente, la fecha o el avance y un botón para cambiar de modo; el borde de toda la pantalla toma el color del modo.
 - **Deslizar (móvil/tablet):** a la izquierda → Registrar; a la derecha → Diseñar. No salta si deslizas dentro de un campo, una fila con scroll horizontal, un asa de arrastre o desde el borde de la pantalla.
@@ -250,7 +250,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - **Registros uno a uno:** al pulsar una marca (`mk-det`) se abre su gráfica y «Registros por fecha» (agrupados por día, con la hora); cada registro se despliega con todos sus datos y su perfil K-Power. Los puntos de la gráfica abren su registro. «Todos los registros» (`mk-todos`) junta los de todos los ejercicios, con filtro. Campo nuevo `hora` (editable); en las marcas anteriores se usa la hora de guardado si se guardaron el mismo día del test, y si no, «Sin hora».
 - **Dónde se guarda:** en la colección `metrics` de siempre (`testId: "RM"`), así los RM antiguos siguen igual y no cambia la base de datos. Campos nuevos: `metodo` (kp-perfil, kp-2p, rir, real, transf), `pts`, `mvt`, `mcr`, `inc`, `r2`, `conf`, `lado` (bi/izq/der), `clinico`, `por`, `registrado`, `editado`, `editadoPor`, `recordar` (semanas), `recordarHecho`, `perfil`, `grupo`, `asim`, `base`, `e1rmMax`. En las calculadas, `kg` = 1RM y `reps` = 1.
 - **Ejercicios propios:** `config.marcasEjercicios` (nombre, patrón, MVT propia si se conoce, quién lo creó, archivado). Todos editan; archiva quien lo creó o un admin. Las marcas nunca se borran; si se corrige la MVT, las marcas antiguas guardan la que usaron (con aviso).
-- **Fechas:** hoy o la de la sesión, nunca futura; aviso si es anterior al alta. Recordatorio para volver a medir a las 4, 6 u 8 semanas (aviso en el Dashboard).
+- **Fechas:** hoy o la de la sesión, nunca futura; aviso si es anterior al alta. Recordatorio para volver a medir a las 4, 6 u 8 semanas (aviso en Hoy).
 - 🏆 récord y 📈 mejora frente a marcas comparables; editar y borrar con Deshacer. Detalle por ejercicio con gráfica del perfil, tabla de cargas, historial (izquierda y derecha por separado) y asimetría; «Copiar resumen».
 - Las marcas del día salen en el WhatsApp para entrenador y las clave en la ficha de sustitución; las de todo el equipo, en Histórico. El aviso de hitos las incluye como logro.
 - Para volver atrás, quitar `marcas.js` de `index.html` (y la línea de `DMmarcas` en `hitos.js`). Las marcas guardadas siguen en `metrics`.
@@ -278,13 +278,13 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 ## Notas para varios y comunicados (`comunicados.js`)
 - «+ Para varios clientes» (en la fila Notas de la ficha) o menú de cuenta › «Notas y comunicados» › «Nueva…».
 - **A clientes**: todos tus clientes o algunos (admins: también todos los clientes del equipo o los de los entrenadores que elijan). Sale en la ficha de cada uno (y en Diseñar si se elige) hasta que se pulsa «Hecho» en ese cliente.
-- **A entrenadores**: los entrenadores escriben siempre a todo el equipo (administración incluida; no hay mensajes privados). Los admins pueden elegir todo el equipo o algunos. Les salta al abrir la app, con el estilo del aviso de cumpleaños, y queda arriba en Hoy y Fases hasta «Hecho 👍🏽». Si lo envía un admin sale como «Comunicado DE MOVEMENT» y elige: «Una sola vez» (hasta «Hecho 👍🏽») o «Hasta una fecha» (desaparece ese día; campo `dura`).
+- **A entrenadores**: los entrenadores escriben siempre a todo el equipo (administración incluida; no hay mensajes privados). Los admins pueden elegir todo el equipo o algunos. Les salta al abrir la app, con el estilo del aviso de cumpleaños, y queda en Hoy hasta «Hecho 👍🏽». Si lo envía un admin sale como «Comunicado DE MOVEMENT» y elige: «Una sola vez» (hasta «Hecho 👍🏽») o «Hasta una fecha» (desaparece ese día; campo `dura`).
 - En «Notas y comunicados» se ve cuántos clientes faltan o quién no lo ha leído, y se puede retirar (con Deshacer).
 - Datos: colecciones nuevas `comunicados` y `comleido` (tabla `docs` de siempre, no hace falta tocar la base de datos) y `comHechos` en cada cliente.
 
 ## Sustituciones (`cubrir.js`)
 - Pestaña propia (en la barra del móvil se llama «Relevos» para que quepa) con tres apartados: **Cubro yo** (diseñar y registrar a los clientes que cubres), **Libres** (clientes sin sustituto; «Me lo quedo») y **Mis vacaciones** (fechas, clientes y ficha, como antes).
-- Sin ventanas al abrir. Si te asignan a alguien, sale una tarjeta en Hoy (debajo de tus sesiones) hasta «Lo tengo»; después, y también los clientes libres, en «Cuando tengas un momento». En Fases la tarjeta sigue mientras dure. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
+- Sin ventanas al abrir. Si te asignan a alguien, sale una tarjeta en Hoy (debajo de tus sesiones) hasta «Lo tengo»; después, y también los clientes libres, en «Cuando tengas un momento». En Fases ya no sale. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
 - El titular puede elegir «Lo elige el equipo» en la ficha o «Que lo elija el equipo» para todos los que le falten. Cuando alguien se queda o suelta un cliente, le sale un aviso.
 - «+ Cliente de sustitución» permite elegir quién lo cubre: yo, otro entrenador o el equipo.
 - **Sesiones y disponibilidad son dos datos distintos.** «¿Cuántas sesiones hay que cubrir?» es el número que cuenta para el equipo y para el reparto; solo cambia con − y +. «¿Qué días puede venir?» es la disponibilidad del cliente: marcar de lunes a viernes no suma sesiones. Quien cubre solo puede coger tantos días como sesiones falten, y elige entre los días en que puede venir.
@@ -327,3 +327,17 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - **Después de cerrar:** la próxima sesión del cliente (Revisar / Cambiar fecha), o que no tiene (Planificar), y el siguiente cliente de hoy. Con WhatsApp marcado o un DUO a medias sigue como antes.
 - **Toques del cierre (móvil):** antes 6 con unas 3 pantallas de desplazamiento; ahora 4 (Finalizar, esfuerzo, dolor, Finalizar) o 5 con «Todo bien».
 - No cambia la base de datos ni los campos guardados. Para volver atrás: deshacer el commit de esta fase (`cierre.js`, `sala.js`, `sesion.js` y una línea de `index.html`).
+
+## Pestañas y «⋯» (fase 5 de UX)
+- **Pestañas:** Hoy, Clientes, Sustituciones («Relevos» en móvil y iPad vertical) y Comunidad; los admins, además, Grupos. Todas llevan siempre su nombre.
+- **Clientes** tiene dos vistas, «Lista» y «Fases», con el mismo título, buscador y filtros. Cada dispositivo recuerda la última (`dm-cli-vista`; de serie, Fases). Canjeos, Antiguos y etiquetas están en «Filtros». La búsqueda y READ/AFS pasan de una vista a otra.
+- **Avisos en Hoy:** el urgente sale solo, en rojo, debajo de «Siguiente»; lo demás, en «Cuando tengas un momento». Fases ya no enseña avisos.
+- **Diseñar:** pie con «⋯», «Vista previa» y «Listo para sala». «⋯» agrupa: Esta sesión (cambiar fecha, DUO, incidencia), Usarla otra vez (duplicar, copiar a otro cliente, modelo o plantilla), Enviar (WhatsApp, copiar texto) y, aparte, Anular.
+- **Menú de cuenta** por grupos: Trabajo, Equipo, Ayuda y Este dispositivo. «Equipo» se llama «Personas y copias».
+- Sin cambios en la base de datos, los permisos ni el orden de los archivos. Para volver atrás se revierte el commit; no se pierde ningún dato.
+
+| Tarea | Antes | Ahora |
+|---|---|---|
+| Ver un aviso urgente | 2 toques | 0 |
+| Abrir Fases o Lista | 1 | 1 (2 si la última vista era la otra) |
+| WhatsApp o cambiar fecha en Diseñar | 1 | 2 |

@@ -56,8 +56,8 @@
 
   /* cabecera del móvil */
   .mnupop .es-tema{display:flex;align-items:center;gap:10px}
+  @media (max-width:1179px){ #thbtn{display:none!important} } /* está en el menú de cuenta; así las pestañas caben en una fila */
   @media (max-width:760px){
-    #thbtn{display:none!important}
     .save.idle{display:none!important}
   }
 
@@ -81,7 +81,7 @@
     if (document.styleSheets.length !== nHojas) { nHojas = document.styleSheets.length; escalarTodo(); }
     document.body.classList.toggle("es-ficha", S.view === "cliente");
     const m = $("#main"); if (!m) return;
-    // Clientes: «+ Cliente» → «Nuevo» (la misma hoja que en Fases: cliente o sustitución)
+    // Clientes: «+ Cliente» → «Nuevo» (la misma hoja que en Lista y en Fases: cliente o sustitución)
     if (A["fx-new"]) m.querySelectorAll('button[data-act="new-client"]').forEach(b => {
       if (b.closest(".fx-opts,.modal,[role=dialog]")) return;
       if (/^\s*\+\s*Cliente\s*$/.test(b.textContent)) { b.dataset.act = "fx-new"; b.innerHTML = `<svg class="bki" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo`; b.classList.add("primary", "es-nuevo"); b.setAttribute("aria-label", "Nuevo cliente o sustitución"); }
@@ -94,10 +94,6 @@
       const tags = r.querySelector(".htags"); const t = `<span class="pill ${p} es-perf">${p.toUpperCase()}</span>`;
       if (tags) tags.insertAdjacentHTML("afterbegin", t); else n.insertAdjacentHTML("afterend", t);
     });
-    // Diseñar: «Borrar sesión» → «Anular sesión» (motivo y mover o eliminar), si aún no está hecha
-    if (S.view === "sesion" && S.draft && S.draft.scope === "session" && !S.draft.data.done && A["anu-open"]) {
-      m.querySelectorAll('.ddel[data-act="del-session"]').forEach(b => { b.dataset.act = "anu-open"; const sv = b.querySelector("svg"); b.textContent = "Anular sesión"; if (sv) b.prepend(sv); b.title = "No se hace: moverla a otro día o eliminarla"; });
-    }
   }
 
   /* ---------- tema en el menú de cuenta ---------- */
@@ -106,7 +102,7 @@
     const oscuro = document.documentElement.getAttribute("data-theme") === "dark" || (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
     const txt = oscuro ? "Apariencia: pasar a clara" : "Apariencia: pasar a oscura";
     let b = pop.querySelector(".es-tema");
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "es-tema"; b.dataset.act = "theme"; b.setAttribute("role", "menuitem"); const hr = pop.querySelector("hr"); if (hr) hr.before(b); else pop.appendChild(b); }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "es-tema"; b.dataset.act = "theme"; b.setAttribute("role", "menuitem"); const out = pop.querySelector(".bkm-out"); if (out) out.before(b); else pop.appendChild(b); }
     if (b.textContent !== txt) b.textContent = txt;
   }
   document.addEventListener("click", () => setTimeout(temaEnMenu, 0), true);

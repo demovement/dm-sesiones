@@ -2,11 +2,12 @@
    Solo cambia el aspecto y la colocación: no toca datos, campos ni base de datos.
    Quitar su <script> de index.html deja Diseñar como estaba (con la base de visual.js).
 
-   De arriba abajo: cabecera (cliente, fecha, plantilla, duración, fase y «Vista previa») · UN SOLO AVISO ámbar
+   De arriba abajo: cabecera (cliente, fecha, plantilla, duración y fase) · UN SOLO AVISO ámbar
    que reúne zonas, última sesión, calendario, pendientes, compartido y logros (plegable) · bloques con punto de
    color, minutos y descanso · UNA LÍNEA por ejercicio (A1 · nombre · indicación · pauta en etiquetas); al tocarla
    se abre su edición en el mismo sitio (las casillas de siempre) · superseries con línea índigo · «+ Añadir
-   ejercicio» como enlace · barra fija con «Listo para sala» y acciones secundarias. */
+   ejercicio» como enlace · barra fija con «⋯» (`vd-mas`: todo lo secundario, por
+   grupos; cada opción llama a la acción de siempre con `vd-m`), «Vista previa» y «Listo para sala». */
 (function () {
   "use strict";
   if (!document.documentElement.classList.contains("vis")) return; // necesita la base de visual.js
@@ -23,7 +24,6 @@
   .vd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
   .vd-tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
   .vd-tag.a{background:var(--accent-soft);color:var(--accent)}
-  .vd-prev{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;min-height:36px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 
   /* un solo aviso */
   .vd-av{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:14px;overflow:hidden}
@@ -38,6 +38,8 @@
   .vd-avb > .zalert{border-left:0!important}
   .vd-avb > .pendc,.vd-avb > .pendc *{color:var(--ink)}
   .vd-avb > .pendc .muted,.vd-avb > .pendc .small{color:var(--muted)!important}
+  .vd-avb > .pendc .btn.ghost{color:var(--ink);border-color:var(--line)}
+  .vd-avb > .pendc .btn.primary{background:var(--surface);color:var(--accent);border-color:var(--line)}
 
   /* bloques */
   body.vis-dis #blocks .blk{border-left:1px solid var(--line)!important;box-shadow:none}
@@ -96,16 +98,14 @@
   .vd-foot{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
     background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
   .vd-foot .btn{min-height:48px;white-space:nowrap;padding:0 14px}
-  .vd-foot .btn.primary{flex:1;max-width:320px}
-  .vd-foot .vd-sec{display:flex;gap:6px}
-  .vd-foot .vd-sec .btn{min-height:44px;font-size:13px;padding:0 10px}
-  @media (max-width:560px){ .vd-foot .vd-sec .btn span{display:none} .vd-foot .vd-sec .btn{width:44px;padding:0;justify-content:center} }
-  .vd-foot .vd-sec svg{width:18px;height:18px;flex:none}
-  .vd-foot .vd-sec .btn{display:inline-flex;align-items:center;gap:6px}
-  body.vis-dis .dacts .dreg{display:none} body.vis-dis .dacts{grid-template-columns:minmax(0,1fr)!important} body.vis-dis .dacts > *{grid-column:1/-1}
-  body.vis-dis .dtools .btn.wa{display:none}
-  body.vis-dis .dtools{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
-  body.vis-dis .dtools .vd-prev{margin-left:0}
+  .vd-foot .btn.primary{flex:1;max-width:320px;justify-content:center;text-align:center}
+  .vd-foot .vd-mas{flex:none;width:52px;padding:0;justify-content:center}
+  .vd-foot .vd-mas svg{width:22px;height:22px}
+  .vd-menu .ss-menu{gap:0;margin-top:0}
+  .vd-menu .ss-menu button{min-height:48px;border:0;border-radius:0;border-top:1px solid var(--line);padding:6px 4px;background:none}
+  .vd-menu h3{font-size:13px;font-weight:650;color:var(--muted);margin:14px 0 4px}
+  .vd-menu .ss-menu.fin{margin-top:14px}
+  .vd-menu .ss-menu button.bad{color:var(--bad)}
 
   /* vista previa */
   .vd-pv{white-space:pre-wrap;font-family:var(--f-body);font-size:15px;line-height:1.5;background:var(--surface-2);border-radius:12px;padding:14px;max-height:60vh;overflow:auto;margin:10px 0 0}
@@ -113,9 +113,7 @@
   const st = document.createElement("style"); st.id = "vis-dis-css"; st.textContent = css; document.head.appendChild(st);
 
   const I = {
-    tpl: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
-    wa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>`,
-    anu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 14l4 4M14 14l-4 4"/></svg>`,
+    mas: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`,
     chev: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`
   };
 
@@ -140,9 +138,6 @@
     const fase = c && FASES.find(f => f.id === c.fase);
     const box = document.createElement("div"); box.className = "vd-meta";
     box.innerHTML = `${s.duracion ? `<span class="vd-tag num">${esc(s.duracion)} min</span>` : ""}${fase ? `<span class="vd-tag a">${esc(fase.largo)}</span>` : ""}`;
-    const prev = `<button type="button" class="vd-prev" data-act="vd-prev">Vista previa</button>`;
-    const dt = document.querySelector("#main > .dtools");
-    if (dt) dt.insertAdjacentHTML("afterbegin", prev); else box.insertAdjacentHTML("beforeend", prev);
     if (meta) { meta.style.display = "flex"; meta.style.flexWrap = "wrap"; meta.style.alignItems = "center"; meta.style.gap = "6px"; meta.after(box); }
     else if (h1) h1.after(box);
   }
@@ -252,12 +247,22 @@
     let f = document.getElementById("vd-foot");
     if (!f) { f = document.createElement("div"); f.id = "vd-foot"; f.className = "vd-foot"; document.body.appendChild(f); }
     const hecha = s.estado === "hecha";
-    f.innerHTML = `<div class="vd-sec">
-        <button type="button" class="btn" data-act="save-as-template" aria-label="Reutilizar: sesión modelo o plantilla" title="Sesión modelo o plantilla">${I.tpl}<span>Reutilizar</span></button>
-        <button type="button" class="btn" data-act="ses-wa" aria-label="WhatsApp para entrenador" title="WhatsApp para entrenador">${I.wa}<span>WhatsApp</span></button>
-        ${A["cf-open"] ? `<button type="button" class="btn" data-act="cf-open" aria-label="Cambiar fecha" title="Cambiar fecha (y anular)">${window.DMicon ? DMicon("calendar", 18) : I.anu}<span>Fecha</span></button>` : hecha ? "" : `<button type="button" class="btn" data-act="anu-open" aria-label="Anular sesión" title="Anular sesión">${I.anu}<span>Anular</span></button>`}
-      </div><button type="button" class="btn primary" data-act="mode" data-v="registrar">${hecha ? "Ver registro" : "Listo para sala"}</button>`;
+    f.innerHTML = `<button type="button" class="btn vd-mas" data-act="vd-mas" aria-haspopup="dialog" aria-label="Más opciones: cambiar fecha, duplicar, enviar, anular…" title="Más opciones">${I.mas}</button>
+      <button type="button" class="btn" data-act="vd-prev">Vista previa</button><button type="button" class="btn primary" data-act="mode" data-v="registrar">${hecha ? "Ver registro" : "Listo para sala"}</button>`;
   }
+  /* «⋯»: todo lo que no es diseñar, por grupos */
+  A["vd-mas"] = () => {
+    if (!on()) return; const s = S.draft.data, hecha = s.estado === "hecha", ic = n => window.DMicon ? DMicon(n, 18) : "";
+    const it = (k, i, t, sub, cls) => A[k] ? `<button type="button" data-act="vd-m" data-k="${k}" class="${cls || ""}"><span class="i">${ic(i)}</span><span>${t}${sub ? `<small>${sub}</small>` : ""}</span></button>` : "";
+    const gr = (t, h) => `<h3>${t}</h3><div class="ss-menu">${h}</div>`;
+    modal(`<div class="vd-menu"><h2>Más opciones</h2>
+      ${gr("Esta sesión", it("cf-open", "calendar", "Cambiar fecha") + (hecha || s.duo ? "" : it("duo-new", "users", "Convertir en DUO")) + it("inc-nueva", "alert", "Abrir incidencia"))}
+      ${gr("Usarla otra vez", it("dup-session", "refresh", "Duplicar en otra fecha") + it("ses-dup-otro", "user", "Copiar a otro cliente") + it("save-as-template", "clipboard", "Guardar como modelo o plantilla"))}
+      ${gr("Enviar", it("ses-wa", "send", "WhatsApp para entrenador") + it("copy-text", "note", "Copiar texto"))}
+      <div class="ss-menu fin">${hecha || !A["anu-open"] ? it("del-session", "trash", "Borrar sesión", "Se pierde también su registro", "bad") : it("anu-open", "trash", "Anular sesión", "No se va a hacer", "bad")}</div>
+      <div class="row" style="margin-top:12px"><span class="spacer"></span><button type="button" class="btn" data-act="modal-close">Cerrar</button></div></div>`);
+  };
+  A["vd-m"] = el => { const k = el.dataset.k, s = on() && S.draft.data; closeModal(); if (s) setTimeout(() => A[k]({ dataset: { id: s.id, c: s.clientId } }), 30); };
 
   function aplicar() {
     if (!on()) { quitar(); return; }
