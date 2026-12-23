@@ -300,10 +300,12 @@
     })(llegaHtml);
     A["llega-tog"] = () => { const s = enSes(); if (!s) return; S.ssLlega[s.id] = !S.ssLlega[s.id]; render(); };
   }
+  let hechoT = 0;
   A["ss-hecho"] = () => {
-    const inp = document.querySelector("#vr-now input[data-mark]:not(:checked)"); if (!inp) return;
+    const inp = document.querySelector("#vr-now input[data-mark]:not(:checked)"), now = document.getElementById("vr-now"); if (!inp || Date.now() - hechoT < 400) return; // un doble toque sin querer no marca el ejercicio siguiente
+    hechoT = Date.now(); const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
     inp.checked = true; inp.dispatchEvent(new Event("change", { bubbles: true }));
-    setTimeout(() => { if (!enSes()) return; render(); const n = document.getElementById("vr-now"); if (n) { const y = n.getBoundingClientRect().top + scrollY - (document.getElementById("ss-bar") ? 140 : 80); window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } }, 760);
+    setTimeout(() => { if (!enSes()) return; if (document.getElementById("vr-now") === now) render(); const n = document.getElementById("vr-now"); if (n) { const y = n.getBoundingClientRect().top + scrollY - (document.getElementById("ss-bar") ? 140 : 80); window.scrollTo({ top: Math.max(0, y), behavior: quieto ? "auto" : "smooth" }); } }, 220);
   };
   A["ss-resto"] = () => { const s = enSes(); if (!s) return; S.ssResto[s.id] = !S.ssResto[s.id]; render(); };
   A["ss-mas"] = () => {

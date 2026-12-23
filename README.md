@@ -187,6 +187,13 @@ Se definen una sola vez en `index.html` (bloque «Carga»).
 - En Clientes la frase distingue entre búsqueda sin resultados, filtro («Ver todos»), etiquetas («Quitar filtro») y cartera sin nadie.
 - Dentro de una tarjeta de la ficha basta la frase, sin otra caja. Evolución sin sesiones enseña una sola frase en lugar de cuatro gráficas en blanco.
 
+## Al marcar una serie o un ejercicio
+Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 ms. La clase `recien` va solo en lo que se acaba de marcar, para que no se repita al repintar.
+- **Serie:** al apuntar sus kilos, «S1» pasa a verde con ✓ (`.cr-ok`, en `cierre.js`). Los kilos propuestos no llevan ✓ hasta que se escriben. Al apuntar la primera se copian a las demás y todas quedan con ✓; la que no se haga se deja vacía.
+- **Ejercicio:** la tarjeta y su botón pasan a verde y a los 0,2 s entra el siguiente (antes 0,76 s). Ya no se desliza ni se tacha. Un segundo toque en «Hecho» antes de 0,4 s no cuenta; el resto de botones responde siempre.
+- **Finalizar sesión:** el número elegido en las escalas lleva ✓ en la esquina.
+- **«Reducir movimiento»:** mismo color y ✓, sin animación ni espera.
+
 ## Nueva línea visual y Registrar (`visual.js`)
 - **Base común (toda la app):** fondo blanco o gris muy claro, texto casi negro, índigo como único color de acción, ámbar solo para avisos y verde solo para lo hecho. Letra Roboto en todo (la de la marca para web), con las cifras del mismo ancho para que las columnas queden alineadas; se carga y se define en un solo sitio, al principio de `index.html`. Los títulos en Nebulica quedan pendientes de confirmar su licencia web. Botón principal relleno en índigo y secundarios con borde fino (44 px al tocar). Sin degradados ni sombras fuertes. Modo oscuro con los mismos criterios.
 - **Registrar, de arriba abajo:** cabecera (cliente, plantilla, fecha y «X de Y ejercicios» con barra fina) → «Ahora» (el ejercicio en curso en grande, series en tarjetas con los kg: verde = hecha, borde discontinuo = la siguiente; «La última vez») → franja de descanso (usa el temporizador de siempre: «Iniciar», cuenta atrás, «luego: …», «Saltar») → lista corta del resto (✓ hechos, círculo pendientes; tocar uno lo pasa a «Ahora») → barra fija «Nota» / «Finalizar sesión».

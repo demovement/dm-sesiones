@@ -130,8 +130,6 @@
   /* lista corta del resto */
   body.vis-reg .rbitems:not(.vr-items) .reg-item{grid-template-columns:30px minmax(0,1fr);align-items:center;padding:8px 4px;gap:8px;min-height:48px;cursor:pointer}
   body.vis-reg .rbitems:not(.vr-items) .reg-item.rgone{display:grid}
-  body.vis-reg .rbitems:not(.vr-items) .reg-item.collapse{height:auto!important}
-  body.vis-reg .rbitems:not(.vr-items) .reg-item.slideout{animation:none!important;transform:none!important;opacity:1!important}
   body.vis-reg .rbitems:not(.vr-items) .reg-item .rbody{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;min-width:0}
   body.vis-reg .rbitems:not(.vr-items) .reg-item > .rnum{align-self:center;margin:0}
   body.vis-reg .rbitems:not(.vr-items) .reg-item .rbody > :not(.rtitle):not(.rxline):not(.rx){display:none!important}
@@ -144,7 +142,6 @@
   body.vis-reg .rbitems:not(.vr-items) .reg-item .rtitle .ctag,body.vis-reg .rbitems:not(.vr-items) .reg-item .alttag,body.vis-reg .rbitems:not(.vr-items) .reg-item .ktag{display:none}
   body.vis-reg #main .rbitems:not(.vr-items) .reg-item .rx{min-height:0!important;height:auto!important}
   @media (max-width:560px){ body.vis-reg .rblk .rbp .rbbar{display:none} }
-  body.vis-reg .rbitems:not(.vr-items) .reg-item.done .rname,body.vis-reg .rbitems:not(.vr-items) .reg-item.done .rtitle b{text-decoration:none}
   body.vis-reg .rbitems:not(.vr-items) .reg-item.done .up{color:inherit}
   body.vis-reg .rbitems:not(.vr-items) .reg-item .rx{font-family:var(--f-num);font-size:13px;color:var(--muted);white-space:normal;text-align:right;line-height:1.3;margin:0;padding:0;border:0;background:none;min-height:0;pointer-events:none;overflow:visible;text-overflow:clip;max-width:100%;flex:0 1 auto;font-style:normal;width:auto}
   body.vis-reg .rbitems:not(.vr-items) .reg-item.done .rname,body.vis-reg .rbitems:not(.vr-items) .reg-item.done .rtitle b{color:var(--muted)}
@@ -267,6 +264,7 @@
       let cur = false;
       box.querySelectorAll(".setrow").forEach(r => {
         const inp = r.querySelector("input"); const v = inp && String(inp.value || "").trim();
+        if (!root) r.classList.toggle("recien", !!v && (r.classList.contains("recien") || !r.classList.contains("vr-done"))); // solo al escribir, no al repintar
         r.classList.toggle("vr-done", !!v);
         const c = !v && !cur; if (c) cur = true; r.classList.toggle("vr-cur", c);
       });
@@ -326,7 +324,7 @@
       ph.type = "button"; ph.className = "vr-ph"; ph.dataset.act = "vr-top";
       ph.innerHTML = `<span class="vr-pd" aria-hidden="true"></span><b>${esc(g.map(k => nombre(cur.b.items[k])).join(" + "))}</b><span class="vr-tag">Ahora ↑</span>`;
       rows[0].before(ph);
-      rows.forEach(r => { r.classList.remove("rgone", "slideout", "collapse"); r.style.height = ""; box.appendChild(r); });
+      rows.forEach(r => { r.classList.remove("rgone"); box.appendChild(r); });
       const top = stack.querySelector(".regtop");
       const ref = top ? top.nextElementSibling : stack.querySelector(".rblk");
       stack.insertBefore(sec, ref);

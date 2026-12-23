@@ -99,6 +99,16 @@ textarea{min-height:64px;resize:vertical}
 .esq-lista{grid-column:1/-1}
 .nohay p{margin:0;font-size:15px;color:var(--muted)}
 #clist > .nohay{border:0;background:none;padding:12px}
+/* Al marcar (serie, ejercicio, escala del cierre): color y ✓ en 160 ms. Solo lo recién marcado; sin movimiento si se pide reducirlo */
+@media (prefers-reduced-motion:no-preference){
+.vr-now :is(.setrow,.cr-s) input,.vr-now .setrow,.cr-n,#vr-now,.ss-hecho,.rnb,.cr-m :is(.finsc,.sem,.fqb,.zbub) button{transition:background-color .16s ease-out,border-color .16s ease-out,color .16s ease-out}
+.reg-item.recien .rnb::after,.cr-s.recien .cr-n::after,.setrow.recien > .sn::after,.setrow.recien > span.num:first-child::after,.cr-m .finsc button[aria-pressed="true"]::after{animation:okVer .16s ease-out}
+}
+@keyframes okVer{from{opacity:0}}
+#vr-now.recien{background:var(--ok-soft);border-color:var(--ok)}
+#vr-now.recien .ss-hecho.ss-hecho{background:var(--ok-soft)!important;border-color:var(--ok)!important;color:var(--ok)!important}
+.cr-m .finsc button{position:relative}
+.cr-m .finsc button[aria-pressed="true"]::after{content:"✓";position:absolute;top:0;right:4px;font-size:13px;line-height:20px}
 /* Estados, iguales en toda la app (ningún otro archivo los repite). Foco: contorno de acción. Pulsado: baja el tono, sin encoger. Desactivado: se apaga. Ocupado: baja el tono y el botón dice qué hace. Error: rojo, con icono y texto. */
 :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):focus-visible{outline-offset:-1px}
 :is(button,summary,.btn,[role=button],.ccard,.clrow,.srow,.hrow,.wses,.bkrow,.alert):active:not(:disabled,:has(:is(button,a,input,select,textarea,summary):active)){opacity:.7}
@@ -271,7 +281,7 @@ body.is-dragging{cursor:grabbing;user-select:none}
 .reg-item b{font-size:15px;display:block}
 .reg-item .rx{font-size:13px;color:var(--muted);display:block}
 .reg-item .cue{font-size:13px;font-style:italic;color:var(--muted);display:block}
-.reg-item.done b{text-decoration:line-through;text-decoration-color:var(--ok)}
+
 .scale{display:flex;gap:4px;flex-wrap:wrap}
 .scale button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums}
 .scale button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -1063,8 +1073,6 @@ body:has(#modal .modal-bg) .toast{bottom:auto!important;top:calc(env(safe-area-i
 .rdone{display:block;width:100%;text-align:left;margin:4px 0 4px;padding:8px 12px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok);font-weight:700;font-size:13px}
 .reg-item.rgone{display:none}
 .reg-item{transition:transform .3s ease,opacity .3s ease}
-.reg-item.slideout{transform:translateX(110%)!important;opacity:0}
-.reg-item.collapse{overflow:hidden;transition:height .3s ease,margin .3s ease,padding .3s ease,opacity .3s;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0!important}
 .rblk .rbitems{overflow-x:clip}
 .rgrip{margin-left:auto;margin-right:-4px;flex:none;border:0;background:transparent;color:var(--muted);padding:8px 4px;cursor:grab;touch-action:none;border-radius:8px;line-height:0}
 .rgrip:active{cursor:grabbing}
@@ -5928,19 +5936,19 @@ A["eva-ok"] = () => { const b = S.draft.data.bloques[S.evaBi]; if(!b) return clo
 A["blk-med"] = (function(prev){ return function(el){ const bi=+el.dataset.b; const b=S.draft.data.bloques[bi]; const was=!!b.eva; prev(el);
   if(!b.eva) (b.items||[]).forEach(it=>delete it.evaOn);
   if(!was && b.eva && el.dataset.v==="eva" && S.mode==="registrar" && (b.items||[]).some(it=>it.ejercicio||it.cat)) setTimeout(()=>evaPickModal(bi), 60); }; })(A["blk-med"]);
-/* 3 · al marcar hecho, el ejercicio se desliza fuera */
+/* 3 · al marcar hecho: color y ✓, y a los 0,2 s entra el siguiente */
 applyField = (function(prev){ return function(el){ const mark = el && el.dataset && el.dataset.mark!==undefined && el.type==="checkbox";
   const m0 = mark && String(el.dataset.f||"").match(/^bloques\.(\d+)\.items\.(\d+)\.hecho$/); const checked = !!(el && el.checked); const path = el && el.dataset && el.dataset.f;
-  if(m0 && checked && S.mode==="registrar") S.animUntil = Date.now() + 700;
+  if(m0 && checked && S.mode==="registrar") S.animUntil = Date.now() + 180;
   prev(el);
   if(!m0 || !checked || S.mode!=="registrar") return; const bi = +m0[1], ii = +m0[2];
   if(S.showDone.has(doneKey(bi))){ S.animUntil = 0; return; }
   const row = document.querySelector(`.reg-item[data-b="${bi}"][data-i="${ii}"]`);
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(row && !reduce){ row.classList.remove("rgone"); row.classList.add("slideout"); setTimeout(()=>{ row.style.height = row.offsetHeight+"px"; void row.offsetHeight; row.classList.add("collapse"); row.style.height = "0px"; }, 300); }
-  setTimeout(()=>{ S.animUntil = 0; render(); }, (row && !reduce) ? 640 : 0);
+  if(row) row.classList.remove("rgone");
+  setTimeout(()=>{ S.animUntil = 0; render(); }, (row && !reduce) ? 200 : 0);
   toastUndo("Ejercicio hecho", ()=>{ setPath(S.draft.data, path, false); try{ duoMirror(path, true, false); }catch(e){} regProgUpd(bi); queueSave(); render(); }); }; })(applyField);
-/* mientras se desliza un ejercicio hecho, no repintar (p. ej. por la sincronización del DUO) */
+/* mientras se ve la marca de un ejercicio hecho, no repintar (p. ej. por la sincronización del DUO) */
 render = (function(prev){ return function(){ const w = (S.animUntil||0) - Date.now(); if(w > 0){ clearTimeout(S._animRT); S._animRT = setTimeout(()=>render(), w + 20); return; } return prev(); }; })(render);
 /* 2 · arrastrar ejercicios dentro del bloque */
 S.rDrag = null;
@@ -6975,8 +6983,7 @@ applyField = (function(prev){ return function(el){ const mark = el && el.dataset
   others.forEach(k=>{ const p = `bloques.${bi}.items.${k}.hecho`; const old = !!bl.items[k].hecho; if(old===nv) return; setPath(s, p, nv); try{ duoMirror(p, old, nv); }catch(e){} });
   prev(el);
   if(!nv || S.showDone.has(doneKey(bi))) return;
-  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  others.forEach(k=>{ const row = document.querySelector(`.reg-item[data-b="${bi}"][data-i="${k}"]`); if(row && !reduce){ row.classList.remove("rgone"); row.classList.add("slideout"); setTimeout(()=>{ row.style.height = row.offsetHeight+"px"; void row.offsetHeight; row.classList.add("collapse"); row.style.height = "0px"; }, 300); } });
+  others.forEach(k=>{ const row = document.querySelector(`.reg-item[data-b="${bi}"][data-i="${k}"]`); if(row){ row.classList.remove("rgone"); row.classList.add("done","recien"); } });
   const NU = ssNums(bl.items); const labs = idx.map(k=>NU?NU[k].lab:k+1).join(" + ");
   toastUndo(`Superserie ${NU?NU[ii].n:""} hecha · ${labs}`, ()=>{ const p0 = `bloques.${bi}.items.${ii}.hecho`; setPath(s, p0, false); try{ duoMirror(p0, true, false); }catch(e){}
     others.forEach((k,j)=>{ const p = `bloques.${bi}.items.${k}.hecho`; setPath(s, p, before[j]); try{ duoMirror(p, nv, before[j]); }catch(e){} }); regProgUpd(bi); queueSave(); render(); }); }; })(applyField);
@@ -7498,7 +7505,7 @@ function applyField(el){
   if(d.scope==="template" && /^(checks)$/.test(f)) { /* lista de textos */ }
   if(d.scope==="session" && f==="dia"){ /* el foco del día se recalcula al renderizar */ }
   setPath(d.data, f, v);
-  if(el.dataset.mark!==undefined){ const row=el.closest(".reg-item"); if(row) row.classList.toggle("done", !!v); }
+  if(el.dataset.mark!==undefined){ const row=el.closest(".reg-item"); if(row){ row.classList.toggle("done", !!v); row.classList.toggle("recien", !!v); const n=row.closest("#vr-now"); if(n) n.classList.toggle("recien", !!v); } }
   { const m = String(f).match(/^bloques\.(\d+)\.(items\.\d+\.hecho|resultado\.)/); if(m && d.scope==="session") regProgUpd(+m[1]); }
   queueSave();
   if(el.dataset.re!==undefined) render(); else updateComputed();

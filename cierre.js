@@ -58,11 +58,13 @@
     pinta();
   }
   /* repasa lo que se propone sin repintar la pantalla (al escribir) */
-  function pinta() {
+  function pinta(escribe) {
     const s = ses(), now = document.getElementById("vr-now"); if (!s || !now) return; const res = [];
     now.querySelectorAll('.reg-item[data-cr]').forEach(row => {
       const it = s.bloques[+row.dataset.b].items[+row.dataset.i]; const I = [...row.querySelectorAll('input[data-f*=".sets."]')]; const { L, b } = propuesta(s, it, I.length);
-      I.forEach((x, k) => { const v = L[k]; x.placeholder = v || "kg"; x.classList.toggle("cr-p", !!v); x.setAttribute("aria-label", `Serie ${k + 1}: kilos${v ? `, propuesto ${v}` : ""}`); });
+      I.forEach((x, k) => { const v = L[k]; x.placeholder = v || "kg"; x.classList.toggle("cr-p", !!v); x.setAttribute("aria-label", `Serie ${k + 1}: kilos${v ? `, propuesto ${v}` : ""}`);
+        /* serie con kilos apuntados: verde y ✓ (la animación, solo al escribir) */
+        const f = x.closest(".cr-s"); if (!f) return; const si = !!lleno(x.value); f.classList.toggle("recien", si && !!escribe && (f.classList.contains("recien") || !f.classList.contains("cr-ok"))); f.classList.toggle("cr-ok", si); });
       const de = row.querySelector(".cr-de"), esc1 = I.some(x => lleno(x.value));
       if (de) de.textContent = esc1 ? "Si no ha hecho alguna serie, déjala vacía." : b ? `${b.de === "ult" ? `Kilos de la última vez (${fmt(b.fecha)})` : "Kilos previstos"}. Corrige si cambia.` : "Escribe la primera serie y se copia al resto.";
       res.push(I.map((x, k) => lleno(x.value) ? x.value.trim() : L[k] || ""));
@@ -77,7 +79,7 @@
     const i = el.closest(".cr-s").querySelector('input[data-f*=".sets."]'); if (!i) return; const v = kg(lleno(i.value) ? i.value : i.placeholder) || 0;
     const nv = Math.max(0, v + 2.5 * +el.dataset.v); i.value = tx(nv); i.dispatchEvent(new Event("input", { bubbles: true }));
   };
-  document.addEventListener("input", ev => { if (ev.target.matches && ev.target.matches('#vr-now input[data-f*=".sets."]')) pinta(); });
+  document.addEventListener("input", ev => { if (ev.target.matches && ev.target.matches('#vr-now input[data-f*=".sets."]')) pinta(true); });
 
   /* al marcar como hecho se guardan los kilos propuestos (también en toda la superserie); al desmarcar o deshacer, se quitan */
   function pon(s, bi, ii) {
@@ -200,6 +202,8 @@
   .cr-ser{display:grid;gap:8px;margin:8px 0 0 -38px}
   .cr-s{display:grid;grid-template-columns:22px 44px minmax(52px,1fr) 44px 46px 44px;gap:4px;align-items:center}
   .cr-s .cr-n{font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--muted)}
+  .cr-s.cr-ok .cr-n{color:var(--ok);line-height:1.2}.cr-s.cr-ok .cr-n::after{content:"✓";display:block}
+  .cr-s.cr-ok input[data-f*=".sets."]{background:var(--ok-soft);border-color:var(--ok)}
   .cr-s .cr-pm{height:48px;min-width:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;line-height:1;cursor:pointer}
   .cr-s input{width:100%;min-width:0;height:48px;padding:0 4px;border:1px solid var(--grey);border-radius:12px;background:var(--surface);color:var(--ink);text-align:center;font-family:var(--f-num);font-size:17px}
   .cr-s input[data-f*=".sets."]{padding:0;font-size:26px!important;font-weight:700}
