@@ -20,45 +20,45 @@
   const st = document.createElement("style");
   st.textContent = `
   .fcard[data-card="evolucion"] .fold{display:none!important}
-  .ev{display:grid;gap:14px}
-  .ev-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ev{display:grid;gap:12px}
+  .ev-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   @media (min-width:900px){ .ev-kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
-  .ev-k{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);display:grid;gap:2px;min-width:0}
-  .ev-k .l{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .ev-k{border:1px solid var(--line);border-radius:12px;padding:12px 12px;background:var(--surface);display:grid;gap:4px;min-width:0}
+  .ev-k .l{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:4px}
   .ev-k .v{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
   .ev-k .v small{font-size:15px;font-weight:700;color:var(--muted)}
   .ev-k .t{font-size:13px;font-weight:700;color:var(--muted)}
   .ev-k .t.bien{color:var(--ok)} .ev-k .t.mal{color:var(--bad)}
-  .ev-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .ev-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   @media (min-width:900px){ .ev-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
-  .ev-c{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);min-width:0}
+  .ev-c{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);min-width:0}
   .ev-c > h3,.ev-hd h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
-  .ev-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .ev-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
   .ev-hd .spacer{flex:1}
-  .ev-c .ev-sub{margin:2px 0 10px;font-size:13px;color:var(--muted)}
-  .ev-rg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .ev-rg button{border:0;background:transparent;padding:6px 10px;font-size:13px;font-weight:700;color:var(--muted);min-height:36px;cursor:pointer}
+  .ev-c .ev-sub{margin:4px 0 8px;font-size:13px;color:var(--muted)}
+  .ev-rg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .ev-rg button{border:0;background:transparent;padding:4px 8px;font-size:13px;font-weight:700;color:var(--muted);min-height:36px;cursor:pointer}
   .ev-rg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-  .ev-leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-  .ev-leg button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);padding:5px 11px;font-size:13px;font-weight:700;min-height:34px;cursor:pointer;color:var(--ink)}
-  .ev-leg button i{width:14px;height:4px;border-radius:2px;background:var(--c)}
+  .ev-leg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+  .ev-leg button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:4px 12px;font-size:13px;font-weight:700;min-height:34px;cursor:pointer;color:var(--ink)}
+  .ev-leg button i{width:14px;height:4px;border-radius:3px;background:var(--c)}
   .ev-leg button i.dash{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
   .ev-leg button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
-  .ev-ch{position:relative;height:200px;margin:0 6px 26px 30px}
+  .ev-ch{position:relative;height:200px;margin:0 4px 24px 32px}
   .ev-ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .ev-yl{position:absolute;left:-30px;width:24px;text-align:right;transform:translateY(-50%);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .ev-xl{position:absolute;bottom:-24px;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap}
-  .ev-pt{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--c);cursor:default}
+  .ev-pt{position:absolute;width:10px;height:10px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--c);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--c);cursor:default}
   .ev-pt:hover{transform:scale(1.5)}
-  .ev-bar{position:absolute;bottom:0;transform:translateX(-50%);border-radius:6px 6px 0 0;background:var(--c);min-height:3px}
+  .ev-bar{position:absolute;bottom:0;transform:translateX(-50%);border-radius:8px 8px 0 0;background:var(--c);min-height:3px}
   .ev-vac{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
   .ev-zs{display:grid;gap:8px}
-  .ev-z{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border-left:5px solid var(--c)}
+  .ev-z{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border-left:5px solid var(--c)}
   .ev-z b{font-size:15px}
   .ev-z .m{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);text-align:right}
   .ev-z .m b{font-size:15px;color:var(--c)}
   .ev-td{display:grid;gap:8px}
-  .ev-tr{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#4341EC 6%,var(--surface));border-left:5px solid #4341EC;display:grid;gap:4px}
+  .ev-tr{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#4341EC 6%,var(--surface));border-left:5px solid #4341EC;display:grid;gap:4px}
   .ev-tr b{font-size:15px}
   .ev-tr .z{font-size:13px;font-weight:700;color:#4341EC}
   .ev-tr .d{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--muted)}
@@ -136,11 +136,11 @@
     const L = Object.entries(Z).sort((a, b) => b[1].c - a[1].c);
     const col = v => v === null ? "var(--muted)" : v >= 5 ? "var(--bad)" : v >= 3 ? "var(--warn)" : "var(--ok)";
     return `<section class="ev-c"><div class="ev-hd"><h3>${ic("alert", 17)}Zonas con dolor</h3></div><p class="ev-sub">En sus últimas ${ss.length || 10} sesiones.</p>${L.length ? `<div class="ev-zs">${L.map(([z, o]) => { const u = o.v.length ? o.v[o.v.length - 1] : null;
-      return `<div class="ev-z" style="--c:${col(u)}"><b>${esc(z)}</b><span class="m">${o.c} sesión${o.c > 1 ? "es" : ""}${o.v.length ? `<br>EVA <b>${o.v.length > 1 ? `${o.v[0]} → ${u}` : u}</b>` : ""}</span></div>`; }).join("")}</div>` : `<p class="ev-vac">Sin zonas con dolor registradas. 👍</p>`}</section>`;
+      return `<div class="ev-z" style="--c:${col(u)}"><b>${esc(z)}</b><span class="m">${o.c} sesi${o.c > 1 ?"ones":"ón"}${o.v.length ? `<br>EVA <b>${o.v.length > 1 ? `${o.v[0]} → ${u}` : u}</b>` : ""}</span></div>`; }).join("")}</div>` : `<p class="ev-vac">Sin zonas con dolor registradas. 👍</p>`}</section>`;
   }
   function tendencias(c) {
     const T = (c.tendencias || []).filter(t => !t.hasta);
-    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("trend", 17)}Tendencias articulares</h3><span class="spacer"></span><button type="button" class="btn sm" data-act="tend-add">＋ Añadir</button></div>${T.length ? `<div class="ev-td">${T.map(t => `<div class="ev-tr"><b>${esc(t.txt)}</b>${t.zona ? `<span class="z">${esc(t.zona)}</span>` : ""}<span class="d">desde ${esc(fmt(t.desde))}${(t.obs || []).length ? " · " : ""}${(t.obs || []).slice(-6).map(o => `<i style="background:${o.r === "controlado" ? "var(--ok)" : "var(--bad)"}" title="${esc(fmt(o.fecha))}: ${o.r === "controlado" ? "controlada" : "aparece"}"></i>`).join("")}</span></div>`).join("")}</div><p class="ev-sub" style="margin:10px 0 0">● verde = controlada · ● rojo = aparece. Se dan por resueltas en el Resumen.</p>` : `<p class="ev-vac">Ninguna activa. Anota en sala lo que veas que se repite (p. ej. «la rodilla se le va hacia dentro al bajar»).</p>`}</section>`;
+    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("trend", 17)}Tendencias articulares</h3><span class="spacer"></span><button type="button" class="btn sm" data-act="tend-add">＋ Añadir</button></div>${T.length ? `<div class="ev-td">${T.map(t => `<div class="ev-tr"><b>${esc(t.txt)}</b>${t.zona ? `<span class="z">${esc(t.zona)}</span>` : ""}<span class="d">desde ${esc(fmt(t.desde))}${(t.obs || []).length ? " · " : ""}${(t.obs || []).slice(-6).map(o => `<i style="background:${o.r === "controlado" ? "var(--ok)" : "var(--bad)"}" title="${esc(fmt(o.fecha))}: ${o.r === "controlado" ? "controlada" : "aparece"}"></i>`).join("")}</span></div>`).join("")}</div><p class="ev-sub" style="margin:8px 0 0">● verde = controlada · ● rojo = aparece. Se dan por resueltas en el Resumen.</p>` : `<p class="ev-vac">Ninguna activa. Anota en sala lo que veas que se repite (p. ej. «la rodilla se le va hacia dentro al bajar»).</p>`}</section>`;
   }
 
   evolucionBody = function (c) {

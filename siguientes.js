@@ -46,16 +46,16 @@
 
   const st = document.createElement("style"); st.id = "sg-css";
   st.textContent = `
-  .sg-box{--az:#2F7BF6;margin:0 0 12px;padding:2px 14px 12px;border:1.5px solid color-mix(in srgb,var(--az) 38%,var(--line));border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--az) 20%,var(--surface)),color-mix(in srgb,var(--az) 7%,var(--surface)));min-width:0}
+  .sg-box{--az:#2F7BF6;margin:0 0 12px;padding:4px 12px 12px;border:1px solid color-mix(in srgb,var(--az) 38%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--az) 12%,var(--surface));min-width:0}
   .sg-t{display:flex;align-items:center;gap:8px;min-height:44px} .sg-t .sp{flex:1}
   .sg-t b{font-size:15px;color:color-mix(in srgb,var(--az) 62%,var(--ink))} .sg-n{font-size:13px;color:color-mix(in srgb,var(--ink) 75%,var(--surface))}
-  .sg-t button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:24px;line-height:1;cursor:pointer} .sg-t button:disabled{opacity:.3;cursor:default}
+  .sg-t button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer} .sg-t button:disabled{opacity:.3;cursor:default}
   .sg-car{display:flex;align-items:flex-start;overflow-y:hidden;transition:height .18s ease;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain} .sg-car::-webkit-scrollbar{display:none}
-  .sg-c{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;gap:10px;padding:0 1px} .sg-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .sg-c{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;gap:8px;padding:0 1px} .sg-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   @media (prefers-reduced-motion:reduce){.sg-car{transition:none}}
   .sg-x > small{font-size:13px;color:color-mix(in srgb,var(--ink) 75%,var(--surface))}
-  .sg-e{display:flex;flex-direction:column;gap:2px} .sg-e b{font-size:17px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere} .sg-e.met b{font-size:15px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .sg-e .num{font-size:15px;color:var(--ink)}
-  .sg-go{flex:none;min-height:44px;padding:6px 14px;border:1px solid color-mix(in srgb,var(--az) 45%,var(--line));border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-e{display:flex;flex-direction:column;gap:4px} .sg-e b{font-size:17px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere} .sg-e.met b{font-size:15px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .sg-e .num{font-size:15px;color:var(--ink)}
+  .sg-go{flex:none;min-height:44px;padding:4px 12px;border:1px solid color-mix(in srgb,var(--az) 45%,var(--line));border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   body:has(#sg-box) #vr-rest:not(.on):not([data-act]){display:none}`;
   document.head.appendChild(st);
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pinta(); } catch (e) { console.error("siguientes.js", e); } return r; }; })(render);

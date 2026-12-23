@@ -18,26 +18,26 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
   st.textContent = `
-  .cv-box{background:color-mix(in srgb,var(--warn) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-left:5px solid var(--warn);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+  .cv-box{background:color-mix(in srgb,var(--warn) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-left:5px solid var(--warn);border-radius:12px;padding:12px 12px;margin:12px 0;font-size:15px}
   .cv-h{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
   .cv-h .bki{color:var(--warn);flex:none}
   .cv-h small{color:var(--muted);font-weight:600}
-  .cv-box ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-  .cv-box li{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+  .cv-box ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+  .cv-box li{display:flex;gap:8px;align-items:center;background:var(--surface);border-radius:12px;padding:8px 12px;border:1px solid var(--line)}
   .cv-box li > div{flex:1;min-width:0}
   .cv-box li p{margin:0;font-size:15px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;color:var(--ink)}
-  .cv-box li small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px}
+  .cv-box li small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
   .cv-box li .btn{flex:none;min-height:36px}
   .qbseg.cv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .qbseg.cv3 button{min-width:0;white-space:normal;line-height:1.15;padding-left:6px;padding-right:6px}
-  @media (max-width:400px){.qbseg.cv3 button{font-size:12.5px;padding-left:4px;padding-right:4px}}
+  .qbseg.cv3 button{min-width:0;white-space:normal;line-height:1.15;padding-left:4px;padding-right:4px}
+  @media (max-width:400px){.qbseg.cv3 button{font-size:13px;padding-left:4px;padding-right:4px}}
   .qbnl.cvl li{align-items:center}
   .cx-chip{display:inline-flex;align-items:center;gap:0}
   .cx-chip .chip{border-top-right-radius:0;border-bottom-right-radius:0}
-  .cx-x{border:1px solid var(--line);border-left:0;background:var(--surface-2);color:var(--muted);border-radius:0 999px 999px 0;padding:0 9px;font:inherit;font-size:12px;cursor:pointer;align-self:stretch;min-height:32px}
+  .cx-x{border:1px solid var(--line);border-left:0;background:var(--surface-2);color:var(--muted);border-radius:0 999px 999px 0;padding:0 8px;font:inherit;font-size:13px;cursor:pointer;align-self:stretch;min-height:32px}
   .cx-x:hover{color:var(--bad)}
   .chip.cx-add{border-style:dashed;color:var(--accent);font-weight:700}
-  .cx-new{display:inline-flex;gap:6px;align-items:center;flex:1 1 220px;min-width:0}
+  .cx-new{display:inline-flex;gap:4px;align-items:center;flex:1 1 220px;min-width:0}
   .cx-new input{flex:1;min-width:0;min-height:36px}`;
   document.head.appendChild(st);
 

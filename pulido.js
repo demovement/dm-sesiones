@@ -10,13 +10,13 @@
   .ccard .nm{min-width:0;align-items:flex-start}
   .ccard .nm .cn{flex:1 1 auto;min-width:0;line-height:1.25;overflow-wrap:break-word}
   .ccard .nm .dot,.ccard .nm .ccpct{flex:none;margin-top:1px}
-  .ccard .nm .dot{margin-top:5px}
+  .ccard .nm .dot{margin-top:4px}
   .ccard .chips{min-width:0;align-items:center}
-  .ccard .chips .pill{flex:none;font-size:11px;padding:2px 8px;line-height:1.3}
+  .ccard .chips .pill{flex:none;font-size:13px;padding:4px 8px;line-height:1.3}
   .ccard .chip{max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:1.3}
   .ccard .meta,.ccard .flag,.ccard .bdline{min-width:0;overflow-wrap:break-word}
   /* Ficha · «Favoritos que caducan»: fecha y botones saltan de línea en vez de salirse del recuadro */
-  .favdue .favr{flex-wrap:wrap;row-gap:6px;min-width:0}
+  .favdue .favr{flex-wrap:wrap;row-gap:4px;min-width:0}
   .favdue .favact{flex-wrap:wrap;min-width:0;max-width:100%}
   .favdue .favact input[type=date]{min-width:0;max-width:100%}
   /* Diseñar (tablet y móvil): el número del ejercicio y los botones (nota, duplicar, borrar) van en su franja de arriba,
@@ -34,11 +34,11 @@
   }
   /* Registrar en el móvil: barra de progreso arriba y botones (Resumen, Siguiente…) debajo, sin salirse */
   @media (max-width:520px){
-    .regtop .rgp{flex-wrap:wrap;row-gap:6px}
+    .regtop .rgp{flex-wrap:wrap;row-gap:4px}
     .regtop .rgp .rgbar{flex-basis:100%}
   }
   /* Registrar: el asa para arrastrar ejercicios no se corta por la derecha */
-  .rblk .rbitems .rgrip{margin-right:-2px}`;
+  .rblk .rbitems .rgrip{margin-right:-4px}`;
   document.head.appendChild(st);
 
   function tarjetas(root) {

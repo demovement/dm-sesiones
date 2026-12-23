@@ -1,6 +1,6 @@
 /* DE MOVEMENT book · Un solo estilo (paso 3 de la auditoría de UX)
-   - Letra: cinco tamaños en toda la app (13 · 15 · 17 · 20 · 26 px) y nada por debajo de 13 px. Se ajustan los tamaños
-     que ya ponen las hojas de estilo; los títulos grandes (24 px o más) y los textos dentro de dibujos (SVG) no se tocan.
+   - Letra: cinco tamaños en toda la app (13 · 15 · 17 · 20 · 26 px) y nada por debajo de 13 px. Cada archivo ya los pone así;
+     este ajuste queda para arrastre.js, que conserva los suyos, y como seguro. Los textos dentro de dibujos (SVG) no se tocan.
    - Colores de aviso con tres niveles: rojo = actuar ya, ámbar = atención, verde = algo bueno. Lo neutro, en gris o azul.
      «Recuerda» y «Zonas afectadas» pasan de rojo a ámbar; «Cómo llega hoy» deja de ser ámbar (es un formulario, no un aviso).
    - Un nombre por acción: «Nuevo» también en Clientes, «Anular sesión» también en Diseñar (si la sesión no está hecha).
@@ -55,7 +55,7 @@
   .clrow .htag.hz .bki{color:var(--warn)!important}
 
   /* cabecera del móvil */
-  .mnupop .es-tema{display:flex;align-items:center;gap:10px}
+  .mnupop .es-tema{display:flex;align-items:center;gap:8px}
   @media (max-width:1179px){ #thbtn{display:none!important} } /* está en el menú de cuenta; así las pestañas caben en una fila */
   @media (max-width:760px){
     .save.idle{display:none!important}

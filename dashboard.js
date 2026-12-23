@@ -17,7 +17,7 @@
     .fabnext{transition:padding .18s,width .18s,height .18s,border-radius .18s}
     .fabnext.mini{width:58px;height:58px;padding:0!important;justify-content:center;border-radius:50%}
     .fabnext.mini small,.fabnext.mini b{display:none!important}
-    .fabnext.mini span{font-size:22px}
+    .fabnext.mini span{font-size:20px}
   }
   @media (prefers-reduced-motion:reduce){.fabnext{transition:none}}`;
   document.head.appendChild(st);

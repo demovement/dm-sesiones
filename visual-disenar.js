@@ -21,20 +21,20 @@
   .vd-cn{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
   body.vis-dis #main > .head h1{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0;line-height:1.3;margin-top:1px}
   body.vis-dis #main > .head .fx-back .tx{display:none}
-  .vd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
-  .vd-tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+  .vd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
+  .vd-tag{font-size:13px;font-weight:600;padding:4px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
   .vd-tag.a{background:var(--accent-soft);color:var(--accent)}
 
   /* un solo aviso */
-  .vd-av{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:14px;overflow:hidden}
-  .vd-avh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:12px 14px;min-height:48px;cursor:pointer}
+  .vd-av{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:12px;overflow:hidden}
+  .vd-avh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:12px 12px;min-height:48px;cursor:pointer}
   .vd-avh b{color:var(--warn);font-size:15px}
   .vd-avh span{font-size:13px;color:var(--muted);min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vd-avh svg{flex:none;transition:transform .2s;color:var(--muted)}
   .vd-av.open .vd-avh svg{transform:rotate(180deg)}
-  .vd-avb{display:none;padding:0 14px 12px;flex-direction:column;gap:10px}
+  .vd-avb{display:none;padding:0 12px 12px;flex-direction:column;gap:8px}
   .vd-av.open .vd-avb{display:flex}
-  .vd-avb > *{margin:0!important;box-shadow:none!important;border-radius:10px!important;background:color-mix(in srgb,var(--surface) 70%,transparent)!important;border:1px solid color-mix(in srgb,var(--warn) 14%,transparent)!important}
+  .vd-avb > *{margin:0!important;box-shadow:none!important;border-radius:12px!important;background:color-mix(in srgb,var(--surface) 70%,transparent)!important;border:1px solid color-mix(in srgb,var(--warn) 14%,transparent)!important}
   .vd-avb > .zalert{border-left:0!important}
   .vd-avb > .pendc,.vd-avb > .pendc *{color:var(--ink)}
   .vd-avb > .pendc .muted,.vd-avb > .pendc .small{color:var(--muted)!important}
@@ -46,7 +46,7 @@
   body.vis-dis #blocks .blk-h{background:none!important;border-bottom:1px solid var(--line)}
   body.vis-dis #blocks .blk-h .bname{font-size:15px!important;font-weight:700;border-color:transparent;background:transparent;padding-left:4px}
   body.vis-dis #blocks .blk-h .bname:focus{border-color:var(--accent);background:var(--surface)}
-  body.vis-dis #blocks .blk-h .bnwrap{position:relative;padding-left:14px}
+  body.vis-dis #blocks .blk-h .bnwrap{position:relative;padding-left:12px}
   body.vis-dis #blocks .blk-h .bnwrap::before{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-radius:50%;transform:translateY(-50%);background:var(--vd-dot,#9ca3af)}
   body.vis-dis #blocks .blk-h input.num{border-color:transparent;background:transparent;color:var(--muted)}
   .vd-bm{font-size:13px;color:var(--muted);white-space:nowrap}
@@ -61,7 +61,7 @@
   body.vis-dis #blocks .items .item.vd-e{margin:8px 0!important}
   body.vis-dis .items .item.vd-c > .n .ssbadge{display:none}
   body.vis-dis .items .ihead.vd-off{display:none!important}
-  .vd-sum{flex:1;min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:2px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 4px 10px 0;cursor:pointer;min-height:56px}
+  .vd-sum{flex:1;min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:4px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 4px 8px 0;cursor:pointer;min-height:56px}
   .vd-sum:hover .vd-nm b{color:var(--accent)}
   .vd-sum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
   .vd-lab{font-family:var(--f-num);font-size:13px;font-weight:600;color:var(--muted)}
@@ -69,22 +69,22 @@
   .vd-nm b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:break-word}
   .vd-nm b.vd-none{color:var(--muted);font-weight:500;font-style:italic}
   .vd-nm small{font-size:13px;color:var(--muted);line-height:1.35}
-  .vd-rx{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-  .vd-rx span{font-family:var(--f-num);font-size:13px;font-weight:500;background:var(--surface-2);color:var(--ink);padding:3px 8px;border-radius:8px;white-space:nowrap}
+  .vd-rx{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+  .vd-rx span{font-family:var(--f-num);font-size:13px;font-weight:500;background:var(--surface-2);color:var(--ink);padding:4px 8px;border-radius:8px;white-space:nowrap}
   .vd-rx span.k{background:var(--accent-soft);color:var(--accent);font-weight:600}
   .vd-rx span.e{background:transparent;border:1px dashed var(--grey);color:var(--muted)}
-  .vd-rx span.h{background:transparent;color:var(--muted);padding-left:2px;padding-right:2px}
+  .vd-rx span.h{background:transparent;color:var(--muted);padding-left:4px;padding-right:4px}
   @media (max-width:600px){ .vd-sum{grid-template-columns:28px minmax(0,1fr)} .vd-rx{grid-column:2;justify-content:flex-start} }
 
   /* ejercicio en edición (las casillas de siempre) */
-  body.vis-dis .items .item.vd-e{background:color-mix(in srgb,var(--accent-soft) 45%,transparent);border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--accent);margin:6px 0}
-  .vd-ok{border:1px solid var(--accent)!important;color:var(--accent)!important;background:var(--surface)!important;border-radius:10px;font-weight:700;font-size:13px;padding:0 10px;min-height:36px;cursor:pointer;font-family:inherit}
+  body.vis-dis .items .item.vd-e{background:color-mix(in srgb,var(--accent-soft) 45%,transparent);border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--accent);margin:4px 0}
+  .vd-ok{border:1px solid var(--accent)!important;color:var(--accent)!important;background:var(--surface)!important;border-radius:12px;font-weight:700;font-size:13px;padding:0 8px;min-height:36px;cursor:pointer;font-family:inherit}
   @media (pointer:coarse){.vd-ok{min-height:44px}}
 
   /* superseries: línea fina índigo a la izquierda */
   body.vis-dis .items .item.vd-c::before,body.vis-dis .items .item.vd-c::after{display:none!important}
   body.vis-dis .items .item.vd-c > .n .vd-off{display:none}
-  body.vis-dis #blocks .items .item.vd-c.ss-on{border-left:2px solid var(--accent)!important;padding-left:6px!important;margin-left:-8px!important}
+  body.vis-dis #blocks .items .item.vd-c.ss-on{border-left:2px solid var(--accent)!important;padding-left:4px!important;margin-left:-8px!important}
   body.vis-dis .items .sslinkrow{min-height:0!important;height:auto;margin:0!important;padding:0!important}
   body.vis-dis #blocks .items .sslinkrow.on{border-left:2px solid var(--accent)!important;margin-left:-8px!important}
   body.vis-dis .items .sslinkrow .sslink{opacity:.55;transform:scale(.85)}
@@ -95,20 +95,20 @@
   body.vis-dis .items > div > .btn[data-act="add-item"]:hover{text-decoration:underline}
 
   /* barra fija abajo */
-  .vd-foot{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
-    background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
-  .vd-foot .btn{min-height:48px;white-space:nowrap;padding:0 14px}
+  .vd-foot{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 16px calc(10px + env(safe-area-inset-bottom));
+    background:var(--bg);border-top:1px solid var(--line)}
+  .vd-foot .btn{min-height:48px;white-space:nowrap;padding:0 12px}
   .vd-foot .btn.primary{flex:1;max-width:320px;justify-content:center;text-align:center}
   .vd-foot .vd-mas{flex:none;width:52px;padding:0;justify-content:center}
   .vd-foot .vd-mas svg{width:22px;height:22px}
   .vd-menu .ss-menu{gap:0;margin-top:0}
-  .vd-menu .ss-menu button{min-height:48px;border:0;border-radius:0;border-top:1px solid var(--line);padding:6px 4px;background:none}
-  .vd-menu h3{font-size:13px;font-weight:650;color:var(--muted);margin:14px 0 4px}
-  .vd-menu .ss-menu.fin{margin-top:14px}
+  .vd-menu .ss-menu button{min-height:48px;border:0;border-radius:0;border-top:1px solid var(--line);padding:4px 4px;background:none}
+  .vd-menu h3{font-size:13px;font-weight:650;color:var(--muted);margin:12px 0 4px}
+  .vd-menu .ss-menu.fin{margin-top:12px}
   .vd-menu .ss-menu button.bad{color:var(--bad)}
 
   /* vista previa */
-  .vd-pv{white-space:pre-wrap;font-family:var(--f-body);font-size:15px;line-height:1.5;background:var(--surface-2);border-radius:12px;padding:14px;max-height:60vh;overflow:auto;margin:10px 0 0}
+  .vd-pv{white-space:pre-wrap;font-family:var(--f-body);font-size:15px;line-height:1.5;background:var(--surface-2);border-radius:12px;padding:12px;max-height:60vh;overflow:auto;margin:8px 0 0}
   `;
   const st = document.createElement("style"); st.id = "vis-dis-css"; st.textContent = css; document.head.appendChild(st);
 
@@ -238,7 +238,7 @@
   /* vista previa: la sesión tal como se copia o se envía */
   A["vd-prev"] = () => {
     let t = ""; try { t = sessionText(S.draft.data); } catch (e) { t = "No se ha podido preparar la vista previa."; }
-    modal(`<h2>Vista previa</h2><p class="small muted">Así queda la sesión (es el mismo texto que «Copiar texto»).</p><div class="vd-pv">${esc(t)}</div><div class="row" style="margin-top:14px"><button class="btn" data-act="copy-text">Copiar texto</button><span class="spacer"></span><button class="btn primary" data-act="close-modal">Cerrar</button></div>`);
+    modal(`<h2>Vista previa</h2><p class="small muted">Así queda la sesión (es el mismo texto que «Copiar texto»).</p><div class="vd-pv">${esc(t)}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="copy-text">Copiar texto</button><span class="spacer"></span><button class="btn primary" data-act="close-modal">Cerrar</button></div>`);
   };
   if (!A["close-modal"]) A["close-modal"] = () => closeModal();
 

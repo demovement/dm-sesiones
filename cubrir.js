@@ -134,25 +134,25 @@
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb-s:#12303F;--cb-t:#8FD3F5}}
   /* aviso grande */
   body:has(#modal > *) .fabnext{display:none!important} /* «Registrar» flotante tapaba las ventanas */
-  .cb-hero .btn,.cb-card .btn{justify-content:center;text-align:center;gap:6px}
+  .cb-hero .btn,.cb-card .btn{justify-content:center;text-align:center;gap:4px}
   /* tarjeta en Hoy */
-  .cb-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0;padding:14px 16px;border-radius:16px;background:var(--cb);color:#fff}
-  .cb-hero .e{font-size:30px;line-height:1;flex:none}
+  .cb-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 16px;border-radius:12px;background:var(--cb);color:#fff}
+  .cb-hero .e{font-size:26px;line-height:1;flex:none}
   .cb-hero .t{flex:1;min-width:190px}
   .cb-hero .t small{display:block;font-size:13px;font-weight:700;color:#fff}
   .cb-hero .t b{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere;color:#fff}
-  .cb-hero .t span{display:block;font-size:14px;margin-top:2px;color:#fff}
+  .cb-hero .t span{display:block;font-size:15px;margin-top:4px;color:#fff}
   .cb-hero .bt{display:flex;gap:8px;flex-wrap:wrap}
-  html body .cb-hero .btn{min-height:44px;background:#fff!important;color:#0A567F!important;border:1.5px solid #fff!important}
+  html body .cb-hero .btn{min-height:44px;background:#fff!important;color:#0A567F!important;border:1px solid #fff!important}
   html body .cb-hero .btn.l{background:transparent!important;color:#fff!important}
   .cb-hero.lib{background:var(--cb-s);color:var(--ink);border:1px solid color-mix(in srgb,var(--cb) 35%,var(--line))}
   .cb-hero.lib .t b,.cb-hero.lib .t span{color:var(--ink)}
   .cb-hero.lib .t small{color:var(--cb-t)}
   html body .cb-hero.lib .btn{background:var(--cb)!important;color:#fff!important;border-color:var(--cb)!important}
-  @media (max-width:560px){.cb-hero{padding:12px 14px}.cb-hero .bt{width:100%}.cb-hero .bt .btn{flex:1}}
+  @media (max-width:560px){.cb-hero{padding:12px 12px}.cb-hero .bt{width:100%}.cb-hero .bt .btn{flex:1}}
   /* pestaña */
-  .cb-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 20px;border-bottom:1px solid var(--line)}
-  .cb-tab{font:inherit;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 4px;min-height:60px;min-width:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px}
+  .cb-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 16px;border-bottom:1px solid var(--line)}
+  .cb-tab{font:inherit;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 4px;min-height:60px;min-width:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px}
   .cb-tab b{font-size:15px;line-height:1.2;font-weight:600}
   .cb-tab .n{font-size:20px;font-weight:700;line-height:24px;height:24px;color:var(--ink)}
   .cb-tab[aria-pressed="true"]{border-bottom-color:var(--cb);color:var(--cb-t)}
@@ -161,22 +161,21 @@
   .cb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;margin:0 0 16px;align-items:start}
   /* TARJETA: solo tres tamaños de texto, 40 (cliente; 28 en el móvil) · 22 (cuándo puede venir) · 16 (todo lo demás).
      Van en variables para que la escala general de estilo.js (13/15/17/20) no los cambie. */
-  :root{--cb-f1:40px;--cb-f2:22px;--cb-f3:16px}
-  @media (max-width:760px){:root{--cb-f1:28px}} /* en el móvil, el nombre más pequeño: caben más tarjetas */
-  .cb-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;min-width:0;line-height:1.4}
+  :root{--cb-f1:26px;--cb-f2:20px;--cb-f3:15px}
+  .cb-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px;min-width:0;line-height:1.4}
   html body #main .cb-card,html body #main .cb-card *{font-size:var(--cb-f3)}
   .cb-card.new{border:2px solid var(--cb)}
   html body #main .cb-card .cb-1{font-size:var(--cb-f1);line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;overflow-wrap:anywhere;color:var(--ink)}
-  .cb-pv{border-radius:12px;background:var(--cb-s);padding:12px 14px;margin:0 0 12px;overflow-wrap:anywhere;color:var(--ink)}
-  .cb-pv i{font-style:normal;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--cb-t)}
-  html body #main .cb-card .cb-2{font-size:var(--cb-f2);line-height:1.25;font-weight:700;display:block;margin-top:2px}
-  .cb-pv span{display:block;margin-top:2px}
+  .cb-pv{border-radius:12px;background:var(--cb-s);padding:12px 12px;margin:0 0 12px;overflow-wrap:anywhere;color:var(--ink)}
+  .cb-pv i{font-style:normal;font-weight:700;display:flex;align-items:center;gap:4px;color:var(--cb-t)}
+  html body #main .cb-card .cb-2{font-size:var(--cb-f2);line-height:1.25;font-weight:700;display:block;margin-top:4px}
+  .cb-pv span{display:block;margin-top:4px}
   .cb-pv.no{background:var(--surface-2)}.cb-pv.no i{color:var(--muted)}
   .cb-tx{margin:0;color:var(--ink);overflow-wrap:anywhere}.cb-tx + .cb-tx{margin-top:4px}
   .cb-tx.m{color:var(--muted)}
-  .cb-pa{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+  .cb-pa{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
   .cb-pa li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
-  .cb-pa li::before{content:"";width:16px;height:16px;margin-top:2px;border:2px solid var(--warn);border-radius:50%;box-sizing:border-box}
+  .cb-pa li::before{content:"";width:16px;height:16px;margin-top:4px;border:2px solid var(--warn);border-radius:50%;box-sizing:border-box}
   .cb-pa li.ok::before{content:"✓";border:0;color:var(--ok);font-weight:800;line-height:18px;margin-top:1px}
   .cb-pa li.no::before{content:"–";border:0;color:var(--muted);font-weight:800;line-height:18px;margin-top:1px}
   .cb-pa li:not(.ok):not(.no){font-weight:600}
@@ -194,79 +193,79 @@
   .cb-gr > summary b,.cb-gh{display:block;font-size:var(--cb-f2);line-height:1.25;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
   .cb-gh{margin:8px 0 12px}
   .cb-gr > .cb-list{margin:4px 0 8px}
-  .cb-dt{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;line-height:1.4}
+  .cb-dt{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;line-height:1.4}
   .cb-dt li{overflow-wrap:anywhere}
   .cb-dt i{font-style:normal;display:block;color:var(--muted)}
-  .cb-al{margin:10px 0 0;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere;color:var(--ink);background:var(--surface-2)}
+  .cb-al{margin:8px 0 0;border-radius:12px;padding:8px 8px;font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere;color:var(--ink);background:var(--surface-2)}
   .cb-al.r{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
   .cb-al.a{background:color-mix(in srgb,var(--warn) 16%,var(--surface))}
   .cb-ss{margin:12px 0 0;border-top:1px solid var(--line)}
   .cb-s{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
   .cb-s > span{flex:1;min-width:110px;font-size:15px;font-weight:600}
   .cb-s > span small{display:block;font-size:13px;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
-  .cb-no{font-size:14px;color:var(--muted);margin:12px 0 0}
+  .cb-no{font-size:15px;color:var(--muted);margin:12px 0 0}
   .cb-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .cb-bt .btn{flex:1 1 auto;min-height:44px}
   .cb-s .btn{min-height:40px}
-  .cb-lk{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;min-height:40px;margin-top:4px}
-  .cb-vac{border:1px dashed var(--line);border-radius:14px;padding:18px 16px;margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--muted)}
-  .cb-vac b{display:block;color:var(--ink);font-size:17px;margin-bottom:2px}
-  .cb-h{font-size:17px;margin:20px 0 10px}
+  .cb-lk{border:0;background:none;color:var(--muted);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;min-height:40px;margin-top:4px}
+  .cb-vac{border:1px dashed var(--line);border-radius:12px;padding:16px 16px;margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--muted)}
+  .cb-vac b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+  .cb-h{font-size:17px;margin:16px 0 8px}
   .cb-mas{margin:0 0 16px}
-  .cb-mas summary{cursor:pointer;font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
-  .cb-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .cb-mas summary{cursor:pointer;font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:4px}
+  .cb-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
   .cb-r > span{flex:1;min-width:150px;font-size:15px;overflow-wrap:anywhere}
   .cb-r > span small{display:block;font-size:13px;color:var(--muted)}
   .rvst.cb-lib{background:var(--cb-s);color:var(--cb-t)}
   html body #rv-sub .rvch.cb-eq{border-style:dashed;border-color:var(--cb)}
   html body #rv-sub .rvch.cb-eq[aria-pressed="true"]{background:var(--cb);color:#fff;border-style:solid}
-  .cb-dias{display:inline-flex;align-items:center;align-self:flex-start;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+  .cb-dias{display:inline-flex;align-items:center;align-self:flex-start;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
   .cb-dias:focus-within{border-color:var(--cb)}
   .cb-dias button{border:0;background:var(--surface-2);width:48px;height:44px;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer}
   html body .rvsec .cb-dias input{width:64px;height:44px;min-height:44px;border:0;border-radius:0;padding:0;margin:0;text-align:center;font-size:17px;font-weight:700;background:transparent;color:var(--ink);outline:0;box-shadow:none}
   .cb-ds{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
-  .cb-ds li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);min-height:44px;box-sizing:border-box}
+  .cb-ds li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line);min-height:44px;box-sizing:border-box}
   .cb-ds li > span{flex:1;min-width:120px;font-size:15px;font-weight:600}
   .cb-ds li > span small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
   .cb-ds li .btn{min-height:44px;justify-content:center}
-  .cb-ds li select{flex:0 1 190px;min-width:0;min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 8px}
+  .cb-ds li select{flex:0 1 190px;min-width:0;min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 8px}
   .cb-ct{margin:12px 0 0}
   .cb-ct > b{display:block;font-size:15px}
-  .cb-ct .cb-ds{margin-top:6px}
+  .cb-ct .cb-ds{margin-top:4px}
   .cb-ct > .btn{margin-top:8px;min-height:44px}
   .cb-mo{display:flex;flex-wrap:wrap;gap:8px}
-  .cb-mo button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+  .cb-mo button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
   .cb-mo button[aria-pressed="true"]{background:var(--cb);border-color:var(--cb);color:#fff}
   .cb-hoja h3{font-size:15px;margin:16px 0 8px}
   .cb-hoja h2 + h3{margin-top:4px}
-  .cb-ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:15px;line-height:1.4;color:var(--ink)}
+  .cb-ck{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:15px;line-height:1.4;color:var(--ink)}
   .cb-ck[hidden]{display:none}
   .cb-ck input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--cb)}
   .cb-ds li.x > span b{font-weight:600;text-decoration:line-through;color:var(--muted)}
-  .cb-hh{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 0}
-  .cb-hh label{display:block;font-size:14px;font-weight:600;color:var(--ink);margin:0}
-  .cb-hh input{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:4px;font:inherit;font-size:17px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+  .cb-hh{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 0}
+  .cb-hh label{display:block;font-size:15px;font-weight:600;color:var(--ink);margin:0}
+  .cb-hh input{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:4px;font:inherit;font-size:17px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
   .cb-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:4px 0}
-  .cb-dg button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:4px 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+  .cb-dg button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:4px 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
   .cb-dg button[aria-pressed="true"]{background:var(--cb);border-color:var(--cb);color:#fff}
-  .cb-lks{display:flex;flex-wrap:wrap;gap:0 18px}
+  .cb-lks{display:flex;flex-wrap:wrap;gap:0 16px}
   .cb-cu{margin:0;font-size:15px;font-weight:600;color:var(--ink)}.cb-cu:empty{display:none}.cb-cu.av{color:var(--warn-ink,#8A5200)}
   :root[data-theme="dark"] .cb-cu.av{color:#F2B95E}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cb-cu.av{color:#F2B95E}}
-  .cb-rep summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--muted);cursor:pointer}.cb-rep summary::before{content:"›";margin-right:8px;font-size:18px}.cb-rep[open] summary::before{transform:rotate(90deg)}.cb-rep .cb-ds{margin-top:0}
-  .cb-ay{margin:6px 0 0;font-size:14px;color:var(--muted)}
+  .cb-rep summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--muted);cursor:pointer}.cb-rep summary::before{content:"›";margin-right:8px;font-size:17px}.cb-rep[open] summary::before{transform:rotate(90deg)}.cb-rep .cb-ds{margin-top:0}
+  .cb-ay{margin:4px 0 0;font-size:15px;color:var(--muted)}
   #tabs button[data-v="relevos"]{position:relative}
-  #tabs button[data-v="relevos"] .cb-badge{position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--cb);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1;box-sizing:border-box}
+  #tabs button[data-v="relevos"] .cb-badge{position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:8px;background:var(--cb);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;line-height:1;box-sizing:border-box}
   /* pantallas medianas: todas las pestañas con su nombre; por debajo de 1100 px, sin icono para que quepan */
   @media (min-width:761px) and (max-width:1279px){
-    #tabs.tabs button{padding:8px 11px;gap:6px}
+    #tabs.tabs button{padding:8px 12px;gap:4px}
     .dmx-teambtn .dmx-tl{display:none}.dmx-teambtn{width:38px;padding:0;justify-content:center}
   }
   @media (min-width:761px) and (max-width:1099px){#tabs.tabs button > .bki{display:none}}
-  @media (min-width:761px) and (max-width:1000px){.top .save,.top .brand > span{display:none}html body .top .top-in{gap:8px}html body .top .top-in > *{margin-left:0;margin-right:0}html body #tabs.tabs button{padding:8px 9px}html body .top .mnu{margin-left:0}}
+  @media (min-width:761px) and (max-width:1000px){.top .save,.top .brand > span{display:none}html body .top .top-in{gap:8px}html body .top .top-in > *{margin-left:0;margin-right:0}html body #tabs.tabs button{padding:8px 8px}html body .top .mnu{margin-left:0}}
   @media (max-width:1024px),(pointer:coarse){.cb-s .btn,.cb-lk{min-height:44px}}
-  @media (max-width:760px){#tabs button[data-v="relevos"] .cb-badge{top:0;right:calc(50% - 27px)}html body #tabs.tabs button{flex:1 1 auto}.cb-tab{padding:8px 10px}}
-  @media (max-width:360px){.cb-tab b{font-size:13px}.cb-tabs{gap:6px}.cb-tab{padding:8px}}
+  @media (max-width:760px){#tabs button[data-v="relevos"] .cb-badge{top:0;right:calc(50% - 27px)}html body #tabs.tabs button{flex:1 1 auto}.cb-tab{padding:8px 8px}}
+  @media (max-width:360px){.cb-tab b{font-size:13px}.cb-tabs{gap:4px}.cb-tab{padding:8px}}
   `;
   document.head.appendChild(st);
 
@@ -319,7 +318,7 @@
       <div class="cb-bt">${pri}<button type="button" class="btn" data-act="open-client" data-id="${id}">Ver ficha</button></div>
       ${todo || D.some(d => d.f >= T) ? `<div class="cb-bt" style="margin-top:8px"><button type="button" class="btn" data-act="cb-nv" data-id="${id}" aria-label="${esc(capi(c.nombre))} no viene">No viene</button><button type="button" class="btn" data-act="cb-nopuedo" data-id="${id}" aria-label="Ya no puedo cubrir a ${esc(capi(c.nombre))}">Ya no puedo</button></div>` : ""}
       ${masHtml(c, "Cambiar algo o ver más", `${dias}${ses ? `<div class="cb-ss">${ses}</div>` : ""}<ul class="cb-dt">${informe(c)}</ul>
-        ${otros.length ? `<p class="cb-tx m" style="margin-top:10px">También lo cubren: ${esc(otros.map(d => { const x = citaDe(c, d.f, d.q); return `${capi(d.q)}, ${dTx(d.f)}${falta(c, d.f, d.q) ? " (no viene)" : x ? ` a las ${x.h}` : ""}`; }).join(" · "))}</p>` : ""}
+        ${otros.length ? `<p class="cb-tx m" style="margin-top:8px">También lo cubren: ${esc(otros.map(d => { const x = citaDe(c, d.f, d.q); return `${capi(d.q)}, ${dTx(d.f)}${falta(c, d.f, d.q) ? " (no viene)" : x ? ` a las ${x.h}` : ""}`; }).join(" · "))}</p>` : ""}
         <div class="cb-bt">${/cb-nueva/.test(pri) ? "" : nue(false)}${esB(c) ? "" : `<button type="button" class="btn" data-act="rv-open" data-id="${id}">Informe</button>`}</div>
         ${!todo && libre(c) ? `<button type="button" class="cb-lk" data-act="cb-ir" data-v="lib">${esc(txResto(c) || "Faltan días por cubrir")}: ver en Libres</button>` : ""}`)}</article>`;
   }
@@ -408,11 +407,11 @@
     const c = S.clients[el.dataset.id]; if (!c) return;
     if (!todoYo(c)) { const D = misDias(c).filter(d => d.f >= today()); if (!D.length) return; // cubre días sueltos: elige cuál deja
       modal(`<div class="cb-hoja"><h2>¿Ya no puedes cubrir a ${esc(capi(c.nombre))}?</h2><p class="cb-in">El día quedará en «Libres». Avisaremos a ${esc(titular(c) || "su entrenador")} y al resto del equipo.</p>
-        <div class="cb-bt">${D.map(d => `<button type="button" class="btn${D.length === 1 ? " primary" : ""}" data-act="cb-sd" data-id="${esc(c.id)}" data-f="${esc(d.f)}">Dejar libre el ${esc(dTx(d.f))}</button>`).join("")}</div><div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button></div></div>`); return; }
+        <div class="cb-bt">${D.map(d => `<button type="button" class="btn${D.length === 1 ? " primary" : ""}" data-act="cb-sd" data-id="${esc(c.id)}" data-f="${esc(d.f)}">Dejar libre el ${esc(dTx(d.f))}</button>`).join("")}</div><div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button></div></div>`); return; }
     modal(`<div class="cb-hoja"><h2>¿Ya no puedes cubrir a ${esc(capi(c.nombre))}?</h2>
       <p class="cb-in">Quedará en «Libres» para que lo coja otro entrenador. Avisaremos a ${esc(titular(c) || "su entrenador")} y al resto del equipo.</p>
       ${resto(c) === 1 ? "" : `<button type="button" class="cb-lk" data-act="cb-elegir" data-m="dejar" data-id="${esc(c.id)}">Puedo algunos días, pero no todos</button>`}
-      <div class="row wrap" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cb-soltar" data-id="${esc(c.id)}">Dejarlo libre y avisar</button></div></div>`);
+      <div class="row wrap" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cb-soltar" data-id="${esc(c.id)}">Dejarlo libre y avisar</button></div></div>`);
   };
   A["cb-soltar"] = async el => {
     const id = el.dataset.id; if (!S.clients[id]) return; el.disabled = true; const sv = await delServidor(id); if (sv) S.clients[id] = sv; const c0 = S.clients[id];
@@ -467,7 +466,7 @@
       <p class="cb-in">${esc([txResto(c), disp(c).length ? "Estos son los días que puede venir" : "", R(c).disponibilidad].filter(Boolean).join(" · ") || "Marca los días que te encajen.")}</p>
       ${L.length ? `<div class="cb-dg" role="group" aria-label="Días">${L.map(f => `<button type="button" data-act="cb-dtog" data-f="${esc(f)}" aria-pressed="${sel.includes(f)}">${esc(dTx(f))}</button>`).join("")}</div>` : `<p class="cb-in">No quedan días por elegir.</p>`}
       <p class="cb-ay">${n ? `Marca como mucho ${pl(n, "día", "días")}, uno por sesión. ` : ""}Las sesiones que no cubras quedan libres para otro entrenador.</p>
-      <div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" id="cb-dok" data-act="cb-dok" disabled>Elige los días</button></div></div>`);
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" id="cb-dok" data-act="cb-dok" disabled>Elige los días</button></div></div>`);
     void m;
   }
   A["cb-dtog"] = el => {
@@ -494,7 +493,7 @@
       ${L.length ? `<div class="cb-dg" role="group" aria-label="Días">${L.map(f => `<button type="button" data-act="cb-cdia" data-f="${esc(f)}" aria-pressed="${f === ini}">${esc(dTx(f))}</button>`).join("")}</div>` : ""}
       <div class="cb-hh"><label>${L.length ? "U otro día" : "Día"}<input type="date" id="cb-cf" value="${esc(ini)}"></label><label>Hora<input type="time" id="cb-ch" step="300" value="${esc(x ? x.h : "")}"></label></div>
       <p class="cb-ay">Se lo diremos a ${esc(titular(c) || "su entrenador")} y lo verá todo el equipo.</p>
-      <div class="row wrap" style="margin-top:14px">${x ? `<button type="button" class="btn" data-act="cb-cq">Quitar</button>` : `<button type="button" class="btn" data-act="modal-close">Cancelar</button>`}<span class="spacer"></span><button type="button" class="btn primary" data-act="cb-cok">Guardar</button></div></div>`);
+      <div class="row wrap" style="margin-top:12px">${x ? `<button type="button" class="btn" data-act="cb-cq">Quitar</button>` : `<button type="button" class="btn" data-act="modal-close">Cancelar</button>`}<span class="spacer"></span><button type="button" class="btn primary" data-act="cb-cok">Guardar</button></div></div>`);
     const h = document.getElementById("cb-ch"); if (ini && h && !matchMedia("(pointer:coarse)").matches) h.focus(); else if (document.activeElement) document.activeElement.blur();
   };
   const marcaDia = () => { const v = (document.getElementById("cb-cf") || {}).value; document.querySelectorAll('[data-act="cb-cdia"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === v))); };
@@ -540,7 +539,7 @@
       <div class="cb-hh" style="margin-top:12px"><label>Detalle (opcional)<input type="text" id="cb-nn" maxlength="200" autocomplete="off" placeholder="Ej.: vuelve el 7 de enero"></label></div>
       <label class="cb-ck" id="cb-ns" hidden><input type="checkbox" id="cb-nsc"><span></span></label>
       <p class="cb-ay" style="margin-top:12px">Se lo diremos a ${esc(titular(c) || "su entrenador")}.</p>
-      <div class="row wrap" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cb-nok">Guardar</button></div></div>`);
+      <div class="row wrap" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cb-nok">Guardar</button></div></div>`);
     if (document.activeElement) document.activeElement.blur(); pintaSes();
   };
   function pintaSes() { // «Borrar también la sesión preparada», solo si la hay

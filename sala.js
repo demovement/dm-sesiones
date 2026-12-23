@@ -30,26 +30,26 @@
 
   const st = document.createElement("style");
   st.textContent = `
-  .sala-pre{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+  .sala-pre{margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
   .sala-pre.av{border-color:var(--warn)}
   .sala-pre .sp-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:var(--warn)}
-  .sala-pre ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+  .sala-pre ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
   .sala-pre li{font-size:15px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
   .sala-pre .sp-v{border:0;background:none;padding:0;min-height:44px;font:inherit;font-size:15px;font-weight:650;color:var(--accent);cursor:pointer}
-  .sala-pre .sp-l{display:flex;align-items:center;gap:10px;font-size:15px}
-  .sala-pre .sp-h ~ .sp-l{border-top:1px solid var(--line);padding-top:10px}
+  .sala-pre .sp-l{display:flex;align-items:center;gap:8px;font-size:15px}
+  .sala-pre .sp-h ~ .sp-l{border-top:1px solid var(--line);padding-top:8px}
   .sala-pre .sp-l > span{flex:1;min-width:0}.sala-pre .sp-l small{display:block;font-size:13px;color:var(--muted)}.sala-pre .sp-l .llegawarn{color:var(--warn);font-weight:650}
   .sala-pre .sp-l .btn{flex:none;min-height:44px}
   .sala-off{display:none!important}
   /* lápiz de anotación rápida: con nombre, para que se encuentren las notas y las tendencias */
-  #qbfab.sala-qb{width:auto;height:52px;border-radius:26px;padding:0 18px 0 15px;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:750;white-space:nowrap}
+  #qbfab.sala-qb{width:auto;height:52px;border-radius:12px;padding:0 16px 0 16px;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:750;white-space:nowrap}
   #qbfab.sala-qb svg{width:20px;height:20px;flex:none}
   #qbfab.sala-qb .qbk{top:-6px;right:-4px}
   body.sala-on #main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 
   /* Incidencia y Anular: una fila baja */
   @media (max-width:760px){
-    body.sala-on #main > .inc-row{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:10px}
+    body.sala-on #main > .inc-row{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:8px}
     body.sala-on #main > .inc-row > button{flex:1 1 0;min-width:0;min-height:44px;justify-content:center}
     body.sala-on #main > .inc-row .inc-p{display:none}
   }
@@ -67,10 +67,10 @@
     body.sala-on #main .rnchip, body.sala-on #main .zc, body.sala-on #main .zmore,
     body.sala-on #main [data-act="zona-tog"]{min-height:44px}
     /* lo que borra, separado y grande */
-    body.sala-on #main .rn1{align-items:center;gap:10px}
-    body.sala-on #main .rn1 .rn1i{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad)}
+    body.sala-on #main .rn1{align-items:center;gap:8px}
+    body.sala-on #main .rn1 .rn1i{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad)}
     body.sala-on #main .rn1 .rn1t{min-height:44px}
-    body.sala-on #main .sld{grid-template-columns:1fr 40px 40px;column-gap:10px}
+    body.sala-on #main .sld{grid-template-columns:1fr 40px 40px;column-gap:8px}
     body.sala-on #main .sldx{width:38px;height:38px;flex:none;position:relative}
     body.sala-on #main .sldx::after{content:"";position:absolute;inset:-3px;border-radius:50%}
     body.sala-on #main .zx{width:36px;height:36px;margin-left:8px;position:relative}

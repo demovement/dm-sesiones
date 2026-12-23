@@ -104,74 +104,74 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
   st.textContent = `
-  .smg-ap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 0 18px}
+  .smg-ap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 0 16px}
   .smg-ap::-webkit-scrollbar{display:none}
   .smg-ap button{flex:none;border:0;background:none;min-height:46px;padding:0 12px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
   .smg-ap button[aria-current]{color:var(--ink);border-color:var(--accent)}
-  .smg h1{font-size:24px;letter-spacing:-.02em;margin:0}
+  .smg h1{font-size:26px;letter-spacing:-.02em;margin:0}
   .smg h2{font-size:17px;margin:0}
   .smg p{margin:4px 0 0}
   .smg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 16px}
-  .smg .card{padding:16px;margin:0 0 14px;border-radius:16px}
-  .smg-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-  .smg-d{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+  .smg .card{padding:16px;margin:0 0 12px;border-radius:12px}
+  .smg-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+  .smg-d{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
   .smg .btn{min-height:44px}
   .smg-w{width:100%;justify-content:center}
-  .smg-l{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+  .smg-l{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 4px}
   .smg-l:first-child{margin-top:0}
   .smg-m{font-size:13px;color:var(--muted)}
-  .smg-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .smg-seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .smg-seg button{flex:1 1 0;min-width:0;min-height:44px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:0 4px;cursor:pointer}
   .smg-seg button+button{border-left:1px solid var(--line)}
   .smg-seg button[aria-pressed="true"]{background:var(--vis-acc-fill,var(--accent));color:var(--vis-acc-fill-ink,#fff)}
-  .smg input:not([type=file]),.smgm input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+  .smg input:not([type=file]),.smgm input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;padding:0 8px}
   .smg-st{display:flex;align-items:center;gap:8px;min-height:48px}
   .smg-st > span:first-child{flex:1;min-width:0;font-size:15px}
-  .smg-st button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+  .smg-st button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
   .smg-st button:disabled{opacity:.35;cursor:default}
   .smg-st b{flex:none;width:24px;text-align:center;font-family:var(--f-num,inherit);font-size:17px}
   .smg-ab{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:0;cursor:pointer;text-align:left}
   .smg-ab span{color:var(--muted);font-weight:500}
-  .smg-b{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 4px}
+  .smg-b{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:24px 0 4px}
   .smg-b:first-child{margin-top:0}
   .smg-x{border-top:1px solid var(--line);padding:12px 0}
-  .smg-x .t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .smg-x .t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
   .smg-x .t > div{min-width:0}
   .smg-x b.nm{display:block;font-size:15px;font-weight:650;overflow-wrap:anywhere}
-  .smg-x .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:6px;margin-top:8px}
+  .smg-x .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:4px;margin-top:8px}
   .smg-x .f.tres{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.4fr)}
   .smg-x .f .btn{padding:0 12px}
-  .smg-t{flex:none;display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+  .smg-t{flex:none;display:inline-block;font-size:13px;font-weight:600;padding:4px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
   .smg-t.ok{background:var(--ok-soft);color:var(--ok)}.smg-t.no{background:var(--warn-soft);color:var(--warn)}.smg-t.ac{background:var(--accent-soft);color:var(--accent)}
-  .smg-av{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 12px}
-  .smg-pie{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;margin-top:4px}
+  .smg-av{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:15px;margin:0 0 12px}
+  .smg-pie{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding:8px 0;margin-top:4px}
   .smg-pie .smg-m{flex:1;min-width:0}
   @media (max-width:760px){body.bk-tb .smg-pie{bottom:calc(62px + env(safe-area-inset-bottom))}.smg-2,.smg-d{grid-template-columns:minmax(0,1fr)}
     .smg-x .f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.smg-x .f.tres{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.smg-x .f.tres :first-child{grid-column:1/-1}.smg-x .f .btn{justify-content:center}}
   .smg-c9{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:12px 0 0}
   .smg-c9 span{text-align:center;padding:8px 0;border-radius:8px;background:var(--surface-2);color:var(--muted);font-family:var(--f-num,inherit);font-size:13px;font-weight:600}
   .smg-c9 .on{background:var(--vis-acc-fill,var(--accent));color:var(--vis-acc-fill-ink,#fff)}
-  .smg-dd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 0}
-  .smg-dd button{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;min-height:72px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .smg-dd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 0}
+  .smg-dd button{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;min-height:72px;padding:4px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   .smg-dd button b{font-family:var(--f-num,inherit);font-size:17px}
   .smg-dd button.hoy{border-color:var(--accent)}
   .smg-dd button.vac b{color:var(--muted);font-weight:500}
   .smg-li{list-style:none;margin:0;padding:0}
   .smg-li > li{border-top:1px solid var(--line)}
   .smg-li > li:first-child{border-top:0}
-  .smg-r{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;padding:8px 0;cursor:pointer}
+  .smg-r{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;padding:8px 0;cursor:pointer}
   .smg-r > span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
   .smg-r b{display:block;font-weight:600}
-  .smg-de{padding:0 0 14px}
-  .smg-de h3{font-size:13px;color:var(--muted);font-weight:600;margin:10px 0 2px}
+  .smg-de{padding:0 0 12px}
+  .smg-de h3{font-size:13px;color:var(--muted);font-weight:600;margin:8px 0 4px}
   .smg-de p{margin:0;font-size:15px;overflow-wrap:anywhere}
   .smg-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .smgm .smg-li{max-height:min(44vh,380px);overflow:auto;margin:10px 0;border-top:1px solid var(--line)}
-  .smgm .smg-r{min-height:48px;padding:6px 2px}
+  .smgm .smg-li{max-height:min(44vh,380px);overflow:auto;margin:8px 0;border-top:1px solid var(--line)}
+  .smgm .smg-r{min-height:48px;padding:4px 4px}
   .smgm .smg-n{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px;margin:0 0 12px}
   .smgm .smg-n p{flex:1 1 100%;margin:0;overflow-wrap:anywhere}`;
   /* con Grupos hay cinco pestañas: de 1280 a 1400 px van más juntas (el resto de anchos, en cubrir.js); el aviso «Deshacer» va por encima del pie */
-  st.textContent += `@media (min-width:1280px) and (max-width:1400px){html body #tabs.tabs:has([data-v="grupos"]) button{padding-left:9px;padding-right:9px;gap:5px}}
+  st.textContent += `@media (min-width:1280px) and (max-width:1400px){html body #tabs.tabs:has([data-v="grupos"]) button{padding-left:8px;padding-right:8px;gap:4px}}
   body:has(.smg-pie) .toast{bottom:84px}@media (max-width:760px){body.bk-tb:has(.smg-pie) .toast{bottom:calc(140px + env(safe-area-inset-bottom))}}`;
   document.head.appendChild(st);
 
@@ -183,13 +183,13 @@
       ${s ? `<p><b>${esc(pesadoDe(s))}</b></p><p class="smg-m">Pesado: ${esc(min((G.TIPOS[s.tipo] || {}).pesado || ""))}. Potencia: ${esc(min((G.TIPOS[s.tipo] || {}).potencia || ""))}.</p>` : `<p class="smg-m">Todavía no está diseñada.</p>`}
       <div class="smg-bt"><button class="btn ${s ? "" : "primary"}" data-act="smg-dia" data-v="${t}">${s ? "Ver la sesión" : "Diseñar la de hoy"}</button>${s ? `<button class="btn" data-act="smg-copiar" data-id="${esc(s.id)}">Copiar</button><button class="btn" data-act="smg-tv" data-v="${t}">Pantalla de la sala</button>` : ""}</div></section>
     <section class="card"><h2>Ciclo de 9 semanas</h2><div class="smg-c9">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<span class="${i === n ? "on" : ""}">${i}</span>`).join("")}</div>
-      <p class="smg-m" style="margin-top:10px">${ciclo && ciclo.inicio ? (n ? "La 5 lleva el finisher más largo y la 9 es la de los tests." : daysBetween(t, ciclo.inicio) > 0 ? `Empieza el ${esc(min(larga(ciclo.inicio)))}.` : "Este ciclo ya ha terminado. Pon la fecha del siguiente.") : "Pon la fecha de inicio para saber en qué semana estamos."}</p>
+      <p class="smg-m" style="margin-top:8px">${ciclo && ciclo.inicio ? (n ? "La 5 lleva el finisher más largo y la 9 es la de los tests." : daysBetween(t, ciclo.inicio) > 0 ? `Empieza el ${esc(min(larga(ciclo.inicio)))}.` : "Este ciclo ya ha terminado. Pon la fecha del siguiente.") : "Pon la fecha de inicio para saber en qué semana estamos."}</p>
       <label class="smg-l" for="smg-ini">Primer día de la semana 1</label><input type="date" id="smg-ini" value="${esc((ciclo && ciclo.inicio) || "")}">${X.test ? X.test(t) : ""}</section></div>
     ${X.inicio ? X.inicio() : ""}
-    <section class="card"><div class="smg-b"><h2>${S.smg.sem === 0 ? "Esta semana" : `Semana del ${esc(fmt(L))}`}</h2><div class="row" style="gap:6px"><button class="btn" data-act="smg-sem" data-v="-1" aria-label="Semana anterior">‹</button><button class="btn" data-act="smg-sem" data-v="1" aria-label="Semana siguiente">›</button></div></div>
+    <section class="card"><div class="smg-b"><h2>${S.smg.sem === 0 ? "Esta semana" : `Semana del ${esc(fmt(L))}`}</h2><div class="row" style="gap:4px"><button class="btn" data-act="smg-sem" data-v="-1" aria-label="Semana anterior">‹</button><button class="btn" data-act="smg-sem" data-v="1" aria-label="Semana siguiente">›</button></div></div>
       ${nL ? `<p class="smg-m">Semana ${nL} del ciclo · ${finTx(nL)}</p>` : ""}
       <div class="smg-dd">${[0, 1, 2, 3, 4].map(i => { const f = addDays(L, i), x = delDia(f); return `<button data-act="smg-dia" data-v="${f}" class="${f === t ? "hoy" : ""} ${x ? "" : "vac"}" aria-label="${esc(larga(f))}: ${x ? "tipo " + esc(x.tipo) : "sin diseñar"}"><span class="smg-m">${"LMXJV"[i]} ${+f.slice(8)}</span><b>${x ? esc(x.tipo) : "+"}</b></button>`; }).join("")}</div>
-      <p class="smg-m" style="margin-top:10px">Toca un día para ver su sesión o diseñarla.</p></section>`;
+      <p class="smg-m" style="margin-top:8px">Toca un día para ver su sesión o diseñarla.</p></section>`;
   }
 
   /* ---------- Diseñar ---------- */
@@ -220,7 +220,7 @@
       <p class="smg-m">Pesado: ${esc(min(t.pesado))}. Potencia: ${esc(min(t.potencia))}.</p>${or("Empuje")}${or("Tracción")}
       <span class="smg-l">Cuántos ejercicios</span>${paso("Movilidad", "smg-cant", "Movilidad", M.movCount, 2, 4)}${paso("Activación", "smg-cant", "Activacion", M.actCount, 2, 3)}
       ${[["Tabata", "Tábata", M.tabCounts], ["Metabolico", "Metabólico", M.metCounts]].map(([k, l, c]) => `<button class="smg-ab" data-act="smg-ab" data-v="${k}" aria-expanded="${!!S.smg.ab[k]}">${l}<span>${suma(c) || "Ninguno"} ${S.smg.ab[k] ? "▴" : "▾"}</span></button>${S.smg.ab[k] ? Object.keys(c).map(x => paso(cat(x), "smg-cont", k + "|" + x, c[x], 0, 4)).join("") : ""}`).join("")}
-      <button class="btn ${hay && !cambia ? "" : "primary"} smg-w" style="margin-top:14px" data-act="smg-gen">${hay ? "Generar otra sesión" : "Generar"}</button>${cambia ? `<p class="smg-m">Has cambiado el tipo o la dirección: pulsa para aplicarlo.</p>` : ""}</section>
+      <button class="btn ${hay && !cambia ? "" : "primary"} smg-w" style="margin-top:12px" data-act="smg-gen">${hay ? "Generar otra sesión" : "Generar"}</button>${cambia ? `<p class="smg-m">Has cambiado el tipo o la dirección: pulsa para aplicarlo.</p>` : ""}</section>
     <section class="card" id="smg-res">${!hay ? `<h2>Aún no hay sesión</h2><p class="smg-m">Elige el tipo y pulsa «Generar». Después podrás cambiar cada ejercicio.</p>` : BLOQUES.map(([nom, ks]) => {
       const F = M.slots.map((s, i) => [s, i]).filter(([s]) => ks.includes(s.columnKey)); const met = ks[0] === "Metabolico", pli = ks[0] === "Potencia";
       if (!F.length && !met) return "";

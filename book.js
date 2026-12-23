@@ -15,21 +15,21 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
   st.textContent = `
-  .bkver{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
-  .bkver select{width:auto;min-height:34px;padding:4px 28px 4px 10px;font-weight:700;color:var(--ink)}
-  .bkbanner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);border-left:4px solid var(--accent);font-size:13.5px}
-  .bkown{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .bkver{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+  .bkver select{width:auto;min-height:34px;padding:4px 24px 4px 8px;font-weight:700;color:var(--ink)}
+  .bkbanner{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;padding:8px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent);font-size:13px}
+  .bkown{font-size:13px;font-weight:700;color:var(--muted)}
   .bkown.sub{color:var(--accent)}
-  .bkgrp{margin-top:14px}
-  .bkgh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+  .bkgrp{margin-top:12px}
+  .bkgh{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
   .bkgh h2{font-size:17px}
-  .bkrow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 6px;border:0;border-bottom:1px solid var(--line);background:transparent}
+  .bkrow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:transparent}
   .bkrow:hover{background:var(--surface-2)}
   .bkrow .d{font-weight:700;font-size:13px}
-  .bkrow .t{font-size:13.5px;min-width:0}.bkrow .t b{font-size:14px}
-  .bkrow .t small{display:block;color:var(--muted);font-size:12px}
-  .bkrow .by{font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 7px;white-space:nowrap}
-  .bkfil{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .bkrow .t{font-size:13px;min-width:0}.bkrow .t b{font-size:15px}
+  .bkrow .t small{display:block;color:var(--muted);font-size:13px}
+  .bkrow .by{font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:1px 8px;white-space:nowrap}
+  .bkfil{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
   .bkfil select,.bkfil input{width:auto;min-height:36px}
   .bkfil input{min-width:200px}
   .bksec{margin-top:16px}
@@ -144,11 +144,11 @@
     return `<button class="bkrow" data-act="open-session" data-id="${esc(s.id)}" data-mode="disenar">
       <span class="d num">${esc(fmt(s.fecha))}</span>
       <span class="t"><b>${esc(c.nombre || "")}</b><small>${esc(sesTitle(s))}${datos ? " · " + esc(datos) : ""}</small></span>
-      <span class="r">${por}<span class="dot ${esc(r.semaforo || "")}" title="${esc(semLabel(r.semaforo || ""))}" style="margin-left:6px"></span></span></button>`;
+      <span class="r">${por}<span class="dot ${esc(r.semaforo || "")}" title="${esc(semLabel(r.semaforo || ""))}" style="margin-left:4px"></span></span></button>`;
   }
   function historicoBody() {
     const L = sesionesHistorico().sort(byFechaDesc);
-    if (!L.length) return `<p class="muted" style="padding:12px 2px">No hay sesiones registradas con estos filtros.</p>`;
+    if (!L.length) return `<p class="muted" style="padding:12px 4px">No hay sesiones registradas con estos filtros.</p>`;
     const g = {};
     L.forEach(s => { const k = titular(S.clients[s.clientId]) || "Sin entrenador"; const key = Object.keys(g).find(x => same(x, k)) || k; (g[key] = g[key] || []).push(s); });
     const orden = Object.keys(g).sort((a, b) => (same(b, yo()) - same(a, yo())) || a.localeCompare(b, "es"));
@@ -198,7 +198,7 @@
     const sus = L.length ? `<section class="card bksec"><h2>Sustituyo a…</h2>
       <p class="small muted" style="margin:4px 0 8px">Clientes de compañeros que llevas tú mientras están fuera. También aparecen en Clientes y en Hoy.</p>
       ${Object.keys(g).sort().map(t => `<div class="rvgrp"><div class="rvgh"><b>${esc(t)}</b><span class="small muted">${esc(rvRango({ titular: t }) || "sin fechas")}</span></div>
-        ${g[t].map(c => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${rvIcon(c.relevo)}</span><b style="flex:1">${esc(c.nombre)}</b>
+        ${g[t].map(c => `<div class="row" style="padding:4px 0;border-bottom:1px solid var(--line)"><span>${rvIcon(c.relevo)}</span><b style="flex:1">${esc(c.nombre)}</b>
           <button class="btn sm" data-act="rv-open" data-id="${esc(c.id)}">Ficha</button><button class="btn sm primary" data-act="open-client" data-id="${esc(c.id)}">Abrir cliente</button></div>`).join("")}</div>`).join("")}</section>` : "";
     return window.DMcubrir ? mias : mias + sus; // con cubrir.js, «a quién sustituyo» tiene su propio apartado
   };

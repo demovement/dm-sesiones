@@ -42,9 +42,9 @@
   body.ss-reg{--ss-c:var(--ss-r);--ss-s:var(--ss-rs);--ss-t:var(--ss-rt)}
   body.ss-on::after{content:"";position:fixed;inset:0;border:3px solid var(--ss-c);pointer-events:none;z-index:90}
   body.ss-on:has(#modal .modal-bg)::after{display:none}
-  .ss-bar{position:sticky;top:var(--navh,58px);z-index:44;display:flex;align-items:center;gap:10px;min-height:52px;margin:0 0 12px;padding:6px 8px 6px 12px;border-radius:14px;
-    background:var(--ss-s);color:var(--ss-t);border:1.5px solid var(--ss-c);overflow:hidden}
-  .ss-bar .ss-m{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;letter-spacing:.06em;flex:none}
+  .ss-bar{position:sticky;top:var(--navh,58px);z-index:44;display:flex;align-items:center;gap:8px;min-height:52px;margin:0 0 12px;padding:4px 8px 4px 12px;border-radius:12px;
+    background:var(--ss-s);color:var(--ss-t);border:1px solid var(--ss-c);overflow:hidden}
+  .ss-bar .ss-m{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px;letter-spacing:.06em;flex:none}
   .ss-bar .ss-m svg{width:18px;height:18px}
   .ss-bar .ss-w{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.2}
   button.ss-w{border:0;background:none;padding:0;min-height:44px;justify-content:center;font:inherit;text-align:left;cursor:pointer}
@@ -53,7 +53,7 @@
   @media (max-width:760px){body.ss-reg.vis-reg #main > .head,body.ss-reg.vis-reg .ss-bar .ss-m b{display:none}}
   .ss-bar .ss-w b{font-size:15px;font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ss-bar .ss-w small{font-size:13px;color:var(--ss-t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ss-bar .ss-sw{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--ss-c);background:var(--surface);color:var(--ss-t);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .ss-bar .ss-sw{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--ss-c);background:var(--surface);color:var(--ss-t);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
   .ss-bar .ss-sw:hover{background:var(--ss-s)}
   .ss-bar .ss-pb{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--ss-c) 18%,transparent)}
   .ss-bar .ss-pb i{display:block;height:100%;background:var(--ss-c);transition:width .3s}
@@ -74,15 +74,15 @@
   @keyframes ssIzq{from{transform:translateX(36px);opacity:.4}to{transform:none;opacity:1}}
   @keyframes ssDer{from{transform:translateX(-36px);opacity:.4}to{transform:none;opacity:1}}
   @media (prefers-reduced-motion:reduce){#main.ss-in-izq,#main.ss-in-der{animation:none}}
-  @media (max-width:420px){.ss-bar{gap:8px;padding-left:10px}.ss-bar .ss-m b{font-size:12px}.ss-bar .ss-sw{padding:0 10px}}
+  @media (max-width:420px){.ss-bar{gap:8px;padding-left:8px}.ss-bar .ss-m b{font-size:13px}.ss-bar .ss-sw{padding:0 8px}}
   @media (max-width:350px){.ss-bar .ss-m b{display:none}}
 
   /* Registrar sencillo */
   body.ss-reg.vis-reg .regtop{display:none!important}
   body.ss-reg.vis-reg #main > .inc-row > .inc-btn,body.ss-reg.vis-reg #main > .inc-row > .anu-btn{display:none!important}
   body.ss-reg.vis-reg #main > .inc-row:not(:has(> :not(.inc-btn):not(.anu-btn))){display:none!important}
-  .ss-hecho{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-size:16px;font-weight:700;margin-top:4px}
-  .ss-resto-t{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;border:1.5px dashed var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;margin:4px 0 10px;text-align:left}
+  .ss-hecho{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;font-size:17px;font-weight:700;margin-top:4px}
+  .ss-resto-t{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;margin:4px 0 8px;text-align:left}
   .ss-resto-t small{color:var(--muted);font-weight:500;font-size:13px}
   .ss-resto-t .sp{flex:1}
   .ss-resto-t svg{transition:transform .2s;color:var(--muted)}
@@ -90,9 +90,9 @@
   .ss-resto[hidden]{display:none!important}
   .vr-foot .btn.ss-mas{flex:0 0 52px;width:52px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
   .ss-menu{display:grid;gap:8px}
-  .ss-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;text-align:left}
+  .ss-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;text-align:left}
   .ss-menu button small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
-  .ss-menu button .i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);flex:none}
+  .ss-menu button .i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);flex:none}
   .ss-menu button.bad .i{color:var(--bad)}
   .ss-menu h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 0}
 
@@ -102,11 +102,11 @@
   .cf-nav{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .cf-nav b{flex:1;text-align:center;font-size:15px}
   .cf-nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
-  .cf-cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-  .cf-cal .dw{font-size:12px;color:var(--muted);text-align:center;font-weight:700}
-  .cf-d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;padding:2px}
+  .cf-cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .cf-cal .dw{font-size:13px;color:var(--muted);text-align:center;font-weight:700}
+  .cf-d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;padding:4px}
   .cf-d b{font-size:17px;font-family:var(--f-num,inherit);font-weight:600;line-height:1}
-  .cf-d small{font-size:11px;color:var(--muted);line-height:1.1;margin-top:2px}
+  .cf-d small{font-size:13px;color:var(--muted);line-height:1.1;margin-top:4px}
   .cf-d.past{opacity:.4;cursor:default}
   .cf-d.oc{background:color-mix(in srgb,var(--warn) 14%,var(--surface));border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
   .cf-d.oc small{color:var(--warn);font-weight:700}
@@ -116,22 +116,22 @@
   .cf-d.hoy b{text-decoration:underline;text-underline-offset:3px}
   .cf-d[aria-pressed="true"]{background:var(--ss-d);border-color:var(--ss-d);color:var(--ss-dn)}
   .cf-d[aria-pressed="true"] small{color:inherit}
-  .cf-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0 0}
-  .cf-ley i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
-  .cf-otro{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted)}
+  .cf-ley{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0 0}
+  .cf-ley i{display:inline-block;width:12px;height:12px;border-radius:8px;vertical-align:-1px;margin-right:4px}
+  .cf-otro{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--muted)}
   .cf-otro input{flex:1;min-width:0}
-  .cf-res{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);font-size:15px;line-height:1.4}
+  .cf-res{margin-top:12px;padding:12px 12px;border-radius:12px;background:var(--surface-2);font-size:15px;line-height:1.4}
   .cf-res .ar{font-weight:700;color:var(--ink)}
-  .cf-res .w{display:flex;gap:8px;margin-top:6px;color:var(--ink);font-size:14px}
+  .cf-res .w{display:flex;gap:8px;margin-top:4px;color:var(--ink);font-size:15px}
   .cf-res .w svg{color:var(--warn);flex:none}
   .cf-mot{margin-top:12px}
-  .cf-mot > button{background:none;border:0;padding:8px 0;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer}
+  .cf-mot > button{background:none;border:0;padding:8px 0;min-height:44px;font:inherit;font-size:15px;font-weight:700;color:var(--accent);cursor:pointer}
   .cf-mot .ch{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
-  .cf-mot .ch button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;min-height:44px;font:inherit;font-size:14px;font-weight:650;color:var(--ink);cursor:pointer}
+  .cf-mot .ch button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;min-height:44px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);cursor:pointer}
   .cf-mot .ch button[aria-pressed="true"]{border-color:var(--ss-d);background:var(--ss-d);color:var(--ss-dn)}
   .cf-mot input{width:100%}
   .cf > .row:last-child{position:sticky;bottom:-18px;background:var(--surface);padding:12px 0 calc(4px + env(safe-area-inset-bottom));z-index:2;border-top:1px solid var(--line);gap:8px}
-  .cf-anu{display:block;margin:8px auto 0;background:none;border:0;min-height:44px;font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;cursor:pointer}
+  .cf-anu{display:block;margin:8px auto 0;background:none;border:0;min-height:44px;font:inherit;font-size:15px;color:var(--muted);text-decoration:underline;cursor:pointer}
   `;
   document.head.appendChild(st);
 
@@ -245,7 +245,7 @@
       ${res}
       <div class="cf-mot">${mot}</div>
       ${puedeAnular ? `<button type="button" class="cf-anu" data-act="cf-anular">¿No se va a hacer? Anular sesión</button>` : ""}
-      <div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cf-go">${C.dia && C.dia !== s.fecha ? `Mover al ${esc(fmt(C.dia))}` : "Mover"}</button></div></div>`;
+      <div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cf-go">${C.dia && C.dia !== s.fecha ? `Mover al ${esc(fmt(C.dia))}` : "Mover"}</button></div></div>`;
   }
   const leerNota = () => { const n = document.getElementById("cf-nota"); if (n && S.cf) S.cf.nota = n.value; };
   const pintarFecha = () => { leerNota(); const y = document.querySelector("#modal .modal"); const sc = y ? y.scrollTop : 0; modal(hojaFecha()); const y2 = document.querySelector("#modal .modal"); if (y2) y2.scrollTop = sc; const f = document.activeElement; if (f && f.id === "cf-otro") f.blur(); };

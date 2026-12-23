@@ -22,11 +22,11 @@
   #smg-tv .e b{color:#aeb2ff;font-family:var(--f-num,inherit);text-align:right;max-width:45%;overflow-wrap:anywhere;font-weight:600}
   #smg-tv .m{padding-top:.5em;columns:2;column-gap:3em}#smg-tv .m section{break-inside:avoid;margin-bottom:1em}#smg-tv .m h1{font-size:1.05em;color:#aeb2ff;margin:0 0 .3em}
   #smg-tv .m .e{padding:.35em 0}
-  #smg-tv .f{display:flex;gap:10px;padding-top:14px;flex-wrap:wrap}#smg-tv .f span{flex:1}
-  #smg-tv .f button{min-height:48px;border-radius:10px;border:1px solid #565b69;background:none;color:#fff;font:inherit;font-size:clamp(17px,1.3vw,28px);font-weight:600;padding:.4em 1.1em;cursor:pointer}
+  #smg-tv .f{display:flex;gap:8px;padding-top:12px;flex-wrap:wrap}#smg-tv .f span{flex:1}
+  #smg-tv .f button{min-height:48px;border-radius:12px;border:1px solid #565b69;background:none;color:#fff;font:inherit;font-size:clamp(17px,1.3vw,28px);font-weight:600;padding:.4em 1.1em;cursor:pointer}
   #smg-tv .f button.p{background:#fff;color:#0f1014;border-color:#fff}#smg-tv .f button:disabled{opacity:.35;cursor:default}
   #smg-tv .f button:focus-visible{outline:3px solid #aeb2ff;outline-offset:2px}
-  @media (max-width:760px){#smg-tv .m{columns:1}#smg-tv .f span{display:none}#smg-tv .f button{flex:1 1 40%;padding:0 8px}#smg-tv .t{flex-direction:column;gap:2px}}`;
+  @media (max-width:760px){#smg-tv .m{columns:1}#smg-tv .f span{display:none}#smg-tv .f button{flex:1 1 40%;padding:0 8px}#smg-tv .t{flex-direction:column;gap:4px}}`;
   document.head.appendChild(st);
 
   function bloques(s) { // [título, [{x, pauta, reg}]]

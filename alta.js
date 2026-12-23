@@ -12,29 +12,29 @@
   const st = document.createElement("style");
   st.textContent = `
   .al h2{margin:0 0 4px}
-  .al .al-sub{margin:0 0 14px;font-size:15px;color:var(--muted);line-height:1.4}
+  .al .al-sub{margin:0 0 12px;font-size:15px;color:var(--muted);line-height:1.4}
   .al .al-st{margin:0 0 16px}
-  .al .al-h{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:17px;font-weight:800}
+  .al .al-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:17px;font-weight:800}
   .al .al-h small{font-weight:600;font-size:13px;color:var(--muted)}
   .al .al-n{flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:#fff;font-size:13px;font-weight:800}
   .al input[type=text],.al input[type=date],.al textarea{width:100%;font-size:17px}
-  .al .al-big{font-size:20px!important;padding:12px 14px!important}
+  .al .al-big{font-size:20px!important;padding:12px 12px!important}
   .al .al-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-  .al .al-op{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
-  .al .al-op .e{font-size:22px;line-height:1}
+  .al .al-op{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
+  .al .al-op .e{font-size:20px;line-height:1}
   .al .al-op b{display:block;font-size:15px}
-  .al .al-op small{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+  .al .al-op small{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:4px}
   .al .al-op[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:0 0 0 1px var(--accent)}
-  .al .al-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .al .al-chip{border:1.5px solid var(--line);border-radius:999px;background:var(--surface);padding:7px 13px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px}
+  .al .al-chips{display:flex;flex-wrap:wrap;gap:4px}
+  .al .al-chip{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:8px 12px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px}
   .al .al-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
-  .al .al-hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
-  .al .al-step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+  .al .al-hint{margin:4px 0 0;font-size:13px;color:var(--muted)}
+  .al .al-step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .al .al-step button{border:0;background:var(--surface-2);width:44px;height:44px;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer}
   .al .al-step b{min-width:48px;text-align:center;font-size:17px}
   .al .al-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .al .al-2 label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
-  .al .al-next{margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ok) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line))}
+  .al .al-next{margin:4px 0 12px;padding:12px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line))}
   .al .al-next b{display:block;font-size:15px;margin-bottom:4px}
   .al .al-next p{margin:0;font-size:13px;line-height:1.45;color:color-mix(in srgb,var(--ink) 80%,var(--surface))}
   .al .al-bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -42,21 +42,21 @@
   .al .al-err{outline:2px solid var(--bad);outline-offset:2px}
   @media (max-width:480px){ .al .al-2{grid-template-columns:1fr} .al .al-bt .btn{flex:1} .al .al-bt .spacer{display:none} }
   /* Página Sustituciones */
-  .rvw-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}
-  .rvw-op{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}
+  .rvw-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:0 0 12px}
+  .rvw-op{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}
   .rvw-op .e{font-size:26px;line-height:1}
   .rvw-op b{display:block;font-size:17px}
-  .rvw-op small{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .rvw-op small{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
   .rvw-op[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface));box-shadow:0 0 0 1px var(--accent)}
-  .rvw-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0 0 14px;padding:0;list-style:none}
-  .rvw-steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;line-height:1.4;color:var(--muted)}
+  .rvw-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0 0 12px;padding:0;list-style:none}
+  .rvw-steps li{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;line-height:1.4;color:var(--muted)}
   .rvw-steps li b{display:block;font-size:15px;color:var(--ink)}
-  .rvw-steps .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--line);font-weight:800;color:var(--ink);font-size:13px}
+  .rvw-steps .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);font-weight:800;color:var(--ink);font-size:13px}
   .rvw-steps li.ok{background:color-mix(in srgb,var(--ok) 9%,var(--surface))}
   .rvw-steps li.ok .n{background:var(--ok);border-color:var(--ok);color:#fff}
   .rvw-steps li.ya{box-shadow:inset 0 0 0 1.5px var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
   .rvw-list{display:grid;gap:8px;margin:0 0 12px}
-  .rvw-row{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer;width:100%}
+  .rvw-row{display:flex;gap:8px;align-items:center;padding:12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer;width:100%}
   .rvw-row b{font-size:15px}
   .rvw-row small{display:block;font-size:13px;color:var(--muted)}
   .rvw-row .go{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
@@ -81,7 +81,7 @@
         <input type="text" id="nc-nombre" class="al-big" placeholder="Nombre y apellido" autocomplete="off"></div>
       <div class="al-st"><div class="al-h"><span class="al-n">2</span>¿Qué necesita?</div>
         <div class="al-ops" role="radiogroup" aria-label="Tipo de cliente">${TIPOS.map(([v, e, t, d]) => `<button type="button" class="al-op" role="radio" data-act="al-tipo" data-v="${v}" aria-checked="${v === "READ"}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>
-        <div id="al-cj" hidden style="margin-top:10px"><div class="al-h" style="font-size:15px">¿Cuántas sesiones va a canjear?</div><div class="al-step"><button type="button" data-act="al-cj" data-v="-1" aria-label="Una menos">−</button><b id="al-cjn">4</b><button type="button" data-act="al-cj" data-v="1" aria-label="Una más">＋</button></div></div></div>
+        <div id="al-cj" hidden style="margin-top:8px"><div class="al-h" style="font-size:15px">¿Cuántas sesiones va a canjear?</div><div class="al-step"><button type="button" data-act="al-cj" data-v="-1" aria-label="Una menos">−</button><b id="al-cjn">4</b><button type="button" data-act="al-cj" data-v="1" aria-label="Una más">＋</button></div></div></div>
       <div class="al-st" id="al-fase"><div class="al-h"><span class="al-n">3</span>¿En qué fase empieza?</div>
         <div class="al-chips" role="group" aria-label="Fase">${FASES.map((f, i) => `<button type="button" class="al-chip" data-act="al-fase" data-v="${esc(f.id)}" aria-pressed="${i === 0}">${esc(f.largo)}</button>`).join("")}</div>
         <p class="al-hint">Casi siempre empieza en Fase 1 · Valoración.</p></div>
@@ -122,12 +122,12 @@
       ${(typeof MCP !== "undefined" && MCP) ? `<div class="nimpbar" style="margin-bottom:12px"><button class="btn primary" data-act="sust-notion">Importar desde Notion (Vacaciones EQUIPO)</button><span class="small muted">o créala a mano:</span></div>` : ""}
       <div class="al-st"><div class="al-h"><span class="al-n">1</span>¿A quién cubres?</div>
         <input type="text" id="su-nombre" class="al-big" placeholder="Nombre del cliente" autocomplete="off">
-        <div class="al-h" style="font-size:15px;margin-top:10px">¿De quién es?</div>
+        <div class="al-h" style="font-size:15px;margin-top:8px">¿De quién es?</div>
         <div class="al-chips" role="group" aria-label="Entrenador titular">${equipo().map(e => `<button type="button" class="al-chip" data-act="als-tit" data-v="${esc(e)}" aria-pressed="false">${esc(e)}</button>`).join("")}<button type="button" class="al-chip" data-act="als-tit" data-v="Otro" aria-pressed="false">Otro</button></div></div>
       <div class="al-st"><div class="al-h"><span class="al-n">2</span>¿Cuándo?</div>
         <div class="al-chips" style="margin-bottom:8px">${[[def, 4, `Semana del ${fmt(def)}`], [addDays(def, 7), 4, `Semana del ${fmt(addDays(def, 7))}`], [def, 11, `Dos semanas desde el ${fmt(def)}`]].map(([d0, d, l]) => `<button type="button" class="al-chip" data-act="als-sem" data-d="${esc(d0)}" data-h="${esc(addDays(d0, d))}">${esc(l)}</button>`).join("")}</div>
         <div class="al-2"><label>Desde<input type="date" id="su-desde" value="${esc(def)}"></label><label>Hasta<input type="date" id="su-hasta" value="${esc(addDays(def, 4))}"></label></div>
-        <div class="al-h" style="font-size:15px;margin-top:10px">¿Cuántas sesiones?</div>
+        <div class="al-h" style="font-size:15px;margin-top:8px">¿Cuántas sesiones?</div>
         <div class="al-step"><button type="button" data-act="als-n" data-v="-1" aria-label="Una menos">−</button><b id="als-nn">2</b><button type="button" data-act="als-n" data-v="1" aria-label="Una más">＋</button></div></div>
       <div class="al-st"><div class="al-h"><span class="al-n">3</span>¿Cómo es?</div>
         <div class="al-ops" role="radiogroup" aria-label="Perfil">${TIPOS.slice(0, 2).map(([v, e, t, d]) => `<button type="button" class="al-op" role="radio" data-act="als-perfil" data-v="${v}" aria-checked="${v === "AFS"}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>
@@ -173,7 +173,7 @@
           ${li(3, s3, "Rellena su ficha y envíala", "Toca cada cliente: sustituto (o «Lo elige el equipo»), qué está trabajando y qué no hacer.")}${ya ? "" : `<li class="ok"><span class="n">✓</span><span><b>Todo preparado</b>Fechas, clientes y fichas.</span></li>`}
         </ol>${relevoHtml()}`;
       } else {
-        const fila = c => { const s = c.sustitucion || {}; return `<button type="button" class="rvw-row" data-act="open-client" data-id="${esc(c.id)}"><span><b>${esc(c.nombre)}</b><small>De ${esc(s.titular || "—")} · ${s.desde ? esc(fmt(s.desde)) : ""}${s.hasta && s.hasta !== s.desde ? " → " + esc(fmt(s.hasta)) : ""} · ${s.sesiones || 1} sesión${(s.sesiones || 1) > 1 ? "es" : ""}</small></span><span class="go">Abrir ficha →</span></button>`; };
+        const fila = c => { const s = c.sustitucion || {}; return `<button type="button" class="rvw-row" data-act="open-client" data-id="${esc(c.id)}"><span><b>${esc(c.nombre)}</b><small>De ${esc(s.titular || "—")} · ${s.desde ? esc(fmt(s.desde)) : ""}${s.hasta && s.hasta !== s.desde ? " → " + esc(fmt(s.hasta)) : ""} · ${s.sesiones || 1} sesi${(s.sesiones || 1) > 1 ?"ones":"ón"}</small></span><span class="go">Abrir ficha →</span></button>`; };
         cuerpo = `${ahora.length ? `<div class="rvw-list">${ahora.map(fila).join("")}</div>` : `<p class="rvw-vac">Ahora no cubres a nadie.</p>`}
           ${antes.length ? `<details style="margin:0 0 12px"><summary class="small muted" style="cursor:pointer">${antes.length} sustitución${antes.length > 1 ? "es" : ""} anterior${antes.length > 1 ? "es" : ""}</summary><div class="rvw-list" style="margin-top:8px">${antes.map(fila).join("")}</div></details>` : ""}
           <button type="button" class="btn primary" data-act="sust-new">＋ Cliente de sustitución</button>`;

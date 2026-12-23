@@ -17,28 +17,28 @@
   html.vis[data-theme="dark"]{--vf-bad:#f97066;--vf-bad-soft:#2c1715}
 
   /* ---------- cabecera ---------- */
-  body.vis-fic #main > .head.fx-id{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:6px 18px;
-    background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;padding:20px!important}
+  body.vis-fic #main > .head.fx-id{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:4px 16px;
+    background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;padding:16px!important}
   body.vis-fic #main > .head.fx-id::before,body.vis-fic #main > .head.fx-id::after{display:none!important}
   body.vis-fic .head.fx-id .fx-avatar{width:56px!important;height:56px!important;border-radius:50%!important;background:var(--accent-soft)!important;color:var(--accent)!important;
     border:0!important;box-shadow:none!important;font-family:var(--f-num);font-size:20px!important;font-weight:600;display:grid;place-items:center;outline:0!important}
-  body.vis-fic .head.fx-id h1{margin:0 0 6px!important}
-  body.vis-fic .head.fx-id h1 input{font-family:var(--f-display)!important;font-size:24px!important;font-weight:650!important;letter-spacing:-.02em;line-height:1.2;padding:0!important;min-height:0!important}
-  body.vis-fic .head.fx-id .row.small.muted,body.vis-fic .head.fx-id .fx-meta{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px!important;margin:0 0 6px!important}
+  body.vis-fic .head.fx-id h1{margin:0 0 4px!important}
+  body.vis-fic .head.fx-id h1 input{font-family:var(--f-display)!important;font-size:26px!important;font-weight:650!important;letter-spacing:-.02em;line-height:1.2;padding:0!important;min-height:0!important}
+  body.vis-fic .head.fx-id .row.small.muted,body.vis-fic .head.fx-id .fx-meta{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px!important;margin:0 0 4px!important}
   body.vis-fic .head.fx-id .fx-meta > *,body.vis-fic .head.fx-id .fx-fase,body.vis-fic .head.fx-id .pillbtn,body.vis-fic .vf-tag{
-    font-size:13px!important;font-weight:600!important;border-radius:999px!important;padding:3px 10px!important;min-height:0!important;line-height:1.5;
-    background:var(--surface-2)!important;color:var(--muted)!important;border:0!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:5px}
+    font-size:13px!important;font-weight:600!important;border-radius:999px!important;padding:4px 8px!important;min-height:0!important;line-height:1.5;
+    background:var(--surface-2)!important;color:var(--muted)!important;border:0!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:4px}
   body.vis-fic .head.fx-id .fx-fase,body.vis-fic .head.fx-id .pillbtn{background:var(--accent-soft)!important;color:var(--accent)!important}
   body.vis-fic .head.fx-id .fx-fase::before{display:none!important}
   body.vis-fic .head.fx-id .fx-meta .cond{background:var(--warn-soft)!important;color:var(--warn)!important}
   body.vis-fic .head.fx-id .wzbtn{background:var(--surface)!important;color:var(--accent)!important;border:1px solid var(--line)!important;font-size:13px!important;
-    min-height:30px!important;padding:2px 10px 2px 4px!important;border-radius:999px!important;box-shadow:none!important}
+    min-height:30px!important;padding:4px 8px 4px 4px!important;border-radius:999px!important;box-shadow:none!important}
   body.vis-fic .head.fx-id .hi-chip{display:none!important}
   /* cifras clave */
-  .vf-kpis{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
-  .vf-k{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .vf-k .v{font-family:var(--f-num);font-size:28px;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
-  .vf-k .v small{font-size:15px;color:var(--muted);font-weight:500;margin-left:3px}
+  .vf-kpis{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+  .vf-k{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .vf-k .v{font-family:var(--f-num);font-size:26px;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+  .vf-k .v small{font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
   .vf-k .l{font-size:13px;color:var(--muted);font-weight:500}
   .vf-k.obj{flex:1 1 220px;max-width:460px}
   .vf-k.obj .v{font-family:var(--f-body);font-size:17px;font-weight:600;line-height:1.3;color:var(--ok);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -53,8 +53,8 @@
     body.vis-fic .head.fx-id .fx-avatar{width:48px!important;height:48px!important;font-size:17px!important}
     body.vis-fic #main > .head.fx-id > .row{grid-column:1/-1;grid-row:auto;justify-content:stretch}
     body.vis-fic .head.fx-id > .row > *{flex:1 1 auto;justify-content:center}
-    .vf-kpis{grid-column:1/-1;gap:10px 22px}
-    .vf-k .v{font-size:24px}
+    .vf-kpis{grid-column:1/-1;gap:8px 24px}
+    .vf-k .v{font-size:26px}
   }
 
   /* ---------- pestañas ---------- */
@@ -68,7 +68,7 @@
   html.vis body.vis-fic .fx-tabs{background:var(--bg)!important}
 
   /* ---------- tarjetas (Resumen y bloques) ---------- */
-  body.vis-fic #main .card{border-radius:16px!important;box-shadow:none!important;border:1px solid var(--line)!important}
+  body.vis-fic #main .card{border-radius:12px!important;box-shadow:none!important;border:1px solid var(--line)!important}
   body.vis-fic #main .hwm > .wm{display:none!important}
   body.vis-fic #main .rz h2,body.vis-fic #main .fcard .fx-tt h2{font-size:17px!important;font-weight:650!important;letter-spacing:-.01em}
   body.vis-fic #main .fcard .fh .fx-tt,body.vis-fic #main .fcard .fh > h2{flex:1 1 auto;min-width:0}
@@ -82,10 +82,10 @@
   body.vis-fic #main .fcard .fmeta{background:var(--surface-2)!important;color:var(--muted)!important;font-family:var(--f-num)}
   @media (max-width:900px){
     body.vis-fic #main .fcard .fh .ficon,body.vis-fic #main .tendc .rz-th > span:first-child{display:none!important}
-    body.vis-fic #main .fcard .fh{gap:6px!important}
+    body.vis-fic #main .fcard .fh{gap:4px!important}
     body.vis-fic #main .fcard .fh > h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
     body.vis-fic #main .fcard .fh .fold,body.vis-fic #main .fcard .fh .rz-grip{flex:none!important}
-    body.vis-fic #main .fcard .fh .btn.sm{padding-left:10px!important;padding-right:10px!important}
+    body.vis-fic #main .fcard .fh .btn.sm{padding-left:8px!important;padding-right:8px!important}
   }
   body.vis-fic #main .rz-grip,body.vis-fic #main .cdrag{opacity:.45;color:var(--muted)!important}
   body.vis-fic #main .rz-grip:hover,body.vis-fic #main .cdrag:hover,body.vis-fic #main .rz-grip:focus-visible{opacity:1}
@@ -102,7 +102,7 @@
   body.vis-fic #main .rz-aten .rz-ab > :not(.nk):first-of-type{border-top:0!important}
   body.vis-fic #main .rz-aten .zalert{color:var(--ink)}
   /* Tendencias articulares: tarjeta normal */
-  body.vis-fic #main .tendc{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important}
+  body.vis-fic #main .tendc{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
   body.vis-fic #main .tendc::before{display:none!important}
   body.vis-fic #main .tendc .tch-i,body.vis-fic #main .tendc .rz-th > span:first-child{background:var(--surface-2)!important;color:var(--muted)!important}
   /* Plan mes a mes: objetivo del mes en verde */
@@ -148,7 +148,7 @@
   body.vis-fic[data-vft="fic"] #main .cmp-f{background:var(--surface-2)!important;border:0!important}
 
   /* ---------- avisos de la ficha: verde bueno, ámbar atención, rojo actuar ---------- */
-  body.vis-fic #main > .info{border:0!important;border-radius:16px!important;box-shadow:none!important}
+  body.vis-fic #main > .info{border:0!important;border-radius:12px!important;box-shadow:none!important}
   body.vis-fic #main > .hi-card{background:var(--ok-soft)!important;color:var(--ink)!important}
   body.vis-fic #main > .hi-card :is(h2,.hi-h h2){color:var(--ink)!important}
   body.vis-fic #main > .hi-card .hi-msg{background:var(--surface)!important;border:0!important;box-shadow:none!important}
@@ -187,7 +187,7 @@
     cabecera(S.draft.data);
     // campos de 16 px en la pestaña Ficha (estilo.js reescribe los px de las hojas de estilo, así que va en línea)
     document.querySelectorAll('#main .fcard:is([data-card="contexto"],[data-card="niveles"],[data-card="drive"]) :is(input:not([type=checkbox]):not([type=radio]),select,textarea)')
-      .forEach(x => { if (x.style.fontSize !== "16px") x.style.setProperty("font-size", "16px", "important"); });
+      .forEach(x => { if (x.style.fontSize !== "17px") x.style.setProperty("font-size", "17px", "important"); });
   }
 
   const tabPrev = A["fx-tab"];

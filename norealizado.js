@@ -170,32 +170,32 @@
   const st = document.createElement("style"); st.id = "nh-css";
   st.textContent = `
   .nh-ico{flex:none;display:block} .nh-ico.on{color:var(--ok)} .nh-ico.off{color:var(--muted)}
-  .nh-pw{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 12%,var(--surface));cursor:pointer}
-  .nh-pw.off{border:1.5px dashed color-mix(in srgb,var(--muted) 60%,var(--line));background:var(--surface-2)} .nh-pw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .nh-pw{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 12%,var(--surface));cursor:pointer}
+  .nh-pw.off{border:1px dashed color-mix(in srgb,var(--muted) 60%,var(--line));background:var(--surface-2)} .nh-pw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #blocks .blk-h > input[type=checkbox][hidden]{display:none!important}
-  body.vis-dis #blocks .items .item.vd-c > .nh-pw{display:grid!important;width:40px;height:40px;position:relative;margin-right:2px} .item.vd-c > .nh-pw::after{content:"";position:absolute;inset:-4px}
+  body.vis-dis #blocks .items .item.vd-c > .nh-pw{display:grid!important;width:40px;height:40px;position:relative;margin-right:4px} .item.vd-c > .nh-pw::after{content:"";position:absolute;inset:-4px}
   @media (max-width:700px){#blocks .blk-h > .nh-pw ~ .bnwrap{flex:1 1 calc(100% - 64px)}}
   #blocks .blk:has(> .blk-h > .nh-pw.off) > .items{opacity:.55}
   .item.nh-off .vd-sum .vd-nm b{text-decoration:line-through;color:var(--muted)} .item.nh-off .vd-sum .vd-lab,.item.nh-off .vd-sum .vd-rx,.item.nh-off .vd-sum small:not(.nh-offt){opacity:.55} .vd-nm .nh-offt{display:block;color:var(--ink)!important;font-size:13px}
   .bbs .bbn .nh-ico{width:16px;height:16px}
-  .btn .nh-ico{width:18px;height:18px} .nh-u,.nh-enc,.rbnr,.nh-n1 .btn,.nh-f .btn{display:inline-flex!important;align-items:center;gap:6px}
+  .btn .nh-ico{width:18px;height:18px} .nh-u,.nh-enc,.rbnr,.nh-n1 .btn,.nh-f .btn{display:inline-flex!important;align-items:center;gap:4px}
   .nh-b{gap:8px;} .nh-b small{font-size:13px;font-weight:500;color:var(--muted)}
-  .nh-met .chip{display:inline-flex;align-items:center;gap:6px} .nh-met .chip .nh-ico{width:16px;height:16px}
+  .nh-met .chip{display:inline-flex;align-items:center;gap:4px} .nh-met .chip .nh-ico{width:16px;height:16px}
   .rblk.nr .rbh > .nh-n{display:flex;justify-content:center} .rblk.nr .rbn{text-decoration:line-through;color:var(--muted)}
-  .nh-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .nh-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   body.vis-reg .rbitems:not(.vr-items) .reg-item .nh-b{display:none}
-  .reg-item.nh.nh{display:flex!important;align-items:center;gap:10px;min-height:52px;padding:6px 10px!important;background:transparent}
+  .reg-item.nh.nh{display:flex!important;align-items:center;gap:8px;min-height:52px;padding:4px 8px!important;background:transparent}
   .nh-n{flex:none;min-width:26px;text-align:center;font-size:13px;color:var(--muted)}
-  .nh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .nh-t s{font-size:15px;color:var(--muted);overflow-wrap:anywhere} .nh-t small{font-size:13px;color:var(--ink)}
+  .nh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .nh-t s{font-size:15px;color:var(--muted);overflow-wrap:anywhere} .nh-t small{font-size:13px;color:var(--ink)}
   .reg-item.nh .nh-u{flex:none;min-height:44px} #vr-now .reg-item.nh .rgrip{display:none}
-  .nh-met{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px} .nh-met > span{flex-basis:100%;font-size:13px;color:var(--muted)} .nh-met .chip{min-height:44px} .nh-met .chip[aria-pressed="true"] > span{text-decoration:line-through;color:var(--muted)}
-  .nh-n1{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
-  .nh-n1 > span{flex:1;min-width:0} .nh-n1 b{font-size:15px;color:var(--ink)} .nh-n1 small{display:block;font-size:13px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere} .nh-n1 .btn{flex:none;min-height:44px} .nh-n1.it{padding:2px 6px 2px 12px;margin:0 0 8px}
+  .nh-met{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px} .nh-met > span{flex-basis:100%;font-size:13px;color:var(--muted)} .nh-met .chip{min-height:44px} .nh-met .chip[aria-pressed="true"] > span{text-decoration:line-through;color:var(--muted)}
+  .nh-n1{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+  .nh-n1 > span{flex:1;min-width:0} .nh-n1 b{font-size:15px;color:var(--ink)} .nh-n1 small{display:block;font-size:13px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere} .nh-n1 .btn{flex:none;min-height:44px} .nh-n1.it{padding:4px 4px 4px 12px;margin:0 0 8px}
   .blk.off.nh-av{opacity:1} .blk.off.nh-av .blk-h > *{opacity:.6} .blk .blk-h > .nh-pw.nh-pw{opacity:1}
-  .nh-box{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
-  .nh-h{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 14px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer} .nh-h .sp{flex:1} .nh-h small{font-size:13px;color:var(--muted)}
-  .nh-h b{min-width:24px;padding:1px 7px;border-radius:12px;text-align:center;font-size:13px;background:color-mix(in srgb,var(--warn) 18%,var(--surface));color:var(--ink)}
-  .nh-f{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line)} .nh-f > span{flex:1;min-width:0} .nh-f b{display:block;font-size:15px;overflow-wrap:anywhere} .nh-f small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere} .nh-f .btn{flex:none;min-height:44px}`;
+  .nh-box{margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+  .nh-h{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer} .nh-h .sp{flex:1} .nh-h small{font-size:13px;color:var(--muted)}
+  .nh-h b{min-width:24px;padding:1px 8px;border-radius:12px;text-align:center;font-size:13px;background:color-mix(in srgb,var(--warn) 18%,var(--surface));color:var(--ink)}
+  .nh-f{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)} .nh-f > span{flex:1;min-width:0} .nh-f b{display:block;font-size:15px;overflow-wrap:anywhere} .nh-f small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere} .nh-f .btn{flex:none;min-height:44px}`;
   document.head.appendChild(st);
   window.DMnh = { pendItems, sueltos, PW };
 })();

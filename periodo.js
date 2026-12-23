@@ -49,55 +49,55 @@
   .pm .pm-h{display:flex;align-items:baseline;gap:8px;margin:16px 0 8px;font-weight:750}
   .pm .pm-h small{font-weight:600;color:var(--muted)}
   .pm .pm-mes{display:flex;gap:8px}
-  .pm .pm-mes button,.pm .pm-d button,.pm .pm-f button{min-height:44px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:6px 12px}
+  .pm .pm-mes button,.pm .pm-d button,.pm .pm-f button{min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:4px 12px}
   .pm .pm-mes button{flex:1;text-transform:capitalize}
   .pm .pm-mes button[aria-pressed="true"],.pm .pm-d button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
-  .pm .pm-d{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-  .pm .pm-d button{padding:6px 0}
-  .pm .pm-t{display:flex;flex-direction:column;gap:10px}
-  .pm .pm-tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
-  .pm .pm-tr > b{display:block;margin-bottom:6px}
-  .pm .pm-tr select{width:100%;min-height:44px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface);color:var(--ink)}
+  .pm .pm-d{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .pm .pm-d button{padding:4px 0}
+  .pm .pm-t{display:flex;flex-direction:column;gap:8px}
+  .pm .pm-tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface-2)}
+  .pm .pm-tr > b{display:block;margin-bottom:4px}
+  .pm .pm-tr select{width:100%;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:12px;padding:0 8px;background:var(--surface);color:var(--ink)}
   .pm .pm-tr label{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:15px;min-height:30px}
   .pm .pm-tr label input{width:20px;height:20px;margin:1px 0 0;flex:none}
   .pm .pm-tr label small{display:block;color:var(--muted);font-size:13px}
-  .pm .pm-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  .pm .pm-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px}
   .pm .pm-f button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;line-height:1.2}
   .pm .pm-f button small{font-size:13px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
   .pm .pm-f button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
   .pm .pm-f button[aria-pressed="true"] small{color:#fff;opacity:.9}
   .pm .pm-f button.ya{border-style:dashed;background:var(--surface-2);cursor:default;opacity:.85}
   .pm .pm-f button.ya small{color:var(--ok)}
-  .pm .pm-cnt{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:15px}
+  .pm .pm-cnt{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:15px}
   .pm .pm-cnt.mal{background:color-mix(in srgb,var(--warn) 12%,var(--surface));}
   .pm .pm-vacio{color:var(--muted);font-size:15px;margin:4px 0}
   .pm .row{margin-top:16px}
   .pm [data-act="pm-crear"][disabled]{opacity:.45;cursor:not-allowed}
-  .pm-now{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:15px}
+  .pm-now{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-size:15px}
   .pm-now > span{flex:1;min-width:150px}
   .pm-now b{text-transform:capitalize}
   .pm-now .btn{min-height:40px}
   .plancard .pm-box{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .plancard .pm-row{display:flex;align-items:center;gap:12px}
-  .plancard .pm-row > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .plancard .pm-row > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   .plancard .pm-row small{color:var(--muted);font-size:13px}
   .plancard .pm-row b::first-letter{text-transform:uppercase}
-  .plancard .pm-fin{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .plancard .pm-fin{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
   .plancard .pm-fin small{color:var(--muted);font-size:13px}
   @media (max-width:420px){ .plancard .pm-row{flex-wrap:wrap} .plancard .pm-row .btn{width:100%;justify-content:center} }
   .pm .pm-n{flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:#fff;font-size:13px;font-weight:800;align-self:center}
   .pm .pm-h{align-items:center;font-size:17px}
   .pm .pm-op,.pm .pm-base{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .pm .pm-base{margin-top:8px}
-  .pm .pm-op button,.pm .pm-base button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:56px;padding:9px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}
+  .pm .pm-op button,.pm .pm-base button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}
   .pm .pm-op button b,.pm .pm-base button b{font-size:15px}
   .pm .pm-op button small,.pm .pm-base button small{font-size:13px;color:var(--muted);line-height:1.3}
   .pm .pm-op button[aria-checked="true"],.pm .pm-base button[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
   .pm .pm-op button[aria-checked="true"] b::after,.pm .pm-base button[aria-checked="true"] b::after{content:" ✓";color:var(--accent)}
-  .pm .pm-op{margin-bottom:10px}
+  .pm .pm-op{margin-bottom:8px}
   .pm .pm-1a{margin:8px 0 0;font-size:13px;color:var(--muted)}
   .pm .pm-cnt p{margin:0}
-  .pm .pm-cnt .pm-que{margin-top:6px;font-size:15px}
+  .pm .pm-cnt .pm-que{margin-top:4px;font-size:15px}
   @media (max-width:380px){ .pm .pm-op,.pm .pm-base{grid-template-columns:minmax(0,1fr)} }`;
   document.head.appendChild(st);
 

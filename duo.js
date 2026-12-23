@@ -16,13 +16,13 @@
 
   /* ---------- estilos ---------- */
   const css = `
-  .duop{min-height:44px;padding:6px 14px;font-size:15px}
+  .duop{min-height:44px;padding:4px 12px;font-size:15px}
   .duobar .btn.sm{min-height:44px}
   .duobar label.small.row{min-height:44px}
   .duobar input[type=checkbox]{width:22px;height:22px}
-  .duo-sw{position:sticky;top:calc(var(--hdr-h,64px) + 4px);z-index:30;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch;margin:0 0 12px;padding:6px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 18px -12px rgba(0,0,0,.35)}
+  .duo-sw{position:sticky;top:calc(var(--hdr-h,64px) + 4px);z-index:30;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch;margin:0 0 12px;padding:4px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:none}
   .duo-sw .duotag{align-self:center}
-  .duo-sw button{font:inherit;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--dc);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left;min-width:0}
+  .duo-sw button{font:inherit;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 8px;border-radius:12px;border:1px solid var(--dc);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left;min-width:0}
   .duo-sw button b.l{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--dc);color:#fff;font-size:13px}
   .duo-sw button .t{display:flex;flex-direction:column;min-width:0;line-height:1.15}
   .duo-sw button .t span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -33,38 +33,38 @@
   @media (min-width:900px){ .duo-sw{grid-template-columns:auto minmax(0,260px) minmax(0,260px);justify-content:start} }
   @media (max-width:360px){ .duo-sw{grid-template-columns:1fr 1fr} .duo-sw .duotag{display:none} }
   body.duo-reg .regtop .duochips,body.duo-reg .duobar > .duop,body.duo-reg .duobar > .duotag{display:none}
-  body.duo-reg .duobar{padding:4px 10px}
+  body.duo-reg .duobar{padding:4px 8px}
   .regtop > .duo-sw{position:static;margin:0 0 8px;box-shadow:none}
-  .duo-it{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;flex-basis:100%;width:100%;grid-column:1/-1;margin:0 0 8px;padding-left:34px;box-sizing:border-box}
+  .duo-it{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center;flex-basis:100%;width:100%;grid-column:1/-1;margin:0 0 8px;padding-left:32px;box-sizing:border-box}
   body.vis-dis #blocks .items .item.vd-c > .duo-it{display:grid!important}
   @media (max-width:600px){ .duo-it{padding-left:0} }
   @media (min-width:900px){ .duo-it{grid-template-columns:repeat(2,minmax(0,300px))} }
   .item.vd-c{flex-wrap:wrap}
-  .duo-pc{font:inherit;font-size:13px;display:flex;align-items:center;gap:6px;min-height:44px;width:100%;min-width:0;padding:4px 12px 4px 4px;border-radius:99px;border:1.5px solid var(--dc);background:color-mix(in srgb,var(--dc) 8%,var(--surface));color:var(--ink);cursor:pointer;text-align:left}
+  .duo-pc{font:inherit;font-size:13px;display:flex;align-items:center;gap:4px;min-height:44px;width:100%;min-width:0;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--dc);background:color-mix(in srgb,var(--dc) 8%,var(--surface));color:var(--ink);cursor:pointer;text-align:left}
   .duo-pc b.l{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--dc);color:#fff;font-size:13px}
   .duo-pc .x{overflow:hidden;text-overflow:ellipsis;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
   .duo-pc .x i{font-style:normal;opacity:.75}
   .duo-pc.off{opacity:.55;border-style:dashed}
-  .duo-tag{grid-column:1/-1;justify-self:start;font-size:13px;padding:2px 8px;border-radius:6px}
+  .duo-tag{grid-column:1/-1;justify-self:start;font-size:13px;padding:4px 8px;border-radius:8px}
   .duo-tag.dif{color:#B4570F;background:color-mix(in srgb,#E0712C 14%,transparent);font-weight:600}
-  .duo-yo{grid-column:1/-1;margin:6px 0 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.35;border-left:3px solid var(--dc);background:color-mix(in srgb,var(--dc) 9%,transparent)}
+  .duo-yo{grid-column:1/-1;margin:4px 0 0;padding:8px 8px;border-radius:12px;font-size:13px;line-height:1.35;border-left:3px solid var(--dc);background:color-mix(in srgb,var(--dc) 9%,transparent)}
   .duo-yo strong{font-weight:700;display:inline}
   body.vis-reg .rbitems:not(.vr-items) .reg-item .rbody:has(> .duo-yo){flex-wrap:wrap!important}
   body.vis-reg .rbitems:not(.vr-items) .reg-item .rbody > .duo-yo.duo-yo.duo-yo.duo-yo{display:block!important;flex-basis:100%;margin-top:4px;padding:4px 8px}
-  .duo-sheet .duo-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+  .duo-sheet .duo-h{display:flex;align-items:center;gap:8px;margin:0 0 4px}
   .duo-sheet .duo-h b.l{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--dc);color:#fff}
-  .duo-sheet .f input,.duo-sheet .f textarea{font-size:16px;min-height:44px}
-  .duo-sheet .duo-ult{margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:var(--surface-2,rgba(127,127,127,.08));font-size:15px}
-  .duo-fh{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--dc);background:color-mix(in srgb,var(--dc) 9%,transparent);font-size:15px}
+  .duo-sheet .f input,.duo-sheet .f textarea{font-size:17px;min-height:44px}
+  .duo-sheet .duo-ult{margin:4px 0 8px;padding:8px 8px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08));font-size:15px}
+  .duo-fh{display:flex;align-items:center;gap:8px;margin:-4px 0 8px;padding:8px 8px;border-radius:12px;border:1px solid var(--dc);background:color-mix(in srgb,var(--dc) 9%,transparent);font-size:15px}
   .duo-fh b.l{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--dc);color:#fff;font-size:13px}
   .duo-pend .btn{width:100%;justify-content:center;min-height:48px;margin-top:8px}
-  .duo-pend .warn{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#E0712C 12%,transparent);font-size:15px}
+  .duo-pend .warn{margin:8px 0 0;padding:8px 8px;border-radius:12px;background:color-mix(in srgb,#E0712C 12%,transparent);font-size:15px}
   .duo-wa textarea{width:100%;min-height:260px;font-size:15px}
   /* Registrar: tarjeta «Ahora» con dos caras (A y B) */
   body.duo-reg.vis-reg .duobar{display:none}
   body.duo-reg #vr-now.duo-on{border-color:var(--dc)!important;border-width:2px;box-shadow:0 0 0 3px color-mix(in srgb,var(--dc) 14%,transparent)}
-  .duo-caras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
-  .duo-cara{font:inherit;display:flex;align-items:center;gap:8px;min-height:56px;min-width:0;padding:6px 10px;border-radius:12px;border:1.5px solid var(--dc);background:var(--surface);color:var(--ink);text-align:left}
+  .duo-caras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
+  .duo-cara{font:inherit;display:flex;align-items:center;gap:8px;min-height:56px;min-width:0;padding:4px 8px;border-radius:12px;border:1px solid var(--dc);background:var(--surface);color:var(--ink);text-align:left}
   .duo-cara b.l{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--dc);color:#fff;font-size:15px}
   .duo-cara .t{display:flex;flex-direction:column;min-width:0;line-height:1.2;flex:1}
   .duo-cara .t span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -77,8 +77,8 @@
   button.duo-cara .gira svg{width:22px;height:22px}
   .duo-cara.off{opacity:.6}
   @media (max-width:480px){ button.duo-cara .gira{display:none} }
-  @media (max-width:360px){ .duo-cara{padding:6px 8px;gap:6px} .duo-cara b.l{width:24px;height:24px;font-size:13px} }
-  #ss-bar .ss-w b .duo-l{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:var(--dc);color:#fff;font-size:12px;font-weight:800;vertical-align:1px}
+  @media (max-width:360px){ .duo-cara{padding:4px 8px;gap:4px} .duo-cara b.l{width:24px;height:24px;font-size:13px} }
+  #ss-bar .ss-w b .duo-l{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:4px;border-radius:50%;background:var(--dc);color:#fff;font-size:13px;font-weight:800;vertical-align:1px}
   #vr-now.duo-out{transition:transform .17s ease-in,opacity .17s ease-in;transform:perspective(1000px) rotateY(88deg);opacity:.4}
   #vr-now.duo-in{animation:duoIn .24s ease-out}
   @keyframes duoIn{from{transform:perspective(1000px) rotateY(-88deg);opacity:.4}to{transform:none;opacity:1}}
@@ -145,7 +145,7 @@
       const ayuda = du.rol === "B" ? `Esta es la sesión de ${esc(quien(s.clientId))}. Ejercicios, series y reps los marca la sesión de ${ot} (A); aquí puedes cambiar lo de ${esc(quien(s.clientId))}.`
         : `Diseña aquí la sesión de los dos. Bajo cada ejercicio, toca <b>A</b> o <b>B</b> para poner la carga, una variante o una nota solo para esa persona.`;
       h = h.replace(/<span class="small muted">Aquí solo cambias[^<]*<\/span>/, "");
-      h = h.replace(/<\/div>$/, `<p class="small muted duo-help" style="flex-basis:100%;margin:2px 0 0">${ayuda}</p></div>`);
+      h = h.replace(/<\/div>$/, `<p class="small muted duo-help" style="flex-basis:100%;margin:4px 0 0">${ayuda}</p></div>`);
     } else h = h.replace(">Marcar en ambos<", `>Marcar los ejercicios también a ${ot}<`);
     return h; }; })(duoBarHtml);
   blkConfigHtml = (function (prev) { return function (b, bi) { const h = prev(b, bi); const s = S.draft && S.draft.data; return s && duoOf(s) ? nombres(h, s) : h; }; })(blkConfigHtml);
@@ -300,7 +300,7 @@
     const x = duoPeople(s).find(p => p.sid === sid); const nm = quien(x.cid); const u = ultimaVez(x.cid, y, s.fecha);
     S.duoIt = { sid, bi, ii, uid: y.uid || "", ej: y.ejercicio };
     modal(`<div class="duo-sheet" style="--dc:${DUO_COL[x.rol]}"><div class="duo-h"><b class="l">${x.rol}</b><h2 style="margin:0">${esc(nm)}</h2></div>
-      <p class="small muted" style="margin:0 0 6px">${esc(y.ejercicio || y.cat || "Ejercicio")}${y.series || y.reps ? ` · ${esc([y.series, y.reps].filter(Boolean).join(" × "))}` : ""}. Lo que pongas aquí es solo para ${esc(nm)}; la otra persona no cambia.</p>
+      <p class="small muted" style="margin:0 0 4px">${esc(y.ejercicio || y.cat || "Ejercicio")}${y.series || y.reps ? ` · ${esc([y.series, y.reps].filter(Boolean).join(" × "))}` : ""}. Lo que pongas aquí es solo para ${esc(nm)}; la otra persona no cambia.</p>
       <div class="duo-ult">Última vez: ${u ? `<b>${esc(u.txt)}</b> <span class="small muted">(${esc(fmtF(u.fecha))})</span>` : `<span class="muted">sin registro de este ejercicio</span>`}</div>
       <label class="f">Carga para ${esc(nm)}<input id="duo-ca" type="text" value="${esc(y.carga || "")}" placeholder="p. ej. 20 kg, banda verde, peso corporal" autocomplete="off"></label>
       <label class="f">Variante solo para ${esc(nm)}<input id="duo-va" type="text" value="${esc(y.varYo || "")}" placeholder="Vacío = el mismo ejercicio" autocomplete="off"></label>
@@ -374,7 +374,7 @@
     let t1 = "", t2 = ""; try { t1 = waText(); } catch (e) {} try { const r = p.registro || {}; t2 = (r.resumenWA && r.waEnt) ? r.resumenWA : waResumen(p); } catch (e) {}
     const t = `👥 DUO · ${quien(s.clientId)} y ${quien(p.clientId)}\n\n${t1}\n\n— — —\n\n${t2}`;
     S.duoWa = t;
-    modal(`<div class="duo-wa"><h2>WhatsApp del DUO</h2><p class="small muted" style="margin-top:-6px">Las dos sesiones en un solo mensaje, para otro entrenador.</p><textarea id="duo-wa-ta" readonly>${esc(t)}</textarea>
+    modal(`<div class="duo-wa"><h2>WhatsApp del DUO</h2><p class="small muted" style="margin-top:-4px">Las dos sesiones en un solo mensaje, para otro entrenador.</p><textarea id="duo-wa-ta" readonly>${esc(t)}</textarea>
       <div class="row wabtns"><button class="btn sm" data-act="modal-close">Cerrar</button><span class="spacer"></span><button class="btn sm" data-act="duo-wa-copy">Copiar</button><a class="btn primary wago" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">WhatsApp</a></div></div>`);
   };
   A["duo-wa-copy"] = async () => { try { await navigator.clipboard.writeText(S.duoWa || ""); toast("Copiado"); } catch (e) { const ta = qs("#duo-wa-ta"); if (ta) { ta.select(); document.execCommand("copy"); toast("Copiado"); } } };

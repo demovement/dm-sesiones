@@ -15,15 +15,15 @@
 
   const st = document.createElement("style");
   st.textContent = `
-  .cmp-f{display:grid;gap:10px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--surface))}
+  .cmp-f{display:grid;gap:8px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--surface))}
   .cmp-f .f{margin:0}
-  .cmp-lab{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+  .cmp-lab{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
   .cmp-ch{display:flex;flex-wrap:wrap;gap:8px}
-  .cmp-ch button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .cmp-ch button{font:inherit;font-size:15px;min-height:44px;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
   .cmp-ch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
   .cmp-f small{font-size:13px;color:var(--muted)}
-  .cmp-box{margin:0 0 12px;border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:5px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
-  .cmp-hd{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .cmp-box{margin:0 0 12px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-left:5px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+  .cmp-hd{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .cmp-hd .cmp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
   .cmp-hd b{font-size:15px}
   .cmp-hd small{font-size:13px;color:var(--muted);font-weight:600}
@@ -31,10 +31,10 @@
   .cmp-hd[aria-expanded="true"] .cmp-c{transform:rotate(180deg)}
   .cmp-bd{padding:0 12px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
   .cmp-bd p{margin:0;font-size:15px;line-height:1.4}
-  .cmp-prox{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+  .cmp-prox{padding:8px 8px;border-radius:12px;background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
   .cmp-bl{font-size:15px;line-height:1.4}
   .cmp-bl b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
-  .cmp-bl ul{margin:2px 0 0;padding-left:18px}
+  .cmp-bl ul{margin:4px 0 0;padding-left:16px}
   .cmp-bl li{margin:1px 0}
   .cmp-bl .kg{color:var(--muted)}
   .cmp-ac{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

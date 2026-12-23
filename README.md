@@ -145,6 +145,15 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - **Clientes:** nombre en negro con su etiqueta READ/AFS. **Ficha:** «AFS ▾», «Bloques» y las ✕ con 44 px.
 - Si algo se viera raro, quitar `estilo.js` de `index.html` lo deja como estaba.
 
+## Medidas de diseño (toda la app)
+Una medida nueva sale siempre de esta lista, y se escribe en el archivo de su pantalla, no en una hoja aparte que corrija a las demás.
+- **Color de acción:** `#4341EC`. En modo oscuro, el texto y los bordes de acción van en `#A1A0F5` y los botones rellenos siguen en `#4341EC`. Se definen en `visual.js` (`--accent`, `--vis-acc-fill`).
+- **Radios:** 8 px en elementos pequeños, 12 px en botones, campos y tarjetas, píldora (999 px) en etiquetas; 3 px solo en barras finas. Los círculos, 50 %.
+- **Separaciones:** 4, 8, 12, 16, 24 y 32 px. Por encima de 32 px solo quedan los huecos que dejan sitio a las barras fijas.
+- **Letra:** Roboto en 13, 15, 17, 20 y 26 px. Excepciones: el reloj de los bloques por tiempo, la pantalla de la sala, los dibujos y la felicitación de cumpleaños.
+- **Bordes de 1 px y sin sombras, degradados ni desenfoques.** Se conservan los que tienen función: contornos de foco y selección, lo que se está arrastrando, los interruptores y deslizadores, las escalas de dolor de verde a rojo, el rayado de «no realizado» y de la leyenda, y el cumpleaños.
+- `arrastre.js` aún tiene sus medidas de antes. Los avisos del equipo (`comunicados.js`) conservan sus degradados hasta que se rediseñen los avisos.
+
 ## Nueva línea visual y Registrar (`visual.js`)
 - **Base común (toda la app):** fondo blanco o gris muy claro, texto casi negro, índigo como único color de acción, ámbar solo para avisos y verde solo para lo hecho. Letra Roboto en todo (la de la marca para web), con las cifras del mismo ancho para que las columnas queden alineadas; se carga y se define en un solo sitio, al principio de `index.html`. Los títulos en Nebulica quedan pendientes de confirmar su licencia web. Botón principal relleno en índigo y secundarios con borde fino (44 px al tocar). Sin degradados ni sombras fuertes. Modo oscuro con los mismos criterios.
 - **Registrar, de arriba abajo:** cabecera (cliente, plantilla, fecha y «X de Y ejercicios» con barra fina) → «Ahora» (el ejercicio en curso en grande, series en tarjetas con los kg: verde = hecha, borde discontinuo = la siguiente; «La última vez») → franja de descanso (usa el temporizador de siempre: «Iniciar», cuenta atrás, «luego: …», «Saltar») → lista corta del resto (✓ hechos, círculo pendientes; tocar uno lo pasa a «Ahora») → barra fija «Nota» / «Finalizar sesión».
@@ -284,7 +293,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 
 ## Sustituciones (`cubrir.js`)
 - Pestaña propia (en la barra del móvil se llama «Relevos» para que quepa) con cuatro apartados: **Cubro yo**, **Libres**, **Mis vacaciones** y **Equipo**.
-- **Tarjetas:** solo tres tamaños de texto: 40 px (cliente; 28 px en el móvil), 22 px (cuándo puede venir) y 16 px (el resto). «Puede venir» va resaltado. A la vista, solo lo necesario para decidir, la alerta y «No hacer»; un botón principal, que es lo siguiente que toca (confirmar, registrar, poner la hora o diseñar). Debajo, «No viene» y «Ya no puedo». Lo demás, en «Cambiar algo o ver más».
+- **Tarjetas:** solo tres tamaños de texto: 26 px (cliente), 20 px (cuándo puede venir) y 15 px (el resto). «Puede venir» va resaltado. A la vista, solo lo necesario para decidir, la alerta y «No hacer»; un botón principal, que es lo siguiente que toca (confirmar, registrar, poner la hora o diseñar). Debajo, «No viene» y «Ya no puedo». Lo demás, en «Cambiar algo o ver más».
 - **Cubro yo:** «Te falta algo» (sin hora o sin sesión) y «Todo listo».
 - **Libres:** juntos por entrenador y fechas; abiertos los que empiezan en 7 días o menos. Los tuyos, aparte al final; el número de la pestaña no los cuenta.
 - **Equipo:** quién cubre a cada cliente, con lo que falta por cubrir arriba. Plegadas, las vacaciones del equipo y, para los admins, el reparto.

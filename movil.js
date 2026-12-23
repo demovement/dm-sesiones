@@ -18,21 +18,21 @@
   @media ${MQ}{
     /* cabecera: botones de 40 px */
     .top{padding-left:12px;padding-right:12px}
-    .top-in{gap:6px!important}
+    .top-in{gap:4px!important}
     .thbtn,.dmx-teambtn,.mnubtn.bkav{width:40px!important;height:40px!important;font-size:15px}
     .thbtn .bki,.dmx-teambtn .bki{width:19px;height:19px}
-    .save{margin:0 2px}
+    .save{margin:0 4px}
     /* controles segmentados y filtros */
-    .seg button,.gx-seg span{min-height:38px;padding:6px 12px;font-size:14px}
-    .seg{padding:3px}
-    .fx-flt button{min-height:38px;padding:6px 12px;font-size:13.5px}
+    .seg button,.gx-seg span{min-height:38px;padding:4px 12px;font-size:15px}
+    .seg{padding:4px}
+    .fx-flt button{min-height:38px;padding:4px 12px;font-size:13px}
     .bkver select,#bk-ver{min-height:40px}
     /* iconos y botones pequeños */
     .iconbtn{width:40px;height:40px}
-    .btn.sm{min-height:40px;padding:6px 12px}
+    .btn.sm{min-height:40px;padding:4px 12px}
     #main > .row .btn,.head .btn,.modal .btn,.gx-foot .btn,.fx-task .btn,.cqbox ~ .btn{min-height:44px}
     .lnk,.linkbtn{min-height:36px;display:inline-flex;align-items:center}
-    .cdrag{padding:10px 6px}
+    .cdrag{padding:8px 4px}
     .fcard .fold{width:40px;height:40px}
     /* cabeceras de bloque que no se salen en pantallas estrechas */
     .fcard .fh{min-width:0}
@@ -44,7 +44,7 @@
     .bbsteps{overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .bbsteps::-webkit-scrollbar{display:none}
     .bbsteps > *{flex:none}
-    .bbh{flex-wrap:wrap;row-gap:6px}
+    .bbh{flex-wrap:wrap;row-gap:4px}
     .bbh .bbprog{flex:1 1 60px}
     /* cabecera del cliente: avatar y nombre arriba, datos debajo */
     .head.fx-id{display:grid!important;grid-template-columns:56px minmax(0,1fr);align-items:center;column-gap:12px}
@@ -52,35 +52,35 @@
     .head.fx-id > .row:last-child{grid-column:1/-1;margin-top:4px}
     .head.fx-id .fx-avatar{width:56px;height:56px;font-size:20px;align-self:start}
     /* chips de objetivos del plan del mes: que el texto largo salte de línea */
-    .objchip{max-width:100%;white-space:normal!important;flex-wrap:wrap;min-width:0;border-radius:14px!important}
+    .objchip{max-width:100%;white-space:normal!important;flex-wrap:wrap;min-width:0;border-radius:12px!important}
     .objchips{min-width:0}
     /* cabecera del cliente en 320 px: perfil, fase y edad en una sola línea si caben */
-    .head.fx-id .row.small{flex-wrap:wrap;gap:6px}
+    .head.fx-id .row.small{flex-wrap:wrap;gap:4px}
     /* columnas de bloques y filas de sesiones: que nunca empujen la pantalla hacia los lados */
     .fgrid > .fcol,.fcard,.fcard .fb{min-width:0}
     .srow{grid-template-columns:62px minmax(0,1fr) auto!important}
     .srow .t,.srow .t *{overflow-wrap:anywhere}
     /* «Cómo llega hoy»: título y botones saltan de línea en vez de cortarse */
-    .llega > .row{flex-wrap:wrap;row-gap:6px}
+    .llega > .row{flex-wrap:wrap;row-gap:4px}
     /* textos mínimos */
-    .hv-pf,.mbadge,.htag,.tag{font-size:11.5px!important}
+    .hv-pf,.mbadge,.htag,.tag{font-size:13px!important}
     /* tarjetas de cliente del Dashboard algo más compactas */
     .ccard{padding:12px}
-    .board{gap:14px!important}
+    .board{gap:12px!important}
     /* hojas (ventanas) que suben desde abajo */
     .modal-bg{align-items:end!important;place-items:end center!important;padding:0!important;animation:bkFade .2s ease}
-    .modal-bg .modal{width:100%!important;max-width:100%!important;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0!important;
-      padding:26px 18px calc(18px + env(safe-area-inset-bottom))!important;animation:bkUp .28s cubic-bezier(.2,.8,.2,1);position:relative;overscroll-behavior:contain}
-    .modal-bg .modal::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+    .modal-bg .modal{width:100%!important;max-width:100%!important;max-height:92vh;overflow:auto;border-radius:12px 12px 0 0!important;
+      padding:24px 16px calc(18px + env(safe-area-inset-bottom))!important;animation:bkUp .28s cubic-bezier(.2,.8,.2,1);position:relative;overscroll-behavior:contain}
+    .modal-bg .modal::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-16px;border-radius:3px;background:var(--line)}
     .modal-bg .modal > .row:last-child{flex-wrap:wrap}
     .modal-bg .modal > .row:last-child .btn{flex:1 1 auto;min-height:48px}
     .modal-bg .modal > .row:last-child .spacer{display:none}
     .modal input,.modal select,.modal textarea{min-height:44px}
     /* barra de fases del Dashboard */
-    .bk-phj{position:sticky;top:var(--navh,58px);z-index:7;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:8px 16px;
-      background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+    .bk-phj{position:sticky;top:var(--navh,58px);z-index:7;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:8px 16px;
+      background:var(--bg);}
     .bk-phj::-webkit-scrollbar{display:none}
-    .bk-phj button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font:inherit;font-size:13.5px;font-weight:650;color:var(--ink);cursor:pointer}
+    .bk-phj button{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:38px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}
     .bk-phj button i{width:9px;height:9px;border-radius:3px;background:var(--k)}
     .bk-phj button b{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
     .bk-phj button.on{background:color-mix(in srgb,var(--k) 16%,var(--surface));border-color:color-mix(in srgb,var(--k) 55%,var(--line))}

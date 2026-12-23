@@ -36,18 +36,18 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
   st.textContent = `
-  .smg-tr{display:grid;grid-template-columns:minmax(0,1fr) 130px 128px 116px;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .smg-tr{display:grid;grid-template-columns:minmax(0,1fr) 130px 128px 116px;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
   .smg-tr:first-child{border-top:0}.smg-tr > span:last-child{justify-self:end}
   .smg-tr > div{min-width:0;overflow-wrap:anywhere}
   .smg-pn{border:0;background:none;padding:0;min-height:44px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);text-align:left;cursor:pointer;overflow-wrap:anywhere}
   .smg .smg-tr input{text-align:center;font-family:var(--f-num,inherit);font-size:17px;font-weight:600;min-width:0;width:100%}
-  .smg-dia{margin-bottom:14px}
-  .smg-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-  .smg .smg-kp .card{margin:0;padding:14px}.smg-kp b{display:block;font-family:var(--f-num,inherit);font-size:24px;line-height:1.2}
-  .smg-bar{display:flex;gap:2px;border-radius:8px;overflow:hidden;margin:4px 0 12px}
-  .smg-bar i{min-width:26px;text-align:center;font-style:normal;font-family:var(--f-num,inherit);font-size:13px;font-weight:600;padding:6px 0}
+  .smg-dia{margin-bottom:12px}
+  .smg-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .smg .smg-kp .card{margin:0;padding:12px}.smg-kp b{display:block;font-family:var(--f-num,inherit);font-size:26px;line-height:1.2}
+  .smg-bar{display:flex;gap:4px;border-radius:8px;overflow:hidden;margin:4px 0 12px}
+  .smg-bar i{min-width:26px;text-align:center;font-style:normal;font-family:var(--f-num,inherit);font-size:13px;font-weight:600;padding:4px 0}
   .smg-n1{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink)}.smg-n2{background:color-mix(in srgb,var(--accent) 45%,var(--surface));color:var(--ink)}.smg-n3{background:var(--vis-acc-fill,var(--accent));color:var(--vis-acc-fill-ink,#fff)}
-  .smg-ley{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 12px;font-size:13px;color:var(--muted)}.smg-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .smg-ley{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 12px;font-size:13px;color:var(--muted)}.smg-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   @media (max-width:760px){.smg-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.smg-tr{grid-template-columns:minmax(0,1fr) 128px}.smg-tr .smg-9i{grid-row:2}.smg-tr .smg-rg{grid-row:2}.smg-tr > span:last-child{grid-row:1;grid-column:2}}`;
   document.head.appendChild(st);
 
@@ -66,11 +66,11 @@
       return `<div class="smg-tr"><div><button class="smg-pn" data-act="smg-pas" data-pid="${esc(pid)}">${esc(n)}</button><div class="smg-m" style="margin:0">${a ? `Antes: ${esc(uni(a))}${a.rg ? ", con regresión" : ""} (${esc(fmt(a.fecha))})` : "Primera vez en este test"}</div></div>
         <input class="smg-9i" id="smg-9i-${esc(pid)}" data-sm9="${esc(pid)}" inputmode="${{ tiempo: "numeric", rondas: "tel", reps: "numeric" }[m] || "decimal"}" autocomplete="off" placeholder="${{ tiempo: "min:seg", rondas: "7 + 12", metros: "metros", kilos: "kg" }[m] || "reps"}" aria-label="${MIDE[m]} de ${esc(n)}" value="${g ? esc(dice(g)) : ""}">
         <button class="smg-rg" data-act="smg-9rg" data-pid="${esc(pid)}" aria-pressed="${!!(g && g.rg)}" ${g && g.v != null ? "" : "disabled"}>${g && g.rg ? "✓ " : ""}Regresión</button><span>${g ? tag(compara(g)) : ""}</span></div>`; };
-    return `${cab(`Del ${esc(fmt(w))} al ${esc(fmt(addDays(w, 4)))}. Los mismos tests en cada ciclo, para poder comparar.`)}${W.length > 1 ? `<div class="row" style="gap:6px"><button class="btn" data-act="smg-9w" data-v="${esc(W[i - 1] || "")}" ${i > 0 ? "" : "disabled"} aria-label="Tests anteriores">‹</button><button class="btn" data-act="smg-9w" data-v="${esc(W[i + 1] || "")}" ${i < W.length - 1 ? "" : "disabled"} aria-label="Tests siguientes">›</button></div>` : ""}</div>
+    return `${cab(`Del ${esc(fmt(w))} al ${esc(fmt(addDays(w, 4)))}. Los mismos tests en cada ciclo, para poder comparar.`)}${W.length > 1 ? `<div class="row" style="gap:4px"><button class="btn" data-act="smg-9w" data-v="${esc(W[i - 1] || "")}" ${i > 0 ? "" : "disabled"} aria-label="Tests anteriores">‹</button><button class="btn" data-act="smg-9w" data-v="${esc(W[i + 1] || "")}" ${i < W.length - 1 ? "" : "disabled"} aria-label="Tests siguientes">›</button></div>` : ""}</div>
     <div class="smg-seg smg-dia" role="group" aria-label="Día">${DIA.map((d, k) => `<button data-act="smg-9d" data-v="${k + 1}" aria-pressed="${S.smg.d9 === k + 1}" aria-label="${d}">${innerWidth < 600 ? "LMXJV"[k] : d}</button>`).join("")}</div>
     <section class="card"><div class="smg-b"><h2>${esc(t.nombre)}</h2><button class="btn" data-act="smg-9ed">Cambiar el test</button></div><p class="smg-m">${esc(larga(f))}${t.mide ? ` · Se apunta: ${MIDE[t.mide].toLowerCase()}` : ""}</p>${t.que ? `<p style="white-space:pre-line">${esc(t.que)}</p>` : ""}
       ${!t.mide ? `<div class="smg-av">Falta decidir qué se apunta este día. Elígelo en «Cambiar el test».</div>` : fut ? `<p class="smg-m">Los resultados se podrán apuntar a partir de ese día.</p>`
-      : `<input type="search" id="smg-9q" value="${esc(S.smg.q9 || "")}" placeholder="Buscar a otra persona" aria-label="Buscar a otra persona" autocomplete="off" style="margin-top:12px"><div id="smg-9x">${encuentra()}</div><div style="margin-top:10px">${P.map(fila).join("") || `<p class="smg-m">Saldrán aquí quienes marquéis en las clases de este día. También puedes buscarlos arriba.</p>`}</div>${P.length ? `<p class="smg-m">${{ tiempo: "Escribe 24:10 o 2410. Menos tiempo es mejor.", rondas: "Escribe las rondas enteras y, si quieres, las repeticiones de más: 7 + 12." }[t.mide] || ""}</p>` : ""}`}</section>`;
+      : `<input type="search" id="smg-9q" value="${esc(S.smg.q9 || "")}" placeholder="Buscar a otra persona" aria-label="Buscar a otra persona" autocomplete="off" style="margin-top:12px"><div id="smg-9x">${encuentra()}</div><div style="margin-top:8px">${P.map(fila).join("") || `<p class="smg-m">Saldrán aquí quienes marquéis en las clases de este día. También puedes buscarlos arriba.</p>`}</div>${P.length ? `<p class="smg-m">${{ tiempo: "Escribe 24:10 o 2410. Menos tiempo es mejor.", rondas: "Escribe las rondas enteras y, si quieres, las repeticiones de más: 7 + 12." }[t.mide] || ""}</p>` : ""}`}</section>`;
   };
   A["smg-9d"] = el => { S.smg.d9 = +el.dataset.v; S.smg.q9 = ""; pintar(); }; A["smg-9w"] = el => { if (el.dataset.v) { S.smg.sw = el.dataset.v; pintar(); } };
   A["smg-9ir"] = el => { S.smg.sw = lunes(el.dataset.v); S.smg.d9 = diaDe(el.dataset.v); S.smg.ap = "s9"; pintar(true); };
@@ -90,8 +90,8 @@
   const usado = tid => Object.values(RES).some(r => r.tid === tid && r.v != null);
   function hoja() { const E = S.smg.te, t = testN(E.d); modal(`<div class="smgm"><h2>Test del ${DIA[E.d - 1].toLowerCase()}</h2><label class="smg-l" for="smg-9n">Nombre</label><input id="smg-9n" maxlength="80" value="${esc(E.nombre)}"><label class="smg-l" for="smg-9t">En qué consiste</label><textarea id="smg-9t" rows="4" maxlength="800" placeholder="Ejercicios, repeticiones y cargas">${esc(E.que)}</textarea>
     <span class="smg-l">Qué se apunta</span><div class="smg-ch" style="margin-top:0">${Object.entries(MIDE).map(([k, n]) => `<button data-act="smg-9m" data-v="${k}" aria-pressed="${E.mide === k}">${n}</button>`).join("")}</div>
-    ${usado(t.tid) ? `<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:12px"><input type="checkbox" id="smg-9o" ${E.otro ? "checked" : ""} style="width:22px;height:22px;flex:none"><span>Es un test distinto: no compararlo con los resultados anteriores</span></label>` : ""}
-    <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="smg-9ok">Guardar</button></div></div>`); }
+    ${usado(t.tid) ? `<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:12px"><input type="checkbox" id="smg-9o" ${E.otro ? "checked" : ""} style="width:22px;height:22px;flex:none"><span>Es un test distinto: no compararlo con los resultados anteriores</span></label>` : ""}
+    <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="smg-9ok">Guardar</button></div></div>`); }
   const recoge = () => { const E = S.smg.te; E.nombre = $("#smg-9n").value.trim(); E.que = $("#smg-9t").value.trim(); E.otro = !!($("#smg-9o") || {}).checked; return E; };
   A["smg-9ed"] = () => { const t = testN(S.smg.d9); S.smg.te = { d: S.smg.d9, nombre: t.nombre, que: t.que || "", mide: t.mide, otro: false }; hoja(); };
   A["smg-9m"] = el => { const E = recoge(); E.mide = el.dataset.v; document.querySelectorAll('[data-act="smg-9m"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === E.mide))); };
@@ -118,7 +118,7 @@
     <div class="smg-kp">${k(K.suben.length, K.suben.length === 1 ? "ha subido de nivel" : "han subido de nivel")}${k(K.comp ? `${K.mej} de ${K.comp}` : "Sin datos", K.comp ? `${K.mej === 1 ? "mejora" : "mejoran"} en la semana 9 (${esc(fmt(K.W))})` : "para comparar la semana 9: hacen falta dos ciclos")}${k(K.frec == null ? "Sin datos" : dec(K.frec), "clases por semana y persona, último mes")}${k(m == null ? "Sin datos" : m < 1 ? "Menos de 1 mes" : `${m} ${m === 1 ? "mes" : "meses"}`, "de permanencia media")}</div>
     <div class="smg-2"><section class="card"><h2>Personas en cada nivel</h2><div class="smg-ley">${[1, 2, 3].map(n => `<span><i class="smg-n${n}"></i>Nivel ${n}</span>`).join("")}</div>${PAT.map(x => { const N = [1, 2, 3].map(n => K.P.filter(p => (per(p).niv || {})[x] === n).length), s = K.P.length - N[0] - N[1] - N[2]; return `<div class="smg-b"><span>${corto(x)}</span>${s ? `<span class="smg-m" style="margin:0">${s} sin nivel</span>` : ""}</div><div class="smg-bar" role="img" aria-label="${corto(x)}: ${N[0]} en nivel 1, ${N[1]} en nivel 2, ${N[2]} en nivel 3">${N.map((n, i) => n ? `<i class="smg-n${i + 1}" style="flex:${n}">${n}</i>` : "").join("") || `<i style="flex:1;background:var(--surface-2);color:var(--muted)">0</i>`}</div>`; }).join("")}</section>
     <section class="card"><h2>Hace tiempo que no vienen</h2>${K.faltan.length ? `<ul class="smg-li">${K.faltan.map(x => fila(x.p, `Última clase: ${esc(fmt(x.u))}`, `<span class="smg-t no">${sem(x.u)}</span>`)).join("")}</ul>` : `<p class="smg-m">Todos han venido en las últimas 2 semanas.</p>`}
-      <h2 style="margin-top:18px">Para valorar si suben de nivel</h2>${K.subir.length ? `<ul class="smg-li">${K.subir.map(x => fila(x.p, `${corto(x.x)}, de ${x.n} a ${x.n + 1}`, "")).join("")}</ul>` : `<p class="smg-m">Nadie por ahora.</p>`}<p class="smg-m">Salen quienes llevan 3 registros seguidos cómodos en un patrón: RPE 7 o menos, o RIR 3 o más. El nivel lo cambia el entrenador en su pasaporte.</p></section></div>`;
+      <h2 style="margin-top:16px">Para valorar si suben de nivel</h2>${K.subir.length ? `<ul class="smg-li">${K.subir.map(x => fila(x.p, `${corto(x.x)}, de ${x.n} a ${x.n + 1}`, "")).join("")}</ul>` : `<p class="smg-m">Nadie por ahora.</p>`}<p class="smg-m">Salen quienes llevan 3 registros seguidos cómodos en un patrón: RPE 7 o menos, o RIR 3 o más. El nivel lo cambia el entrenador en su pasaporte.</p></section></div>`;
   };
 
   /* ---------- enganche ---------- */

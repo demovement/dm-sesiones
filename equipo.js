@@ -56,16 +56,16 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style"); st.id = "vq-css";
   st.textContent = `
-  .vq-s{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;margin:0 0 16px;min-width:0}
+  .vq-s{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px;margin:0 0 16px;min-width:0}
   .vq-s h2{margin:0;font-size:17px}
-  .vq-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 10px}
+  .vq-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 8px}
   .vq-h h2{flex:1;min-width:160px}
   .vq-p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--muted)}
-  .vq-an{display:inline-flex;align-items:center;gap:2px}
+  .vq-an{display:inline-flex;align-items:center;gap:4px}
   .vq-an button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;width:44px;height:44px;font:inherit;font-size:17px;cursor:pointer}
   .vq-an b{min-width:56px;text-align:center;font-family:var(--f-num,inherit);font-size:17px}
-  .vq-g{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 0}
-  .vq-r{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+  .vq-g{font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 0}
+  .vq-r{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
   .vq-r:last-child{border-bottom:0}
   .vq-r > span{flex:1 1 170px;min-width:0;font-size:15px;overflow-wrap:anywhere}
   .vq-r > span small{display:block;font-size:13px;color:var(--muted);line-height:1.4}
@@ -76,8 +76,8 @@
   /* quién cubre: mismos tamaños que las tarjetas (22 y 16 px, variables de cubrir.js) */
   .vq-re{margin:0 0 8px;font-size:var(--cb-f3);font-weight:600;color:var(--ok)}.vq-re.no{color:var(--warn)}
   .vq-cu,.vq-cu ul{list-style:none;margin:0;padding:0;font-size:var(--cb-f3);line-height:1.4}
-  .vq-cu{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 16px;margin:4px 0 8px}
-  .vq-cu > li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+  .vq-cu{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 16px;margin:4px 0 8px}
+  .vq-cu > li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
   .vq-cu > li:last-child{border-bottom:0}
   .vq-cu .s{color:var(--muted)}
   .vq-cu ul{grid-column:1/-1}
@@ -89,8 +89,8 @@
   .vq-tw{overflow-x:auto;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
   .vq-t{border-collapse:separate;border-spacing:2px;width:100%;font-size:15px}
   .vq-t th,.vq-t td{padding:0;text-align:center;font-weight:400;white-space:nowrap}
-  .vq-t thead th{font-size:13px;color:var(--muted);font-weight:600;padding:4px 2px}
-  .vq-t th.n{position:sticky;left:-16px;z-index:1;background:var(--surface);text-align:left;font-weight:700;padding:0 10px 0 0}
+  .vq-t thead th{font-size:13px;color:var(--muted);font-weight:600;padding:4px 4px}
+  .vq-t th.n{position:sticky;left:-16px;z-index:1;background:var(--surface);text-align:left;font-weight:700;padding:0 8px 0 0}
   .vq-t thead th.n{color:var(--muted);font-weight:600}
   .vq-t .c{display:grid;place-items:center;min-width:44px;min-height:44px;width:100%;box-sizing:border-box;border:0;border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit;font-family:var(--f-num,inherit);padding:0 4px}
   .vq-t button.c{cursor:pointer}
@@ -105,15 +105,15 @@
   .vq-t tr.sum .c{background:transparent;font-size:13px;color:var(--muted);min-height:30px}
   .vq-b{display:grid;gap:4px;margin:0 0 16px}
   .vq-bar{display:block;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 0;cursor:pointer;min-height:44px}
-  .vq-bar .l{display:flex;align-items:baseline;gap:10px;font-size:15px}
+  .vq-bar .l{display:flex;align-items:baseline;gap:8px;font-size:15px}
   .vq-bar .l b{flex:1;min-width:0}
   .vq-bar .l strong{font-family:var(--f-num,inherit);font-size:17px}
-  .vq-bar .tr{position:relative;display:block;height:10px;border-radius:4px;background:var(--surface-2);margin:5px 0 4px}
-  .vq-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--cb)}
+  .vq-bar .tr{position:relative;display:block;height:10px;border-radius:8px;background:var(--surface-2);margin:4px 0 4px}
+  .vq-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 8px 8px 0;background:var(--cb)}
   .vq-bar .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
   .vq-bar small{display:block;font-size:13px;color:var(--muted)}
-  .vq-seg{display:inline-flex;gap:6px;flex-wrap:wrap}
-  .vq-seg button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+  .vq-seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+  .vq-seg button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
   .vq-seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
   .vq-mis{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:15px;color:var(--muted)}
   .vq-mis .btn{min-height:44px}
@@ -121,7 +121,7 @@
   .vq-st{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-size:15px;font-weight:600}
   .vq-st > span:first-child{flex:1}
   .vq-st .cb-dias output{display:grid;place-items:center;min-width:54px;height:44px;font-family:var(--f-num,inherit);font-size:17px;font-weight:700}
-  .vq-co{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,var(--surface));font-size:15px;line-height:1.4}
+  .vq-co{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,var(--surface));font-size:15px;line-height:1.4}
   `;
   document.head.appendChild(st);
 
@@ -172,7 +172,7 @@
   function hoja(x) {
     S.vqE = { id: x.id || "", quien: x.quien || yo(), dias: { ...(x.dias || {}) } }; const nuevo = !x.id;
     modal(`<div class="vq-hoja"><h2>${nuevo ? "Apuntar vacaciones" : "Cambiar vacaciones"}</h2>
-      ${adm() ? `<div class="cb-hh" style="margin-top:0"><label>Entrenador<select id="vq-q" style="display:block;width:100%;min-height:46px;margin-top:4px;font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 10px">${equipo().map(n => `<option${same(n, S.vqE.quien) ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>` : ""}
+      ${adm() ? `<div class="cb-hh" style="margin-top:0"><label>Entrenador<select id="vq-q" style="display:block;width:100%;min-height:46px;margin-top:4px;font:inherit;font-size:17px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 8px">${equipo().map(n => `<option${same(n, S.vqE.quien) ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>` : ""}
       <div class="cb-hh"><label>Primer día<input type="date" id="vq-d" value="${esc(x.desde || "")}"></label><label>Último día<input type="date" id="vq-h" value="${esc(x.hasta || "")}"></label></div><div id="vq-z"></div>
       <div class="row wrap" style="margin-top:16px">${nuevo ? `<button type="button" class="btn" data-act="modal-close">Cancelar</button>` : `<button type="button" class="btn" data-act="vq-del">Borrar</button>`}<span class="spacer"></span><button type="button" class="btn primary" data-act="vq-ok">Guardar</button></div></div>`);
     if (document.activeElement) document.activeElement.blur(); pintaZ();
@@ -261,5 +261,5 @@
     const x = {}; document.querySelectorAll("#main .vq-tw").forEach((t, i) => { x[i] = t.scrollLeft; }); // la tabla no salta al principio al repintar
     const r = prev.apply(this, a); try { if (S.db && !S.noDb && !S.err) { misVac(); document.querySelectorAll("#main .vq-tw").forEach((t, i) => { if (x[i]) t.scrollLeft = x[i]; }); } } catch (e) { console.error(e); } return r;
   })(render);
-  window.DMequipo = { html: () => cubreHtml() + `<h2 class="cb-gh" style="margin-top:28px">Para organizarse</h2>` + C.grupo("e-vac", false, "Vacaciones del equipo", "Quién está fuera cada mes", vacHtml()) + (adm() ? C.grupo("e-rep", false, "Reparto", "Cuánto cubre cada uno · solo admins", repartoHtml()) : ""), n: () => abiertas().length, unidades, cupo, usados, periodos, V };
+  window.DMequipo = { html: () => cubreHtml() + `<h2 class="cb-gh" style="margin-top:24px">Para organizarse</h2>` + C.grupo("e-vac", false, "Vacaciones del equipo", "Quién está fuera cada mes", vacHtml()) + (adm() ? C.grupo("e-rep", false, "Reparto", "Cuánto cubre cada uno · solo admins", repartoHtml()) : ""), n: () => abiertas().length, unidades, cupo, usados, periodos, V };
 })();

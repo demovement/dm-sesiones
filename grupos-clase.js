@@ -65,32 +65,32 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
   st.textContent = `
-  .smg-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .smg-ch button{min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .smg-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .smg-ch button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
   .smg-ch button[aria-pressed="true"]{background:color-mix(in srgb,var(--ss-r) 12%,var(--surface));border-color:var(--ss-r);color:var(--ss-r)}
   .smg-ch small{font-weight:500;color:var(--muted);font-size:13px}
-  .smg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 14px}
-  .smg .smg-p{display:flex;flex-direction:column;gap:10px;min-width:0;margin:0;padding:14px}
+  .smg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 12px}
+  .smg .smg-p{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:12px}
   .smg-p.ok{border-color:var(--ss-r)}
   .smg-p header{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .smg-p header button{border:0;background:none;padding:0;min-height:44px;font:inherit;font-size:17px;font-weight:650;color:var(--ink);text-align:left;cursor:pointer;overflow-wrap:anywhere}
-  .smg-ev{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+  .smg-ev{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 8px;font-size:13px;font-weight:600;overflow-wrap:anywhere}
   .smg-kg{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px}
-  .smg-kg button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
-  .smg .smg-kg input{text-align:center;font-family:var(--f-num,inherit);font-size:22px;font-weight:600;min-height:52px}
+  .smg-kg button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+  .smg .smg-kg input{text-align:center;font-family:var(--f-num,inherit);font-size:20px;font-weight:600;min-height:52px}
   .smg-es{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:4px}
   .smg-es button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:var(--f-num,inherit);font-size:15px;font-weight:600;padding:0;cursor:pointer}
   .smg-es button[aria-pressed="true"],.smg-rg[aria-pressed="true"]{background:var(--ss-r);border-color:var(--ss-r);color:var(--ss-on,#fff)}
-  .smg-rg{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:6px 12px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+  .smg-rg{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:4px 12px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
   .smg .btn.smg-fin{background:var(--ss-r);border-color:var(--ss-r);color:var(--ss-on,#fff)}
   .smg-ti{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;margin-top:12px}
   .smg-ti .btn{justify-self:start}
-  .smg-ti select{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 8px}
+  .smg-ti select{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;padding:0 8px}
   .smg-hr{flex:none;width:52px;font-family:var(--f-num,inherit);font-size:17px;font-weight:600}
-  .smg-cf{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}
+  .smg-cf{display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}
   .smg-cf:first-child{border-top:0}.smg-cf > div{flex:1;min-width:0}
   .smg-ps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 24px}
-  .smg-ps input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+  .smg-ps input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;padding:0 8px}
   .smg-nv{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px 12px;align-items:center;font-size:15px}
   .smg-up{list-style:none;margin:0;padding:0}
   .smg-up li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
@@ -106,7 +106,7 @@
     const f = S.smg.cd, t = today(), C = Object.values(CLA).filter(c => c.fecha === f).sort((a, b) => a.hora.localeCompare(b.hora)), hay = new Set(C.map(c => c.hora)), H = new Set();
     for (let i = 1; i <= 4; i++) Object.values(CLA).forEach(c => { if (c.fecha === addDays(f, -7 * i) && !hay.has(c.hora)) H.add(c.hora); }); // las horas habituales de ese día
     const L = [...C, ...[...H].map(h => ({ hora: h }))].sort((a, b) => a.hora.localeCompare(b.hora));
-    return `<section class="card"><div class="smg-b"><h2>${f === t ? "Clases de hoy" : `Clases del ${esc(min(larga(f)))}`}</h2><div class="row" style="gap:6px"><button class="btn" data-act="smg-cd" data-v="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="smg-cd" data-v="1" aria-label="Día siguiente">›</button></div></div>
+    return `<section class="card"><div class="smg-b"><h2>${f === t ? "Clases de hoy" : `Clases del ${esc(min(larga(f)))}`}</h2><div class="row" style="gap:4px"><button class="btn" data-act="smg-cd" data-v="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="smg-cd" data-v="1" aria-label="Día siguiente">›</button></div></div>
       <div>${L.map(c => { if (!c.id) return `<div class="smg-cf"><span class="smg-hr">${esc(c.hora)}</span><div><span class="smg-m">Hora habitual</span></div><button class="btn" data-act="smg-cnueva" data-h="${esc(c.hora)}">Dar la clase</button></div>`;
         const n = deClase(c.id).length; return `<div class="smg-cf"><span class="smg-hr">${esc(c.hora)}</span><div>${esc(c.entrenador || "")}<div class="smg-m">${n ? `${n} ${n === 1 ? "persona" : "personas"}` : "Sin marcar asistencia"}</div></div>${c.estado === "hecha" ? `<span class="smg-t ok">Hecha</span>` : ""}<button class="btn ${c.estado === "hecha" ? "" : "smg-fin"}" data-act="smg-cabrir" data-id="${esc(c.id)}">${c.estado === "hecha" ? "Ver" : "Seguir"}</button></div>`; }).join("") || `<p class="smg-m">Aún no hay clases este día.</p>`}</div>
       <label class="smg-l" for="smg-ch">Otra hora</label><div class="smg-ti"><input type="time" id="smg-ch" step="300" value="${String(new Date().getHours()).padStart(2, "0")}:00"><button class="btn" data-act="smg-cnueva">Dar una clase</button></div></section>`;
@@ -144,7 +144,7 @@
     const F = deClase(cl.id), p = pesDe(cl), s = delDia(cl.fecha), n = semCiclo(cl.fecha), E = [...new Set([cl.entrenador, yo(), ...(typeof ENTRENADORES !== "undefined" ? ENTRENADORES : [])].filter(Boolean))], ap = F.filter(r => r.kg != null).length;
     return `<div class="smg-h"><div><h1>Clase de las ${esc(cl.hora)}</h1><p class="smg-m">${esc(larga(cl.fecha))}${p && p.tipo ? ` · Tipo ${esc(p.tipo)}` : ""}${n ? ` · Semana ${n} del ciclo` : ""}</p></div>${cl.estado === "hecha" ? `<span class="smg-t ok">Hecha</span>` : ""}</div>
     <section class="card"><div class="smg-b"><h2>¿Quién ha venido?</h2><span class="smg-t ${F.length > TOPE ? "no" : ""}">${F.length} de ${TOPE}</span></div><input type="search" id="smg-cq" value="${esc(S.smg.cq || "")}" placeholder="Buscar a otra persona" aria-label="Buscar a otra persona" autocomplete="off" style="margin-top:8px"><div id="smg-cx">${chips(cl)}</div></section>
-    ${p ? `<section class="card"><span class="smg-m">Ejercicio pesado · ${esc(min(patronTx(p.patron)))}</span><div class="smg-b" style="margin:2px 0 0"><h2>${esc(p.x)}</h2>${p.pauta ? `<b>${esc(p.pauta)}</b>` : ""}</div>${p.reg ? `<p class="smg-m">Regresión: ${esc(p.reg)}</p>` : ""}${s ? `<div class="smg-bt"><button class="btn" data-act="smg-csv" aria-expanded="${!!S.smg.csv}">${S.smg.csv ? "Ocultar la sesión" : "Ver toda la sesión"}</button><button class="btn" data-act="smg-tv" data-v="${cl.fecha}">Pantalla de la sala</button></div>${S.smg.csv ? `<div class="smg-de">${D.lineas(s).map(([t, L]) => `<h3>${esc(t)}</h3>${L.map(x => `<p>${esc(x)}</p>`).join("")}`).join("")}</div>` : ""}` : ""}</section>`
+    ${p ? `<section class="card"><span class="smg-m">Ejercicio pesado · ${esc(min(patronTx(p.patron)))}</span><div class="smg-b" style="margin:4px 0 0"><h2>${esc(p.x)}</h2>${p.pauta ? `<b>${esc(p.pauta)}</b>` : ""}</div>${p.reg ? `<p class="smg-m">Regresión: ${esc(p.reg)}</p>` : ""}${s ? `<div class="smg-bt"><button class="btn" data-act="smg-csv" aria-expanded="${!!S.smg.csv}">${S.smg.csv ? "Ocultar la sesión" : "Ver toda la sesión"}</button><button class="btn" data-act="smg-tv" data-v="${cl.fecha}">Pantalla de la sala</button></div>${S.smg.csv ? `<div class="smg-de">${D.lineas(s).map(([t, L]) => `<h3>${esc(t)}</h3>${L.map(x => `<p>${esc(x)}</p>`).join("")}`).join("")}</div>` : ""}` : ""}</section>`
       : X.testDe && X.testDe(cl.fecha) ? "" : `<div class="smg-av">Aún no hay sesión diseñada para este día. Puedes marcar quién viene; los kilos se apuntan cuando esté guardada.<div class="smg-bt"><button class="btn" data-act="smg-dia" data-v="${cl.fecha}">Diseñar la sesión</button></div></div>`}
     ${X.test ? X.test(cl.fecha) : ""}
     ${F.length ? `<div class="smg-g">${F.map(r => tarjeta(r, cl, p)).join("")}</div>` : ""}
@@ -182,7 +182,7 @@
       <label class="smg-l" for="smg-pe">Qué evitar</label><input id="smg-pe" data-smp="evitar" data-pid="${esc(pid)}" maxlength="200" value="${esc(P.evitar || "")}" placeholder="Ej.: saltos con impacto">${pista ? `<p class="smg-m">En su ficha, ${esc(pista)}.</p>` : ""}
       <span class="smg-l">En clase apunta</span>${seg("smg-pexp", "exp", !!P.exp, [["false", "RPE"], ["true", "RIR"]], "En clase apunta")}<p class="smg-m">RIR, para las personas con más experiencia.</p></div>
       <div><span class="smg-l">Nivel por patrón</span><div class="smg-nv">${PAT.map(p => `<span>${corto(p)}</span>${seg("smg-niv", p, (P.niv || {})[p] || 0, [1, 2, 3].map(x => [x, x]), "Nivel en " + min(corto(p)))}`).join("")}</div><p class="smg-m">1 Base, 2 Global, 3 Cargado. En pliometría, 1 es menos impacto y 3 más.</p></div></div>
-      <span class="smg-l" style="margin-top:18px">Últimos pesados</span>${Object.keys(ult).length ? `<ul class="smg-up">${PAT.filter(p => ult[p]).map(p => `<li><span>${esc(ejDe(ult[p]))}<br><span class="smg-m" style="margin:0">${corto(p)} · ${esc(fmt(ult[p].fecha))}</span></span><b>${kgT(ult[p].kg)} kg</b></li>`).join("")}</ul>` : `<p class="smg-m">Saldrán aquí cuando apuntéis kilos en clase.</p>`}
+      <span class="smg-l" style="margin-top:16px">Últimos pesados</span>${Object.keys(ult).length ? `<ul class="smg-up">${PAT.filter(p => ult[p]).map(p => `<li><span>${esc(ejDe(ult[p]))}<br><span class="smg-m" style="margin:0">${corto(p)} · ${esc(fmt(ult[p].fecha))}</span></span><b>${kgT(ult[p].kg)} kg</b></li>`).join("")}</ul>` : `<p class="smg-m">Saldrán aquí cuando apuntéis kilos en clase.</p>`}
       ${X.tests ? X.tests(pid) : ""}<label class="smg-l" for="smg-pd">En grupos desde</label><input type="date" id="smg-pd" data-smp="desde" data-pid="${esc(pid)}" value="${esc(P.desde || (F.length ? F[F.length - 1].fecha : ""))}" style="max-width:220px;min-height:44px">
       <p class="smg-m">${F.length ? `${F.length} ${F.length === 1 ? "clase" : "clases"} en total, ${u4} en las últimas 4 semanas. Última: ${esc(fmt(F[0].fecha))}.` : "Aún no ha venido a ninguna clase de grupos."}</p>`;
   }

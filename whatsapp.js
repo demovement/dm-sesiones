@@ -198,9 +198,9 @@
   if (typeof regNavHtml === "function") regNavHtml = (function (prev) { return function (...a) { return String(prev.apply(this, a)).replace('data-act="wa-open">📲 Resumen</button>', 'data-act="wa-open" title="WhatsApp para otro entrenador">📲 WhatsApp</button>'); }; })(regNavHtml);
   registerView = (function (prev) { return function (...a) { return prev.apply(this, a).split("📲 Resumen WhatsApp").join("📲 WhatsApp para entrenador"); }; })(registerView);
   const st = document.createElement("style");
-  st.textContent = `.fin-wa{display:flex;gap:10px;align-items:flex-start;margin:12px 0 2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;line-height:1.35}
-  .fin-wa input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
-  .fin-wa span{display:grid;gap:2px;min-width:0}.fin-wa b{font-size:15px}.fin-wa small{font-size:13px;color:var(--muted)}
+  st.textContent = `.fin-wa{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;line-height:1.35}
+  .fin-wa input{margin-top:4px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
+  .fin-wa span{display:grid;gap:4px;min-width:0}.fin-wa b{font-size:15px}.fin-wa small{font-size:13px;color:var(--muted)}
   .fin-wa:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
   #modal .modal > :is(label,.fin-wa,.inc-fin){flex-shrink:0}`;
   document.head.appendChild(st);

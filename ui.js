@@ -53,19 +53,19 @@
   st.textContent = `
   /* Logo */
   .brand .logo{height:54px}
-  .brand > span{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--accent);padding-left:12px}
-  @media (max-width:600px){.brand .logo{height:40px}.brand > span{display:inline!important;font-size:18px;padding-left:9px}}
+  .brand > span{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--accent);padding-left:12px}
+  @media (max-width:600px){.brand .logo{height:40px}.brand > span{display:inline!important;font-size:17px;padding-left:8px}}
   /* Pestañas */
-  #tabs.tabs{gap:2px;padding:4px;border-radius:14px;background:var(--surface-2)}
-  #tabs.tabs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:10px;font-size:15px;font-weight:650;color:var(--muted);transition:color .15s,background .15s,box-shadow .15s}
+  #tabs.tabs{gap:4px;padding:4px;border-radius:12px;background:var(--surface-2)}
+  #tabs.tabs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:12px;font-size:15px;font-weight:650;color:var(--muted);transition:color .15s,background .15s,box-shadow .15s}
   #tabs.tabs button:hover{color:var(--ink)}
-  #tabs.tabs button[aria-current="page"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(29,29,27,.06),0 3px 10px rgba(29,29,27,.07)}
+  #tabs.tabs button[aria-current="page"]{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line)}
   #tabs.tabs button .bki{flex:none}
   @media (max-width:760px){
     #tabs.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:0;justify-content:space-around;gap:0;
-      padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 84%,transparent);
-      -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
-    #tabs.tabs button{flex:1;flex-direction:column;gap:3px;min-height:50px;padding:4px 0;font-size:13px;font-weight:600;background:transparent!important;box-shadow:none!important}
+      padding:4px 8px calc(6px + env(safe-area-inset-bottom));background:var(--surface);
+      border-top:1px solid var(--line)}
+    #tabs.tabs button{flex:1;flex-direction:column;gap:4px;min-height:50px;padding:4px 0;font-size:13px;font-weight:600;background:transparent!important;box-shadow:none!important}
     #tabs.tabs button .bki{width:24px;height:24px}
     body:not(.bk-tb) #tabs.tabs{display:none}
     body.bk-tb #main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -73,19 +73,19 @@
     body.bk-tb .fabnext{bottom:calc(80px + env(safe-area-inset-bottom))!important}
   }
   /* Botón de cuenta (abre el menú) */
-  .mnubtn.bkav{width:38px!important;height:38px!important;border-radius:50%!important;border:0!important;background:var(--accent)!important;color:#fff!important;font-family:var(--f-display);font-weight:800;font-size:16px;display:grid;place-items:center;padding:0;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px color-mix(in srgb,var(--accent) 35%,transparent)}
+  .mnubtn.bkav{width:38px!important;height:38px!important;border-radius:50%!important;border:0!important;background:var(--accent)!important;color:#fff!important;font-family:var(--f-display);font-weight:800;font-size:17px;display:grid;place-items:center;padding:0;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px color-mix(in srgb,var(--accent) 35%,transparent)}
   .mnubtn.bkav.on,.mnubtn.bkav[aria-expanded="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
   /* Menú */
-  .mnupop{min-width:250px;padding:6px;border-radius:16px}
-  .bkm-user{display:flex;gap:12px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .mnupop{min-width:250px;padding:4px;border-radius:12px}
+  .bkm-user{display:flex;gap:12px;align-items:center;padding:8px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
   .bkm-user .bkav2{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:17px;flex:none}
   .bkm-user b{display:block;font-size:15px}
-  .bkm-user small{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
-  .bkm-role{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 7px}
+  .bkm-user small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+  .bkm-role{display:inline-block;margin-top:4px;font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:1px 8px}
   .mnupop button .bki{color:var(--muted)}
   .mnupop button[aria-current] .bki{color:inherit}
   .mnupop{max-height:calc(100dvh - 84px);overflow-y:auto}
-  .mnupop .bkm-g{margin:6px 0 0;padding:8px 12px 2px;font-size:13px;font-weight:650;color:var(--muted);border-top:1px solid var(--line)}
+  .mnupop .bkm-g{margin:4px 0 0;padding:8px 12px 4px;font-size:13px;font-weight:650;color:var(--muted);border-top:1px solid var(--line)}
   .mnupop .bkm-user + .bkm-g{border-top:0;margin-top:0}
   .mnupop button.bkm-out{color:var(--bad)}.mnupop button.bkm-out .bki{color:var(--bad)}
   /* Iconos en lugar de emojis */
@@ -103,7 +103,7 @@
     .save span{display:none}
     .thbtn{margin-right:0!important;width:34px;height:34px}
     .dmx-teambtn,.mnubtn.bkav{width:34px!important;height:34px!important}
-    .mnubtn.bkav{font-size:14px}
+    .mnubtn.bkav{font-size:15px}
     /* Dashboard: la Guía ya está en el menú; acciones en una sola fila */
     #main > .row:first-child [data-act="nav"][data-v="guia"]{display:none}
     #main > .row:first-child .bkver{flex-basis:100%;order:3}
@@ -198,7 +198,7 @@
   /* ---------- copias de seguridad (antes en Google Drive) ---------- */
   bkCard = function () {
     const adm = window.DM && DM.me && DM.me.rol === "admin";
-    return `<section class="card bkcard" style="margin-top:14px"><div class="row" style="gap:10px;align-items:center"><div><h2 style="margin:0">Copias de seguridad</h2>
+    return `<section class="card bkcard" style="margin-top:12px"><div class="row" style="gap:8px;align-items:center"><div><h2 style="margin:0">Copias de seguridad</h2>
       <span class="small muted">${adm ? "Descarga una copia de todos los datos desde Personas y copias → Exportar copia. Guárdala en un sitio privado: son datos de salud." : "Las copias las hace un admin del equipo desde «Personas y copias»."}</span></div>
       <span class="spacer"></span>${adm ? `<button class="btn sm" data-act="bk-team">Abrir Personas y copias</button>` : ""}</div></section>`;
   };

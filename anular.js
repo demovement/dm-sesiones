@@ -16,7 +16,7 @@
 
   const st = document.createElement("style");
   st.textContent = `
-  .anu-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:42px;font:inherit;font-weight:750;font-size:14.5px;cursor:pointer;transition:transform .08s,border-color .15s,color .15s}
+  .anu-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:42px;font:inherit;font-weight:750;font-size:15px;cursor:pointer;transition:transform .08s,border-color .15s,color .15s}
   .anu-btn:hover{border-color:var(--bad);color:var(--bad)}
   .anu-btn:active{transform:scale(.97)}
   .anu-btn .bki{color:var(--bad)}
@@ -25,35 +25,35 @@
   .anu h2{display:flex;align-items:center;gap:8px}
   .anu h2 .bki{color:var(--bad)}
   .anu .sub{font-size:13px;color:var(--muted);margin:-4px 0 12px}
-  .anu h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 8px}
+  .anu h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 8px}
   .anu-mot{display:flex;flex-wrap:wrap;gap:8px}
-  .anu-mot button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;min-height:42px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+  .anu-mot button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;min-height:42px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
   .anu-mot button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
   .anu input[type=text]{width:100%;margin-top:8px}
   .anu-opts[hidden]{display:none}
-  .anu-cf{margin:12px 0 0;font-size:14px;color:var(--muted);line-height:1.45}
+  .anu-cf{margin:12px 0 0;font-size:15px;color:var(--muted);line-height:1.45}
   .anu-cf .linkbtn{display:inline;min-height:0;font-weight:700}
-  .anu-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .anu-op{display:grid;gap:6px;justify-items:start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+  .anu-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .anu-op{display:grid;gap:4px;justify-items:start;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 12px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
   .anu-op b{font-size:15px}
-  .anu-op small{color:var(--muted);font-size:12.5px;line-height:1.3}
-  .anu-op .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}
+  .anu-op small{color:var(--muted);font-size:13px;line-height:1.3}
+  .anu-op .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}
   .anu-op[aria-pressed="true"]{border-color:var(--k);background:color-mix(in srgb,var(--k) 8%,var(--surface))}
   .anu-op[aria-pressed="true"] .ico{background:var(--k);color:#fff}
-  .anu-fecha{margin-top:10px}
+  .anu-fecha{margin-top:8px}
   .anu-fecha[hidden]{display:none}
-  .anu-fecha .qd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .anu-fecha .qd button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 11px;min-height:34px;font:inherit;font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}
-  .anu-oc{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--warn-soft,color-mix(in srgb,var(--warn) 12%,var(--surface)));color:var(--ink);font-size:14px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+  .anu-fecha .qd{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .anu-fecha .qd button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:4px 12px;min-height:34px;font:inherit;font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}
+  .anu-oc{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--warn-soft,color-mix(in srgb,var(--warn) 12%,var(--surface)));color:var(--ink);font-size:15px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
   .anu-oc[hidden]{display:none}
   .anu-oc .bki{color:var(--warn);flex:none;margin-top:1px}
   .anu-oc button{margin-top:8px}
   .anu-fecha .qd button small{color:var(--warn);font-weight:700}
-  .anu-inc{margin-top:12px;display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:650;color:var(--bad)}
+  .anu-inc{margin-top:12px;display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:650;color:var(--bad)}
   .anu-inc[hidden]{display:none}
   .anu-inc input{width:20px;height:20px;accent-color:var(--bad);flex:none}
   .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
-  @media (max-width:640px){.inc-row .anu-btn{margin-left:0;flex:0 0 auto}.anu-opts{gap:8px}.anu-op{padding:10px 12px}}`;
+  @media (max-width:640px){.inc-row .anu-btn{margin-left:0;flex:0 0 auto}.anu-opts{gap:8px}.anu-op{padding:8px 12px}}`;
   document.head.appendChild(st);
 
   function boton() {
@@ -102,7 +102,7 @@
         <div class="qd">${sug.map(([l, d]) => `<button type="button" data-act="anu-dia" data-v="${d}">${l} · ${esc(fmt(d))}${ocupadas(d).length ? ` <small>· ya tiene sesión</small>` : ""}</button>`).join("")}</div>
         <div class="anu-oc" id="anu-oc" role="status" hidden></div></div>
       <label class="anu-inc" id="anu-inc" ${INC.includes(A_.mot) ? "" : "hidden"}><input type="checkbox" id="anu-inc-c"> ${ic("alert", 16)} Abrir también una incidencia para pasarla a Notion</label>
-      <div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" id="anu-go" data-act="anu-go">${A_.que === "borrar" ? "Eliminar sesión" : "Mover sesión"}</button></div></div>`;
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" id="anu-go" data-act="anu-go">${A_.que === "borrar" ? "Eliminar sesión" : "Mover sesión"}</button></div></div>`;
   }
   const guardarNota = () => { const n = $("#anu-nota"); if (n && S.anu) S.anu.nota = n.value; const d = $("#anu-dia"); if (d && S.anu) S.anu.dia = d.value; };
   function pintarHoja() { guardarNota(); modal(hoja()); pintarAviso(); }

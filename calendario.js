@@ -118,26 +118,26 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style"); st.id = "eh-css";
   st.textContent = `
-  .eh{margin-top:14px} .eh-cli{margin-bottom:14px} .stack > .eh{margin-top:0}
-  .eh-sw{display:inline-flex;gap:4px;padding:3px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
-  .eh-sw button{min-height:44px;min-width:92px;padding:4px 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .eh{margin-top:12px} .eh-cli{margin-bottom:12px} .stack > .eh{margin-top:0}
+  .eh-sw{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .eh-sw button{min-height:44px;min-width:92px;padding:4px 16px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .eh-sw button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 0 0 1px var(--line)}
   .eh-ms .ct{display:none} @media (max-width:480px){ .eh-ms .lg{display:none!important} .eh-ms .ct{display:inline-block} }
   .eh.fx-off{display:none!important}
   .eh h2{margin:0}
   .eh-s{margin:4px 0 12px;font-size:15px;color:var(--muted)} .eh-s b{color:var(--ink)}
-  .eh-p{display:flex;align-items:center;gap:6px;margin:0 0 12px;max-width:560px}
-  .eh-m{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+  .eh-p{display:flex;align-items:center;gap:4px;margin:0 0 12px;max-width:560px}
+  .eh-m{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
   .eh-m:disabled{opacity:.35;cursor:default}
-  .eh-ms{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .eh-ms button{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 6px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .eh-ms{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .eh-ms button{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .eh-ms button span::first-letter,.eh-uno h3::first-letter,.eh-l h3::first-letter{text-transform:uppercase}
   .eh-ms button span{display:inline-block}
   .eh-ms button small{font-size:13px;color:var(--muted)}
   .eh-ms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
   .eh-w,.eh-ds{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:4px}
   .eh-w span{text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:0 0 4px}
-  .eh-d{position:relative;box-sizing:border-box;min-width:0;min-height:48px;margin:0;padding:4px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font:inherit;text-align:left;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between;gap:0 4px}
+  .eh-d{position:relative;box-sizing:border-box;min-width:0;min-height:48px;margin:0;padding:4px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);font:inherit;text-align:left;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between;gap:0 4px}
   .eh-d.fut{border-style:dashed;opacity:.6}
   .eh-d.hoy{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
   .eh-n{font-size:13px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
@@ -149,17 +149,17 @@
   .eh-ns i,.eh-ns em{display:block;font-style:normal;font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .eh-ns em{font-weight:700}
   .eh-3 .eh-uno{display:none} .eh-3 .eh-uno.sel{display:block} .eh-uno h3{display:none}
-  .eh-h{margin:10px 0 0;font-size:13px;color:var(--muted)}
-  .eh-l{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .eh-h{margin:8px 0 0;font-size:13px;color:var(--muted)}
+  .eh-l{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .eh-l h3{margin:0 0 4px;font-size:15px} .eh-l h3 small,.eh-uno h3 small{font-size:13px;font-weight:600;color:var(--muted)}
-  .eh-r{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .eh-r{width:100%;min-height:52px;display:flex;align-items:center;gap:8px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .eh-r:last-child{border-bottom:0}
   .eh-r .t{flex:1;min-width:0;display:flex;flex-direction:column} .eh-r b{font-size:15px;overflow-wrap:anywhere} .eh-r small{font-size:13px;color:var(--muted)} .eh-r .go{color:var(--muted);font-size:20px}
   @media (max-width:760px){ .eh-d{flex-direction:column;align-items:center;justify-content:center;align-content:center;flex-wrap:nowrap;gap:0} .eh-ms button{flex-direction:column} }
   @media (min-width:761px){
-    .eh-eq .eh-d{min-height:112px;padding:6px 8px;align-content:flex-start} .eh-eq .eh-ns{display:block}
+    .eh-eq .eh-d{min-height:112px;padding:4px 8px;align-content:flex-start} .eh-eq .eh-ns{display:block}
     .eh-cli:not(.fx-off){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px} .eh-cli > *{grid-column:1/-1} .eh-cli > h2,.eh-cli > .eh-s{grid-column:1} .eh-cli > .eh-p{grid-column:2;grid-row:1/3;align-self:center} .eh-cli .eh-ms{display:none}
-    .eh-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px} .eh-3 .eh-uno{display:block} .eh-uno h3{display:block;margin:0 0 6px;font-size:15px}
+    .eh-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px} .eh-3 .eh-uno{display:block} .eh-uno h3{display:block;margin:0 0 4px;font-size:15px}
     .eh-cli .eh-d{min-height:44px;flex-direction:column;align-items:center;justify-content:center;flex-wrap:nowrap;gap:0}
   }`;
   document.head.appendChild(st);

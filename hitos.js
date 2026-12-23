@@ -63,23 +63,23 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
   st.textContent = `
-  .hi-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--surface-2);border-radius:999px;padding:3px 10px}
-  .hi-card{margin:12px 0 16px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));border-left:5px solid var(--ok);border-radius:16px;background:color-mix(in srgb,var(--ok) 8%,var(--surface));padding:12px 14px}
-  .hi-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hi-chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface-2);border-radius:999px;padding:4px 8px}
+  .hi-card{margin:12px 0 16px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));border-left:5px solid var(--ok);border-radius:12px;background:color-mix(in srgb,var(--ok) 8%,var(--surface));padding:12px 12px}
+  .hi-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .hi-h .em{font-size:24px;line-height:1}
-  .hi-h h2{margin:0;font-size:16.5px;color:var(--ink)}
-  .hi-h p{margin:2px 0 0;font-size:13px;color:var(--muted);flex-basis:100%}
-  .hi-l{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.5;color:var(--ink)}
-  .hi-msg{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
-  .hi-ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .hi-h h2{margin:0;font-size:17px;color:var(--ink)}
+  .hi-h p{margin:4px 0 0;font-size:13px;color:var(--muted);flex-basis:100%}
+  .hi-l{margin:8px 0 0;padding-left:16px;font-size:15px;line-height:1.5;color:var(--ink)}
+  .hi-msg{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+  .hi-ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .hi-ac .btn{min-height:38px}
-  .hi-rows{display:grid;gap:8px;margin-top:10px}
-  .hi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+  .hi-rows{display:grid;gap:8px;margin-top:8px}
+  .hi-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
   .hi-row b{font-size:15px}
   .hi-row{flex-wrap:nowrap}
   .hi-row small{color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hi-row .btn{flex:none}
-  .hi-rows{gap:6px}`;
+  .hi-rows{gap:4px}`;
   document.head.appendChild(st);
 
   /* ---------- piezas ---------- */
