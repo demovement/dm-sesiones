@@ -1,5 +1,5 @@
 /* DE MOVEMENT book · Pestaña Evolución rediseñada
-   - Arriba, 4 cifras clave con su tendencia (últimas 4 sesiones frente a las 4 anteriores): entrenos, dolor (EVA), esfuerzo (RPE)
+   - 4 cifras clave (arriba en el móvil; al lado de la gráfica grande en iPad y ordenador) con su tendencia (últimas 4 sesiones frente a las 4 anteriores): entrenos, dolor (EVA), esfuerzo (RPE)
      y bienestar al llegar. Verde = va a mejor, rojo = va a peor.
    - Gráficas grandes y legibles: dolor y esfuerzo por sesión (EVA inicio, EVA final, RPE; se pueden ocultar tocando la leyenda)
      y bienestar al llegar. Fechas abajo, escala a la izquierda y el valor al pasar el dedo o el ratón por cada punto.
@@ -20,17 +20,29 @@
   const st = document.createElement("style");
   st.textContent = `
   .fcard[data-card="evolucion"] .fold{display:none!important}
-  .ev{display:grid;gap:12px}
-  .ev-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  @media (min-width:900px){ .ev-kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
-  .ev-k{border:1px solid var(--line);border-radius:12px;padding:12px 12px;background:var(--surface);display:grid;gap:4px;min-width:0}
+  /* cuadrícula: en el móvil, una columna; desde 720 px, la gráfica de dolor y esfuerzo grande con las cuatro cifras al lado, y el resto, medianos de dos en dos */
+  .ev{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .ev-kpis{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 16px;min-width:0}
+  .ev-k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:8px 0;min-width:0}
+  .ev-k + .ev-k{border-top:1px solid var(--line)}
+  .ev-k .v{grid-column:2;grid-row:1/3}
+  @media (min-width:720px){
+    .ev{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .ev > .ev-c{grid-column:span 2}
+    .ev > .ev-dol{grid-column:1/4;grid-row:1}
+    .ev > .ev-alto{grid-row:span 2} /* a su lado se apilan los dos siguientes, sin huecos */
+    .ev > :is(.ev-dol,.ev-alto){display:flex;flex-direction:column}
+    .ev > :is(.ev-dol,.ev-alto) .ev-ch{flex:1 1 auto;min-height:200px;height:auto}
+    .ev > .ev-dol .ev-ch{min-height:216px}
+    .ev-kpis{grid-column:4;grid-row:1;display:grid;grid-auto-rows:minmax(0,1fr);gap:8px;border:0;border-radius:0;background:none;padding:0}
+    .ev-k,.ev-k + .ev-k{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px;grid-template-columns:minmax(0,1fr);gap:4px;align-content:center}
+    .ev-k .v{grid-column:1;grid-row:auto}
+  }
   .ev-k .l{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:4px}
   .ev-k .v{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
   .ev-k .v small{font-size:15px;font-weight:700;color:var(--muted)}
   .ev-k .t{font-size:13px;font-weight:700;color:var(--muted)}
   .ev-k .t.bien{color:var(--ok)} .ev-k .t.mal{color:var(--bad)}
-  .ev-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-  @media (min-width:900px){ .ev-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .ev-c{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);min-width:0}
   .ev-c > h3,.ev-hd h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
   .ev-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
@@ -44,7 +56,7 @@
   .ev-leg button i{width:14px;height:4px;border-radius:3px;background:var(--c)}
   .ev-leg button i.dash{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
   .ev-leg button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
-  .ev-ch{position:relative;height:200px;margin:0 4px 24px 32px}
+  .ev-ch{position:relative;height:188px;margin:0 4px 24px 32px}
   .ev-ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .ev-yl{position:absolute;left:-30px;width:24px;text-align:right;transform:translateY(-50%);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .ev-xl{position:absolute;bottom:-24px;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap}
@@ -123,15 +135,15 @@
   }
   const SER = [{ k: "ini", n: "EVA al empezar", c: "var(--pain)", dash: true }, { k: "fin", n: "EVA al terminar", c: "var(--bad)" }, { k: "rpe", n: "RPE (esfuerzo)", c: "var(--accent)" }];
   function rango() { return `<div class="ev-rg" role="group" aria-label="Cuántas sesiones">${[[8, "8"], [16, "16"], [0, "Todas"]].map(([v, l]) => `<button type="button" data-act="ev-n" data-v="${v}" aria-pressed="${S.evN === v}">${l}</button>`).join("")}</div>`; }
-  function dolor(D) {
+  function dolor(D, total) {
     const has = D.some(x => x.ini !== null || x.fin !== null || x.rpe !== null);
     const body = D.length < 2 || !has ? `<p class="ev-vac">La gráfica aparece a partir de dos sesiones registradas con EVA o RPE.</p>`
       : `<div class="ev-leg">${SER.map(s => `<button type="button" data-act="ev-ser" data-v="${s.k}" aria-pressed="${!S.evOff[s.k]}" style="--c:${s.c}"><i class="${s.dash ? "dash" : ""}"></i>${s.n}</button>`).join("")}</div>${lineas(D, SER, 0, 10, [0, 2, 4, 6, 8, 10])}`;
-    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("trend", 17)}Dolor y esfuerzo por sesión</h3><span class="spacer"></span>${D.length > 8 ? rango() : ""}</div><p class="ev-sub">De 0 a 10. Lo ideal: EVA bajando y RPE en el objetivo de la fase.</p>${body}</section>`;
+    return `<section class="ev-c ev-dol"><div class="ev-hd"><h3>${ic("trend", 17)}Dolor y esfuerzo por sesión</h3><span class="spacer"></span>${total > 8 ? rango() : ""}</div><p class="ev-sub">De 0 a 10. Lo ideal: EVA bajando y RPE en el objetivo de la fase.</p>${body}</section>`;
   }
   function bienestar(D) {
     const n = D.filter(x => x.bien !== null).length;
-    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("check", 17)}Bienestar al llegar</h3></div><p class="ev-sub">Suma de cansancio físico, emocional y sueño (3 = muy mal, 15 = genial).</p>${n >= 2 ? barras(D, "bien", 0, 15, [0, 5, 10, 15], "var(--ok)") : `<p class="ev-vac">Aparece cuando haya dos sesiones con el bienestar registrado al llegar.</p>`}</section>`;
+    return `<section class="ev-c ev-alto"><div class="ev-hd"><h3>${ic("check", 17)}Bienestar al llegar</h3></div><p class="ev-sub">Suma de cansancio físico, emocional y sueño (3 = muy mal, 15 = genial).</p>${n >= 2 ? barras(D, "bien", 0, 15, [0, 5, 10, 15], "var(--ok)") : `<p class="ev-vac">Aparece cuando haya dos sesiones con el bienestar registrado al llegar.</p>`}</section>`;
   }
   function zonas(c) {
     const ss = sessionsOf(c.id).filter(s => s.estado === "hecha").sort(byFechaDesc).slice(0, 10).reverse(); const Z = {};
@@ -154,10 +166,9 @@
     try { vals = valsHtml(c); } catch (e) {}
     return `<div class="ev">
       ${kpis(c, todos)}
-      <div class="ev-grid">${dolor(D)}${bienestar(D)}</div>
-      <div class="ev-grid">${zonas(c)}${tendencias(c)}</div>
-      ${rm ? `<section class="ev-c">${rm}</section>` : ""}
-      <div class="ev-grid"><section class="ev-c">${tests}</section><section class="ev-c">${vals}</section></div>
+      ${dolor(D, todos.length)}${bienestar(D)}${zonas(c)}
+      ${tendencias(c)}${rm ? `<section class="ev-c ev-alto">${rm}</section>` : ""}
+      <section class="ev-c">${tests}</section><section class="ev-c">${vals}</section>
     </div>`;
   };
   A["ev-n"] = el => { S.evN = +el.dataset.v; render(); };

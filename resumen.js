@@ -3,6 +3,7 @@
      en el móvil, uno debajo de otro.
    - Bloques: Próxima sesión · A tener en cuenta (ahora un bloque propio, en ámbar, con lo pendiente contado) · Plan mes a mes ·
      Tendencias articulares · Resumen semanal · Criterios de fase · Calendario · Resumen del caso · Sustitución.
+   - «Próxima sesión» va fija arriba, a todo el ancho; debajo, la cuadrícula.
    - Dos columnas independientes: cada bloque se arrastra por su asa ⠿ (ratón o dedo; un hueco marca dónde caerá; con el teclado, ↑/↓ en su columna y ←/→ a la otra). El orden es de cada entrenador:
      se guarda en config.resumenOrden[entrenador] y se aplica a todos sus clientes, sin tocar el de los demás.
    - Los bloques que ya se quitan por cliente con «Bloques» siguen funcionando igual. */
@@ -13,7 +14,7 @@
   const yoKey = () => nrm(window.dmYo ? dmYo() : "") || "_";
   const DEF0 = ["prox", "plan"], DEF1 = ["aten", "tend", "agenda", "semana", "criterios", "resumen", "sust"];
   const OTRAS = ["sesiones", "estimulos", "diario", "evolucion", "contexto", "niveles", "drive", "canjeo"]; // fichas de otras pestañas
-  const NOMBRE = { prox: "Próxima sesión", aten: "A tener en cuenta", plan: "Plan mes a mes", tend: "Tendencias articulares" };
+  const NOMBRE = { aten: "A tener en cuenta", plan: "Plan mes a mes", tend: "Tendencias articulares" };
   const GRIP = `<svg width="14" height="18" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>`;
 
   const st = document.createElement("style");
@@ -22,6 +23,12 @@
   @media (min-width:720px){ .rz{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .rz-col{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:60px}
   .rz-col > *{margin:0!important;min-width:0;position:relative}
+  .rz-top{grid-column:1/-1;min-width:0}
+  .rz-top:empty{display:none}
+  .rz-top > *{margin:0!important}
+  /* si una columna se queda sin bloques, la otra ocupa todo el ancho (al arrastrar vuelven las dos) */
+  @media (min-width:720px){ body:not(.rz-dragging) .rz.rz-una > .rz-col{grid-column:1/-1} }
+  body:not(.rz-dragging) .rz.rz-una > .rz-col.rz-vacia{display:none}
   .rz-ph{border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,transparent);flex:none}
   body.rz-dragging .rz-col{border-radius:12px;outline:1.5px dashed color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:4px}
   .rz .tendc{padding-right:52px}
@@ -36,11 +43,16 @@
   body.rz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
   .rz-pie{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;color:var(--muted);padding:0 4px}
   .rz-pie .linkbtn{font-size:13px}
-  /* Próxima sesión a media pantalla */
-  .rz .card.now{padding-right:52px}
+  /* Próxima sesión: a todo el ancho; en iPad y ordenador, la sesión a la izquierda y cómo va a la derecha */
   .rz .card.now .ngrid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
   .rz .card.now .pm-now{display:none!important}
   .rz .card.now .nfase{margin-top:12px}
+  .rz .card.now .nfase > .nlast{margin:0 0 12px;padding:0 0 8px;border-top:0;border-bottom:1px solid var(--line)}
+  @media (min-width:720px){
+    .rz .card.now:has(> .nfase){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:center}
+    .rz .card.now > .nfase{margin:0;padding:0;border-top:0}
+  }
+  @media (min-width:720px) and (max-width:1023px){ .rz .card.now .step .lbl{white-space:nowrap} .rz .card.now .step:not(.cur) .lbl{visibility:hidden} }
   .rz .card.now .stepper{overflow-x:auto;scrollbar-width:none}
   .rz .card.now .stepper::-webkit-scrollbar{display:none}
   /* A tener en cuenta */
@@ -99,7 +111,7 @@
   .rz .tendc .rz-tleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
   .rz .tendc .rz-tvac{margin:0;font-size:15px;color:var(--muted);line-height:1.4}
   @media (max-width:719px){ .rz .tendc{padding-right:12px} .rz .tendc .tdh{margin-right:40px;flex-wrap:wrap} }
-  @media (max-width:719px){ .rz .card.now{padding-right:16px} .rz .card.now .nk:first-child{margin-right:44px} .rz-aten{padding-right:12px} .rz-ah{margin-right:40px} }`;
+  @media (max-width:719px){ .rz-aten{padding-right:12px} .rz-ah{margin-right:40px} }`;
   document.head.appendChild(st);
 
   /* ---------- orden por entrenador ---------- */
@@ -186,6 +198,12 @@
     else tdh.insertAdjacentHTML("afterend", `<p class="rz-tvac">Ninguna activa. Anota lo que veas en sala (p. ej. «la rodilla se le va hacia dentro al bajar»): aquí o en Registrar con «Nota · Tendencia».</p>`);
   }
 
+  /* una columna sin bloques a la vista no deja hueco */
+  function una(rz) {
+    const C = colsDe(rz); const v = C.map(col => !visiblesDe(col).length);
+    C.forEach((col, i) => col.classList.toggle("rz-vacia", v[i])); rz.classList.toggle("rz-una", v[0] !== v[1]);
+  }
+
   function montar() {
     const m = document.getElementById("main"); if (!m) return;
     const c = S.draft && S.draft.scope === "client" ? S.draft.data : null;
@@ -205,6 +223,13 @@
     const tend = m.querySelector(":scope > .tendc"); if (tend) { tend.dataset.rz = "tend"; piezas.tend = tend; }
     g.querySelectorAll(".fcard[data-card]").forEach(cd => { const k = cd.dataset.card; if (OTRAS.includes(k)) return; cd.dataset.rz = k; piezas[k] = cd; });
     rz.querySelectorAll(".rz-col > [data-rz]").forEach(x => { if (!piezas[x.dataset.rz]) piezas[x.dataset.rz] = x; });
+    // «Próxima sesión», arriba y a todo el ancho: no se arrastra
+    let top = rz.querySelector(":scope > .rz-top");
+    if (!top) { top = document.createElement("div"); top.className = "rz-top"; rz.prepend(top); }
+    if (piezas.prox) {
+      const fase = piezas.prox.querySelector(":scope > .nfase"), ult = piezas.prox.querySelector(".nmain > .nlast"); if (fase && ult) fase.prepend(ult);
+      piezas.prox.classList.remove("fx-off"); top.replaceChildren(piezas.prox); delete piezas.prox;
+    }
     // columnas
     let cols = [...rz.querySelectorAll(":scope > .rz-col")];
     if (cols.length !== 2) { rz.querySelectorAll(":scope > .rz-col").forEach(x => x.remove()); cols = [0, 1].map(i => { const d = document.createElement("div"); d.className = "rz-col"; d.dataset.col = i; rz.appendChild(d); return d; }); }
@@ -224,7 +249,7 @@
         else el.appendChild(asa(k, NOMBRE[k] || k, true));
       }
     }));
-    pintarResumenes(c, rz); pintarTendencias(c, piezas.tend);
+    una(rz); pintarResumenes(c, rz); pintarTendencias(c, piezas.tend);
     // pie con la explicación y volver al orden de serie
     let pie = rz.querySelector(":scope > .rz-pie");
     if (!pie) { pie = document.createElement("div"); pie.className = "rz-pie"; }
@@ -233,7 +258,7 @@
     rz.classList.toggle("fx-off", !enRes);
     // si todo el Resumen está en la cuadrícula, no es «pestaña vacía»
     if (enRes) {
-      const vac = m.querySelector(":scope > .fx-vacio"); const visibles = [...rz.querySelectorAll(".rz-col > [data-rz]")].some(x => !x.classList.contains("rz-off"));
+      const vac = m.querySelector(":scope > .fx-vacio"); const visibles = [...rz.querySelectorAll(".rz-col > [data-rz], .rz-top > [data-rz]")].some(x => !x.classList.contains("rz-off"));
       if (vac && visibles) vac.remove();
       const quedan = [...g.querySelectorAll(".fcard")].some(x => !x.classList.contains("fx-off"));
       g.classList.toggle("fx-off", !quedan);
@@ -245,7 +270,8 @@
   const colsDe = rz => [...rz.querySelectorAll(":scope > .rz-col")];
   const visiblesDe = col => [...col.children].filter(x => x.dataset.rz && !x.classList.contains("rz-off") && (!D || x !== D.el));
   const idsCol = col => [...col.children].filter(x => x.dataset.rz).map(x => x.dataset.rz);
-  const ordenDe = rz => { const C = colsDe(rz); return { c0: idsCol(C[0]), c1: idsCol(C[1]) }; };
+  // «prox» se sigue guardando la primera: si se quita este cambio, vuelve a su sitio
+  const ordenDe = rz => { const C = colsDe(rz); return { c0: ["prox", ...idsCol(C[0])], c1: idsCol(C[1]) }; };
   const mismo = (a, b) => a.c0.join() === b.c0.join() && a.c1.join() === b.c1.join();
   function destino(x, y) {
     const C = colsDe(D.rz); const r0 = C[0].getBoundingClientRect(), r1 = C[1].getBoundingClientRect();
@@ -276,8 +302,9 @@
       D.dx = ev.clientX - r.left; D.dy = ev.clientY - r.top;
       D.ph = document.createElement("div"); D.ph.className = "rz-ph"; D.ph.style.height = Math.min(r.height, innerHeight * 0.7) + "px";
       D.el.before(D.ph);
-      D.el.classList.add("rz-drag"); D.el.style.width = r.width + "px";
-      document.body.classList.add("rz-dragging");
+      document.body.classList.add("rz-dragging"); // antes de medir: si había una sola columna a la vista, vuelven las dos
+      const w = Math.min(r.width, D.ph.parentElement.getBoundingClientRect().width); D.dx = Math.min(D.dx, w - 24);
+      D.el.classList.add("rz-drag"); D.el.style.width = w + "px";
     }
     D.el.style.left = (ev.clientX - D.dx) + "px"; D.el.style.top = (ev.clientY - Math.min(D.dy, 40)) + "px";
     const d = destino(ev.clientX, ev.clientY);
@@ -293,7 +320,7 @@
     document.body.classList.remove("rz-dragging");
     if (!d.mov) return;
     d.ph.replaceWith(d.el); d.el.classList.remove("rz-drag"); d.el.style.width = d.el.style.left = d.el.style.top = "";
-    const ahora = ordenDe(d.rz);
+    una(d.rz); const ahora = ordenDe(d.rz);
     if (mismo(ahora, d.antes)) return;
     guardarOrden(ahora);
     toastUndo("Orden guardado para todos tus clientes", () => { guardarOrden(d.antes); render(); });
@@ -312,7 +339,7 @@
       const otra = C[k === "ArrowLeft" ? 0 : 1]; if (otra === col) return;
       const i = visiblesDe(col).indexOf(el); const L = visiblesDe(otra); if (L[i]) L[i].before(el); else otra.appendChild(el);
     }
-    h.focus(); guardarOrden(ordenDe(rz));
+    una(rz); h.focus(); guardarOrden(ordenDe(rz));
   });
   A["rz-reset"] = () => { const antes = orden(); guardarOrden(null); render(); toastUndo("Vuelve el orden de serie", () => { guardarOrden(antes); render(); }); };
 

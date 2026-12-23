@@ -159,10 +159,9 @@
   body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"] > .fb{padding:0}
 
   /* ---------- Evolución: índigo y gris ---------- */
-  body.vis-fic #main .ev-k{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important}
   body.vis-fic #main .ev-k .v{font-family:var(--f-num)!important;font-weight:600!important}
   body.vis-fic #main .ev-c{box-shadow:none!important;border:1px solid var(--line)!important;background:var(--surface)!important}
-  body.vis-fic #main .ev-ch:has(.ev-pt),body.vis-fic #main .ev-c:has(.ev-pt) .ev-leg{--pain:var(--grey);--bad:var(--muted)}
+  body.vis-fic #main .ev-ch:has(.ev-pt),body.vis-fic #main .ev-c:has(.ev-pt) .ev-leg{--pain:color-mix(in srgb,var(--muted) 78%,var(--surface));--bad:var(--muted)}
   body.vis-fic #main .ev-ch:has(.ev-bar){--ok:var(--accent)}
   body.vis-fic #main .trow .tv{text-align:right;font-variant-numeric:tabular-nums}
   body.vis-fic #main .ev-yl,body.vis-fic #main .ev-xl{font-family:var(--f-num)}
