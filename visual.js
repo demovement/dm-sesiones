@@ -2,7 +2,7 @@
    Solo cambia el aspecto y la colocación en pantalla: no toca datos, campos ni base de datos.
    Quitar su <script> de index.html deja la app exactamente como estaba.
 
-   FASE 0 · base común: colores (índigo de acción, ámbar avisos, verde hecho), Inter + Space Grotesk,
+   FASE 0 · base común: colores (índigo de acción, ámbar avisos, verde hecho), letra Roboto con cifras tabulares,
             botones (principal relleno, secundarios con borde fino, 44 px), sin degradados ni sombras fuertes,
             modo oscuro con los mismos criterios.
    FASE 1 · Registrar, de arriba abajo: cabecera con «X de Y ejercicios» y barra fina · «Ahora» (el ejercicio
@@ -15,12 +15,6 @@
   const H = document.documentElement;
   H.classList.add("vis");
 
-  /* ---------- letra ---------- */
-  const lk = document.createElement("link");
-  lk.rel = "stylesheet";
-  lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap";
-  document.head.appendChild(lk);
-
   /* ---------- tokens claro / oscuro ---------- */
   const DARK = `--bg:#0f1014;--surface:#181a20;--surface-2:#20232b;--ink:#ecedf1;--muted:#9a9eab;--line:#2a2d36;--grey:#5c6170;
     --accent:#8a91ff;--accent-ink:#0f1014;--accent-soft:#23264a;--ok:#2fa866;--ok-soft:#13261a;--warn:#e0a84a;--warn-soft:#2b2414;
@@ -29,11 +23,12 @@
   html.vis{--bg:#f6f6f8;--surface:#fff;--surface-2:#f1f1f5;--ink:#14151a;--muted:#5f6370;--line:#e7e8ec;--grey:#c3c5cc;
     --accent:#4338ca;--accent-ink:#fff;--accent-soft:#eef0ff;--ok:#137038;--ok-soft:#ecf8f0;--warn:#a55a0c;--warn-soft:#fdf6e8;--pain:#a94818;--bad:#b42f2f;
     --vis-acc-fill:#4338ca;--vis-acc-fill-ink:#fff;
-    --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --f-num:"Space Grotesk","Inter",system-ui,sans-serif;--shadow:0 1px 2px rgba(20,21,26,.04);--r:12px;--r-sm:8px}
+    --f-num:var(--f-body); /* letra: Roboto, la de la marca para web. Se carga y se define en index.html (--f-body, --f-display) */
+    --shadow:0 1px 2px rgba(20,21,26,.04);--r:12px;--r-sm:8px}
   @media (prefers-color-scheme:dark){html.vis:not([data-theme="light"]){${DARK}}}
   html.vis[data-theme="dark"]{${DARK}}
 
+  html.vis :is(body,button,input,select,textarea){font-variant-numeric:tabular-nums} /* cifras del mismo ancho: columnas alineadas */
   html.vis body{font-family:var(--f-body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
   html.vis h1,html.vis h2,html.vis h3{font-family:var(--f-display);font-weight:650;letter-spacing:-.015em}
   html.vis .num{font-family:var(--f-num)}
