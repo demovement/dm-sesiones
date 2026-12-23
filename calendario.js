@@ -89,7 +89,8 @@
   A["eh-tri"] = el => { const { k, d } = el.dataset; const E = S.eh[k]; E.tri = Math.min(0, E.tri + +d); E.mes = meses3(E)[2]; E.dia = ""; repinta(k, `[data-m="${E.mes}"]`); };
   const abrir = id => { go("sesion", { id, mode: "registrar" }); window.scrollTo(0, 0); };
   A["eh-dia"] = el => { const { k, f } = el.dataset; const E = S.eh[k];
-    if (k === "cli") { const L = hechas().filter(s => s.clientId === S.eh.cid && s.fecha === f); if (L.length === 1) return abrir(L[0].id); } // un entreno: se abre; si hay varios, sale la lista E.dia = E.dia === f ? "" : f; repinta(k, `[data-f="${f}"]`);
+    if (k === "cli") { const L = hechas().filter(s => s.clientId === S.eh.cid && s.fecha === f); if (L.length === 1) return abrir(L[0].id); } // un entreno: se abre; si hay varios, sale la lista
+    E.dia = E.dia === f ? "" : f; repinta(k, `[data-f="${f}"]`);
     const l = E.dia && document.querySelector(`#main .eh[data-k="${k}"] .eh-l`); if (l && l.getBoundingClientRect().top > innerHeight - 160) l.scrollIntoView({ block: "center", behavior: "smooth" }); };
 
   /* ---------- dónde sale ---------- */

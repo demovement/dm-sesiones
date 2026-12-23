@@ -183,8 +183,8 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Dashboard:** título «Dashboard», «Clientes de» y «Nuevo» (botón principal) en una línea. La tarjeta «Hoy» muestra Avisos, Celebrar, Incidencias, Viernes y Cumpleaños como etiquetas con su número, en rojo solo si hay algo urgente; al abrir una se pliegan las demás.
 - **Filtros** (Todos, READ, AFS, Canjeos) y saltos a cada fase como etiquetas finas; columnas de fase con punto de color, título y número de clientes.
 - **Tarjetas de cliente:** punto de estado, nombre, READ/AFS y un solo dato (por orden: aviso «revisar», sustitución, canjeo, cumpleaños o última sesión). Las condiciones y el anillo de «ficha completa» no se ven aquí (siguen en la ficha). Los compartidos llevan un icono de personas con el nombre al pasar el ratón.
-- **Hoy:** lista como la de Registrar con círculo de estado (✓ verde hecha, vacío pendiente, ámbar sin registrar), orden del día, nombre, READ/AFS, fase y plantilla. Sin sesiones: mensaje tranquilo y botón «Ir a mis clientes».
-- Botón flotante «Registrar» con el nuevo estilo; se sigue encogiendo al bajar.
+- **Hoy:** ver «Hoy: la siguiente sesión primero», más abajo. Sin sesiones: mensaje tranquilo y botón «Ir a mis clientes».
+- Botón flotante «Registrar» (Fases y Clientes; en Hoy ya no sale) con el nuevo estilo; se sigue encogiendo al bajar.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-dash.js` de `index.html`.
 
@@ -284,7 +284,19 @@ La **primera cuenta** que se crea es admin automáticamente.
 
 ## Sustituciones (`cubrir.js`)
 - Pestaña propia (en la barra del móvil se llama «Relevos» para que quepa) con tres apartados: **Cubro yo** (diseñar y registrar a los clientes que cubres), **Libres** (clientes sin sustituto; «Me lo quedo») y **Mis vacaciones** (fechas, clientes y ficha, como antes).
-- Aviso grande al abrir la app cuando te asignan a alguien o hay clientes libres nuevos; tarjeta fija en Hoy y Fases hasta que termina. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
+- Sin ventanas al abrir. Si te asignan a alguien, sale una tarjeta en Hoy (debajo de tus sesiones) hasta «Lo tengo»; después, y también los clientes libres, en «Cuando tengas un momento». En Fases la tarjeta sigue mientras dure. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
 - El titular puede elegir «Lo elige el equipo» en la ficha o «Que lo elija el equipo» para todos los que le falten. Cuando alguien se queda o suelta un cliente, le sale un aviso.
 - «+ Cliente de sustitución» permite elegir quién lo cubre: yo, otro entrenador o el equipo.
 - Datos: campos nuevos en `relevo` / `sustitucion` (`pendiente`, `asignado`, `asignadoPor`, `visto`, `avisoTit`, `libreDesde`). No hace falta tocar la base de datos.
+
+## Hoy: la siguiente sesión primero (fase 1 de UX)
+- **«Siguiente»:** la primera sesión sin hacer del orden del día, con zonas afectadas, notas de la ficha (con «Solucionado»), lo apuntado para hoy, la última vez (RPE, EVA final y nota) y un solo botón principal, «Registrar a…». En el ordenador, además, «Diseñar». Si no tiene ejercicios, el botón es «Diseñar la sesión».
+- La app no guarda la hora de las sesiones: por eso dice «Siguiente» y no «Ahora».
+- **«Después»:** el resto del día. Cada fila dice lo que hace («Registrar» o «Diseñar»). **«Ordenar»** enseña la lista entera con las asas; ahí se arrastra.
+- **«Cuando tengas un momento»:** plegado, con el resumen a la vista: sesiones pasadas sin registrar, clientes sin sustituto, los que cubres, novedades de tus sustituciones e incidencias por pasar a Notion.
+- **«Semana y mes»:** plegado en móvil e iPad, abierto en el ordenador; se recuerda en cada dispositivo.
+- **Sin ventanas ni botón flotante en Hoy.** Siguen saltando los comunicados del equipo (necesitan «Hecho»), los cumpleaños y la nota del cliente si se entra desde otro sitio que no sea la tarjeta «Siguiente».
+- «Clientes de» baja al final para los entrenadores que miran a los suyos; los administradores lo tienen arriba.
+- **Toques para empezar a registrar (móvil):** antes 2, o 3 si el cliente tenía nota; ahora 1.
+- Arreglado: en la vista «Mes» del equipo, tocar un día vuelve a enseñar sus sesiones.
+- No cambia datos ni base de datos. Para volver atrás: deshacer el commit de esta fase (toca `visual-dash.js`, `cubrir.js`, `notas.js`, `comunicados.js`, `compartidos.js`, `calendario.js` y una línea de `index.html`).

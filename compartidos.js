@@ -304,7 +304,7 @@
       return `<button type="button" class="cc-it" data-act="cc-open" data-cid="${esc(c.id)}"><span class="t"><b>${esc(c.nombre || "")}</b><small>${esc(u.autor)}: ${esc(u.txt)}</small></span><span class="cc-b">${l.length}</span></button>`; }).join("")}`;
     if (old && old.dataset.h === html) return;
     const sec = old || document.createElement("section"); sec.className = "cc-hero"; sec.setAttribute("aria-label", "Mensajes de clientes compartidos"); sec.innerHTML = html; sec.dataset.h = html;
-    if (!old) { const r = m.querySelector(":scope > .row") || m.querySelector("h1"); if (r) r.after(sec); else m.prepend(sec); }
+    if (!old && !(window.DMvisDash && DMvisDash.trasHoy(sec))) { const r = m.querySelector(":scope > .row") || m.querySelector("h1"); if (r) r.after(sec); else m.prepend(sec); }
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { filaSesion(); filaFicha(); listaChats(); enRegistrar(); engancharMas(); tarjeta(); } catch (e) { console.error(e); } return r; }; })(render);

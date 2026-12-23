@@ -189,7 +189,7 @@
 
   /* ---------- solucionado (se guarda quién y cuándo; deja de verse) ---------- */
   A["nt-ok"] = async el => {
-    const cid = (document.querySelector("#modal .nt-pop") && ctxCid) || cidActual(); if (!cid) return; const { c, guardar } = cliente(cid); if (!c) return;
+    const cid = el.dataset.cid || (document.querySelector("#modal .nt-pop") && ctxCid) || cidActual(); if (!cid) return; const { c, guardar } = cliente(cid); if (!c) return;
     const x = (c.notasRapidas || []).find(o => o.id === el.dataset.id); if (!x) return;
     x.resuelta = { fecha: hoy(), por: window.dmYo ? dmYo() : "" }; await guardar(); render(); repintaPop();
     toastUndo("Nota solucionada", async () => { const r = cliente(cid); const y = r.c && (r.c.notasRapidas || []).find(o => o.id === x.id); if (!y) return; delete y.resuelta; await r.guardar(); render(); });
@@ -216,6 +216,7 @@
   }
   function vigilaCliente() {
     const cid = cidActual(); if (!cid) { if (!["cliente", "sesion", "valoracion"].includes(S.view)) { ctx.clear(); ctxCid = ""; clearTimeout(tPop); } return; }
+    const leida = S.vhNota === cid; S.vhNota = ""; if (leida) { ctx.clear(); ctx.add(cid); ctxCid = cid; clearTimeout(tPop); return; } // la acaba de leer en la tarjeta «Siguiente» de Hoy
     if (S.view === "sesion" && S.draft.data.estado === "hecha" && !ctx.has(cid)) return; // una sesión ya hecha es para consultar
     if (ctx.has(cid)) { ctxCid = cid; return; }
     const du = S.view === "sesion" && S.draft.data.duo; const p = du && S.sessions[du.sid]; if (!(p && ctx.has(p.clientId))) ctx.clear();

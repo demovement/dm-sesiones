@@ -123,11 +123,13 @@
       { t: "En Hoy salen los dos («DUO con…»), aunque uno sea cliente de otro entrenador. El WhatsApp para entrenador puede llevar las dos sesiones: «👥 Con…».", v: `<span class="gx-list"><span><b>JULIO</b><small>HIGH · A2 · DUO con Amaya</small></span><span><b>AMAYA</b><small>HIGH · A2 · DUO con Julio</small></span></span>` }
     ] },
     { id: "hoy", g: "En sala", ic: "today", c: "var(--ph-F2)", t: "Hoy", s: "Tu pantalla en sala", go: "hoy", cta: "Ir a Hoy", p: [
-      { t: "Las sesiones de hoy, arriba.", v: `<span class="gx-list"><span><b>ALEJO</b><small>FAST · A1</small></span><span><b>ESTRELLA</b><small>READ base</small></span></span>` },
-      { t: "Debajo, las pasadas que faltan por registrar.", v: alerta("var(--pain)", "Pasadas sin registrar", "2 sesiones") },
+      { t: "Arriba, «Siguiente»: a quién entrenas, qué tener en cuenta (zonas afectadas, notas y lo que apuntaste para hoy) y cómo fue la última vez. Un toque en «Registrar a…» y empiezas.", v: row(chip("Siguiente · Alejo", "var(--accent)"), btn("Registrar a Alejo", 1)) },
+      { t: "La app no guarda la hora: «Siguiente» es la primera del orden del día. Para cambiarlo, toca «Ordenar» y arrastra ⋮⋮.", v: row(chip("Después"), btn("Ordenar")) },
+      { t: "«Cuando tengas un momento» junta lo que puede esperar: sesiones pasadas sin registrar, clientes sin sustituto e incidencias por pasar a Notion. Tócalo para abrirlo.", v: alerta("var(--pain)", "Cuando tengas un momento", "2 sesiones pasadas sin registrar") },
       { t: "El círculo de la izquierda dice cómo va: ✓ verde hecha, vacío pendiente, ámbar sin registrar. El número (1º, 2º…) es tu orden del día.", v: row(pill("✓ Hecha", "var(--ok)"), pill("○ Pendiente", "var(--muted)"), pill("! Sin registrar", "var(--warn)")) },
-      { t: "Toca una sesión para registrarla. Si hoy no hay ninguna, «Ir a mis clientes» te lleva a planificarlas desde la ficha.", v: btn("Ir a mis clientes") },
-      { t: "En el móvil, el botón azul abre la siguiente.", v: `<span class="gx-fab"><small>Registrar</small><b>Alejo</b> →</span>` }
+      { t: "Cada fila dice lo que hace al tocarla: «Registrar» en el móvil y el iPad, «Diseñar» en el ordenador. Si hoy no hay ninguna, «Ir a mis clientes» te lleva a planificarlas desde la ficha.", v: btn("Ir a mis clientes") },
+      { t: "«Semana y mes» se abre y se cierra con un toque, y se queda como lo dejes en ese dispositivo.", v: btn("Semana y mes") },
+      { t: "En Fases y Clientes, en el móvil, el botón azul abre la siguiente.", v: `<span class="gx-fab"><small>Registrar</small><b>Alejo</b> →</span>` }
     ] },
     { id: "etiquetas", g: "Seguimiento", ic: "user", c: "#7A3BB8", t: "Etiquetas", s: "Agrupa y encuentra clientes", go: "clientes", cta: "Ir a Clientes", p: [
       { t: "En la ficha, bajo el nombre: «+ Etiqueta». Marca las que tenga o escribe una nueva y pulsa «Crear».", v: row(pill("PK", "#7A3BB8"), pill("Caídas", "#B42318"), btn("+ Etiqueta")) },
@@ -167,7 +169,7 @@
     ] },
     { id: "sust", g: "Equipo", ic: "relevo", c: "var(--ph-F4)", t: "Sustituciones", s: "Cubrir a un compañero o dejar a tus clientes", go: "relevos", cta: "Ir a Sustituciones", p: [
       { t: "Es una pestaña propia (en el móvil, «Relevos») con tres apartados. El número avisa de lo nuevo y de los clientes libres.", v: row(chip("Cubro yo", "var(--accent)"), chip("Libres"), chip("Mis vacaciones")) },
-      { t: "Si te ponen a cubrir a alguien, te sale un aviso grande al abrir la app. Pulsa «Lo tengo 👍🏽» y quedará fijo en Hoy y Fases mientras dure.", v: row(chip("🤝 Te toca cubrir a 2 clientes", "var(--accent)"), btn("Lo tengo 👍🏽", 1)) },
+      { t: "Si te ponen a cubrir a alguien, sale una tarjeta en Hoy, debajo de tus sesiones, y en Fases. Pulsa «Lo tengo 👍🏽» y pasa a «Cuando tengas un momento» mientras dure. Los clientes libres salen ahí mismo.", v: row(chip("🤝 Te toca cubrir a 2 clientes", "var(--accent)"), btn("Lo tengo 👍🏽", 1)) },
       { t: "En «Cubro yo» tienes los días, la alerta y lo que no hay que hacer. Desde ahí diseñas y registras.", v: row(btn("Diseñar"), btn("Registrar", 1)) },
       { t: "Si te vas: «Mis vacaciones». Pon tus fechas, añade a tus clientes y rellena su ficha.", v: row(`<span class="gx-lab">Del</span>`, chip("20 dic"), `<span class="gx-lab">al</span>`, chip("6 ene")) },
       { t: "Elige sustituto o marca «Lo elige el equipo» para dejarlo libre.", v: row(chip("🙋 Lo elige el equipo", "var(--accent)"), chip("Marina")) },

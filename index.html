@@ -6512,7 +6512,7 @@ A["esc-all"] = () => { const s = S.draft && S.draft.data; if(!s) return; const v
 
 /* 3 · Botón flotante «Registrar siguiente» en el móvil */
 render = (function(prev){ return function(){ prev(); try{
-  let f = document.getElementById("fabnext"); const show = ["panel","hoy","clientes"].includes(S.view);
+  let f = document.getElementById("fabnext"); const show = ["panel","clientes"].includes(S.view); /* en Hoy manda la tarjeta «Siguiente» (visual-dash.js) */
   const L = show && typeof nextSes==="function" ? nextSes(null) : [];
   if(!L.length){ if(f) f.remove(); return; }
   const x = L[0], c = S.clients[x.clientId]||{};

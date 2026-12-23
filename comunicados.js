@@ -163,12 +163,13 @@
   const pendientesMios = () => Object.values(C).filter(x => paraMi(x) && (porFecha(x) || !leido(x, yo()))).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
   function tarjetaEquipo() {
     const m = document.getElementById("main"); if (!m) return;
-    m.querySelectorAll(":scope > .cm-party").forEach(x => x.remove());
+    m.querySelectorAll(".cm-party").forEach(x => x.remove());
     if (S.view !== "hoy" && S.view !== "panel") return;
     const X = pendientesMios(); if (!X.length) return;
     const html = X.map(x => `<div class="bdparty cm-party${esAdm(x) ? " adm" : ""}" role="note"><span class="bdconf" aria-hidden="true">${emoji(x)}</span>
       <div class="bdpt"><small>${esc(etiq(x))}</small><b>${esc(x.txt)}</b><span>${esc(esAdm(x) ? (x.autor || "") + " · " : "")}${esc(fmt(x.fecha || today()))}${porFecha(x) ? " · se ve hasta el " + esc(fmt(x.hasta)) : ""}</span></div>
       ${porFecha(x) && leido(x, yo()) ? "" : `<div class="bdpb"><button type="button" class="btn sm bdwa" data-act="cm-leido" data-id="${esc(x.id)}">${OK}</button></div>`}</div>`).join("");
+    if (S.view === "hoy" && window.DMvisDash) { const d = document.createElement("div"); d.innerHTML = html; if (DMvisDash.trasHoy(d)) return; }
     const h = m.querySelector(":scope > h1"); if (h) h.insertAdjacentHTML("afterend", html); else m.insertAdjacentHTML("afterbegin", html);
   }
   /* aviso que salta al abrir la app (como el de cumpleaños) */
@@ -335,5 +336,5 @@
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { tarjetaEquipo(); menu(); programarSalto(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMcom = { fichaHtml, sesItems, C, L };
+  window.DMcom = { fichaHtml, sesItems, C, L, deFicha: c => deCliente(c).filter(x => x.donde !== "ses") };
 })();
