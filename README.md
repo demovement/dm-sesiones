@@ -89,7 +89,7 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 ## Deportes y calendario de eventos (`agenda.js`)
 - **Deportes:** en «Ficha» › Contexto y en el asistente de ficha se pueden marcar **varios deportes** (y añadir otros con «＋ Otro»). En el asistente también «No practica». Se guardan en `deportes` (y el primero en `deporte`, para lo que ya lo usaba).
 - **Calendario:** bloque «Calendario» en la pestaña Resumen, con el mes, puntos de color por tipo (carrera, cita médica, viaje, otro) y la lista de próximos. Toca un día → «＋ Evento» (título, fecha, hora opcional y nota). Se guardan en `eventos` del cliente.
-- **Avisos:** la semana antes del evento sale en el Dashboard, y en Diseñar y Registrar aparece un recuadro si hay un evento cerca de esa sesión (en Registrar, dentro de «Antes de empezar»).
+- **Avisos:** la semana antes del evento sale en el Dashboard, y en Diseñar y Registrar aparece un recuadro si hay un evento cerca de esa sesión (en Registrar, dentro de «Ten en cuenta»).
 - Sustituye al antiguo campo de texto «Calendario o próxima competición» del asistente.
 
 ## Planificar el mes (`periodo.js`)
@@ -133,8 +133,8 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - En el móvil, el botón flotante **«Registrar»** deja sitio debajo de las listas y se encoge a un círculo al bajar.
 
 ## Registrar en sala (`sala.js`)
-- **«Antes de empezar»**: una línea plegable con Recuerda, Objetivo de hoy, zonas afectadas, la nota de la última sesión y el aviso 🎉 de logros. Dice lo que hay dentro sin abrirla; un toque la abre. «Cómo llega hoy» sale en la primera mitad de la pantalla del móvil.
-- «Incidencia» y «Anular sesión» siguen a la vista, en una fila más baja. «Para no olvidar» (conversaciones) y la barra DUO no se pliegan.
+- **«Ten en cuenta»** (antes «Antes de empezar»): un solo aviso con zonas afectadas, Recuerda, calendario, «Para no olvidar», la nota de la última sesión, el objetivo y el 🎉 de logros. Enseña las dos cosas más importantes; «Ver todo» abre los recuadros de siempre con sus botones. «¿Cómo llega hoy?» va en la última línea.
+- «Incidencia» y «Anular sesión» siguen a la vista, en una fila más baja. La barra DUO no se pliega.
 - En móvil y tablet todo lo que se toca en Registrar mide al menos 44 px, y los botones que borran (quitar nota, borrar valor, quitar zona) quedan separados.
 
 ## Un solo estilo (`estilo.js`)
@@ -319,3 +319,11 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - **Lo que la app no sabe:** si una incidencia ya está resuelta (solo si se pasó a Notion) y las vacaciones que nadie ha apuntado.
 - Si no puede comprobar las cuentas o las incidencias, lo dice; no enseña «Al día».
 - Solo lee datos. Se carga justo antes de `arrastre.js`. Para volver atrás: quitar su línea de `index.html`.
+
+## Registrar y cierre (fase 4 de UX, `cierre.js`)
+- **Kilos puestos:** en «Ahora», cada serie propone los kilos previstos o, si no hay, los de la última vez. Es una propuesta: solo se guarda al pulsar «Hecho con… kg» y «Deshacer» la quita. No se proponen en tests, peso corporal ni cuando no hay dato (ahí se escribe la primera serie). En un DUO, los kilos del compañero no se rellenan.
+- **Un solo aviso:** ver «Registrar en sala». En el móvil, la franja verde hace de cabecera (cliente, avance, sesión) y tocar el nombre abre la ficha.
+- **Cierre corto:** obligatorios, esfuerzo y dolor al final (por zona, si se midió por zonas); se puede editar después sin volver a pedirlos. Si duele, pregunta dónde. Estado, incidencia, otras notas y WhatsApp, en «Añadir más». La casilla de incidencia sale sola si la nota lo parece. Las preguntas finales van plegadas, salvo en READ o si alguna fue «No» la última vez.
+- **Después de cerrar:** la próxima sesión del cliente (Revisar / Cambiar fecha), o que no tiene (Planificar), y el siguiente cliente de hoy. Con WhatsApp marcado o un DUO a medias sigue como antes.
+- **Toques del cierre (móvil):** antes 6 con unas 3 pantallas de desplazamiento; ahora 4 (Finalizar, esfuerzo, dolor, Finalizar) o 5 con «Todo bien».
+- No cambia la base de datos ni los campos guardados. Para volver atrás: deshacer el commit de esta fase (`cierre.js`, `sala.js`, `sesion.js` y una línea de `index.html`).

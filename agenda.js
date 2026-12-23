@@ -6,7 +6,7 @@
      Campo `eventos` del cliente: [{id, fecha, hora, tipo, titulo, nota, creado, autor}].
      Tipos: carrera o competición, cita médica o prueba, viaje o vacaciones, otro.
    - Avisos: en Fases cuando falta una semana o menos, y en sus sesiones (3 días antes y hasta 14 días después de la sesión
-     se ve «Carrera 10K · sáb 6 dic · en 4 días»; en Registrar va dentro de «Antes de empezar»). */
+     se ve «Carrera 10K · sáb 6 dic · en 4 días»; en Registrar va dentro de «Ten en cuenta»). */
 (function () {
   "use strict";
   const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");

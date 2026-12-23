@@ -1,7 +1,7 @@
 /* DE MOVEMENT book · Registrar en sala (paso 2 de la auditoría de UX)
-   - «Antes de empezar»: Recuerda, Objetivo de hoy, la caja de zonas afectadas + nota de la última sesión, el aviso 🎉 de hitos y los eventos del calendario se pliegan
-     en una sola línea que dice lo que hay (p. ej. «Recuerda 3 · Objetivo · Cervical · Última sesión»). Un toque la abre.
-     Así «Cómo llega hoy» sale en la primera pantalla del móvil. El recuadro «Para no olvidar» (conversaciones) sigue siempre a la vista.
+   - «Ten en cuenta» (fase 4 de UX): un solo aviso con las zonas afectadas, Recuerda, los eventos del calendario, «Para no olvidar»,
+     la nota de la última sesión, el objetivo y el 🎉 de hitos. Enseña las dos cosas más importantes; «Ver todo» abre los apartados
+     de siempre, con sus botones. «¿Cómo llega hoy?» va en la última línea.
    - El botón del lápiz lleva su nombre, «Nota · Tendencia», para que se encuentre dónde anotar tendencias articulares.
    - Incidencia y Anular siguen a la vista pero en una fila más baja (en el móvil se quita el texto de ayuda).
    - Todo lo que se toca en Registrar mide al menos 44 px en móvil y tablet, y los botones que borran
@@ -12,36 +12,40 @@
   const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");
   S.sala = S.sala || { abiertas: {} }; // por sesión, solo mientras la app está abierta
 
+  /* apartados que se juntan en el aviso y lo que dice cada uno, por orden de importancia */
+  const limpio = t => String(t || "").replace(/\s+/g, " ").trim();
+  const ses = () => (S.draft && S.draft.scope === "session" && S.draft.data) || {};
   const PIEZAS = [
-    { k: "hito", sel: "#main > .hi-card",
-      txt: el => { const m = (el.textContent || "").match(/(\d+)\s+(mes(?:es)?|años?)/); return "🎉 " + (m ? `${m[1]} ${m[2]}` : "Para celebrar"); } },
-    { k: "agenda", sel: "#main > .ag-ses", txt: el => "📅 " + (el.dataset.res || "Calendario") },
-    { k: "recu", sel: "#main > .stack > .callout.recu, #main > .stack > button[data-act='recu-tog']",
-      txt: el => { const n = el.querySelectorAll("li").length || +((el.textContent.match(/\((\d+)\)/) || [])[1] || 0); return "Recuerda" + (n ? " " + n : ""); } },
-    { k: "obj", sel: "#main > .stack > .objreg, #main > .objreg", txt: () => "Objetivo de hoy" },
-    { k: "zon", sel: "#main > .zalert, #main > .stack > .zalert",
-      txt: el => { const z = [...el.querySelectorAll(".ztag")].map(t => (t.firstChild && t.firstChild.textContent || t.textContent).replace(/✕/g, "").trim().split(/\s+desde/)[0]).filter(Boolean);
-        const out = []; if (z.length) out.push(z.length > 2 ? `${z.slice(0, 2).join(", ")} +${z.length - 2}` : z.join(", ")); if (el.querySelector(".znote")) out.push("Última sesión"); return out.join(" · "); } }
+    { sel: "#main > .zalert, #main > .stack > .zalert", txt: el => {
+      const c = S.clients[ses().clientId]; const Z = c && typeof zAct === "function" ? zAct(c) : []; const t = [...el.querySelectorAll(".ztend .tt")].length;
+      const u = [...el.querySelectorAll(".znote p, .znote li")].map(x => limpio(x.textContent).replace(/^📌\s*/, "")).filter(Boolean), ya = Z.map(z => limpio(z.nota));
+      const n1 = u.find(x => !ya.includes(x));
+      return [...Z.map(z => [1, z.zona, limpio(z.nota) || "zona afectada"]), ...(t ? [[4, "Tendencias", `${t} por vigilar`]] : []), ...(n1 ? [[5, "Última sesión", n1]] : [])]; } },
+    { sel: "#main > .stack > .callout.recu, #main > .stack > button[data-act='recu-tog']", txt: () => (ses().reglas || []).map(x => [2, "Recuerda", limpio(x)]) },
+    { k: "agenda", sel: "#main > .ag-ses", txt: el => [[3, "Calendario", limpio(el.dataset.res) || "tiene un evento cerca"]] },
+    { k: "conv", sel: "#main > .cv-box", txt: el => [...el.querySelectorAll("li p")].map(x => [4, "No olvides", limpio(x.textContent)]) },
+    { sel: "#main > .stack > .objreg, #main > .objreg", txt: el => [[6, "Objetivo", limpio(ses().objetivo) || limpio(el.textContent).replace(/^\W*Objetivo( de hoy)?\s*:?\s*/i, "")]] },
+    { k: "hito", sel: "#main > .hi-card", txt: el => { const m = (el.textContent || "").match(/(\d+)\s+(mes(?:es)?|años?)/); return [[7, "Para celebrar", m ? `${m[1]} ${m[2]} 🎉` : "🎉"]]; } }
   ];
 
   const st = document.createElement("style");
   st.textContent = `
-  .sala-pre{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 10px;padding:8px 12px;border:1.5px solid color-mix(in srgb,var(--warn) 50%,var(--line));border-left:5px solid var(--warn);border-radius:12px;background:color-mix(in srgb,var(--warn) 9%,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-  .sala-pre .sp-i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--warn)}
-  .sala-pre .sp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-  .sala-pre .sp-t b{font-size:15px}
-  .sala-pre .sp-t small{font-size:13px;color:var(--muted);font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
-  .sala-pre .sp-n{flex:none;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--warn);color:#fff;font-size:12.5px;font-weight:800;display:grid;place-items:center}
-  .sala-pre .sp-c{flex:none;color:var(--muted);transition:transform .18s}
-  .sala-pre[aria-expanded="true"] .sp-c{transform:rotate(180deg)}
-  .sala-pre[aria-expanded="true"]{margin-bottom:8px}
+  .sala-pre{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+  .sala-pre.av{border-color:var(--warn)}
+  .sala-pre .sp-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:var(--warn)}
+  .sala-pre ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+  .sala-pre li{font-size:15px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+  .sala-pre .sp-v{border:0;background:none;padding:0;min-height:44px;font:inherit;font-size:15px;font-weight:650;color:var(--accent);cursor:pointer}
+  .sala-pre .sp-l{display:flex;align-items:center;gap:10px;font-size:15px}
+  .sala-pre .sp-h ~ .sp-l{border-top:1px solid var(--line);padding-top:10px}
+  .sala-pre .sp-l > span{flex:1;min-width:0}.sala-pre .sp-l small{display:block;font-size:13px;color:var(--muted)}.sala-pre .sp-l .llegawarn{color:var(--warn);font-weight:650}
+  .sala-pre .sp-l .btn{flex:none;min-height:44px}
   .sala-off{display:none!important}
   /* lápiz de anotación rápida: con nombre, para que se encuentren las notas y las tendencias */
   #qbfab.sala-qb{width:auto;height:52px;border-radius:26px;padding:0 18px 0 15px;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:750;white-space:nowrap}
   #qbfab.sala-qb svg{width:20px;height:20px;flex:none}
   #qbfab.sala-qb .qbk{top:-6px;right:-4px}
   body.sala-on #main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-  @media (prefers-reduced-motion:reduce){.sala-pre .sp-c{transition:none}}
 
   /* Incidencia y Anular: una fila baja */
   @media (max-width:760px){
@@ -82,22 +86,25 @@
     const vieja = m.querySelector(".sala-pre");
     if (!enSala()) { if (vieja) vieja.remove(); return; }
     const items = PIEZAS.map(p => ({ ...p, el: m.querySelector(p.sel) })).filter(x => x.el);
-    if (!items.length) { if (vieja) vieja.remove(); return; }
-    const sid = S.sessionId || "";
-    const abierto = !!S.sala.abiertas[sid];
-    const res = items.map(x => x.txt(x.el)).filter(Boolean);
-    const html = `<span class="sp-i" aria-hidden="true">${ic("alert", 16) || "!"}</span><span class="sp-t"><b>Antes de empezar</b><small>${esc(res.join(" · "))}</small></span><span class="sp-n">${items.length}</span><span class="sp-c" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>`;
-    let bar = vieja;
-    // orden fijo: cabecera → Incidencia/Anular → «Antes de empezar» → lo que agrupa
-    if (!bar) { bar = document.createElement("button"); bar.type = "button"; bar.className = "sala-pre"; bar.dataset.act = "sala-pre"; }
+    const lle = m.querySelector(".stack > .llegabar"); // «Cómo llega hoy» plegado: pasa a la última línea del aviso
+    if (!items.length && !lle) { if (vieja) vieja.remove(); return; }
+    const sid = S.sessionId || ""; const abierto = !!S.sala.abiertas[sid];
+    const L = items.flatMap(x => { try { return x.txt(x.el); } catch (e) { return []; } }).filter(x => x[2]).sort((a, b) => a[0] - b[0]);
+    const ver = L.slice(0, 2), mas = L.length - ver.length;
+    let html = "";
+    if (items.length) html += `<div class="sp-h">${ic("alert", 18) || "⚠"}<span>Ten en cuenta${L.length ? ` · ${L.length}` : ""}</span></div>${abierto ? "" : `<ul>${ver.map(x => `<li><b>${esc(x[1])}:</b> ${esc(x[2])}</li>`).join("")}</ul>`}
+      <button type="button" class="sp-v" data-act="sala-pre" aria-expanded="${abierto}">${abierto ? "Ocultar" : mas > 0 ? `Ver todo (${mas} más)` : "Ver detalles"}</button>`;
+    if (lle) { const t = limpio((lle.querySelector(".muted") || {}).textContent), w = lle.querySelector(".llegawarn"), vacio = !t || t === "sin rellenar";
+      html += `<div class="sp-l"><span><b>¿Cómo llega hoy?</b>${vacio ? "" : `<small>${esc(t)}</small>`}${w ? `<small class="llegawarn">${esc(limpio(w.textContent))}</small>` : ""}</span><button type="button" class="btn" data-act="llega-tog" aria-label="${vacio ? "Apuntar" : "Cambiar"} cómo llega hoy">${vacio ? "Apuntar" : "Cambiar"}</button></div>`; lle.classList.add("sala-off"); }
+    let bar = vieja; if (!bar) { bar = document.createElement("section"); bar.className = "sala-pre"; bar.setAttribute("aria-label", "Ten en cuenta"); }
+    bar.classList.toggle("av", !!items.length);
+    // orden fijo: cabecera → Incidencia/Anular → «Ten en cuenta» → lo que agrupa
     const ancla = m.querySelector(":scope > .inc-row") || m.querySelector(":scope > .head");
     if (ancla) { if (ancla.nextElementSibling !== bar) ancla.after(bar); }
-    else { const primero = items.map(x => x.el).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)[0]; if (bar.nextElementSibling !== primero) primero.before(bar); }
-    // los avisos que otros archivos ponen tras la cabecera van justo debajo de la barra
-    let tras = bar; ["agenda", "hito"].forEach(k => { const x = items.find(y => y.k === k); if (x && x.el.parentElement === m) { if (tras.nextElementSibling !== x.el) tras.after(x.el); tras = x.el; } });
+    else if (m.firstElementChild !== bar && !bar.parentElement) m.prepend(bar);
+    // los avisos que otros archivos ponen tras la cabecera van justo debajo
+    let tras = bar; ["agenda", "conv", "hito"].forEach(k => { const x = items.find(y => y.k === k); if (x && x.el.parentElement === m) { if (tras.nextElementSibling !== x.el) tras.after(x.el); tras = x.el; } });
     if (bar.dataset.h !== html) { bar.innerHTML = html; bar.dataset.h = html; }
-    bar.setAttribute("aria-expanded", String(abierto));
-    bar.setAttribute("aria-label", `Antes de empezar: ${res.join(", ")}. ${abierto ? "Ocultar" : "Mostrar"}`);
     items.forEach(x => { if (x.el.classList.contains("sala-off") === abierto) x.el.classList.toggle("sala-off", !abierto); });
   }
 

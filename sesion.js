@@ -47,6 +47,10 @@
   .ss-bar .ss-m{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;letter-spacing:.06em;flex:none}
   .ss-bar .ss-m svg{width:18px;height:18px}
   .ss-bar .ss-w{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.2}
+  button.ss-w{border:0;background:none;padding:0;min-height:44px;justify-content:center;font:inherit;text-align:left;cursor:pointer}
+  /* Registrar: Diseñar/Registrar ya está en la franja; en el móvil, la franja hace de cabecera */
+  body.ss-reg.vis-reg #main > .head .mtabs{display:none}
+  @media (max-width:760px){body.ss-reg.vis-reg #main > .head,body.ss-reg.vis-reg .ss-bar .ss-m b{display:none}}
   .ss-bar .ss-w b{font-size:15px;font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ss-bar .ss-w small{font-size:13px;color:var(--ss-t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ss-bar .ss-sw{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--ss-c);background:var(--surface);color:var(--ss-t);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -149,6 +153,8 @@
   }
   const corto = n => { const w = String(n || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
   const fecha = f => { if (!f) return ""; const d = new Date(f + "T12:00:00"); return d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }).replace(/,/g, ""); };
+  /* Registrar: el avance y, al lado, qué sesión es (y el día, si no es la de hoy) */
+  const avance = (s, p) => [`${p.d} de ${p.t} hechos`, s.fecha !== today() ? fecha(s.fecha) : "", sesTitle(s)].filter(Boolean).join(" · ");
   function franja() {
     const B = document.body;
     if (!enSes()) { B.classList.remove("ss-on", "ss-dis", "ss-reg"); const o = document.getElementById("ss-bar"); if (o) o.remove(); return; }
@@ -159,17 +165,17 @@
     if (!bar || bar.parentElement !== main) { if (bar) bar.remove(); bar = document.createElement("div"); bar.id = "ss-bar"; bar.className = "ss-bar"; main.prepend(bar); }
     else if (main.firstElementChild !== bar) main.prepend(bar);
     const p = progreso(s); const hecha = s.estado === "hecha";
-    const det = reg ? [hecha ? `${fecha(s.fecha)} · registrada ✓` : `${p.d} de ${p.t} hechos`] : [fecha(s.fecha)];
+    const det = reg ? [hecha ? `${fecha(s.fecha)} · registrada ✓` : avance(s, p)] : [fecha(s.fecha)];
     if (!reg && s.plantilla) det.push(s.plantilla);
     const otro = reg ? "disenar" : "registrar";
     bar.setAttribute("role", "region"); bar.setAttribute("aria-label", reg ? "Estás en Registrar" : "Estás en Diseñar");
     bar.innerHTML = `<span class="ss-m">${reg ? I.reg : I.dis}<b>${reg ? "REGISTRAR" : "DISEÑAR"}</b></span>
-      <span class="ss-w"><b title="${esc(c.nombre || "")}">${esc(corto(c.nombre))}</b><small>${esc(det.join(" · "))}</small></span>
+      ${reg && !hecha ? `<button type="button" class="ss-w" data-act="back-client" aria-label="Abrir la ficha de ${esc(c.nombre || "")}">` : `<span class="ss-w">`}<b title="${esc(c.nombre || "")}">${esc(reg && !hecha ? c.nombre || "" : corto(c.nombre))}</b><small>${esc(det.join(" · "))}</small>${reg && !hecha ? "</button>" : "</span>"}
       <button type="button" class="ss-sw" data-act="mode" data-v="${otro}" aria-label="Pasar a ${reg ? "Diseñar" : "Registrar"}">${reg ? I.izq + "Diseñar" : "Registrar" + I.der}</button>
       ${reg && !hecha && p.t ? `<span class="ss-pb" aria-hidden="true"><i style="width:${p.pct}%"></i></span>` : ""}`;
   }
   /* cuando se marca un ejercicio, el avance de la franja se actualiza sin repintar */
-  if (typeof regProgUpd === "function") regProgUpd = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (enSes() && S.mode === "registrar") { const s = S.draft.data, p = progreso(s); const sm = document.querySelector("#ss-bar .ss-w small"); if (sm) sm.textContent = `${p.d} de ${p.t} hechos`; const i = document.querySelector("#ss-bar .ss-pb i"); if (i) i.style.width = p.pct + "%"; } } catch (e) {} return r; }; })(regProgUpd);
+  if (typeof regProgUpd === "function") regProgUpd = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (enSes() && S.mode === "registrar") { const s = S.draft.data, p = progreso(s); const sm = document.querySelector("#ss-bar .ss-w small"); if (sm) sm.textContent = avance(s, p); const i = document.querySelector("#ss-bar .ss-pb i"); if (i) i.style.width = p.pct + "%"; } } catch (e) {} return r; }; })(regProgUpd);
 
   /* ================= 3 · deslizar entre Diseñar y Registrar ================= */
   function cambiarModo(to, dir) {
