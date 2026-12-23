@@ -170,8 +170,10 @@
   .smgm .smg-r{min-height:48px;padding:6px 2px}
   .smgm .smg-n{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px;margin:0 0 12px}
   .smgm .smg-n p{flex:1 1 100%;margin:0;overflow-wrap:anywhere}`;
-  /* seis pestañas: por debajo de 1400 px solo la abierta lleva texto; el aviso «Deshacer» va por encima del pie */
-  st.textContent += `@media (min-width:761px) and (max-width:1400px){html body #tabs.tabs:has([data-v="grupos"]) button:not([aria-current="page"]) > span:not([class]){display:none}}
+  /* seis pestañas: de 1280 a 1400 px van más juntas; de 1024 a 1279 la app solo pone texto a la abierta y aquí también a Grupos; por debajo de 960, a ninguna; el aviso «Deshacer» va por encima del pie */
+  st.textContent += `@media (min-width:1280px) and (max-width:1400px){html body #tabs.tabs:has([data-v="grupos"]) button{padding-left:9px;padding-right:9px;gap:5px}}
+  @media (min-width:1024px) and (max-width:1279px){html body #tabs.tabs button[data-v="grupos"]{width:auto;padding-left:10px;padding-right:12px;gap:6px}html body #tabs.tabs button[data-v="grupos"] > span:not([class]){display:inline!important}}
+  @media (min-width:761px) and (max-width:959px){html body #tabs.tabs:has([data-v="grupos"]) button > span:not([class]){display:none}}
   body:has(.smg-pie) .toast{bottom:84px}@media (max-width:760px){body.bk-tb:has(.smg-pie) .toast{bottom:calc(140px + env(safe-area-inset-bottom))}}`;
   document.head.appendChild(st);
 
