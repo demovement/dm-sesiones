@@ -175,7 +175,7 @@
   st.textContent = `
   .nh-ico{flex:none;display:block} .nh-ico.on{color:var(--ok)} .nh-ico.off{color:var(--muted)}
   .nh-pw{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 12%,var(--surface));cursor:pointer}
-  .nh-pw.off{border:1px dashed color-mix(in srgb,var(--muted) 60%,var(--line));background:var(--surface-2)} .nh-pw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .nh-pw.off{border:1px dashed color-mix(in srgb,var(--muted) 60%,var(--line));background:var(--surface-2)}
   #blocks .blk-h > input[type=checkbox][hidden]{display:none!important}
   body.vis-dis #blocks .items .item.vd-c > .nh-pw{display:grid!important;width:40px;height:40px;position:relative;margin-right:4px} .item.vd-c > .nh-pw::after{content:"";position:absolute;inset:-4px}
   @media (max-width:700px){#blocks .blk-h > .nh-pw ~ .bnwrap{flex:1 1 calc(100% - 64px)}}

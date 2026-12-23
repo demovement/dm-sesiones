@@ -194,12 +194,12 @@
     modal(`<h2>${esc(q)} · ${MESL[i]} ${S.vq.anio}</h2>${L.map(x => `<div class="vq-r"><span><b>${esc(rangoP(x))}</b></span>${ok ? `<button type="button" class="btn sm" style="min-height:44px" data-act="vq-ed" data-id="${esc(x.id)}">Cambiar</button>` : ""}</div>`).join("")}<div class="row" style="margin-top:16px"><span class="spacer"></span><button type="button" class="btn" data-act="modal-close">Cerrar</button></div>`);
   };
   A["vq-ok"] = async el => {
-    const E = S.vqE, d = val("vq-d"), h = val("vq-h"); if (!puedo(E.quien)) return; if (!d || !h) { toast("Pon el primer y el último día"); return; } if (h < d) { toast("Revisa las fechas"); return; }
+    const E = S.vqE, d = val("vq-d"), h = val("vq-h"); if (!puedo(E.quien)) return; if (!d || !h) { falla(!d ? "#vq-d" : "#vq-h", !d ? "Pon el primer día" : "Pon el último día"); return; } if (h < d) { falla("#vq-h", "Tiene que ser después del primer día"); return; }
     if ((new Date(h) - new Date(d)) / 864e5 > 120) { toast("Son más de 4 meses: revisa las fechas"); return; }
     if (periodos(E.quien).some(x => x.id !== E.id && x.desde <= h && x.hasta >= d)) { toast("Esos días ya están apuntados en otro periodo"); return; }
-    el.disabled = true; const a = V[E.id], x = { ...(a || { id: "vac_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), creado: new Date().toISOString(), por: yo() }), quien: E.quien, desde: d, hasta: h };
+    const lib = ocupa(el); const a = V[E.id], x = { ...(a || { id: "vac_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), creado: new Date().toISOString(), por: yo() }), quien: E.quien, desde: d, hasta: h };
     if (Object.keys(E.dias).length) x.dias = E.dias; else delete x.dias;
-    if (!(await guardar(x))) { el.disabled = false; return; } closeModal(); render();
+    if (!(await guardar(x))) { lib(); return; } closeModal(); render();
     toastUndo(`${nombre(E.quien)}: ${rangoP(x)}`, async () => { a ? await guardar(a) : await borrar(x.id); render(); });
   };
   A["vq-del"] = async () => { const x = V[S.vqE.id]; if (!x || !puedo(x.quien)) return; if (!(await borrar(x.id))) return; closeModal(); render(); toastUndo("Vacaciones borradas", async () => { await guardar(x); render(); }); };

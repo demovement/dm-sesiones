@@ -113,7 +113,6 @@
   #vr-now .cam-b svg{color:var(--accent)} #vr-now .rtitle > label{cursor:pointer}
   .cam h2{margin:0} .cam-s{margin:4px 0 12px;font-size:15px;color:var(--muted);overflow-wrap:anywhere} .cam-s b{color:var(--ink)}
   .cam #cam-q{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box;min-height:48px;font-size:17px!important;padding:8px 12px;border-radius:12px;margin:0 0 8px}
-  .cam #cam-q:focus{outline:none;border-color:var(--accent)}
   .cam-l h3{margin:4px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
   .cam-f{display:flex;align-items:center;width:100%;min-height:54px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer} .cam-f > span{min-width:0}
   .cam-f b{display:block;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere} .cam-f small{display:block;margin-top:4px;font-size:13px;color:var(--muted)} .cam-f:active,.cam-f:hover{background:var(--surface-2)}

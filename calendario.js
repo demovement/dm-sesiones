@@ -128,7 +128,6 @@
   .eh-s{margin:4px 0 12px;font-size:15px;color:var(--muted)} .eh-s b{color:var(--ink)}
   .eh-p{display:flex;align-items:center;gap:4px;margin:0 0 8px;max-width:560px}
   .eh-m{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
-  .eh-m:disabled{opacity:.35;cursor:default}
   .eh-ms{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   .eh-ms button{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .eh-ms button span::first-letter,.eh-uno h3::first-letter,.eh-l h3::first-letter{text-transform:uppercase}

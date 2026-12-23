@@ -122,6 +122,8 @@
   .fo-pill.ok[aria-pressed="true"]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
   .fo-pill.del{color:var(--muted)} .fo-pill.del:hover{color:var(--bad)}
   .fo-comp{margin-top:12px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;display:grid;gap:8px}
+  .fo-pill:disabled{opacity:1;cursor:default}
+  .fo-comp:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
   .fo-comp textarea{width:100%;min-height:84px;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);resize:vertical;outline:none}
   .fo-comp .row{display:flex;align-items:center;gap:8px}
   .fo-comp .row small{color:var(--muted);flex:1}
@@ -131,7 +133,6 @@
   .fo-esp button{--ec:var(--accent);display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 12px;min-height:64px;font:inherit;color:var(--ink);cursor:pointer;position:relative;min-width:0;transition:border-color .15s,background .15s,box-shadow .15s,transform .08s}
   .fo-esp button[data-v="app"]{--ec:var(--ph-SMART)}
   .fo-esp button:hover{border-color:color-mix(in srgb,var(--ec) 55%,var(--line))}
-  .fo-esp button:active{transform:scale(.98)}
   .fo-esp .ei{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ec) 14%,var(--surface));color:var(--ec)}
   .fo-esp .ei .bki{width:21px;height:21px}
   .fo-esp .et{display:flex;flex-direction:column;min-width:0;line-height:1.2}
@@ -361,13 +362,13 @@
   A["fo-tp"] = el => { S.fo.nt = el.dataset.v; document.querySelectorAll(".fo-tp").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.fo.nt))); const x = $("#fo-nx"); if (x) x.placeholder = TIPOS[S.fo.nt].ph; const t = $("#fo-nt"); if (t && TIPOS[S.fo.nt].tt) t.placeholder = TIPOS[S.fo.nt].tt; };
   A["fo-pub"] = async () => {
     const t = $("#fo-nt"), x = $("#fo-nx"); const titulo = t.value.trim(), tx = x.value.trim();
-    if (!titulo) { t.focus(); toast("Ponle un título"); return; }
+    if (!titulo) { falla(t, "Ponle un título"); return; }
     const tipo = S.fo.nt || "pregunta"; const id = "h_" + rid();
     const h = { tipo, titulo, texto: tx, autor: yo(), autorId: yoId(), creado: new Date().toISOString(), clientId: ($("#fo-nc") || {}).value || "", resuelto: false };
     if (APP(tipo)) Object.assign(h, { donde: ($("#fo-nd") || {}).value || "", dispositivo: dispositivo(), estado: "nueva", votos: {} });
-    const b = document.querySelector('[data-act="fo-pub"]'); if (b) b.disabled = true;
+    const libre = ocupa(document.querySelector('[data-act="fo-pub"]'), "Publicando…");
     if (await escribir("foro/" + id, h)) { closeModal(); visto[id] = h.creado; guardarVisto(); S.fo.id = id; S.fo.esp = APP(tipo) ? "app" : "equipo"; go("comunidad"); toast(APP(tipo) ? "Gracias. Queda apuntado para revisarlo." : "Publicado. El equipo ya lo ve."); }
-    else if (b) b.disabled = false;
+    else libre();
   };
 
   /* ---------- acciones ---------- */
@@ -380,10 +381,10 @@
   A["fo-cli"] = el => { if (S.clients[el.dataset.id]) go("cliente", { id: el.dataset.id }); };
   A["fo-send"] = async () => {
     const h = S.fo.id && H[S.fo.id]; const ta = $("#fo-txt"); if (!h || !ta) return; const tx = ta.value.trim(); if (!tx) { ta.focus(); return; }
-    const b = document.querySelector('[data-act="fo-send"]'); if (b) b.disabled = true;
+    const libre = ocupa(document.querySelector('[data-act="fo-send"]'), "Enviando…");
     const id = "m_" + rid(); const m = { hiloId: S.fo.id, autor: yo(), autorId: yoId(), texto: tx, creado: new Date().toISOString(), utiles: {} };
     if (await escribir("foromsg/" + id, m)) { delete S.fo.draft[S.fo.id]; ta.value = ""; M[id] = m; pintar(); const e = document.getElementById("fo-m-" + id); if (e) e.scrollIntoView({ block: "nearest" }); }
-    else if (b) b.disabled = false;
+    else libre();
   };
   A["fo-util"] = async el => { const m = M[el.dataset.id]; if (!m) return; const u = { ...(m.utiles || {}) }; const k = Object.keys(u).find(x => nrm(x) === nrm(yo())) || yo(); if (u[k]) delete u[k]; else u[k] = true; await escribir("foromsg/" + el.dataset.id, { ...m, utiles: u }); };
   A["fo-clave"] = async el => { const h = H[S.fo.id]; if (!h) return; const clave = h.claveId === el.dataset.id ? "" : el.dataset.id; await escribir("foro/" + S.fo.id, { ...h, claveId: clave, resuelto: clave ? true : h.resuelto }); if (clave) toast("Marcada como respuesta clave y resuelto"); };

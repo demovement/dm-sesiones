@@ -49,7 +49,7 @@
   .sg-box{margin:0 0 8px;padding:4px 0 8px;border-top:1px solid var(--line);min-width:0}
   .sg-t{display:flex;align-items:center;gap:8px;min-height:44px} .sg-t .sp{flex:1}
   .sg-t b{font-size:13px;color:var(--muted)} .sg-n{font-size:13px;color:color-mix(in srgb,var(--ink) 75%,var(--surface))}
-  .sg-t button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer} .sg-t button:disabled{opacity:.3;cursor:default}
+  .sg-t button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer}
   .sg-car{display:flex;align-items:flex-start;overflow-y:hidden;transition:height .18s ease;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain} .sg-car::-webkit-scrollbar{display:none}
   .sg-c{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;gap:8px;padding:0 1px} .sg-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   @media (prefers-reduced-motion:reduce){.sg-car{transition:none}}

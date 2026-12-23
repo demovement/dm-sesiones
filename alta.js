@@ -39,7 +39,6 @@
   .al .al-next p{margin:0;font-size:13px;line-height:1.45;color:color-mix(in srgb,var(--ink) 80%,var(--surface))}
   .al .al-bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .al .al-bt .spacer{flex:1}
-  .al .al-err{outline:2px solid var(--bad);outline-offset:2px}
   @media (max-width:480px){ .al .al-2{grid-template-columns:1fr} .al .al-bt .btn{flex:1} .al .al-bt .spacer{display:none} }
   /* Página Sustituciones */
   .rvw-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:0 0 12px}
@@ -97,7 +96,7 @@
   A["al-fase"] = el => { S.al.fase = el.dataset.v; tog(".al-chip", el, "aria-pressed"); };
   A["al-cj"] = el => { S.al.cj = Math.max(1, Math.min(20, S.al.cj + (+el.dataset.v))); $("#al-cjn").textContent = S.al.cj; };
   A["al-crear"] = async el => {
-    const nom = $("#nc-nombre"); if (!nom || !nom.value.trim()) { if (nom) { nom.classList.add("al-err"); nom.focus(); } toast("Escribe su nombre"); return; }
+    const nom = $("#nc-nombre"); if (!nom || !nom.value.trim()) { falla(nom, "Escribe su nombre"); return; }
     const cj = S.al.tipo === "canjeo";
     $("#nc-perfil").value = cj ? "AFS" : S.al.tipo; $("#nc-fase").value = cj ? (FASES[0] || {}).id : S.al.fase;
     $("#nc-canjeo").checked = cj; $("#nc-cj").value = S.al.cj;
@@ -105,7 +104,6 @@
     await crearBase();
     if (completar && typeof wzOpen === "function") setTimeout(() => { try { wzOpen(false); } catch (e) {} }, 150);
   };
-  document.addEventListener("input", ev => { if (ev.target && ev.target.id === "nc-nombre") ev.target.classList.remove("al-err"); });
   // Intro en el nombre: crear con lo elegido (antes de que la app use su atajo antiguo)
   window.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target && ev.target.id === "nc-nombre" && S.al && $(".al")) { ev.preventDefault(); ev.stopImmediatePropagation(); A["al-crear"]({ dataset: { v: "1" } }); } }, true);
 
@@ -145,12 +143,11 @@
   A["als-perfil"] = el => { S.alS.perfil = el.dataset.v; tog(".al-op", el, "aria-checked"); };
   A["als-fase"] = el => { S.alS.fase = el.dataset.v; tog(".al-chip", el, "aria-pressed"); };
   A["als-crear"] = () => {
-    const nom = $("#su-nombre"); if (!nom.value.trim()) { nom.classList.add("al-err"); nom.focus(); toast("Escribe el nombre del cliente"); return; }
+    const nom = $("#su-nombre"); if (!nom.value.trim()) { falla(nom, "Escribe el nombre del cliente"); return; }
     if (!S.alS.tit) { toast("Elige de quién es el cliente"); return; }
     $("#su-tit").value = S.alS.tit; $("#su-n").value = S.alS.n; $("#su-perfil").value = S.alS.perfil; $("#su-fase").value = S.alS.fase;
     return crearSust();
   };
-  document.addEventListener("input", ev => { if (ev.target && ev.target.id === "su-nombre") ev.target.classList.remove("al-err"); });
 
   /* ---------- 3 · Página Sustituciones: dos caminos claros ---------- */
   if (typeof viewRelevos === "function") {

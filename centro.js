@@ -27,7 +27,7 @@
   .ce-seg{display:flex;max-width:420px;margin:0 0 16px;border:1px solid var(--ink);border-radius:12px;overflow:hidden}
   .ce-seg button{flex:1;min-height:46px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
   .ce-seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-  .ce :focus-visible,.ce-seg :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .ce :focus-visible,.ce-seg :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   /* un solo texto grande: «Actúa hoy»; lo demás, 15 y 13 */
   .ce h1{font-size:15px;font-weight:600;color:var(--muted);margin:0}
   .ce h2{font-size:15px;font-weight:650;margin:0}

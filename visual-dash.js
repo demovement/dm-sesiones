@@ -41,7 +41,6 @@
   /* tarjetas de cliente */
   body.vis-dash .ccard{gap:4px;padding:12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none!important}
   body.vis-dash .ccard:hover{border-color:var(--grey)}
-  body.vis-dash .ccard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   body.vis-dash .ccard .nm{gap:8px;font-size:15px;font-weight:600;color:var(--ink)}
   body.vis-dash .ccard .nm .cn{color:var(--ink)!important}
   body.vis-dash .ccard .nm .dot{width:8px;height:8px;margin-top:4px}
@@ -121,7 +120,6 @@
   .vh-des > .vh-h{display:flex;align-items:center;gap:8px;margin:16px 0 8px}
   .vh-des > .vh-h h2{margin:0;flex:1}
   .vh-lk{border:0;background:none;font:inherit;font-size:15px;font-weight:650;color:var(--accent);min-height:44px;min-width:44px;padding:0 4px;cursor:pointer}
-  .vh-lk:focus-visible,.vh-pl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   body.vis-hoy .hsec-hoy:not(.vh-ordena) :is(.hgrip,.hv-hint,.hwrap.vh-es){display:none!important}
   @media (min-width:900px){
     body.vis-hoy .hsec-hoy.vh-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}

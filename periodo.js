@@ -72,7 +72,6 @@
   .pm .pm-cnt.mal{background:color-mix(in srgb,var(--warn) 12%,var(--surface));}
   .pm .pm-vacio{color:var(--muted);font-size:15px;margin:4px 0}
   .pm .row{margin-top:16px}
-  .pm [data-act="pm-crear"][disabled]{opacity:.45;cursor:not-allowed}
   .pm-now{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-size:15px}
   .pm-now > span{flex:1;min-width:150px}
   .pm-now b{text-transform:capitalize}

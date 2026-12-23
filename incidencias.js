@@ -39,7 +39,6 @@
   .inc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
   .inc-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--bad) 55%,var(--line));background:color-mix(in srgb,var(--bad) 9%,var(--surface));color:var(--bad);border-radius:999px;padding:8px 16px;min-height:42px;font:inherit;font-weight:750;font-size:15px;cursor:pointer;transition:transform .08s,background .15s}
   .inc-btn:hover{background:color-mix(in srgb,var(--bad) 15%,var(--surface))}
-  .inc-btn:active{transform:scale(.97)}
   .inc-btn .bki{flex:none}
   .inc-row .inc-p{font-size:13px;color:var(--muted)}
   .inc-row .inc-p b{color:var(--bad)}
@@ -175,11 +174,11 @@
   };
   A["inc-guardar"] = async () => {
     const cid = S.inc.cid; const c = S.clients[cid] || (S.draft && S.draft.data && S.draft.data.id === cid ? S.draft.data : null); if (!c || !db) return;
-    const b = document.querySelector('[data-act="inc-guardar"]'); if (b) b.disabled = true;
+    const libre = ocupa(document.querySelector('[data-act="inc-guardar"]'), "Guardando…");
     const x = { clientId: cid, cliente: c.nombre || "", fecha: today(), texto: (($("#inc-txt") || {}).value || "").trim(), autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid: S.draft && S.draft.scope === "session" ? S.draft.data.id : "", origen: S.inc.origen || "boton" };
     S.inc.origen = "";
     if (await guardar("i_" + rid(), x)) { closeModal(); render(); toast("Incidencia guardada. Pásala hoy a Notion desde Hoy › «Cuando tengas un momento»."); }
-    else if (b) b.disabled = false;
+    else libre();
   };
   A["inc-notion"] = el => {
     const x = I[el.dataset.id]; if (!x) return; const E = enlace();

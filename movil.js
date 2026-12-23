@@ -12,9 +12,6 @@
   st.textContent = `
   html{-webkit-text-size-adjust:100%}
   *{-webkit-tap-highlight-color:transparent}
-  @media (hover:none){
-    .btn:active,.gx-card:active,.ccard:active,.clrow:active,.fx-opt:active,.gx-dstep:active,.srow:active,.hrow:active,.wses:active,.bkrow:active,.alert:active,#tabs.tabs button:active,.fx-tabs button:active,.thbtn:active,.dmx-teambtn:active{transform:scale(.97);transition:transform .08s}
-  }
   @media ${MQ}{
     /* cabecera: botones de 40 px */
     .top{padding-left:12px;padding-right:12px}

@@ -16,14 +16,13 @@
   /* logo como botón */
   .top .brand{cursor:pointer;border-radius:12px;transition:opacity .15s}
   .top .brand:hover{opacity:.8}
-  .top .brand:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 
   /* botón y hoja «Nuevo» */
   .fx-new{gap:4px}
   .fx-sheet h2{margin:0 0 4px}
   .fx-opts{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
   .fx-opt{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .1s}
-  .fx-opt:hover{border-color:var(--k)}.fx-opt:active{transform:scale(.98)}
+  .fx-opt:hover{border-color:var(--k)}
   .fx-opt .t{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--k);color:#fff;flex:none}
   .fx-opt .t .bki{width:24px;height:24px}
   .fx-opt b{display:block;font-size:17px}.fx-opt small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
@@ -325,7 +324,6 @@
   stB.textContent = `
   .fx-back{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 8px 4px 4px;border-radius:999px;cursor:pointer;font:inherit;color:var(--ink);max-width:260px;flex:none;align-self:flex-start;transition:background .15s}
   .fx-back:hover{background:color-mix(in srgb,var(--pc) 10%,transparent)}
-  .fx-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .fx-back .fx-avatar{width:46px;height:46px;font-size:17px;box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--fc) 55%,transparent)}
   .fx-back .tx{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15;text-align:left}
   .fx-back .tx small{font-size:13px;color:var(--muted);font-weight:600}

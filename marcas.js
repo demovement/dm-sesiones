@@ -1283,7 +1283,6 @@
   .mk-go{display:flex;gap:8px;margin:0 0 8px}
   .mk-calc{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
   .mk-calc:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
-  .mk-calc:active{transform:scale(.99)}
   .mk-ci{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}
   .mk-ct{display:flex;flex-direction:column;gap:1px;min-width:0}
   .mk-ct b{font-size:17px;font-weight:700;color:var(--accent)}

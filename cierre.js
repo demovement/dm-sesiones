@@ -112,7 +112,7 @@
     m.classList.add("cr-m"); const ob = done ? "" : "obligatorio · "; const hr = h3(m, "RPE"), he = h3(m, "Estado"), hv = h3(m, "EVA"), hz = h3(m, "¿Alguna zona"); if (!hr || !he || !hv || !hz) return;
     const esf = caja(m, hr, "cr-esf"), est = caja(m, he, "cr-est"), dol = caja(m, hv, "cr-dol"), zon = caja(m, hz, "cr-zon");
     hr.innerHTML = `Esfuerzo <small>${ob}1 suave, 10 máximo</small>`; hv.innerHTML = `Dolor al final <small>${ob}0 es sin dolor</small>`;
-    esf.insertAdjacentHTML("beforeend", `<p class="cr-err" role="alert" hidden>Elige del 1 al 10 cuánto le ha costado.</p>`); dol.insertAdjacentHTML("beforeend", `<p class="cr-err" role="alert" hidden>Elige del 0 al 10. Si no le duele nada, marca 0.</p>`);
+    esf.insertAdjacentHTML("beforeend", `<p class="errm cr-err" role="alert" hidden>${icAviso(15)}Elige del 1 al 10 cuánto le ha costado.</p>`); dol.insertAdjacentHTML("beforeend", `<p class="errm cr-err" role="alert" hidden>${icAviso(15)}<span>Elige del 0 al 10. Si no le duele nada, marca 0.</span></p>`);
     /* lo que ha quedado sin marcar, en una línea */
     const L = m.querySelector(".finlist"); const p = L && L.previousElementSibling; let ref = m.querySelector(".duo-fh") || m.querySelector("h2");
     if (!m.querySelector(".cr-quien")) { ref.insertAdjacentHTML("afterend", `<p class="cr-quien">${esc(c.nombre || "")}</p>`); ref = ref.nextElementSibling; }
@@ -213,7 +213,7 @@
   @media (max-width:350px){.cr-s{grid-template-columns:24px minmax(52px,1fr) 56px 48px}.cr-s .cr-pm{display:none}}
   .cr-m .cr-quien{margin:0 0 4px;font-size:15px;color:var(--muted)}
   .cr-m .cr-c{margin:12px 0 0}.cr-m .cr-c > h3{margin:0 0 8px}.cr-m h3 small{font-size:13px;font-weight:500;color:var(--muted)}
-  .cr-m .cr-c.mal{border:1px solid var(--bad);border-radius:12px;padding:8px}.cr-m .cr-err{margin:8px 0 0;font-size:15px;font-weight:600;color:var(--bad)}
+  .cr-m .cr-c.mal{border:1px solid var(--bad);border-radius:12px;padding:8px}
   .cr-m .cr-c.av{border:1px solid var(--warn);border-radius:12px;padding:12px}.cr-m .cr-c > p{margin:0 0 8px!important}
   .cr-m .corta .zbub .zb:not(.cr-si){display:none}
   .cr-lk{border:0;background:none;padding:0;min-height:44px;font:inherit;font-size:15px;font-weight:650;color:var(--accent);cursor:pointer;text-align:left}

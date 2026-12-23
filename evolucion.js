@@ -143,7 +143,7 @@
   }
   function bienestar(D) {
     const n = D.filter(x => x.bien !== null).length;
-    return `<section class="ev-c ev-alto"><div class="ev-hd"><h3>${ic("check", 17)}Bienestar al llegar</h3></div><p class="ev-sub">Suma de cansancio físico, emocional y sueño (3 = muy mal, 15 = genial).</p>${n >= 2 ? barras(D, "bien", 0, 15, [0, 5, 10, 15], "var(--ok)") : `<p class="ev-vac">Aparece cuando haya dos sesiones con el bienestar registrado al llegar.</p>`}</section>`;
+    return `<section class="ev-c ev-alto"><div class="ev-hd"><h3>${ic("check", 17)}Bienestar al llegar</h3></div><p class="ev-sub">Cansancio físico, emocional y sueño, de 3 a 15. Ámbar: 10 o menos. Rojo: 7 o menos.</p>${n >= 2 ? barras(D, "bien", 0, 15, [0, 5, 10, 15], "var(--ok)") : `<p class="ev-vac">Aparece cuando haya dos sesiones con el bienestar registrado al llegar.</p>`}</section>`;
   }
   function zonas(c) {
     const ss = sessionsOf(c.id).filter(s => s.estado === "hecha").sort(byFechaDesc).slice(0, 10).reverse(); const Z = {};
@@ -155,7 +155,7 @@
   }
   function tendencias(c) {
     const T = (c.tendencias || []).filter(t => !t.hasta);
-    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("trend", 17)}Tendencias articulares</h3><span class="spacer"></span><button type="button" class="btn sm" data-act="tend-add">＋ Añadir</button></div>${T.length ? `<div class="ev-td">${T.map(t => `<div class="ev-tr"><b>${esc(t.txt)}</b>${t.zona ? `<span class="z">${esc(t.zona)}</span>` : ""}<span class="d">desde ${esc(fmt(t.desde))}${(t.obs || []).length ? " · " : ""}${(t.obs || []).slice(-6).map(o => `<i style="background:${o.r === "controlado" ? "var(--ok)" : "var(--bad)"}" title="${esc(fmt(o.fecha))}: ${o.r === "controlado" ? "controlada" : "aparece"}"></i>`).join("")}</span></div>`).join("")}</div><p class="ev-sub" style="margin:8px 0 0">● verde = controlada · ● rojo = aparece. Se dan por resueltas en el Resumen.</p>` : `<p class="ev-vac">Ninguna activa. Anota en sala lo que veas que se repite (p. ej. «la rodilla se le va hacia dentro al bajar»).</p>`}</section>`;
+    return `<section class="ev-c"><div class="ev-hd"><h3>${ic("trend", 17)}Tendencias articulares</h3><span class="spacer"></span><button type="button" class="btn sm" data-act="tend-add">＋ Añadir</button></div>${T.length ? `<div class="ev-td">${T.map(t => `<div class="ev-tr"><b>${esc(t.txt)}</b>${t.zona ? `<span class="z">${esc(t.zona)}</span>` : ""}<span class="d">desde ${esc(fmt(t.desde))}${(t.obs || []).length ? " · " : ""}${(t.obs || []).slice(-6).map(o => `<i style="${o.r === "controlado" ? "background:var(--ok)" : "box-sizing:border-box;border:2px solid var(--bad)"}" title="${esc(fmt(o.fecha))}: ${o.r === "controlado" ? "controlada" : "aparece"}"></i>`).join("")}</span></div>`).join("")}</div><p class="ev-sub" style="margin:8px 0 0">● verde = controlada · ○ rojo = aparece. Se dan por resueltas en el Resumen.</p>` : `<p class="ev-vac">Ninguna activa. Anota en sala lo que veas que se repite (p. ej. «la rodilla se le va hacia dentro al bajar»).</p>`}</section>`;
   }
 
   evolucionBody = function (c) {

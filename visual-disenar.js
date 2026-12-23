@@ -49,7 +49,6 @@
   body.vis-dis #blocks .blk{border-left:1px solid var(--line)!important;box-shadow:none}
   body.vis-dis #blocks .blk-h{background:none!important;border-bottom:1px solid var(--line)}
   body.vis-dis #blocks .blk-h .bname{font-size:15px!important;font-weight:700;border-color:transparent;background:transparent;padding-left:4px}
-  body.vis-dis #blocks .blk-h .bname:focus{border-color:var(--accent);background:var(--surface)}
   body.vis-dis #blocks .blk-h .bnwrap{position:relative;padding-left:12px}
   body.vis-dis #blocks .blk-h .bnwrap::before{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-radius:50%;transform:translateY(-50%);background:var(--vd-dot,#9ca3af)}
   body.vis-dis #blocks .blk-h input.num{border-color:transparent;background:transparent;color:var(--muted)}

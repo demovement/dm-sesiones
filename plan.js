@@ -55,9 +55,10 @@
   .pmv-m .bar{width:44px;height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden;display:flex}
   .pmv-m .bar i{display:block;height:100%;background:var(--ok)}
   .pmv-m .bar u{display:block;height:100%;background:color-mix(in srgb,var(--accent) 45%,transparent);text-decoration:none}
-  .pmv-m .o{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%}
+  .pmv-m .o{position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;box-sizing:border-box}
   .pmv-m{position:relative}
-  .pmv-m .o.si{background:var(--ok)} .pmv-m .o.no{background:var(--warn)}
+  .pmv-m .o.si{background:var(--ok)} .pmv-m .o.no{border:2px solid var(--warn)} /* con objetivo: lleno y con ✓; sin él: hueco */
+  .pmv-m .o.si::before{content:"";position:absolute;left:3px;top:1px;width:2px;height:4px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg)}
   .pmv-m.hoy .n::after{content:" ·";color:var(--accent)}
   .pmv-m[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
   .pmv-mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
@@ -68,7 +69,6 @@
   .pmv-pri.vacio{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--surface))}
   .pmv-pri label{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
   .pmv-pri textarea{display:block;width:100%;min-height:52px;resize:vertical;font:inherit;font-size:17px;font-weight:700;line-height:1.3;border:1px solid transparent;border-radius:12px;padding:8px 8px;background:var(--surface);color:var(--ink)}
-  .pmv-pri textarea:focus{border-color:var(--accent);outline:none}
   .pmv-pri .pmv-cp{margin-top:8px}
   .pmv-sec .h{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
   .pmv-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
@@ -352,8 +352,8 @@
     const pasar = el.dataset.pasar === "1"; let otro = "";
     if (pasar) {
       otro = (document.getElementById("pms-otro") || {}).value || "";
-      if (!otro) { toast("Elige el día al que pasar la sesión actual"); const i = document.getElementById("pms-otro"); if (i) i.focus(); return; }
-      if (otro === s.fecha) { toast("Elige un día distinto"); return; }
+      if (!otro) { falla("#pms-otro", "Elige el día al que pasar la sesión actual"); return; }
+      if (otro === s.fecha) { falla("#pms-otro", "Elige un día distinto"); return; }
       const o = delDia(s.clientId, otro, s.id); if (o) { toast(`El ${fLarga(otro)} ya tiene sesión: elige otro día`); return; }
     }
     const ns = DMperiodo.crearUna(c, s.fecha, P.tpl, true); if (!ns) return; if (s.planMes) ns.planMes = s.planMes;

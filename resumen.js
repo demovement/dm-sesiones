@@ -37,7 +37,6 @@
   .rz .cdrag{display:none!important}
   .rz-grip{flex:none;width:40px;height:40px;display:inline-grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:grab;touch-action:none;opacity:.7}
   .rz-grip:hover,.rz-grip:focus-visible{opacity:1;background:var(--surface-2)}
-  .rz-grip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .rz-grip.abs{position:absolute;top:6px;right:6px;z-index:3}
   .rz .rz-drag{position:fixed!important;z-index:60;pointer-events:none;opacity:.95;box-shadow:0 18px 40px rgba(0,0,0,.22);transform:rotate(.6deg);max-height:70vh;overflow:hidden}
   body.rz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
@@ -194,7 +193,7 @@
     const tdh = tend.querySelector(".tdh"); if (!tdh) return;
     const nAct = tend.querySelectorAll(":scope > .tdr").length;
     tdh.insertAdjacentHTML("afterbegin", `<div class="rz-th"><span class="i" aria-hidden="true">${ic("trend", 18) || "↗"}</span><h2>Tendencias articulares</h2>${nAct ? `<span class="n" aria-label="${nAct} activas">${nAct}</span>` : ""}</div>`);
-    if (nAct) [...tend.querySelectorAll(":scope > .tdr")].pop().insertAdjacentHTML("afterend", `<div class="rz-tleg"><span>Últimas sesiones:</span><span><i style="background:var(--ok)"></i>controlada</span><span><i style="background:var(--bad)"></i>aparece</span></div>`);
+    if (nAct) [...tend.querySelectorAll(":scope > .tdr")].pop().insertAdjacentHTML("afterend", `<div class="rz-tleg"><span>Últimas sesiones:</span><span><i style="background:var(--ok)"></i>controlada</span><span><i style="box-sizing:border-box;border:2px solid var(--bad)"></i>aparece</span></div>`);
     else tdh.insertAdjacentHTML("afterend", `<p class="rz-tvac">Ninguna activa. Anota lo que veas en sala (p. ej. «la rodilla se le va hacia dentro al bajar»): aquí o en Registrar con «Nota · Tendencia».</p>`);
   }
 

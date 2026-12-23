@@ -57,7 +57,6 @@
   html.vis .btn.primary:hover{filter:brightness(1.08)}
   html.vis .btn.sm{min-height:36px}
   @media (pointer:coarse){html.vis .btn.sm{min-height:44px}}
-  html.vis .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   /* ================= FASE 1 · Registrar ================= */
   body.vis-reg{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -103,7 +102,6 @@
   .vr-now .setrow > input,html.vis body.lg .vr-now .setrow > input{min-width:0;border:1px solid transparent;background:transparent!important;border-radius:8px;text-align:center;font-family:var(--f-num)}
   .vr-now .setrow > input:nth-of-type(1){grid-column:1/-1;font-size:26px;font-weight:600;min-height:44px;padding:4px 4px;color:var(--ink)}
   .vr-now .setrow > input:nth-of-type(n+2),html.vis body.lg .vr-now .setrow > input:nth-of-type(n+2){font-size:15px;min-height:36px;background:color-mix(in srgb,var(--ink) 5%,transparent)!important}
-  .vr-now .setrow > input:focus{border-color:var(--accent);outline:none;background:var(--surface)}
   .vr-now .setrow > .rmb{min-height:36px;font-size:13px}
   @media (pointer:coarse){ .vr-now .setrow > input:nth-of-type(n+2),.vr-now .setrow > .rmb{min-height:44px} }
   .vr-now .setrow:not(:has(.rmb)) > input:nth-of-type(2):last-child{grid-column:1/-1}

@@ -67,7 +67,6 @@
   /* hoja */
   .nt-hoja h2{margin:0 0 12px}
   #nt-txt{width:100%;font:inherit;font-size:17px;line-height:1.4;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical;box-sizing:border-box;min-height:88px}
-  #nt-txt:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
   .nt-sub{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 8px}
   .nt-dn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .nt-op{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:64px}
@@ -161,11 +160,11 @@
   A["nt-dur"] = el => { guardaTxt(); S.nt.dur = el.dataset.v; if (el.dataset.v === "fecha" && !S.nt.fecha) S.nt.fecha = addDays(hoy(), 7); hoja(); if (el.dataset.v === "fecha") { const f = document.getElementById("nt-fecha"); if (f && !coarse()) f.focus(); } };
   A["nt-save"] = async () => {
     guardaTxt(); const n = S.nt; if (!n) return;
-    const txt = String(n.txt || "").trim(); if (!txt) { toast("Escribe la nota"); document.getElementById("nt-txt")?.focus(); return; }
+    const txt = String(n.txt || "").trim(); if (!txt) { falla("#nt-txt", "Escribe la nota"); return; }
     let hasta = "";
     if (n.donde === "ficha" && n.dur !== "siempre") {
       hasta = n.dur === "fecha" ? (n.fecha || "") : addDays(hoy(), +n.dur);
-      if (!hasta || hasta < hoy()) { toast("Elige un día de hoy en adelante"); document.getElementById("nt-fecha")?.focus(); return; }
+      if (!hasta || hasta < hoy()) { falla("#nt-fecha", "Elige un día de hoy en adelante"); return; }
     }
     const { c, guardar } = cliente(n.cid); if (!c) return;
     const L = (c.notasRapidas ||= []);

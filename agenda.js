@@ -153,7 +153,7 @@
   A["ag-tipo"] = el => { S.agEv.tipo = el.dataset.v; document.querySelectorAll('.ag-tipos [data-act="ag-tipo"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.agEv.tipo))); const t = document.getElementById("ag-tit"); if (t) t.placeholder = (TIPOS[S.agEv.tipo] || TIPOS.otro).ph; };
   A["ag-ok"] = () => {
     const d = S.draft; if (!d || d.scope !== "client") return; const c = d.data;
-    const fecha = (document.getElementById("ag-fec") || {}).value; if (!fecha) { toast("Elige el día"); return; }
+    const fecha = (document.getElementById("ag-fec") || {}).value; if (!fecha) { falla("#ag-fec", "Elige el día"); return; }
     const e = { ...S.agEv, fecha, hora: (document.getElementById("ag-hor") || {}).value || "", titulo: ((document.getElementById("ag-tit") || {}).value || "").trim(), nota: ((document.getElementById("ag-not") || {}).value || "").trim() };
     if (!e.tipo) e.tipo = "otro";
     const L = Array.isArray(c.eventos) ? c.eventos.slice() : [];

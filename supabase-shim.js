@@ -14,7 +14,6 @@
   .dmx-ov{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
   .dmx-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;width:min(400px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:none}
   .dmx-box h1{font-size:20px}.dmx-box p{margin:0}
-  .dmx-err{color:var(--bad);font-size:13px;min-height:1em}
   .dmx-ok{color:var(--ok);font-size:13px}
   .dmx-me{display:flex;align-items:center;gap:4px}
   .dmx-tab{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:12px}
@@ -38,7 +37,6 @@
   .dmx-q b,.dmx-av b{font-size:17px;line-height:1.3}.dmx-q p,.dmx-av p{margin:4px 0 0}.dmx-q .row{margin-top:12px}
   .dmx-av{border-color:var(--dmx-ko)}.dmx-av b{color:var(--dmx-ko)}
   html .dmx-team .btn.dmx-mal{background:#B42323;border-color:#B42323;color:#fff}
-  html .dmx-team .btn:disabled{opacity:.55}
   html .modal.dmx-team .iconbtn[data-x]{min-width:44px;min-height:44px}
   .dmx-no summary::before{content:"›";margin-right:8px;font-size:17px}.dmx-no[open] summary::before{transform:rotate(90deg)}
   .dmx-no summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;cursor:pointer}
@@ -54,7 +52,6 @@
   .dmx-row input.dmx-nm{font-weight:700;min-height:34px;padding:4px 8px}
   .dmx-teambtn{position:relative;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 12px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .15s,transform .1s}
   .dmx-teambtn:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
-  .dmx-teambtn:active{transform:scale(.97)}
   .dmx-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
   .dmx-badge[hidden]{display:none}
   @media (max-width:760px){.dmx-teambtn{width:38px;padding:0;justify-content:center}.dmx-tl{display:none}}`;
@@ -193,28 +190,29 @@
       <label class="f">Contraseña<input name="pass" type="password" minlength="8" autocomplete="${mode === "alta" ? "new-password" : "current-password"}" required></label>
       <button class="btn primary" type="submit">${mode === "alta" ? "Crear cuenta" : "Entrar"}</button>
       ${mode === "entrar" ? `<button class="btn ghost sm" type="button" id="dmx-forgot">He olvidado la contraseña</button>` : `<p class="small muted">Un admin del equipo tendrá que aprobar tu cuenta antes de que veas los datos.</p>`}
-      <div class="dmx-err" id="dmx-msg">${esc(msg)}</div></form>`);
+      <div id="dmx-msg" role="alert"></div></form>`);
     onReady(() => {
       const f = ov.querySelector("#dmx-f"), out = ov.querySelector("#dmx-msg");
+      const mal = t => { out.className = "errm"; out.innerHTML = t ? `${icAviso(15)}<span>${esc(t)}</span>` : ""; }; mal(msg);
       ov.querySelectorAll("[data-m]").forEach(b => (b.onclick = () => showLogin(b.dataset.m)));
       const fg = ov.querySelector("#dmx-forgot");
       if (fg) fg.onclick = async () => {
-        const email = f.email.value.trim(); if (!email) { out.textContent = "Escribe tu email arriba primero."; return; }
+        const email = f.email.value.trim(); if (!email) { falla(f.email, "Escribe tu email"); return; }
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-        out.className = error ? "dmx-err" : "dmx-ok"; out.textContent = error ? error.message : "Te he enviado un email para cambiar la contraseña.";
+        if (error) { mal(error.message); return; } out.className = "dmx-ok"; out.textContent = "Te he enviado un email para cambiar la contraseña.";
       };
       f.onsubmit = async e => {
-        e.preventDefault(); out.className = "dmx-err"; out.textContent = "…";
+        e.preventDefault(); mal(""); const lib = ocupa(f.querySelector("[type=submit]"), mode === "alta" ? "Creando cuenta…" : "Entrando…");
         const email = f.email.value.trim(), password = f.pass.value;
         if (mode === "alta") {
           const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nombre: f.nombre.value.trim() }, emailRedirectTo: location.origin + location.pathname } });
-          if (error) { out.textContent = error.message; return; }
-          if (!data.session) { out.className = "dmx-ok"; out.textContent = "Cuenta creada. Revisa tu email para confirmarla y luego entra."; return; }
+          if (error) { lib(); mal(error.message); return; }
+          if (!data.session) { lib(); out.className = "dmx-ok"; out.textContent = "Cuenta creada. Revisa tu email para confirmarla y luego entra."; return; }
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) { out.textContent = error.message === "Invalid login credentials" ? "Email o contraseña incorrectos." : error.message; return; }
+          if (error) { lib(); mal(error.message === "Invalid login credentials" ? "Email o contraseña incorrectos." : error.message); return; }
         }
-        const { data: { user } } = await sb.auth.getUser(); if (user) enter(user);
+        const { data: { user } } = await sb.auth.getUser(); if (user) enter(user); else lib();
       };
     });
   }
@@ -351,7 +349,7 @@
       row.classList.add("pide"); row.after(c); c.scrollIntoView({ block: "nearest" }); c.querySelector("[data-no]").focus({ preventScroll: true });
       const fin = () => { c.remove(); row.classList.remove("pide"); };
       c.querySelector("[data-no]").onclick = () => { fin(); volver(); };
-      c.querySelector("[data-si]").onclick = async e => { const b = e.currentTarget; b.disabled = true; c.querySelector("[data-no]").disabled = true; b.textContent = "Guardando…"; ocupado = true; let err = ""; try { err = await hacer(); } catch (_) { err = "No hay conexión."; } ocupado = false; fin(); await load(); if (err) di("#dmx-msg-eq", "No se ha cambiado. " + err, true); $("#dmx-msg-eq").scrollIntoView({ block: "nearest" }); };
+      c.querySelector("[data-si]").onclick = async e => { const b = e.currentTarget; ocupa(b); c.querySelector("[data-no]").disabled = true; ocupado = true; let err = ""; try { err = await hacer(); } catch (_) { err = "No hay conexión."; } ocupado = false; fin(); await load(); if (err) di("#dmx-msg-eq", "No se ha cambiado. " + err, true); $("#dmx-msg-eq").scrollIntoView({ block: "nearest" }); };
     }
     const guarda = async (id, x) => { const { data, error } = await sb.from("profiles").update(x).eq("id", id).select("id"); return error ? (/al menos un admin/.test(error.message) ? "Tiene que quedar al menos un admin." : error.message) : !data || !data.length ? "Tu cuenta ya no tiene permiso de administrador." : ""; };
     function pideRol(row, rol) {
@@ -377,7 +375,7 @@
 
     /* ---- exportar ---- */
     $("#dmx-exp").onclick = async e => {
-      const b = e.currentTarget; b.disabled = true; di("#dmx-expmsg", "Preparando la copia…");
+      const b = e.currentTarget; b.disabled = true; b.setAttribute("aria-busy", "true"); di("#dmx-expmsg", "Preparando la copia…");
       try { const D = await leeTodo((a, n) => di("#dmx-expmsg", `Preparando la copia: ${a} de ${n}…`)), g = Object.fromEntries(porTipo(D)); descargaCopia(D); di("#dmx-expmsg", `✓ Copia completa: ${pl(D.length, "registro", "registros")} (${pl(g.Clientes || 0, "cliente", "clientes")} y ${pl(g.Sesiones || 0, "sesión", "sesiones")}). Está en tus descargas.`); }
       catch (_) { di("#dmx-expmsg", "No se ha podido hacer la copia y no se ha descargado nada. Revisa la conexión y vuelve a intentarlo.", true); }
       b.disabled = false;

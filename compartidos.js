@@ -140,7 +140,6 @@
   .cc-vacio{margin:4px 0;color:var(--muted);font-size:15px;text-align:center}
   .cc-in{display:flex;gap:8px;align-items:flex-end}
   .cc-in textarea{flex:1;min-width:0;font:inherit;font-size:17px;line-height:1.4;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:none;min-height:48px;max-height:140px;box-sizing:border-box}
-  .cc-in textarea:focus{outline:none;border-color:var(--accent)}
   .cc-in .btn{min-height:48px;flex:none}`;
   document.head.appendChild(st);
 

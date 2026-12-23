@@ -220,7 +220,7 @@
   html body #rv-sub .rvch.cb-eq{border-style:dashed;border-color:var(--cb)}
   html body #rv-sub .rvch.cb-eq[aria-pressed="true"]{background:var(--cb);color:#fff;border-style:solid}
   .cb-dias{display:inline-flex;align-items:center;align-self:flex-start;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
-  .cb-dias:focus-within{border-color:var(--cb)}
+  .cb-dias:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
   .cb-dias button{border:0;background:var(--surface-2);width:48px;height:44px;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer}
   html body .rvsec .cb-dias input{width:64px;height:44px;min-height:44px;border:0;border-radius:0;padding:0;margin:0;text-align:center;font-size:17px;font-weight:700;background:transparent;color:var(--ink);outline:0;box-shadow:none}
   .cb-ds{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -394,7 +394,7 @@
   A["cb-ir"] = el => { closeModal(); S.rvw = el.dataset.v || null; go("relevos"); };
   A["cb-nueva"] = el => { S.clientId = el.dataset.id; openNewSession(); };
   A["cb-coger"] = async el => {
-    const id = el.dataset.id, c0 = S.clients[id]; if (!c0) return; el.disabled = true;
+    const id = el.dataset.id, c0 = S.clients[id]; if (!c0) return; ocupa(el);
     const f = await delServidor(id); const base = f || c0;
     if (!libre(base)) { if (f) S.clients[id] = f; render(); toast(sust(base) ? `${capi(base.nombre)} ya lo cubre ${capi(sust(base))}` : "Este cliente ya no está libre"); return; }
     const ant = copia(base); if (f) S.clients[id] = f; const ahora = new Date().toISOString();
@@ -414,7 +414,7 @@
       <div class="row wrap" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cb-soltar" data-id="${esc(c.id)}">Dejarlo libre y avisar</button></div></div>`);
   };
   A["cb-soltar"] = async el => {
-    const id = el.dataset.id; if (!S.clients[id]) return; el.disabled = true; const sv = await delServidor(id); if (sv) S.clients[id] = sv; const c0 = S.clients[id];
+    const id = el.dataset.id; if (!S.clients[id]) return; ocupa(el); const sv = await delServidor(id); if (sv) S.clients[id] = sv; const c0 = S.clients[id];
     if (!K(c0) || !todoYo(c0)) { closeModal(); render(); toast("Esta sustitución ha cambiado: míralo otra vez"); return; }
     const ant = copia(c0), h = new Date().toISOString();
     await poner(id, (c, r) => {
@@ -458,7 +458,7 @@
       if (perd.length) toast(`${capi(de(perd[0]))} se ha quedado antes con el ${dsTx(perd)}`);
     }, 2500);
   }
-  A["cb-dia"] = el => { el.disabled = true; return tomarDias(el.dataset.id, [el.dataset.f], "coger"); };
+  A["cb-dia"] = el => { ocupa(el); return tomarDias(el.dataset.id, [el.dataset.f], "coger"); };
   A["cb-elegir"] = el => { S.cbD = { id: el.dataset.id, m: el.dataset.m, sel: [] }; hojaDias(); };
   function hojaDias() {
     const { id, m, sel } = S.cbD, c = S.clients[id]; if (!c) return; const D = puestos(c), L = posibles(c).filter(f => !D.some(d => d.f === f)), n = resto(c);
@@ -521,8 +521,8 @@
     return true;
   }
   A["cb-cok"] = async el => {
-    const f = document.getElementById("cb-cf").value, h = document.getElementById("cb-ch").value; if (!f || !h) { toast(!f ? "Elige el día" : "Pon la hora"); return; }
-    el.disabled = true; if (!(await guardaCita(f, h))) el.disabled = false;
+    const f = document.getElementById("cb-cf").value, h = document.getElementById("cb-ch").value; if (!f || !h) { falla(!f ? "#cb-cf" : "#cb-ch", !f ? "Elige el día" : "Pon la hora"); return; }
+    const lib = ocupa(el); if (!(await guardaCita(f, h))) lib();
   };
   A["cb-cq"] = () => guardaCita("", "");
   /* ---------- al final no viene ---------- */
@@ -555,8 +555,8 @@
   const sinVacias = r => ["ausencias", "avisosDia"].forEach(k => { if (r[k] && !r[k].length) delete r[k]; });
   A["cb-nok"] = async el => {
     const { id, sel, mot } = S.cbN, nota = document.getElementById("cb-nn").value.trim(), quita = document.getElementById("cb-nsc").checked;
-    if (!sel) { toast("Elige qué día no viene"); return; } if (!mot) { toast("Elige el motivo"); return; } if (mot === "otro" && !nota) { toast("Escribe el motivo"); document.getElementById("cb-nn").focus(); return; }
-    el.disabled = true; const sv = await delServidor(id); if (sv) S.clients[id] = sv; const c0 = S.clients[id];
+    if (!sel) { toast("Elige qué día no viene"); return; } if (!mot) { toast("Elige el motivo"); return; } if (mot === "otro" && !nota) { falla("#cb-nn", "Escribe el motivo"); return; }
+    ocupa(el); const sv = await delServidor(id); if (sv) S.clients[id] = sv; const c0 = S.clients[id];
     if (!c0 || !K(c0) || !(todoYo(c0) || (sel === "*" ? misDias(c0).length : misDias(c0).some(d => d.f === sel)))) { closeModal(); render(); toast("Esta sustitución ha cambiado: míralo otra vez"); return; }
     const r0 = copia(R(c0)), an0 = c0.anulaciones, h = new Date().toISOString(), base = { q: yo(), mot, nota, creado: h }, ses = quita ? sesDe(c0, sel).map(copia) : [];
     const Fs = sel !== "*" ? [sel] : todoYo(c0) ? [""] : misDias(c0).map(d => d.f).filter(f => !falta(c0, f, yo()));

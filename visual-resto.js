@@ -89,7 +89,7 @@
   html.vis .seg.clvista{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:12px 0;padding:0;gap:0;border:1px solid var(--grey);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:none}
   html.vis .seg.clvista button{min-height:44px;border:0;border-radius:0;background:var(--surface);color:var(--ink);font-size:15px;font-weight:650;box-shadow:none}
   html.vis .seg.clvista button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-  html.vis .seg.clvista button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+  html.vis .seg.clvista button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .clmas{display:grid;gap:8px;margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
   .clmas .clseg,.clmas .et-filt{margin:0}
   ${CL} .cqbox{border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:none}

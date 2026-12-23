@@ -128,7 +128,6 @@
   .smg-st{display:flex;align-items:center;gap:8px;min-height:48px}
   .smg-st > span:first-child{flex:1;min-width:0;font-size:15px}
   .smg-st button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
-  .smg-st button:disabled{opacity:.35;cursor:default}
   .smg-st b{flex:none;width:24px;text-align:center;font-family:var(--f-num,inherit);font-size:17px}
   .smg-ab{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:0;cursor:pointer;text-align:left}
   .smg-ab span{color:var(--muted);font-weight:500}
@@ -301,10 +300,10 @@
   A["smg-nk"] = el => { S.sgE.k = +el.dataset.v; pinHoja(); };
   A["smg-pon"] = el => { const i = S.sgE.i; M.setManual(i, el.dataset.v); closeModal(); tocado(); pintar(); };
   A["smg-nuevo"] = async el => {
-    const E = S.sgE, s = M.slots[E.i], name = E.q.trim(); if (!s || !name) return; el.disabled = true;
+    const E = S.sgE, s = M.slots[E.i], name = E.q.trim(); if (!s || !name) return; const lib = ocupa(el);
     const id = "sge" + rid(), sec = M.esSeccion(s.columnKey), codes = sec ? (s.codes || s.patronBase.split("+")) : null;
     const d = { id, key: sec ? s.columnKey + "|" + codes[0] : s.keys[E.k] || s.keys[0], name, desc: "", addedAt: Date.now(), autor: yo(), ...(sec ? { codes } : {}) };
-    try { await write("sgejercicios/" + id, d); } catch (e) { el.disabled = false; return; }
+    try { await write("sgejercicios/" + id, d); } catch (e) { lib(); return; }
     EJ[id] = d; alMotor(); const i = M.slots.indexOf(s); if (i >= 0) M.setManual(i, name); closeModal(); tocado(); pintar(); toast("Añadido a los ejercicios");
   };
 
@@ -389,7 +388,7 @@
       : `<h2>Ya está todo</h2><p>Lo que hay en ese archivo ya estaba aquí.</p><div class="row"><span class="spacer"></span><button class="btn primary" data-act="modal-close">Entendido</button></div>`);
   }
   A["smg-traer-si"] = async el => {
-    const P = S.sgP || []; S.sgP = null; el.disabled = true; el.textContent = "Trayendo…"; importando = true; let mal = 0;
+    const P = S.sgP || []; S.sgP = null; ocupa(el, "Trayendo…"); importando = true; let mal = 0;
     for (let i = 0; i < P.length; i += 8) { await Promise.all(P.slice(i, i + 8).map(([p, d]) => S.db.doc(p).set(d).then(() => { (p.startsWith("sgses") ? SES : EJ)[d.id] = d; }, () => { mal++; }))); el.textContent = `${Math.min(i + 8, P.length)} de ${P.length}`; }
     importando = false; closeModal(); alMotor(); pintar(); toast(mal ? `Faltan ${mal} por traer: repite con el mismo archivo` : "Copia traída");
   };

@@ -101,7 +101,6 @@
   /* hoja */
   .cm-hoja h2,.cm-lista h2{margin:0 0 12px}
   #cm-txt{width:100%;font:inherit;font-size:17px;line-height:1.4;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical;box-sizing:border-box;min-height:84px}
-  #cm-txt:focus,#cm-q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
   .cm-sub{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 8px}
   .cm-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .cm-op{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:56px}
@@ -274,7 +273,7 @@
   A["cm-dur"] = el => { leer(); S.cm.dur = el.dataset.v; if (el.dataset.v === "fecha" && !S.cm.fecha) S.cm.fecha = addDays(today(), 14); hoja(); };
   A["cm-enviar"] = async () => {
     leer(); const n = S.cm; if (!n) return; const txt = String(n.txt || "").trim();
-    if (!txt) { toast("Escribe la nota"); document.getElementById("cm-txt")?.focus(); return; }
+    if (!txt) { falla("#cm-txt", "Escribe la nota"); return; }
     if (!db) { toast("Sin conexión con la base de datos"); return; }
     const eq = aEquipo(n.modo);
     if ((n.modo === "ents" || n.modo === "algunosEq") && !n.ents.length) { toast("Elige al menos un entrenador"); return; }

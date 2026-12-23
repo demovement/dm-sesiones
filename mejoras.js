@@ -84,7 +84,7 @@
   A["qb-save"] = (function (prev) {
     return async function (...a) {
       const Q = S.qb; if (!Q || Q.tipo !== "conv") return prev(...a);
-      const t = $("#qb-txt"); const txt = ((t && t.value) || Q.txt || "").trim(); if (!txt) { toast("Escribe lo que te ha contado"); if (t) t.focus(); return; }
+      const t = $("#qb-txt"); const txt = ((t && t.value) || Q.txt || "").trim(); if (!txt) { falla(t, "Escribe lo que te ha contado"); return; }
       const s = S.draft.data; const c = dmClone(S.clients[s.clientId]); if (!c) return;
       (c.conversaciones ||= []).push({ id: "cv_" + rid(), txt, fecha: s.fecha || today(), creado: new Date().toISOString(), sid: s.id, autor: window.dmYo ? dmYo() : "" });
       await saveClientObj(c); Q.txt = ""; closeModal(); render();

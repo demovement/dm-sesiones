@@ -168,6 +168,17 @@ Entre bloques, 16 px en la Ficha, 24 en Diseñar y 32 en Centro; dentro de cada 
 - **Diseñar** (`index.html`, `visual-disenar.js`): la fecha y «Objetivo de hoy» comparten tarjeta, separados por una línea.
 - **Centro** (`centro.js`): apartados más separados y filas de una línea más bajas.
 
+## Estados: iguales en toda la app
+Se definen una sola vez en `index.html` (bloque «Estados»). Ningún otro archivo escribe su propio foco, pulsado o desactivado, salvo para meter el contorno hacia dentro en filas pegadas a un borde.
+- **Foco:** contorno de 2 px del color de acción. En los buscadores con caja, lo lleva la caja.
+- **Pulsado:** baja el tono; nada se encoge.
+- **Desactivado:** al 45 % y con cursor de «no permitido».
+- **Ocupado:** `ocupa(boton, "Guardando…")` lo desactiva, dice qué está haciendo y devuelve la función que lo deja como estaba.
+- **Error en un campo:** `falla("#campo", "Escribe su nombre")` pone el borde rojo, el motivo debajo con icono y el cursor dentro. Se quita al escribir.
+- **Mensajes breves:** `toast()` añade solo un icono rojo a lo que ha fallado («No se ha podido…») y uno ámbar a lo que falta («Elige…», «Escribe…», «Pon…»). Un mensaje nuevo debe empezar así para llevarlo.
+- **Color:** rojo, actuar ya; ámbar, atención; verde, hecho. Nunca solo: tendencia controlada = punto lleno, aparece = punto hueco; mes con objetivo = lleno con ✓, sin objetivo = hueco.
+- Conservan lo suyo `arrastre.js` y la pantalla de la sala.
+
 ## Nueva línea visual y Registrar (`visual.js`)
 - **Base común (toda la app):** fondo blanco o gris muy claro, texto casi negro, índigo como único color de acción, ámbar solo para avisos y verde solo para lo hecho. Letra Roboto en todo (la de la marca para web), con las cifras del mismo ancho para que las columnas queden alineadas; se carga y se define en un solo sitio, al principio de `index.html`. Los títulos en Nebulica quedan pendientes de confirmar su licencia web. Botón principal relleno en índigo y secundarios con borde fino (44 px al tocar). Sin degradados ni sombras fuertes. Modo oscuro con los mismos criterios.
 - **Registrar, de arriba abajo:** cabecera (cliente, plantilla, fecha y «X de Y ejercicios» con barra fina) → «Ahora» (el ejercicio en curso en grande, series en tarjetas con los kg: verde = hecha, borde discontinuo = la siguiente; «La última vez») → franja de descanso (usa el temporizador de siempre: «Iniciar», cuenta atrás, «luego: …», «Saltar») → lista corta del resto (✓ hechos, círculo pendientes; tocar uno lo pasa a «Ahora») → barra fija «Nota» / «Finalizar sesión».

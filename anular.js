@@ -18,7 +18,6 @@
   st.textContent = `
   .anu-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:42px;font:inherit;font-weight:750;font-size:15px;cursor:pointer;transition:transform .08s,border-color .15s,color .15s}
   .anu-btn:hover{border-color:var(--bad);color:var(--bad)}
-  .anu-btn:active{transform:scale(.97)}
   .anu-btn .bki{color:var(--bad)}
   .inc-row .anu-btn{margin-left:auto}
   .inc-row .inc-p{flex-basis:100%;order:3}
@@ -119,7 +118,7 @@
     const reg = { motivo: Q.mot, motivoTxt: lab(Q.mot), nota, por: yo(), cuando: new Date().toISOString() };
     const txtInc = `${lab(Q.mot)} — sesión del ${fmt(s.fecha)}${nota ? `: ${nota}` : ""}`;
     if (Q.que === "mover") {
-      const nueva = Q.dia || ($("#anu-dia") || {}).value; if (!nueva) { toast("Elige la nueva fecha"); return; }
+      const nueva = Q.dia || ($("#anu-dia") || {}).value; if (!nueva) { falla("#anu-dia", "Elige la nueva fecha"); return; }
       const antes = s.fecha; s.movida = [...(s.movida || []), { de: antes, a: nueva, ...reg }]; s.fecha = nueva; s.estado = "plan";
       queueSave(); flush(); closeModal(); render();
       toastUndo(`Sesión pasada al ${fmtLong(nueva)}`, () => { if (S.draft !== d) return; s.fecha = antes; s.movida = (s.movida || []).slice(0, -1); queueSave(); render(); });
