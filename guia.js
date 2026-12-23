@@ -172,8 +172,9 @@
       { t: "Si te ponen a cubrir a alguien, sale una tarjeta en Hoy, debajo de tus sesiones, y en Fases. Pulsa «Lo tengo 👍🏽» y pasa a «Cuando tengas un momento» mientras dure. Los clientes libres salen ahí mismo.", v: row(chip("🤝 Te toca cubrir a 2 clientes", "var(--accent)"), btn("Lo tengo 👍🏽", 1)) },
       { t: "En «Cubro yo» tienes los días, la alerta y lo que no hay que hacer. Desde ahí diseñas y registras.", v: row(btn("Diseñar"), btn("Registrar", 1)) },
       { t: "Si te vas: «Mis vacaciones». Pon tus fechas, añade a tus clientes y rellena su ficha.", v: row(`<span class="gx-lab">Del</span>`, chip("20 dic"), `<span class="gx-lab">al</span>`, chip("6 ene")) },
+      { t: "En su ficha, pon primero cuántas sesiones hay que cubrir y luego marca todos los días que puede venir. Son dos cosas distintas: puede venir de lunes a viernes y necesitar solo 2 sesiones.", v: row(chip("2 sesiones", "var(--accent)"), chip("Puede venir: lun a vie")) },
       { t: "Elige sustituto o marca «Lo elige el equipo» para dejarlo libre.", v: row(chip("🙋 Lo elige el equipo", "var(--accent)"), chip("Marina")) },
-      { t: "En «Libres» están todos los que no tienen sustituto. Mira los días y pulsa «Me lo quedo»: al titular le sale un aviso.", v: btn("🙋 Me lo quedo", 1) },
+      { t: "En «Libres» están todos los que no tienen sustituto. Mira cuántas sesiones necesita y qué días puede venir, y quédate con todas o con «Solo algunas». Al titular le sale un aviso.", v: row(btn("🙋 Me quedo las 2 sesiones", 1), btn("Solo algunas")) },
       { t: "¿Al final no puedes? «No puedo cubrirlo: dejarlo libre» lo devuelve a «Libres».", v: chip("Dejarlo libre") },
       { t: "Si el cliente no está en la app: «+ Cliente de sustitución». Puedes cubrirlo tú, otro o el equipo.", v: btn("+ Cliente de sustitución") },
       { t: "Al terminar, rellena el «Registro de vuelta». Cuando el titular vuelve, lo lee y quita al cliente de sustituciones.", v: btn("Registro de vuelta", 1) }

@@ -119,7 +119,7 @@
     const por = {}; P.filter(d => !same(d.q, s)).forEach(d => (por[nombre(d.q)] ||= []).push(hora(d.f, d.q)));
     Object.keys(por).forEach(k => F.push([k, por[k].join(" · ")]));
     if (s) { const no = C.todoFalta(c, s), Q = [...L.filter(x => same(x.q, s)), ...((c.relevo || c.sustitucion).ausencias || []).filter(a => a.f && same(a.q, s) && !C.citaDe(c, a.f, s))].sort((a, b) => a.f.localeCompare(b.f)); F.unshift([nombre(s), no ? `No viene (${C.motTx(no)})` : Q.length ? Q.map(x => { const a = C.falta(c, x.f, s); return a ? `${C.dTx(x.f)}, no viene (${C.motTx(a)})` : C.citaTx(x); }).join(" · ") : "Falta apuntar día y hora"]); }
-    const sin = !s && C.resto(c) !== 0; if (sin) F.push([P.length ? `${C.resto(c) || "Algún"} ${C.resto(c) === 1 || !C.resto(c) ? "día libre" : "días libres"}` : C.libre(c) ? "Libre" : "Sin sustituto", C.libre(c) ? "Lo elige el equipo" : "Pendiente de su titular", 1]);
+    const sin = !s && C.resto(c) !== 0; if (sin) F.push([P.length ? `${C.resto(c) || "Algún"} ${C.resto(c) === 1 || !C.resto(c) ? "sesión libre" : "sesiones libres"}` : C.libre(c) ? "Libre" : "Sin sustituto", C.libre(c) ? "Lo elige el equipo" : "Pendiente de su titular", 1]);
     return `<div class="vq-r"><span><b>${esc(C.capi(c.nombre))}</b><small>${esc([C.rango(c), n ? pl(n, "día", "días") : ""].filter(Boolean).join(" · "))}</small></span>${F.map(([q, t, no]) => `<span class="q${no ? " no" : ""}"><b>${esc(q)}</b><small>${esc(t)}</small></span>`).join("")}</div>`;
   }
   function cubreHtml() {
@@ -201,13 +201,14 @@
   function unidades() {
     const U = [], S1 = {}; Object.values(S.sessions || {}).forEach(s => { if (s.estado === "hecha" && s.registradaPor) (S1[s.clientId] ||= []).push(s); });
     const una = (c, r, s, tit, F, k) => {
-      const D = (r.dias || []).filter(d => d && d.f), P = D.filter(d => d.q && !same(d.q, s)), t = +(r.diasSust || r.sesiones) || 0, L = [], fin = r.cerrado || "9999";
+      const D = (r.dias || []).filter(d => d && d.f && d.q), P = D.filter(d => !same(d.q, s)), t = +(r.diasSust || r.sesiones) || 0, L = [], fin = r.cerrado || "9999";
       P.forEach(d => { if (!C.faltaR(r, d.f, d.q)) L.push({ f: d.f, q: d.q }); }); // si no vino, no cuenta
       if (s) {
         const H = new Set([...D.filter(d => !P.includes(d)).map(d => d.f), ...(r.citas || []).filter(x => same(x.q, s)).map(x => x.f), ...(S1[c.id] || []).filter(x => same(x.registradaPor, s) && F.d && x.fecha >= F.d && x.fecha <= (F.h || F.d)).map(x => x.fecha)]);
         const no = (r.ausencias || []).filter(a => same(a.q, s)), nf = no.filter(a => a.f && !P.some(d => d.f === a.f)).length;
         const fs = [...H].filter(f => !P.some(d => d.f === f) && !C.faltaR(r, f, s)).sort(), n = no.some(a => !a.f) ? fs.length : t ? Math.max(0, Math.max(t, D.length) - P.length - nf) : Math.max(nf ? 0 : 1, fs.length), base = F.d || String(r.asignado || r.creado || r.creada || "").slice(0, 10);
-        for (let i = 0; i < n; i++) L.push({ f: fs[i] || base, q: s });
+        const pu = C.dispDe(r).filter(f => !fs.includes(f) && !P.some(d => d.f === f) && !C.faltaR(r, f, s)); // sin fecha confirmada: un día que puede venir, solo para situarla en el mes
+        for (let i = 0; i < n; i++) L.push({ f: fs[i] || pu[i - fs.length] || base, q: s });
       }
       L.forEach(x => { if (x.f && x.f <= fin && !same(x.q, tit)) U.push({ ...x, q: nombre(x.q), tit: tit ? nombre(tit) : "", c, k }); });
     };

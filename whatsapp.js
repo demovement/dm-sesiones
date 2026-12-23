@@ -102,9 +102,9 @@
       const zon = [...(c.condiciones || []).slice(0, 2)].filter(Boolean).join(", ");
       const det = [c.perfil, faseName(c.fase), zon].filter(Boolean).join(" · ");
       const L = [`👤 *${c.nombre}*`]; if (det) L.push(`_${det}_`);
-      if (r.diasSust > 0) L.push(`📆 *Días que hay que cubrir:* ${r.diasSust}`);
-      (r.dias || []).filter(d => d && d.f).sort((a, b) => a.f.localeCompare(b.f)).forEach(d => L.push(`   • ${fechaLarga(d.f)}${d.q || r.sustituto ? `: ${d.q || r.sustituto}` : ""}`));
-      if (r.disponibilidad) L.push(`🗓 ${r.disponibilidad}`);
+      if (r.diasSust > 0) L.push(`📆 *Sesiones que hay que cubrir:* ${r.diasSust}`);
+      (r.dias || []).filter(d => d && d.f && d.q).sort((a, b) => a.f.localeCompare(b.f)).forEach(d => L.push(`   • ${fechaLarga(d.f)}: ${d.q}`));
+      const pu = [window.DMcubrir ? DMcubrir.dispTx(DMcubrir.dispDe(r)) : "", r.disponibilidad].filter(Boolean).join(" · "); if (pu) L.push(`🗓 *Puede venir:* ${pu}`);
       L.push(`${al ? al[1] : "⚪"} *Alerta rápida:* ${r.alertaTxt || (al ? al[2] : "—")}`);
       const sec = (n, t, v) => L.push("", `*${n}. ${t}*`, v || "—");
       sec(1, "Snapshot", r.snapshot);

@@ -287,7 +287,9 @@ La **primera cuenta** que se crea es admin automáticamente.
 - Sin ventanas al abrir. Si te asignan a alguien, sale una tarjeta en Hoy (debajo de tus sesiones) hasta «Lo tengo»; después, y también los clientes libres, en «Cuando tengas un momento». En Fases la tarjeta sigue mientras dure. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
 - El titular puede elegir «Lo elige el equipo» en la ficha o «Que lo elija el equipo» para todos los que le falten. Cuando alguien se queda o suelta un cliente, le sale un aviso.
 - «+ Cliente de sustitución» permite elegir quién lo cubre: yo, otro entrenador o el equipo.
-- Datos: campos nuevos en `relevo` / `sustitucion` (`pendiente`, `asignado`, `asignadoPor`, `visto`, `avisoTit`, `libreDesde`). No hace falta tocar la base de datos.
+- **Sesiones y disponibilidad son dos datos distintos.** «¿Cuántas sesiones hay que cubrir?» es el número que cuenta para el equipo y para el reparto; solo cambia con − y +. «¿Qué días puede venir?» es la disponibilidad del cliente: marcar de lunes a viernes no suma sesiones. Quien cubre solo puede coger tantos días como sesiones falten, y elige entre los días en que puede venir.
+- «Repartir entre varios entrenadores» (plegado, opcional) sirve para decidir quién da cada sesión, con el tope de sesiones que hay que cubrir.
+- Datos: campos nuevos en `relevo` / `sustitucion` (`pendiente`, `asignado`, `asignadoPor`, `visto`, `avisoTit`, `libreDesde`, `diasSust` = número de sesiones, `disp` = fechas en que puede venir, `dias` = sesiones ya repartidas). No hace falta tocar la base de datos.
 
 ## Hoy: la siguiente sesión primero (fase 1 de UX)
 - **«Siguiente»:** la primera sesión sin hacer del orden del día, con zonas afectadas, notas de la ficha (con «Solucionado»), lo apuntado para hoy, la última vez (RPE, EVA final y nota) y un solo botón principal, «Registrar a…». En el ordenador, además, «Diseñar». Si no tiene ejercicios, el botón es «Diseñar la sesión».
