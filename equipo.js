@@ -73,13 +73,26 @@
   .vq-r .q b{display:block}
   @media (max-width:560px){.vq-r .q{flex:1 1 100%;text-align:left}}
   .vq-r .q.no b{color:var(--cb-t)}
+  /* quién cubre: mismos tamaños que las tarjetas (22 y 16 px, variables de cubrir.js) */
+  .vq-re{margin:0 0 8px;font-size:var(--cb-f3);font-weight:600;color:var(--ok)}.vq-re.no{color:var(--warn)}
+  .vq-cu,.vq-cu ul{list-style:none;margin:0;padding:0;font-size:var(--cb-f3);line-height:1.4}
+  .vq-cu{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 16px;margin:4px 0 8px}
+  .vq-cu > li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+  .vq-cu > li:last-child{border-bottom:0}
+  .vq-cu .s{color:var(--muted)}
+  .vq-cu ul{grid-column:1/-1}
+  .vq-cu ul li{display:block;padding-left:24px;position:relative;color:var(--ink)}
+  .vq-cu ul li::before{content:"✓";position:absolute;left:0;font-weight:800;color:var(--ok)}
+  .vq-cu ul li.me::before,.vq-cu ul li.no::before{content:"";top:3px;width:16px;height:16px;box-sizing:border-box;border:2px solid var(--warn);border-radius:50%}
+  .vq-cu ul li.no::before{background:var(--warn)}
+  @media (min-width:900px){.vq-cu > li{grid-template-columns:minmax(180px,1fr) 100px 2fr}.vq-cu ul{grid-column:auto}}
   .vq-tw{overflow-x:auto;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
   .vq-t{border-collapse:separate;border-spacing:2px;width:100%;font-size:15px}
   .vq-t th,.vq-t td{padding:0;text-align:center;font-weight:400;white-space:nowrap}
   .vq-t thead th{font-size:13px;color:var(--muted);font-weight:600;padding:4px 2px}
   .vq-t th.n{position:sticky;left:-16px;z-index:1;background:var(--surface);text-align:left;font-weight:700;padding:0 10px 0 0}
   .vq-t thead th.n{color:var(--muted);font-weight:600}
-  .vq-t .c{display:grid;place-items:center;min-width:38px;min-height:44px;width:100%;box-sizing:border-box;border:0;border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit;font-family:var(--f-num,inherit);padding:0 4px}
+  .vq-t .c{display:grid;place-items:center;min-width:44px;min-height:44px;width:100%;box-sizing:border-box;border:0;border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit;font-family:var(--f-num,inherit);padding:0 4px}
   .vq-t button.c{cursor:pointer}
   .vq-t .c.z{color:var(--muted);background:transparent;border:1px solid var(--line)}
   .vq-t .c.k{background:transparent;font-weight:700;font-size:17px}
@@ -120,11 +133,14 @@
     Object.keys(por).forEach(k => F.push([k, por[k].join(" · ")]));
     if (s) { const no = C.todoFalta(c, s), Q = [...L.filter(x => same(x.q, s)), ...((c.relevo || c.sustitucion).ausencias || []).filter(a => a.f && same(a.q, s) && !C.citaDe(c, a.f, s))].sort((a, b) => a.f.localeCompare(b.f)); F.unshift([nombre(s), no ? `No viene (${C.motTx(no)})` : Q.length ? Q.map(x => { const a = C.falta(c, x.f, s); return a ? `${C.dTx(x.f)}, no viene (${C.motTx(a)})` : C.citaTx(x); }).join(" · ") : "Falta apuntar día y hora"]); }
     const sin = !s && C.resto(c) !== 0; if (sin) F.push([P.length ? `${C.resto(c) || "Algún"} ${C.resto(c) === 1 || !C.resto(c) ? "sesión libre" : "sesiones libres"}` : C.libre(c) ? "Libre" : "Sin sustituto", C.libre(c) ? "Lo elige el equipo" : "Pendiente de su titular", 1]);
-    return `<div class="vq-r"><span><b>${esc(C.capi(c.nombre))}</b><small>${esc([C.rango(c), n ? pl(n, "día", "días") : ""].filter(Boolean).join(" · "))}</small></span>${F.map(([q, t, no]) => `<span class="q${no ? " no" : ""}"><b>${esc(q)}</b><small>${esc(t)}</small></span>`).join("")}</div>`;
+    return `<li><b>${esc(C.capi(c.nombre))}</b><span class="s">${n ? esc(pl(n, "sesión", "sesiones")) : ""}</span><ul>${F.map(([q, t, no]) => `<li class="${no ? "no" : /[Ff]alta/.test(t) ? "me" : "ok"}"><b>${esc(q)}</b> · ${esc(t[0].toLowerCase() + t.slice(1))}</li>`).join("")}</ul></li>`;
   }
+  // un grupo por entrenador que se va: arriba, lo que falta por cubrir. Abiertos los que tienen algo libre y empiezan en 7 días o menos
   function cubreHtml() {
-    const L = abiertas(), g = {}; L.forEach(c => (g[nombre(C.titular(c))] ||= []).push(c));
-    return `<section class="vq-s"><div class="vq-h"><h2>Quién cubre a cada cliente</h2></div>${L.length ? Object.keys(g).sort((a, b) => a.localeCompare(b)).map(t => `<p class="vq-g">Clientes de ${esc(t)}</p>${g[t].map(filaCubre).join("")}`).join("") : `<p class="vq-p" style="margin:0">Ahora no hay ninguna sustitución abierta.</p>`}</section>`;
+    const L = abiertas(), g = {}; L.forEach(c => (g[nombre(C.titular(c))] ||= []).push(c)); const sin = c => !C.sust(c) && C.resto(c) !== 0, ini = t => C.fechas(g[t][0]).d || "9999", lim = addDays(today(), 7);
+    const T = Object.keys(g).sort((a, b) => ini(a).localeCompare(ini(b)) || a.localeCompare(b)), tot = L.filter(sin).length;
+    return `<h2 class="cb-gh">Quién cubre a cada cliente</h2>${T.length ? `<p class="vq-re ${tot ? "no" : "ok"}">${tot ? `Quedan ${pl(tot, "cliente", "clientes")} por cubrir de ${L.length}` : `Los ${L.length} están cubiertos`}</p>${T.map(t => { const X = [...g[t]].sort((a, b) => sin(b) - sin(a)), n = X.filter(sin).length;
+      return C.grupo(`e-${nrm(t)}`, n > 0 && ini(t) <= lim, `Clientes de ${t}`, `${n ? `${n} de ${X.length} por cubrir` : "✓ Todo cubierto"} · ${C.rango(X[0])}`, `<ul class="vq-cu">${X.map(filaCubre).join("")}</ul>`); }).join("")}${tot ? `<button type="button" class="btn" data-act="cb-ir" data-v="lib">Ver los libres</button>` : ""}` : `<p class="vq-p">Ahora no hay ninguna sustitución abierta.</p>`}`;
   }
 
   /* ---------- 2 · vacaciones ---------- */
@@ -245,5 +261,5 @@
     const x = {}; document.querySelectorAll("#main .vq-tw").forEach((t, i) => { x[i] = t.scrollLeft; }); // la tabla no salta al principio al repintar
     const r = prev.apply(this, a); try { if (S.db && !S.noDb && !S.err) { misVac(); document.querySelectorAll("#main .vq-tw").forEach((t, i) => { if (x[i]) t.scrollLeft = x[i]; }); } } catch (e) { console.error(e); } return r;
   })(render);
-  window.DMequipo = { html: () => cubreHtml() + vacHtml() + (adm() ? repartoHtml() : ""), n: () => abiertas().length, unidades, cupo, usados, periodos, V };
+  window.DMequipo = { html: () => cubreHtml() + `<h2 class="cb-gh" style="margin-top:28px">Para organizarse</h2>` + C.grupo("e-vac", false, "Vacaciones del equipo", "Quién está fuera cada mes", vacHtml()) + (adm() ? C.grupo("e-rep", false, "Reparto", "Cuánto cubre cada uno · solo admins", repartoHtml()) : ""), n: () => abiertas().length, unidades, cupo, usados, periodos, V };
 })();

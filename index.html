@@ -6796,7 +6796,7 @@ function relevoHtml(){ const L = rvList(); const v = rvVac(); const touch = matc
   const grupos = {}; L.forEach(c=>{ (grupos[c.relevo.sustituto||""] ||= []).push(c); });
   const orden = Object.keys(grupos).sort((a,b)=> (a==="")-(b==="") || a.localeCompare(b));
   const row = c => { const r = c.relevo; const k = rvCampos(r); const vu = String(r.vuelta||"").trim();
-    return `<button class="rvrow" data-act="rv-open" data-id="${esc(c.id)}"><span class="rval" title="Alerta rápida">${rvIcon(r)}</span><span class="rvnm"><b>${esc(c.nombre)}</b><small>${esc([r.disponibilidad].filter(Boolean).join(" · ")||"Sin disponibilidad")}</small></span><span class="rvst ${k===6?"ok":""}">${k}/6</span>${vu?`<span class="rvst ok" title="Registro de vuelta">↩︎ ✓</span>`:""}</button>`; };
+    return `<button class="rvrow" data-act="rv-open" data-id="${esc(c.id)}"><span class="rval" title="Alerta rápida">${rvIcon(r)}</span><span class="rvnm"><b>${esc(c.nombre)}</b><small>${esc([r.disponibilidad].filter(Boolean).join(" · ")||"Sin disponibilidad")}</small></span><span class="rvst ${k===6?"ok":""}">Ficha ${k}/6</span>${vu?`<span class="rvst ok" title="Registro de vuelta">↩︎ ✓</span>`:""}</button>`; };
   return `<section class="card relevo${L.length?"":" vacio"}" id="relevozone">
     <div class="rvhead"><span class="rvlab">Vacaciones</span>
       <div class="rvdates"><label>Del <input type="date" data-vac="desde" value="${esc(v.desde||"")}"></label><label>al <input type="date" data-vac="hasta" value="${esc(v.hasta||"")}"></label></div>

@@ -166,11 +166,11 @@
         let L = []; try { L = rvList().filter(c => nrm((c.relevo || {}).titular || c.entrenador) === nrm(yo)); } catch (e) {}
         const s1 = !!(v.desde && v.hasta), s2 = L.length > 0, s3 = s2 && L.every(c => ((c.relevo || {}).sustituto || (c.relevo || {}).pendiente) && ((c.relevo || {}).snapshot || (c.relevo || {}).objetivo));
         const ya = !s1 ? 1 : !s2 ? 2 : !s3 ? 3 : 0;
-        const li = (n, ok, t, d) => `<li class="${ok ? "ok" : ""}${ya === n ? " ya" : ""}"><span class="n">${ok ? "✓" : n}</span><span><b>${t}</b>${d}</span></li>`;
+        const li = (n, ok, t, d) => ya === n ? `<li class="ya"><span class="n">${n}</span><span><b>${t}</b>${d}<br>Paso ${n} de 3</span></li>` : ""; // solo el paso que toca
         cuerpo = `<ol class="rvw-steps">
           ${li(1, s1, "Pon tus fechas", "Del primer al último día que no estás.")}
           ${li(2, s2, "Elige quién necesita sustituto", "«＋ Añadir cliente» y marca a tus clientes.")}
-          ${li(3, s3, "Rellena su ficha y envíala", "Toca cada cliente: sustituto (o «Lo elige el equipo»), qué está trabajando y qué no hacer.")}
+          ${li(3, s3, "Rellena su ficha y envíala", "Toca cada cliente: sustituto (o «Lo elige el equipo»), qué está trabajando y qué no hacer.")}${ya ? "" : `<li class="ok"><span class="n">✓</span><span><b>Todo preparado</b>Fechas, clientes y fichas.</span></li>`}
         </ol>${relevoHtml()}`;
       } else {
         const fila = c => { const s = c.sustitucion || {}; return `<button type="button" class="rvw-row" data-act="open-client" data-id="${esc(c.id)}"><span><b>${esc(c.nombre)}</b><small>De ${esc(s.titular || "—")} · ${s.desde ? esc(fmt(s.desde)) : ""}${s.hasta && s.hasta !== s.desde ? " → " + esc(fmt(s.hasta)) : ""} · ${s.sesiones || 1} sesión${(s.sesiones || 1) > 1 ? "es" : ""}</small></span><span class="go">Abrir ficha →</span></button>`; };

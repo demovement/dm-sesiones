@@ -283,7 +283,12 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - Datos: colecciones nuevas `comunicados` y `comleido` (tabla `docs` de siempre, no hace falta tocar la base de datos) y `comHechos` en cada cliente.
 
 ## Sustituciones (`cubrir.js`)
-- Pestaña propia (en la barra del móvil se llama «Relevos» para que quepa) con tres apartados: **Cubro yo** (diseñar y registrar a los clientes que cubres), **Libres** (clientes sin sustituto; «Me lo quedo») y **Mis vacaciones** (fechas, clientes y ficha, como antes).
+- Pestaña propia (en la barra del móvil se llama «Relevos» para que quepa) con cuatro apartados: **Cubro yo**, **Libres**, **Mis vacaciones** y **Equipo**.
+- **Tarjetas:** solo tres tamaños de texto: 40 px (cliente; 28 px en el móvil), 22 px (cuándo puede venir) y 16 px (el resto). «Puede venir» va resaltado. A la vista, solo lo necesario para decidir, la alerta y «No hacer»; un botón principal, que es lo siguiente que toca (confirmar, registrar, poner la hora o diseñar). Debajo, «No viene» y «Ya no puedo». Lo demás, en «Cambiar algo o ver más».
+- **Cubro yo:** «Te falta algo» (sin hora o sin sesión) y «Todo listo».
+- **Libres:** juntos por entrenador y fechas; abiertos los que empiezan en 7 días o menos. Los tuyos, aparte al final; el número de la pestaña no los cuenta.
+- **Equipo:** quién cubre a cada cliente, con lo que falta por cubrir arriba. Plegadas, las vacaciones del equipo y, para los admins, el reparto.
+- **Mis vacaciones:** de los tres pasos se enseña solo el que toca.
 - Sin ventanas al abrir. Si te asignan a alguien, sale una tarjeta en Hoy (debajo de tus sesiones) hasta «Lo tengo»; después, y también los clientes libres, en «Cuando tengas un momento». En Fases ya no sale. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
 - El titular puede elegir «Lo elige el equipo» en la ficha o «Que lo elija el equipo» para todos los que le falten. Cuando alguien se queda o suelta un cliente, le sale un aviso.
 - «+ Cliente de sustitución» permite elegir quién lo cubre: yo, otro entrenador o el equipo.

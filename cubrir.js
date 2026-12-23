@@ -151,27 +151,52 @@
   html body .cb-hero.lib .btn{background:var(--cb)!important;color:#fff!important;border-color:var(--cb)!important}
   @media (max-width:560px){.cb-hero{padding:12px 14px}.cb-hero .bt{width:100%}.cb-hero .bt .btn{flex:1}}
   /* pestaña */
-  .cb-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 16px}
-  .cb-tab{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:64px;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
-  .cb-tab b{font-size:15px;line-height:1.2}
-  .cb-tab .n{font-family:var(--f-num,inherit);font-size:20px;font-weight:700;line-height:1.1}
-  .cb-tab[aria-pressed="true"]{border-color:var(--cb);background:var(--cb-s)}
+  .cb-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 20px;border-bottom:1px solid var(--line)}
+  .cb-tab{font:inherit;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 4px;min-height:60px;min-width:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px}
+  .cb-tab b{font-size:15px;line-height:1.2;font-weight:600}
+  .cb-tab .n{font-size:20px;font-weight:700;line-height:24px;height:24px;color:var(--ink)}
+  .cb-tab[aria-pressed="true"]{border-bottom-color:var(--cb);color:var(--cb-t)}
   .cb-tab[aria-pressed="true"] .n{color:var(--cb-t)}
   .cb-in{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--muted)}
   .cb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;margin:0 0 16px;align-items:start}
-  .cb-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;min-width:0}
+  /* TARJETA: solo tres tamaños de texto, 40 (cliente; 28 en el móvil) · 22 (cuándo puede venir) · 16 (todo lo demás).
+     Van en variables para que la escala general de estilo.js (13/15/17/20) no los cambie. */
+  :root{--cb-f1:40px;--cb-f2:22px;--cb-f3:16px}
+  @media (max-width:760px){:root{--cb-f1:28px}} /* en el móvil, el nombre más pequeño: caben más tarjetas */
+  .cb-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;min-width:0;line-height:1.4}
+  html body #main .cb-card,html body #main .cb-card *{font-size:var(--cb-f3)}
   .cb-card.new{border:2px solid var(--cb)}
-  .cb-hd{display:flex;gap:10px;align-items:flex-start}
-  .cb-hd > div{flex:1;min-width:0}
-  .cb-hd b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-  .cb-hd small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.4}
-  .cb-f{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:6px;font-size:15px;font-weight:600}
-  .cb-st{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--cb-s);color:var(--cb-t);white-space:nowrap}
-  .cb-st.n{background:var(--cb);color:#fff}
-  .cb-st.g{background:var(--surface-2);color:var(--muted)}
-  .cb-dt{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;line-height:1.4}
+  html body #main .cb-card .cb-1{font-size:var(--cb-f1);line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;overflow-wrap:anywhere;color:var(--ink)}
+  .cb-pv{border-radius:12px;background:var(--cb-s);padding:12px 14px;margin:0 0 12px;overflow-wrap:anywhere;color:var(--ink)}
+  .cb-pv i{font-style:normal;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--cb-t)}
+  html body #main .cb-card .cb-2{font-size:var(--cb-f2);line-height:1.25;font-weight:700;display:block;margin-top:2px}
+  .cb-pv span{display:block;margin-top:2px}
+  .cb-pv.no{background:var(--surface-2)}.cb-pv.no i{color:var(--muted)}
+  .cb-tx{margin:0;color:var(--ink);overflow-wrap:anywhere}.cb-tx + .cb-tx{margin-top:4px}
+  .cb-tx.m{color:var(--muted)}
+  .cb-pa{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+  .cb-pa li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+  .cb-pa li::before{content:"";width:16px;height:16px;margin-top:2px;border:2px solid var(--warn);border-radius:50%;box-sizing:border-box}
+  .cb-pa li.ok::before{content:"✓";border:0;color:var(--ok);font-weight:800;line-height:18px;margin-top:1px}
+  .cb-pa li.no::before{content:"–";border:0;color:var(--muted);font-weight:800;line-height:18px;margin-top:1px}
+  .cb-pa li:not(.ok):not(.no){font-weight:600}
+  .cb-ver{margin:8px 0 -8px;border-top:1px solid var(--line)}
+  .cb-ver summary,.cb-gr > summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}
+  .cb-ver summary::-webkit-details-marker,.cb-gr > summary::-webkit-details-marker{display:none}
+  .cb-ver summary{font-weight:600;color:var(--cb-t)}
+  .cb-ver summary::after,.cb-gr > summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto;flex:none}
+  .cb-ver[open] summary::after,.cb-gr[open] > summary::after{transform:rotate(-135deg);margin-top:4px}
+  .cb-ver > div{padding:0 0 12px}
+  /* grupos: de quién son y cuándo se va */
+  .cb-gr{margin:0 0 12px}
+  .cb-gr > summary{padding:8px 0;flex-wrap:nowrap}
+  .cb-gr > summary > span{min-width:0;font-size:var(--cb-f3);line-height:1.35;color:var(--muted)}
+  .cb-gr > summary b,.cb-gh{display:block;font-size:var(--cb-f2);line-height:1.25;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+  .cb-gh{margin:8px 0 12px}
+  .cb-gr > .cb-list{margin:4px 0 8px}
+  .cb-dt{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;line-height:1.4}
   .cb-dt li{overflow-wrap:anywhere}
-  .cb-dt i{font-style:normal;display:block;font-size:13px;color:var(--muted)}
+  .cb-dt i{font-style:normal;display:block;color:var(--muted)}
   .cb-al{margin:10px 0 0;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere;color:var(--ink);background:var(--surface-2)}
   .cb-al.r{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
   .cb-al.a{background:color-mix(in srgb,var(--warn) 16%,var(--surface))}
@@ -248,11 +273,22 @@
   /* ---------- tarjetas ---------- */
   const alertaHtml = r => { const a = etAlerta[r.alerta]; if (!a && !r.alertaTxt) return ""; if (a && a[1] === "v" && !r.alertaTxt) return ""; return `<p class="cb-al ${a ? a[1] : ""}">${a && a[1] !== "v" ? `${a[0]}${r.alertaTxt ? ": " : ""}` : ""}${esc(r.alertaTxt || "")}</p>`; };
   const tipoTxt = c => [c.perfil, faseName(c.fase)].filter(x => x && x !== "—").join(" · ");
-  const cab = (c, chip, ra) => `<div class="cb-hd"><div><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")}${tipoTxt(c) ? " · " + esc(tipoTxt(c)) : ""}</small><div class="cb-f"><span>${esc(ra || rango(c))}</span>${chip}</div></div></div>`;
   const dato = (t, v) => String(v || "").trim() ? `<li><i>${t}</i>${esc(v)}</li>` : "";
-  const informe = c => { const r = R(c); return esB(c)
-    ? dato("Sesiones", r.sesiones ? pl(r.sesiones, "sesión", "sesiones") : "") + dato("Informe del titular", r.informe && r.informe.length > 180 ? r.informe.slice(0, 180) + "…" : r.informe)
-    : dato("Sesiones que hay que cubrir", txDias(c) || "Sin indicar") + dato("Puede venir", puedeTx(c)) + dato("Objetivo", r.objetivo) + dato("Qué no hacer", r.noHacer); };
+  const nombreH = c => `<h3 class="cb-1">${esc(c.nombre)}</h3>`;
+  // «Puede venir», resaltado: los días a 22 px y el horario debajo; si solo hay horario, sube al hueco grande
+  function puedeHtml(c) {
+    const d = dispTx(disp(c)), h = String(R(c).disponibilidad || "").trim(), ic = window.DMicon ? DMicon("calendar", 18) : "";
+    return `<div class="cb-pv${d || h ? "" : " no"}"><i>${ic}Puede venir</i><b class="cb-2">${esc(d || h || "Sin indicar")}</b>${d && h ? `<span>${esc(h)}</span>` : d || h ? "" : `<span>Pregúntaselo a ${esc(titular(c) || "su entrenador")}.</span>`}</div>`;
+  }
+  const noHacer = c => String(R(c).noHacer || "").trim() ? `<p class="cb-tx" style="margin-top:8px"><b>No hacer:</b> ${esc(R(c).noHacer)}</p>` : ""; // seguridad: siempre a la vista
+  const informe = c => { const r = R(c); return dato("Tipo y fase", tipoTxt(c)) + (esB(c)
+    ? dato("Informe del titular", r.informe && r.informe.length > 180 ? r.informe.slice(0, 180) + "…" : r.informe)
+    : dato("Objetivo", r.objetivo)); };
+  const masHtml = (c, t, h) => `<details class="cb-ver" data-cbg="m-${esc(c.id)}"${S.cbG[`m-${c.id}`] ? " open" : ""}><summary>${t}</summary><div>${h}</div></details>`;
+  // grupo plegable; se recuerda mientras la app está abierta (S.cbG, no se guarda)
+  const grupo = (k, abierto, t, sub, h) => `<details class="cb-gr" data-cbg="${esc(k)}"${(k in S.cbG ? S.cbG[k] : abierto) ? " open" : ""}><summary><span><b>${esc(t)}</b>${esc(sub)}</span></summary>${h}</details>`;
+  S.cbG = {};
+  document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.dataset && d.dataset.cbg && d.isConnected) S.cbG[d.dataset.cbg] = d.open; }, true);
 
   // si cubro al cliente entero: lista de días y horas ya confirmados y botón para apuntar otro
   const filaNo = (c, f, a) => `<li class="x"><span><b>${esc(dTx(f))}</b><small>No viene · ${esc(motTx(a))}</small></span><button type="button" class="btn sm" data-act="cb-nvx" data-id="${esc(c.id)}" data-f="${esc(f)}" aria-label="Al final sí viene el ${esc(dTx(f))}">Al final sí</button></li>`;
@@ -260,7 +296,7 @@
     const L = [...misCitas(c), ...misAus(c).filter(a => !citaDe(c, a.f, yo()))].sort((a, b) => a.f.localeCompare(b.f)), n = sinCita(c);
     return `<div class="cb-ct"><b>Día y hora con el cliente</b>${L.length ? `<ul class="cb-ds" aria-label="Días y horas confirmados">${L.map(x => falta(c, x.f, yo()) ? filaNo(c, x.f, falta(c, x.f, yo())) : `<li><span>${esc(dTx(x.f))} · ${esc(x.h)}<small>Confirmado con el cliente</small></span><button type="button" class="btn sm" data-act="cb-cita" data-id="${esc(c.id)}" data-f="${esc(x.f)}" aria-label="Cambiar el ${esc(dTx(x.f))}">Cambiar</button><button type="button" class="btn sm" data-act="cb-nv" data-id="${esc(c.id)}" data-f="${esc(x.f)}" aria-label="${esc(capi(c.nombre))} no viene el ${esc(dTx(x.f))}">No viene</button></li>`).join("")}</ul>` : ""}
       ${n ? `<p class="cb-ay">${L.length ? `${n === 1 ? "Falta" : "Faltan"} ${pl(n, "sesión", "sesiones")} por apuntar.` : "Apúntalo cuando lo confirmes con el cliente. No hace falta que sea ahora."}</p>` : ""}
-      <button type="button" class="btn sm" data-act="cb-cita" data-id="${esc(c.id)}">+ ${L.length ? "Apuntar otro día" : "Apuntar día y hora"}</button> <button type="button" class="btn sm" data-act="cb-nv" data-id="${esc(c.id)}">No viene</button></div>`;
+      <button type="button" class="btn sm" data-act="cb-cita" data-id="${esc(c.id)}">+ ${L.length ? "Apuntar otro día" : "Apuntar día y hora"}</button></div>`;
   }
   function tarjetaMia(c) {
     const q = cuandoYo(c), n = nueva(c), todo = todoYo(c), D = misDias(c), otros = puestos(c).filter(d => !same(d.q, yo())); const T = today();
@@ -268,23 +304,36 @@
     const ses = P.map(s => `<div class="cb-s"><span>${esc(s.fecha === T ? "Hoy" : fmtLong(s.fecha))}<small>${esc(s.plantilla || (s.fecha < T ? "Sin registrar" : "Preparada"))}</small></span>
       <button type="button" class="btn sm" data-act="open-session" data-id="${esc(s.id)}" data-mode="disenar" aria-label="Diseñar la sesión del ${esc(fmt(s.fecha))} de ${esc(capi(c.nombre))}">Diseñar</button>
       <button type="button" class="btn sm primary" data-act="open-session" data-id="${esc(s.id)}" data-mode="registrar" aria-label="Registrar la sesión del ${esc(fmt(s.fecha))} de ${esc(capi(c.nombre))}">Registrar</button></div>`).join("");
-    return `<article class="cb-card${n ? " new" : ""}">${cab(c, n ? `<span class="cb-st n">Nueva</span>` : `<span class="cb-st">${esc(q.t)}</span>`, rangoYo(c))}
-      ${alertaHtml(R(c))}<ul class="cb-dt">${informe(c)}</ul>
-      ${todo ? citasHtml(c) : `<ul class="cb-ds" aria-label="Tus días">${D.map(d => { const x = citaDe(c, d.f, yo()), a = falta(c, d.f, yo()); return a ? filaNo(c, d.f, a) : `<li><span>${esc(dTx(d.f))}${x ? ` · ${esc(x.h)}` : ""}<small>${x ? "Confirmado con el cliente" : "Falta la hora"}</small></span><button type="button" class="btn sm" data-act="cb-cita" data-id="${esc(c.id)}" data-f="${esc(d.f)}" aria-label="${x ? "Cambiar" : "Poner"} la hora del ${esc(dTx(d.f))}">${x ? "Cambiar" : "Poner hora"}</button><button type="button" class="btn sm" data-act="cb-nv" data-id="${esc(c.id)}" data-f="${esc(d.f)}" aria-label="${esc(capi(c.nombre))} no viene el ${esc(dTx(d.f))}">No viene</button>${d.f >= T ? `<button type="button" class="btn sm" data-act="cb-sd" data-id="${esc(c.id)}" data-f="${esc(d.f)}" aria-label="No puedo cubrir el ${esc(dTx(d.f))}">No puedo</button>` : ""}</li>`; }).join("")}</ul>`}
-      ${otros.length ? `<p class="cb-no">${esc(otros.map(d => { const x = citaDe(c, d.f, d.q); return `${dTx(d.f)}${falta(c, d.f, d.q) ? " (no viene)" : x ? ` a las ${x.h}` : ""}: ${capi(d.q)}`; }).join(" · "))}</p>` : ""}
-      ${ses ? `<div class="cb-ss">${ses}</div>` : `<p class="cb-no">Aún no tiene ninguna sesión preparada.</p>`}
-      <div class="cb-bt">${n ? `<button type="button" class="btn primary" data-act="cb-visto" data-id="${esc(c.id)}">${OK}</button>` : ""}<button type="button" class="btn${ses || n ? "" : " primary"}" data-act="cb-nueva" data-id="${esc(c.id)}">${ses ? "Diseñar otra" : "Diseñar sesión"}</button><button type="button" class="btn" data-act="open-client" data-id="${esc(c.id)}">Ver ficha</button>${esB(c) ? "" : `<button type="button" class="btn" data-act="rv-open" data-id="${esc(c.id)}">Informe</button>`}</div>
-      ${todo ? `<div class="cb-bt" style="margin-top:8px"><button type="button" class="btn" data-act="cb-nopuedo" data-id="${esc(c.id)}">🙋 Ya no puedo cubrirlo</button></div>` : libre(c) ? `<button type="button" class="cb-lk" data-act="cb-ir" data-v="lib">${esc(txResto(c) || "Faltan días por cubrir")}: ver en Libres</button>` : ""}</article>`;
+    // un solo botón principal: lo siguiente que toca con este cliente
+    const f = sinCita(c), toca = P.find(s => s.fecha <= T), sig = P[0], id = esc(c.id), Dh = D.find(d => d.f >= T && !citaDe(c, d.f, yo()) && !falta(c, d.f, yo()));
+    const abre = (s, m, t) => `<button type="button" class="btn primary" data-act="open-session" data-id="${esc(s.id)}" data-mode="${m}">${t}</button>`, cu = s => s.fecha === T ? "de hoy" : `del ${esc(dTx(s.fecha))}`;
+    const nue = p => `<button type="button" class="btn${p ? " primary" : ""}" data-act="cb-nueva" data-id="${id}">${sig ? "Diseñar otra" : "Diseñar sesión"}</button>`;
+    const pri = n ? `<button type="button" class="btn primary" data-act="cb-visto" data-id="${id}">${OK}</button>` : toca ? abre(toca, "registrar", `Registrar la ${cu(toca)}`) : f ? `<button type="button" class="btn primary" data-act="cb-cita" data-id="${id}"${!todo && Dh ? ` data-f="${esc(Dh.f)}"` : ""}>${todo ? "Apuntar día y hora" : "Poner la hora"}</button>` : sig ? abre(sig, "disenar", `Ver la sesión ${cu(sig)}`) : nue(true);
+    const V = todo ? [...misCitas(c), ...misAus(c)].reduce((o, x) => o.some(y => y.f === x.f) ? o : [...o, x], []).sort((a, b) => a.f.localeCompare(b.f)) : D;
+    const pasos = V.map(d => { const a = falta(c, d.f, yo()), x = citaDe(c, d.f, yo()); return a ? `<li class="no">${esc(dTx(d.f))}: no viene (${esc(motTx(a))})</li>` : x ? `<li class="ok">${esc(dTx(d.f))} a las ${esc(x.h)}</li>` : `<li>${esc(dTx(d.f))}: falta la hora</li>`; }).join("")
+      + (todo && f ? `<li>${f === 1 ? "Falta" : "Faltan"} ${pl(f, "día y hora", "días y horas")} por apuntar</li>` : "") + (P.length ? `<li class="ok">${P.length === 1 ? `Sesión ${cu(sig)} preparada` : `${P.length} sesiones preparadas`}</li>` : `<li>Falta preparar la sesión</li>`);
+    const dias = todo ? citasHtml(c) : `<ul class="cb-ds" aria-label="Tus días">${D.map(d => { const x = citaDe(c, d.f, yo()), a = falta(c, d.f, yo()); return a ? filaNo(c, d.f, a) : `<li><span>${esc(dTx(d.f))}${x ? ` · ${esc(x.h)}` : ""}<small>${x ? "Confirmado con el cliente" : "Falta la hora"}</small></span><button type="button" class="btn sm" data-act="cb-cita" data-id="${id}" data-f="${esc(d.f)}" aria-label="${x ? "Cambiar" : "Poner"} la hora del ${esc(dTx(d.f))}">${x ? "Cambiar" : "Poner hora"}</button><button type="button" class="btn sm" data-act="cb-nv" data-id="${id}" data-f="${esc(d.f)}" aria-label="${esc(capi(c.nombre))} no viene el ${esc(dTx(d.f))}">No viene</button>${d.f >= T ? `<button type="button" class="btn sm" data-act="cb-sd" data-id="${id}" data-f="${esc(d.f)}" aria-label="No puedo cubrir el ${esc(dTx(d.f))}">No puedo</button>` : ""}</li>`; }).join("")}</ul>`;
+    return `<article class="cb-card${n ? " new" : ""}">${nombreH(c)}${puedeHtml(c)}
+      <p class="cb-tx">Cliente de ${esc(titular(c) || "—")} · ${esc(n ? "nueva para ti" : q.t.toLowerCase())}</p><p class="cb-tx m">${esc([rangoYo(c), todo ? txDias(c) : `cubres ${D.length} de ${txDias(c)}`].filter(Boolean).join(" · "))}</p>
+      ${alertaHtml(R(c))}${noHacer(c)}<ul class="cb-pa" aria-label="Cómo va">${pasos}</ul>
+      <div class="cb-bt">${pri}<button type="button" class="btn" data-act="open-client" data-id="${id}">Ver ficha</button></div>
+      ${todo || D.some(d => d.f >= T) ? `<div class="cb-bt" style="margin-top:8px"><button type="button" class="btn" data-act="cb-nv" data-id="${id}" aria-label="${esc(capi(c.nombre))} no viene">No viene</button><button type="button" class="btn" data-act="cb-nopuedo" data-id="${id}" aria-label="Ya no puedo cubrir a ${esc(capi(c.nombre))}">Ya no puedo</button></div>` : ""}
+      ${masHtml(c, "Cambiar algo o ver más", `${dias}${ses ? `<div class="cb-ss">${ses}</div>` : ""}<ul class="cb-dt">${informe(c)}</ul>
+        ${otros.length ? `<p class="cb-tx m" style="margin-top:10px">También lo cubren: ${esc(otros.map(d => { const x = citaDe(c, d.f, d.q); return `${capi(d.q)}, ${dTx(d.f)}${falta(c, d.f, d.q) ? " (no viene)" : x ? ` a las ${x.h}` : ""}`; }).join(" · "))}</p>` : ""}
+        <div class="cb-bt">${/cb-nueva/.test(pri) ? "" : nue(false)}${esB(c) ? "" : `<button type="button" class="btn" data-act="rv-open" data-id="${id}">Informe</button>`}</div>
+        ${!todo && libre(c) ? `<button type="button" class="cb-lk" data-act="cb-ir" data-v="lib">${esc(txResto(c) || "Faltan días por cubrir")}: ver en Libres</button>` : ""}`)}</article>`;
   }
   function tarjetaLibre(c) {
     const r = R(c), mio = same(titular(c), yo()), P = puestos(c), n = resto(c), T = today(), Q = f => (P.find(d => d.f === f) || {}).q;
     const F = disp(c).filter(f => !Q(f) && f >= T), justos = n && F.length && F.length <= n; // si hacen falta todos sus días, se pueden coger uno a uno aquí; si no, se eligen en «Solo algunas»
     const filas = [...P.map(d => d.f), ...(justos ? F : [])].sort().map(f => ({ f, q: Q(f) })).map(d => `<li><span>${esc(dTx(d.f))}<small>${d.q ? (same(d.q, yo()) ? "Lo cubres tú" : `Lo cubre ${esc(capi(d.q))}`) : "Libre"}</small></span>${!d.q && !mio ? `<button type="button" class="btn sm" data-act="cb-dia" data-id="${esc(c.id)}" data-f="${esc(d.f)}" aria-label="Me quedo el ${esc(dTx(d.f))}">Me quedo este día</button>` : ""}</li>`).join("");
-    return `<article class="cb-card">${cab(c, `<span class="cb-st">${esc(cuando(c).t)}</span>`)}
-      ${soltoTx(c) ? `<p class="cb-no" style="font-weight:600;color:var(--ink)">${esc(soltoTx(c))}. ¿Puedes tú?</p>` : ""}${alertaHtml(r)}<ul class="cb-dt">${informe(c) || `<li><i>Puede venir</i>Sin indicar</li>`}</ul>
-      ${filas ? `<ul class="cb-ds" aria-label="Días por cubrir">${filas}</ul>` : ""}${P.length && txResto(c) ? `<p class="cb-no">${esc(txResto(c))}.</p>` : ""}
-      <div class="cb-bt">${mio ? `<span class="cb-no" style="flex:1 1 100%;margin:0">Es tu cliente. Espera a que alguien se lo quede.</span><button type="button" class="btn" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${esc(c.id)}">Cambiar o asignar</button>`
-        : `<button type="button" class="btn primary" data-act="cb-coger" data-id="${esc(c.id)}">🙋 ${P.length ? (n === 1 ? "Me quedo la que falta" : "Me quedo lo que falta") : n > 1 ? `Me quedo las ${n} sesiones` : "Me lo quedo"}</button>${n !== 1 && !(justos && F.length === n) ? `<button type="button" class="btn" data-act="cb-elegir" data-m="coger" data-id="${esc(c.id)}">Solo algunas</button>` : ""}<button type="button" class="btn" data-act="open-client" data-id="${esc(c.id)}">Ver ficha</button>`}</div></article>`;
+    const id = esc(c.id), por = {}; P.forEach(d => (por[capi(d.q)] ||= []).push(dTx(d.f)));
+    const coger = `<button type="button" class="btn primary" data-act="cb-coger" data-id="${id}">${P.length ? (n === 1 ? "Me quedo la que falta" : "Me quedo lo que falta") : n > 1 ? `Me quedo las ${n} sesiones` : "Me lo quedo"}</button>`, algunas = n !== 1 ? `<button type="button" class="btn" data-act="cb-elegir" data-m="coger" data-id="${id}">Solo algunas</button>` : "", ficha = `<button type="button" class="btn" data-act="open-client" data-id="${id}">Ver ficha</button>`;
+    return `<article class="cb-card">${nombreH(c)}${puedeHtml(c)}
+      <p class="cb-tx"><b>${esc(P.length ? txResto(c) || "Faltan días por cubrir" : txDias(c) ? `Necesita ${txDias(c)}` : "Sesiones sin indicar")}</b></p>${P.length ? `<p class="cb-tx m">${esc(Object.keys(por).map(k => `${same(k, yo()) ? "Tú" : k}: ${por[k].join(", ")}`).join(" · "))}</p>` : ""}
+      ${soltoTx(c) ? `<p class="cb-tx"><b>${esc(soltoTx(c))}. ¿Puedes tú?</b></p>` : ""}${alertaHtml(r)}${noHacer(c)}
+      ${mio ? `<div class="cb-bt"><button type="button" class="btn" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${id}">Cambiar o asignar</button></div>` : `<div class="cb-bt">${coger}${algunas || ficha}</div>`}
+      ${masHtml(c, "Ver más", `<ul class="cb-dt">${dato("Fechas", rango(c))}${informe(c)}</ul>${filas ? `<ul class="cb-ds" aria-label="Días por cubrir">${filas}</ul>` : ""}${!mio && algunas ? `<div class="cb-bt">${ficha}</div>` : ""}`)}</article>`;
   }
 
   /* ---------- la página ---------- */
@@ -292,18 +341,22 @@
   const actual = () => S.rvw || (mias().some(c => !acabadaYo(c)) ? "cub" : libresParaMi().length ? "lib" : "vac");
   const misRel = () => todas().filter(c => !esB(c) && same(titular(c), yo()));
   viewRelevos = function () {
-    const v = actual(), M = mias(), ya = M.filter(c => !acabadaYo(c)), fin = M.filter(acabadaYo).reverse(), Lb = libres(), V = misRel();
+    const v = actual(), M = mias(), ya = M.filter(c => !acabadaYo(c)), fin = M.filter(acabadaYo).reverse(), Lb = libres(), Lm = Lb.filter(c => same(titular(c), yo())), Lo = Lb.filter(c => !Lm.includes(c)), V = misRel();
     const tab = (k, n, t) => `<button type="button" class="cb-tab" data-act="rvw" data-v="${k}" aria-pressed="${v === k}"><span class="n">${n}</span><b>${t}</b></button>`;
     let h = "";
     if (v === "cub") {
-      const N = ya.filter(nueva), O = [...N, ...ya.filter(c => !N.includes(c))];
-      h = `${ya.length ? `<p class="cb-in">Diseña y registra desde aquí. Al terminar, rellena el registro de vuelta para el titular.</p><div class="cb-list">${O.map(tarjetaMia).join("")}</div>` : `<div class="cb-vac"><b>Ahora no cubres a nadie</b>${libresParaMi().length ? `Hay ${pl(libresParaMi().length, "cliente libre", "clientes libres")} esperando sustituto.` : "Cuando un compañero te deje un cliente, lo verás aquí."}</div>`}
+      const N = ya.filter(nueva), O = [...N, ...ya.filter(c => !N.includes(c))], prep = c => sessionsOf(c.id).some(s => s.estado === "plan" && s.fecha >= addDays(today(), -7) && (same(quienDia(c, s.fecha), yo()) || (!quienDia(c, s.fecha) && same(s.creadaPor, yo()))));
+      const pte = O.filter(c => nueva(c) || sinCita(c) > 0 || !prep(c)), listo = O.filter(c => !pte.includes(c));
+      h = `${ya.length ? `${pte.length ? grupo("c-pte", true, "Te falta algo", pl(pte.length, "cliente", "clientes"), `<div class="cb-list">${pte.map(tarjetaMia).join("")}</div>`) : ""}${listo.length ? grupo("c-ok", true, "Todo listo", `${pl(listo.length, "cliente", "clientes")} con hora y sesión`, `<div class="cb-list">${listo.map(tarjetaMia).join("")}</div>`) : ""}` : `<div class="cb-vac"><b>Ahora no cubres a nadie</b>${libresParaMi().length ? `Hay ${pl(libresParaMi().length, "cliente libre", "clientes libres")} esperando sustituto.` : "Cuando un compañero te deje un cliente, lo verás aquí."}</div>`}
         ${fin.length ? `<details class="cb-mas"${fin.some(c => !esB(c) && !nadaMio(c) && !String(R(c).vuelta || "").trim()) ? " open" : ""}><summary>Terminadas (${fin.length})</summary>${fin.map(c => { const no = nadaMio(c); if (no) return `<div class="cb-r"><span><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")} · ${esc(rangoYo(c))}<br>No viene · ${esc(motTx(no))}</small></span>${acabada(c) ? "" : `<button type="button" class="btn sm" data-act="cb-nvx" data-id="${esc(c.id)}">Al final sí viene</button>`}</div>`; const hay = String(R(c).vuelta || R(c).informeFinal || "").trim(); return `<div class="cb-r"><span><b>${esc(c.nombre)}</b><small>Cliente de ${esc(titular(c) || "—")} · ${esc(rangoYo(c))}${hay ? " · registro de vuelta hecho" : ""}</small></span><button type="button" class="btn sm${hay || esB(c) ? "" : " primary"}" data-act="${esB(c) ? "open-client" : "rv-open"}" data-id="${esc(c.id)}">${hay ? "Ver" : esB(c) ? "Abrir ficha" : "Registro de vuelta"}</button></div>`; }).join("")}</details>` : ""}
         <button type="button" class="btn" data-act="sust-new">+ Cliente de sustitución</button>
         <p class="cb-ay">Para un cliente que todavía no está en la app.</p>`;
     } else if (v === "lib") {
-      h = `${Lb.length ? `<p class="cb-in">Clientes sin sustituto. Quédate con el cliente entero o solo con los días que te encajen.</p><div class="cb-list">${Lb.map(tarjetaLibre).join("")}</div>` : `<div class="cb-vac"><b>No hay clientes libres</b>Todo está cubierto. Para dejar uno aquí, en «Mis vacaciones» elige «Lo elige el equipo» como sustituto.</div>`}
-${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="eq">Ver quién cubre a cada cliente</button>` : ""}`;
+      // juntos los del mismo titular y las mismas fechas; abiertos los que empiezan en 7 días o menos
+      const G = []; Lo.forEach(c => { const k = `l-${nrm(titular(c))}-${rango(c)}`; let g = G.find(x => x.k === k); if (!g) G.push(g = { k, L: [] }); g.L.push(c); });
+      const cerca = c => { const { d } = fechas(c); return !!d && d <= addDays(today(), 7); };
+      h = `${G.length ? G.map((g, i) => grupo(g.k, !i || cerca(g.L[0]), `Clientes de ${titular(g.L[0]) || "—"}`, `${pl(g.L.length, "libre", "libres")} · ${rango(g.L[0])}${cuando(g.L[0]).k === "sin" ? "" : ` · ${cuando(g.L[0]).t.toLowerCase()}`}`, `<div class="cb-list">${g.L.map(tarjetaLibre).join("")}</div>`)).join("") : `<div class="cb-vac"><b>${Lm.length ? "No hay clientes libres de otros" : "No hay clientes libres"}</b>${Lm.length ? "Solo quedan los tuyos, debajo." : "Todo está cubierto. Para dejar uno aquí, en «Mis vacaciones» elige «Lo elige el equipo» como sustituto."}</div>`}
+        ${Lm.length ? grupo("l-mios", !G.length, "Tus clientes", `${pl(Lm.length, "espera", "esperan")} a que alguien se lo quede`, `<div class="cb-list">${Lm.map(tarjetaLibre).join("")}</div>`) : ""}`;
     } else if (v === "eq" && window.DMequipo) {
       h = DMequipo.html();
     } else {
@@ -311,7 +364,7 @@ ${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="
       const i = t.indexOf('<ol class="rvw-steps">'); h = i >= 0 ? t.slice(i) : t;
     }
     return `<div class="viewhead rvview"><div><h1>Sustituciones</h1></div></div>
-      <div class="cb-tabs" role="group" aria-label="Qué quieres ver">${tab("cub", ya.length, "Cubro yo")}${tab("lib", Lb.length, "Libres")}${tab("vac", V.length, "Mis vacaciones")}${window.DMequipo ? tab("eq", DMequipo.n(), "Equipo") : ""}</div>${h}`;
+      <div class="cb-tabs" role="group" aria-label="Qué quieres ver">${tab("cub", ya.length, "Cubro yo")}${tab("lib", Lo.length, "Libres")}${tab("vac", V.length, "Mis vacaciones")}${window.DMequipo ? tab("eq", window.DMicon ? DMicon("users", 22) : "", "Equipo") : ""}</div>${h}`;
   };
   // en «Mis vacaciones»: estado de cada cliente y «dejar libres» a todos los que faltan
   function decorarVac() {
@@ -353,6 +406,9 @@ ${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="
   };
   A["cb-nopuedo"] = el => {
     const c = S.clients[el.dataset.id]; if (!c) return;
+    if (!todoYo(c)) { const D = misDias(c).filter(d => d.f >= today()); if (!D.length) return; // cubre días sueltos: elige cuál deja
+      modal(`<div class="cb-hoja"><h2>¿Ya no puedes cubrir a ${esc(capi(c.nombre))}?</h2><p class="cb-in">El día quedará en «Libres». Avisaremos a ${esc(titular(c) || "su entrenador")} y al resto del equipo.</p>
+        <div class="cb-bt">${D.map(d => `<button type="button" class="btn${D.length === 1 ? " primary" : ""}" data-act="cb-sd" data-id="${esc(c.id)}" data-f="${esc(d.f)}">Dejar libre el ${esc(dTx(d.f))}</button>`).join("")}</div><div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="modal-close">Cancelar</button></div></div>`); return; }
     modal(`<div class="cb-hoja"><h2>¿Ya no puedes cubrir a ${esc(capi(c.nombre))}?</h2>
       <p class="cb-in">Quedará en «Libres» para que lo coja otro entrenador. Avisaremos a ${esc(titular(c) || "su entrenador")} y al resto del equipo.</p>
       ${resto(c) === 1 ? "" : `<button type="button" class="cb-lk" data-act="cb-elegir" data-m="dejar" data-id="${esc(c.id)}">Puedo algunos días, pero no todos</button>`}
@@ -423,6 +479,7 @@ ${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="
     if (X.m === "dejar" && resto(c) && F.length >= resto(c)) { toast("Son todas sus sesiones: lo sigues cubriendo entero"); return; }
     return tomarDias(X.id, F, X.m); };
   A["cb-sd"] = async el => { // devolver un día
+    if (el.closest && el.closest("#modal")) closeModal();
     const id = el.dataset.id, f = el.dataset.f, c0 = S.clients[id]; if (!c0) return; const sv = await delServidor(id); if (sv) S.clients[id] = sv;
     const ant = copia(ds(S.clients[id]).find(d => d.f === f) || {}); if (!same(ant.q, yo())) { render(); return; } const cAnt = citaDe(S.clients[id], f, yo()), pe = R(S.clients[id]).pendiente, so = R(S.clients[id]).soltado, av = copia(R(S.clients[id]).avisosDia || []);
     await poner(id, (c, r) => { quitaDia(r, f); if (cAnt) { r.citas = (r.citas || []).filter(x => !(x.f === f && same(x.q, yo()))); if (!r.citas.length) delete r.citas; } if (!sust(c)) { r.pendiente = true; r.libreDesde = new Date().toISOString(); r.soltado = { por: yo(), fecha: today(), f: [f] }; } quitaAvisoCita(r, f); avisaDia(r, "soltado", [f]); });
@@ -651,5 +708,5 @@ ${window.DMequipo ? `<button type="button" class="cb-lk" data-act="rvw" data-v="
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (S.db && !S.noDb && !S.err) { heroes(); decorarVac(); insignia(); } } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMcubrir = { disp, dispDe, dispTx, posibles, mias, libres, nuevas, libre, titular, sust, lineas, todas, acabada, citas, citaTx, citaDe, puestos, ds, dTx, rango, orden, nDias, resto, fechas, sinCita, capi, actual, falta, faltaR, todoFalta, motTx };
+  window.DMcubrir = { grupo, disp, dispDe, dispTx, posibles, mias, libres, nuevas, libre, titular, sust, lineas, todas, acabada, citas, citaTx, citaDe, puestos, ds, dTx, rango, orden, nDias, resto, fechas, sinCita, capi, actual, falta, faltaR, todoFalta, motTx };
 })();
