@@ -9,7 +9,7 @@ Nace del artefacto de Claude «DE MOVEMENT SesioneS».
 ## Roles
 | Rol | Qué puede hacer |
 |---|---|
-| Admin | Todo + panel **Equipo**: aprobar cuentas, cambiar roles, exportar/importar copia |
+| Admin | Todo + vista **Centro** (en Hoy) + panel **Equipo**: aprobar cuentas, cambiar roles, exportar/importar copia |
 | Entrenador/a | Ver y editar clientes, sesiones, plantillas y valoraciones |
 | Pendiente | Ha creado cuenta; espera aprobación. No ve datos |
 | Sin acceso | Cuenta dada de baja |
@@ -310,3 +310,12 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - **Quién lo protege:** los roles y el borrado de clientes, la base de datos (políticas de `supabase-schema.sql`). Que solo los admins vean «Exportar» e «Importar» es cosa de la pantalla: cualquier entrenador aprobado ya puede leer y editar todos los datos.
 - También se carga con orden fijo cada colección al abrir la app, para que no falte nada al pasar de 1.000 registros.
 - No cambia la base de datos. Para volver atrás: deshacer el commit de esta fase.
+
+## Centro (fase 3 de UX, `centro.js`)
+- En Hoy, solo para admins: **«Mi día | Centro»**. La app abre siempre en «Mi día»; el número de «Centro» son las cosas que necesitan actuar hoy. Cuenta a todo el equipo.
+- **Actúa hoy:** sustituciones sin cubrir (enteras o en parte) que empiezan en 2 días o menos o ya han empezado, incidencias sin pasar a Notion y cuentas por aprobar.
+- **Se está quedando atrás:** sustituciones más adelante o sin fechas, sesiones sin registrar, clientes sin próxima sesión, clientes que aún no han empezado y fichas incompletas. Las fases SMART no cuentan como «sin próxima sesión».
+- **El equipo:** por orden alfabético y sin ranking: clientes, a cuántos cubre, vacaciones y si le queda alguien sin cubrir. «Ver clientes» no cambia «Mi día».
+- **Lo que la app no sabe:** si una incidencia ya está resuelta (solo si se pasó a Notion) y las vacaciones que nadie ha apuntado.
+- Si no puede comprobar las cuentas o las incidencias, lo dice; no enseña «Al día».
+- Solo lee datos. Se carga justo antes de `arrastre.js`. Para volver atrás: quitar su línea de `index.html`.

@@ -171,7 +171,7 @@
     }
   };
   let team = [];
-  window.DM = { sb, get me() { return me; }, get team() { return team; }, openTeam: () => openTeam(), logout: () => logout() };
+  window.DM = { sb, get me() { return me; }, get team() { return team; }, get porAprobar() { return porAprobar; }, openTeam: () => openTeam(), logout: () => logout() };
   window.dmYo = () => (me && me.nombre) || "";
   async function loadTeam() {
     const { data } = await sb.from("profiles").select("id,nombre,rol").in("rol", ["admin", "entrenador"]).order("nombre");
@@ -242,9 +242,12 @@
   /* ---------- menú de usuario y panel Equipo ---------- */
   // El menú de usuario (nombre, salir) lo dibuja book.js dentro del desplegable; aquí solo el botón Equipo para admins.
   const USERS_I = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+  let porAprobar; // cuentas pendientes, para «Centro»: undefined = sin mirar aún, null = no se ha podido
   async function refreshPendientes() {
     if (!me || me.rol !== "admin") return;
-    const { count } = await sb.from("profiles").select("id", { count: "exact", head: true }).eq("rol", "pendiente");
+    let r; try { r = await sb.from("profiles").select("id,nombre,email,created_at").eq("rol", "pendiente").order("created_at"); } catch (e) { r = { error: e }; }
+    porAprobar = r.error || !r.data ? null : r.data; window.dispatchEvent(new Event("dm-pendientes"));
+    if (!porAprobar) return; const count = porAprobar.length;
     const b = document.querySelector("#dmx-team .dmx-badge"); if (!b) return;
     b.textContent = count || ""; b.hidden = !count;
     document.querySelector("#dmx-team").setAttribute("aria-label", count ? `Equipo · ${count} pendiente${count > 1 ? "s" : ""} de aprobar` : "Equipo");

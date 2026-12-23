@@ -1,0 +1,172 @@
+/* centro.js — «Centro»: el día del equipo para quien administra (fase 3 de UX). Se carga justo antes de arrastre.js.
+   En Hoy, solo admins: «Mi día | Centro» (`.ce-seg`, `S.ce`, no se guarda: la app abre siempre en Mi día). Centro es un bloque `.ce`
+   dentro de #main y `body.ce-on` esconde el resto de Hoy. Cuenta a TODO el equipo, no a los de «Clientes de». Tres apartados:
+   1 Actúa hoy (`actua`): sustituciones sin cubrir que empiezan en 2 días o menos, incidencias sin pasar a Notion (DMinc) y cuentas por
+     aprobar (DM.porAprobar). 2 Se está quedando atrás (`atras`): listas plegadas (`S.ceAb`). 3 El equipo (`equipo`): alfabético, sin ranking.
+   Solo lee: cada botón lleva a la pantalla o la hoja que ya existía. Se repasa cada 3 s mientras se ve (`repasa`).
+   Quitarlo de index.html lo revierte. Pruebas: datos-privados/_centro.js (`__centro()`). */
+(function () {
+  "use strict";
+  if (typeof S === "undefined" || typeof A === "undefined" || typeof render !== "function" || !window.DMcubrir || !window.DMequipo) return;
+  const C = window.DMcubrir, T0 = Date.now(), MAX = 8, PRONTO = 2;
+  S.ce = false; S.ceAb = {};
+  const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const nrm = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase(), same = (a, b) => !!nrm(a) && nrm(a) === nrm(b);
+  const adm = () => typeof dmAdmin === "function" && dmAdmin(), yo = () => (window.dmYo ? dmYo() : "") || "";
+  const dias = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+  const hace = f => { const n = dias(f, today()); return n < 1 ? "hoy" : n === 1 ? "ayer" : `hace ${n} días`; };
+  const en = f => { const n = dias(today(), f); return n < 0 ? `empezó ${hace(f)}` : n === 0 ? "empieza hoy" : n === 1 ? "empieza mañana" : `empieza el ${C.dTx(f)}`; };
+  const cap = c => C.capi(c.nombre || "Sin nombre"), de = q => q ? `de ${q}` : "sin entrenador";
+  const I = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const OJO = I('<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>'), REL = I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), OK = I('<path d="m5 12 5 5 9-10"/>');
+
+  /* ---------- estilos ---------- */
+  const st = document.createElement("style"); st.id = "ce-css";
+  st.textContent = `
+  body.ce-on #main > :not(.ce):not(.ce-seg){display:none!important}
+  .ce-seg{display:flex;max-width:420px;margin:0 0 16px;border:1px solid var(--ink);border-radius:12px;overflow:hidden}
+  .ce-seg button{flex:1;min-height:46px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
+  .ce-seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+  .ce :focus-visible,.ce-seg :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .ce h1{font-size:28px;margin:0}
+  .ce h2{font-size:18px;font-weight:650;margin:0}
+  .ce p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.45}
+  .ce-s{margin-top:24px}
+  .ce-s > header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}
+  .ce-e{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:650}
+  .ce-e.ro{color:var(--ce-ro)}.ce-e.am{color:var(--ce-am)}.ce-e.ve{color:var(--ce-ve)}
+  body{--ce-ro:#A82828;--ce-am:#7A4A05;--ce-ve:#17653F}
+  :root[data-theme="dark"] body{--ce-ro:#FF9B9B;--ce-am:#F0C070;--ce-ve:#6FD3A4}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{--ce-ro:#FF9B9B;--ce-am:#F0C070;--ce-ve:#6FD3A4}}
+  .ce-l{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+  .ce-l > li + li{border-top:1px solid var(--line)}
+  .ce-i{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px}
+  .ce-t{flex:1;min-width:0;overflow-wrap:anywhere}
+  .ce-t b{display:block;font-size:16px;font-weight:650;color:var(--ink);line-height:1.3}
+  .ce-t small{display:block;font-size:15px;color:var(--muted);line-height:1.4;margin-top:2px}
+  .ce-i .btn{flex:none;min-height:44px}
+  .ce-f{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .ce-f .n{flex:none;min-width:34px;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .ce-f i{flex:none;font-style:normal;font-size:15px;font-weight:650;color:var(--accent)}
+  .ce-d{border-top:1px solid var(--line);background:var(--surface-2)}
+  .ce-d ul{list-style:none;margin:0;padding:0}
+  .ce-d > p{padding:10px 14px;margin:0}
+  .ce-d .ce-f{min-height:48px;justify-content:center;color:var(--accent);font-size:15px;font-weight:650}
+  .ce-sk{height:64px;border-radius:14px;background:var(--surface-2);margin-top:12px}
+  @media (min-width:900px){.ce-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}`;
+  document.head.appendChild(st);
+
+  /* ---------- datos ---------- */
+  const listo = () => !!S.loaded && Object.values(S.loaded).every(Boolean);
+  const ses = () => Object.values(S.sessions || {}).filter(s => s && S.clients[s.clientId]);
+  const activos = () => Object.values(S.clients || {}).filter(c => c && c.activo !== false && c.tipo !== "sustitucion");
+  // sustituciones que nadie cubre todavía, enteras o en parte; las que esperan a su titular también
+  const sinCubrir = () => C.todas().filter(c => !C.acabada(c) && !C.sust(c) && C.resto(c) !== 0).sort(C.orden);
+  const corre = c => { const d = C.fechas(c).d; return !!d && dias(today(), d) <= PRONTO; };
+  const filaSust = c => { const f = C.fechas(c).d, n = C.resto(c), p = C.puestos(c).length;
+    return { t: `${cap(c)} ${p ? "tiene sesiones sin cubrir" : "no tiene sustituto"}`, s: [C.titular(c) ? `Cliente de ${C.titular(c)}` : "", f ? en(f) : "sin fechas", n ? pl(n, "sesión", "sesiones") : "", C.libre(c) ? "" : "su titular no ha elegido a nadie"], b: "Asignar", a: c.relevo ? "rv-open" : "open-client", id: c.id }; };
+  function actua() {
+    const o = sinCubrir().filter(corre).map(filaSust);
+    if (window.DMinc) DMinc.pendientes(true).forEach(x => o.push({ t: `Incidencia de ${C.capi(x.cliente || "un cliente")}`, s: [String(x.texto || "Sin descripción").slice(0, 90), x.autor, x.fecha ? hace(x.fecha) : "", "sin pasar a Notion"], b: "Abrir", a: "ce-inc" }));
+    ((window.DM && DM.porAprobar) || []).forEach(p => o.push({ t: `${p.nombre || p.email} pide entrar en la app`, s: [p.nombre ? p.email : "", /^\d{4}-/.test(p.created_at || "") ? `cuenta creada ${hace(String(p.created_at).slice(0, 10))}` : ""], b: "Revisar", a: "bk-team" }));
+    return o;
+  }
+  // lo que no se ha podido comprobar: nunca se dice «al día» sin saberlo
+  function dudas() {
+    const o = [], tarde = Date.now() - T0 > 15000;
+    if (window.DMinc && !DMinc.listo) o.push(["las incidencias", tarde]);
+    if (!window.DM || DM.porAprobar === undefined) o.push(["las cuentas", tarde]); else if (DM.porAprobar === null) o.push(["las cuentas", true]);
+    return o;
+  }
+  function atras() {
+    const t = today(), L = ses(), prox = {}, ult = {}, o = [];
+    L.forEach(s => { const k = s.clientId; if (s.estado === "plan" && s.fecha >= t && (!prox[k] || s.fecha < prox[k])) prox[k] = s.fecha; if (s.estado === "hecha" && (!ult[k] || s.fecha > ult[k])) ult[k] = s.fecha; });
+    const X = sinCubrir().filter(c => !corre(c));
+    o.push({ k: "sus", t: "Clientes sin sustituto más adelante", s: "Empiezan en 3 días o más, o no tienen fechas", v: X.map(filaSust).map(x => ({ ...x, t: x.t.replace(/ (no tiene sustituto|tiene sesiones sin cubrir)$/, "") })) });
+    const P = L.filter(s => s.estado === "plan" && s.fecha < t).sort((a, b) => a.fecha.localeCompare(b.fecha)), nc = new Set(P.map(s => s.clientId)).size;
+    const quien = s => (window.DMcomp2 ? DMcomp2.quienEntrena(s).n : "") || S.clients[s.clientId].entrenador || "";
+    o.push({ k: "reg", t: "Sesiones sin registrar", s: P.length ? `De ${pl(nc, "cliente", "clientes")} · la más antigua, ${hace(P[0].fecha)}` : "", nota: P.some(s => !same(quien(s), yo())) ? "Si registras la sesión de otra persona, constará que la has dado tú." : "",
+      v: P.map(s => ({ t: cap(S.clients[s.clientId]), s: [de(quien(s)), hace(s.fecha), sesTitle(s)], b: "Abrir", a: "ce-ses", id: s.id })) });
+    const N = activos().filter(c => c.fase !== "SMART" && !prox[c.id]), plan = c => ({ t: cap(c), s: [de(c.entrenador), ult[c.id] ? `última, ${hace(ult[c.id])}` : ""], b: "Planificar", a: "ce-plan", id: c.id });
+    o.push({ k: "pro", t: "Clientes sin próxima sesión", s: "Ya entrenaban y no tienen nada en el calendario", v: N.filter(c => ult[c.id]).sort((a, b) => ult[a.id].localeCompare(ult[b.id])).map(plan) });
+    o.push({ k: "nun", t: "Clientes que aún no han empezado", s: "Sin entrenos registrados ni sesiones planificadas", v: N.filter(c => !ult[c.id]).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "")).map(plan) });
+    const F = activos().filter(c => c.tipo !== "canjeo" && fichaPct(c) < 100).sort((a, b) => (prox[a.id] || "9999").localeCompare(prox[b.id] || "9999") || fichaPct(a) - fichaPct(b));
+    o.push({ k: "fic", t: "Fichas incompletas", s: "Primero las que entrenan antes", v: F.map(c => { const n = fichaChecks(c).filter(x => !x.ok).length, p = prox[c.id]; return { t: cap(c), s: [de(c.entrenador), `${n === 1 ? "falta" : "faltan"} ${pl(n, "dato", "datos")}`, p ? `entrena ${p === t ? "hoy" : dias(t, p) === 1 ? "mañana" : `el ${C.dTx(p)}`}` : ""], b: "Completar", a: "wz-open", id: c.id }; }) });
+    return o;
+  }
+  function equipo() {
+    const t = today(), E = [], add = n => { n = String(n || "").trim(); if (n && !E.some(x => same(x, n))) E.push(n); };
+    ((window.DM && DM.team) || []).forEach(p => add(p.nombre)); const Ac = activos(); Ac.forEach(c => add(c.entrenador));
+    const Ab = C.todas().filter(c => !C.acabada(c)), sin = sinCubrir();
+    return E.sort((a, b) => a.localeCompare(b, "es")).map(q => {
+      const n = Ac.filter(c => same(c.entrenador, q)).length, cu = Ab.filter(c => !same(C.titular(c), q) && (same(C.sust(c), q) || C.puestos(c).some(d => same(d.q, q)))).length;
+      let v = DMequipo.periodos(q).filter(x => x.hasta >= t).sort((a, b) => a.desde.localeCompare(b.desde))[0]; if (!v) { const w = (window.dmVac && dmVac(q)) || {}; if (w.desde && (w.hasta || w.desde) >= t) v = { desde: w.desde, hasta: w.hasta || w.desde }; }
+      const suyas = Ab.filter(c => same(C.titular(c), q)).length, k = sin.filter(c => same(C.titular(c), q)).length;
+      return { q, n, tx: [n ? pl(n, "cliente", "clientes") : "Sin clientes", cu ? `cubre a ${cu}` : ""].filter(Boolean).join(" · "),
+        va: v ? `${v.desde <= t ? "De vacaciones ahora" : "Vacaciones"}: ${v.desde === v.hasta ? fmt(v.desde) : `${fmt(v.desde)} a ${fmt(v.hasta)}`}` : "Sin vacaciones apuntadas",
+        cb: k ? `${pl(k, "cliente", "clientes")} sin cubrir` : suyas ? "Sustituciones cubiertas" : v && n ? "Sin sustituciones pedidas" : "", mal: !!k };
+    });
+  }
+
+  /* ---------- pintar ---------- */
+  const it = (x, p) => `<li class="ce-i"><span class="ce-t"><b>${esc(x.t)}</b>${x.s.some(Boolean) ? `<small>${esc(x.s.filter(Boolean).join(" · "))}</small>` : ""}</span><button type="button" class="btn${p ? " primary" : ""}" data-act="${x.a}"${x.id ? ` data-id="${esc(x.id)}" data-c="${esc(x.id)}"` : ""} aria-label="${esc(`${x.b}: ${x.t}`)}">${x.b}</button></li>`;
+  const tag = (k, i, t) => `<span class="ce-e ${k}">${i}${t}</span>`;
+  function html() {
+    if (!listo()) return `<h1>Centro</h1>${S.slow ? `<p role="alert">Los datos tardan en llegar. Revisa la conexión.</p><button type="button" class="btn primary" style="margin-top:12px" data-act="ce-otra">Volver a cargar</button>` : `<p role="status">Cargando los datos del equipo…</p><div class="ce-sk"></div><div class="ce-sk"></div><div class="ce-sk"></div>`}`;
+    const L = actua(), D = dudas(), R = atras(), E = equipo(), n = L.length, hay = R.some(r => r.v.length), mal = D.filter(d => d[1]).map(d => d[0]), esp = D.filter(d => !d[1]).map(d => d[0]);
+    const grupo = r => { const m = r.v.length, ab = !!S.ceAb[r.k] && m, todo = S.ceAb[r.k] === "todo" || m <= MAX + 1, V = todo ? r.v : r.v.slice(0, MAX);
+      if (!m) return `<li class="ce-i"><span class="ce-t"><b>${r.t}</b></span>${tag("ve", OK, "Al día")}</li>`;
+      return `<li><button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" aria-expanded="${!!ab}"><span class="n">${m}</span><span class="ce-t"><b>${r.t}</b><small>${esc(r.s)}</small></span><i>${ab ? "Cerrar" : "Ver"}</i></button>${ab ? `<div class="ce-d">${r.nota ? `<p>${r.nota}</p>` : ""}<ul>${V.map(x => it(x)).join("")}</ul>${todo ? "" : `<button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" data-v="todo">Ver los ${m - MAX} restantes</button>`}</div>` : ""}</li>`; };
+    return `<h1>Centro</h1><p>${n ? `${n === 1 ? "1 cosa necesita" : `${n} cosas necesitan`} que actúes hoy.` : D.length ? "Todavía no está todo comprobado." : "Hoy no hay nada que te necesite."} Cuenta a todo el equipo.</p>
+      <section class="ce-s" aria-labelledby="ce-1"><header><h2 id="ce-1">Actúa hoy</h2>${n ? tag("ro", OJO, `${n} por resolver`) : D.length ? "" : tag("ve", OK, "Al día")}</header>
+        ${n ? `<ul class="ce-l">${L.map((x, i) => it(x, !i)).join("")}</ul>` : D.length ? "" : `<p>Aquí saldrán los clientes sin sustituto, las incidencias y las cuentas por aprobar.</p>`}
+        ${esp.length ? `<p role="status">Comprobando ${esp.join(" y ")}…</p>` : ""}${mal.length ? `<p role="alert">${tag("ro", OJO, `No se han podido comprobar ${mal.join(" ni ")}.`)}</p><button type="button" class="btn" style="margin-top:8px" data-act="ce-otra">Volver a cargar</button>` : ""}</section>
+      <div class="ce-dos"><section class="ce-s" aria-labelledby="ce-2"><header><h2 id="ce-2">Se está quedando atrás</h2>${hay ? tag("am", REL, "Atención") : tag("ve", OK, "Al día")}</header><ul class="ce-l">${R.map(grupo).join("")}</ul></section>
+      <section class="ce-s" aria-labelledby="ce-3"><header><h2 id="ce-3">El equipo</h2></header><ul class="ce-l">${E.map(e => { const x = `<span class="ce-t"><b>${esc(e.q)}</b><small>${esc(e.tx)}</small><small>${esc(e.va)}</small>${e.cb ? `<small>${e.mal ? tag("am", REL, e.cb) : esc(e.cb)}</small>` : ""}</span>`; return `<li>${e.n ? `<button type="button" class="ce-f" data-act="ce-cli" data-q="${esc(e.q)}" aria-label="Ver los clientes de ${esc(e.q)}">${x}<i>Ver clientes</i></button>` : `<div class="ce-i">${x}</div>`}</li>`; }).join("")}
+        <li><button type="button" class="ce-f" data-act="ce-eq"><span class="ce-t"><b>Vacaciones y reparto</b><small>En Sustituciones › Equipo</small></span><i>Abrir</i></button></li></ul></section></div>`;
+  }
+  let H = "", N = "";
+  const cuenta = () => { const n = listo() ? actua().length : 0; return `Centro${n ? ` · ${n}` : ""}`; };
+  function aplicar() {
+    const m = document.getElementById("main"), ok = S.view === "hoy" && adm() && !!S.db && !S.err && !S.noDb, on = ok && S.ce;
+    document.body.classList.toggle("ce-on", !!on); if (!ok || !m || m.querySelector(":scope > .ce-seg")) return;
+    N = cuenta(); const g = document.createElement("div"); g.className = "ce-seg"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Qué quieres ver");
+    g.innerHTML = [["", "Mi día"], ["1", N]].map(([v, t]) => `<button type="button" data-act="ce-ver" data-v="${v}" aria-pressed="${!!v === !!S.ce}">${t}</button>`).join(""); m.prepend(g);
+    if (on) { const d = document.createElement("div"); d.className = "ce"; H = html(); d.innerHTML = H; g.after(d); }
+  }
+  /* incidencias, vacaciones y cuentas llegan por su lado: se vuelve a mirar y solo se repinta lo que cambie */
+  function repasa() {
+    if (document.hidden || S.view !== "hoy" || !adm()) return; const b = document.querySelector('.ce-seg [data-v="1"]'); if (!b) return;
+    const n = cuenta(); if (n !== N) b.textContent = N = n;
+    const d = document.querySelector("#main > .ce"); if (!d || !S.ce) return; const h = html(); if (h === H) return;
+    const f = d.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") || document.activeElement.dataset.k : ""; d.innerHTML = H = h;
+    if (f) { const x = [...d.querySelectorAll("button")].find(y => y.getAttribute("aria-label") === f || y.dataset.k === f); if (x) x.focus({ preventScroll: true }); }
+  }
+  setInterval(repasa, 3000); window.addEventListener("dm-pendientes", repasa);
+
+  /* ---------- acciones ---------- */
+  A["ce-ver"] = el => { S.ce = !!el.dataset.v; render(); scrollTo(0, 0); const b = document.querySelector('.ce-seg [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); };
+  A["ce-ab"] = el => { const k = el.dataset.k; S.ceAb[k] = el.dataset.v || !S.ceAb[k]; repasa(); const b = document.querySelector(`.ce [data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); };
+  A["ce-otra"] = () => location.reload();
+  A["ce-inc"] = () => { if (S.inc) S.inc.todo = true; if (S.dh) S.dh.open = "incid"; go("panel"); };
+  A["ce-ses"] = el => A["open-session"]({ dataset: { id: el.dataset.id, mode: "registrar" }, textContent: "Registrar" });
+  A["ce-plan"] = el => A["pm-open"]({ dataset: { c: el.dataset.id } });
+  A["ce-eq"] = () => { S.rvw = "eq"; go("relevos"); };
+  // los clientes de otra persona, solo mientras se miran: ni se guarda en el dispositivo ni cambia «Mi día»
+  const LS = "dmbook.ver"; let mirando = false;
+  A["ce-cli"] = el => {
+    go("clientes"); const s = document.getElementById("bk-ver"), q = el.dataset.q, o = s && [...s.options].find(x => same(x.value, q)); if (!o || s.value === o.value) return;
+    let g = null; try { g = localStorage.getItem(LS); } catch (e) {}
+    s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); mirando = !same(q, yo());
+    try { g === null ? localStorage.removeItem(LS) : localStorage.setItem(LS, g); } catch (e) {}
+  };
+  go = (prev => function (view, ...a) {
+    if (view === "hoy" && S.view === "hoy") S.ce = false; // tocar «Hoy» estando en Centro lleva a Mi día
+    if (view === "hoy" && mirando) { mirando = false; A["bk-mios"](); }
+    return prev.call(this, view, ...a);
+  })(go);
+
+  render = (prev => function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("centro.js", e); } return r; })(render);
+  window.DMcentro = { actua, atras, equipo, dudas };
+  if (S.view === "hoy" && S.db) render();
+})();

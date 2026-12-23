@@ -195,6 +195,13 @@
       { t: "¿Algo de la app que mejorarías o que falla? Espacio «App: mejoras y errores», o desde el menú → «Mejora o error de la app».", v: row(pill("Idea de mejora", "var(--ph-SMART)"), pill("Error de la app", "var(--bad)")) },
       { t: "Pulsa «A mí también» en lo que te pase o te interese: así se decide qué hacer primero.", v: row(chip("A mí también · 3"), chip("En marcha")) }
     ] },
+    { id: "centro", g: "Equipo", ic: "today", c: "var(--bad)", t: "Centro", s: "Solo admins", admin: true, go: "hoy", cta: "Ir a Hoy", p: [
+      { t: "En «Hoy», arriba, cambias entre «Mi día» y «Centro» con un toque. La app abre siempre en «Mi día»; el número dice cuántas cosas necesitan que actúes hoy.", v: row(btn("Mi día", 1), btn("Centro · 3")) },
+      { t: "«Actúa hoy»: clientes sin sustituto que empiezan en 2 días o menos, incidencias sin pasar a Notion y cuentas por aprobar. El botón te lleva a resolverlo.", v: row(chip("Hugo no tiene sustituto"), btn("Asignar", 1)) },
+      { t: "«Se está quedando atrás»: sesiones sin registrar, clientes sin próxima sesión y fichas incompletas. Toca «Ver» para abrir cada lista.", v: row(chip("Sesiones sin registrar: 9"), btn("Ver")) },
+      { t: "Si registras la sesión de otra persona, constará que la has dado tú. Mejor que la registre quien la dio.", v: alerta("var(--warn)", "Sesiones sin registrar", "de Ana · hace 6 días") },
+      { t: "«El equipo»: clientes de cada entrenador, a quién cubre y sus vacaciones. «Ver clientes» los enseña sin cambiar tu «Mi día».", v: row(chip("Ana"), btn("Ver clientes")) }
+    ] },
     { id: "equipo", g: "Equipo", ic: "users", c: "var(--bad)", t: "Equipo", s: "Solo admins", admin: true, p: [
       { t: "El número rojo dice cuántos esperan aprobación.", v: `<span class="gx-team">${ic("users", 16)}Equipo<i>1</i></span>` },
       { t: "Sale arriba, en «Por aprobar». Comprueba que el correo es de quien crees y pulsa «Aprobar»: verá los datos de todos los clientes.", v: row(btn("Aprobar", 1), btn("Rechazar")) },

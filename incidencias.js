@@ -294,5 +294,5 @@
 
   /* ---------- enganche ---------- */
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); botonAviso(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMinc = { I, pendientes, textoNotion };
+  window.DMinc = { I, pendientes, textoNotion, get listo() { return listo; } };
 })();
