@@ -48,12 +48,15 @@
   .ev-ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .ev-yl{position:absolute;left:-30px;width:24px;text-align:right;transform:translateY(-50%);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .ev-xl{position:absolute;bottom:-24px;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap}
+  .ev-xl.ult{transform:translateX(-100%)}
   .ev-pt{position:absolute;width:10px;height:10px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--c);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--c);cursor:default}
   .ev-pt:hover{transform:scale(1.5)}
   .ev-bar{position:absolute;bottom:0;transform:translateX(-50%);border-radius:8px 8px 0 0;background:var(--c);min-height:3px}
   .ev-vac{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
-  .ev-zs{display:grid;gap:8px}
-  .ev-z{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border-left:5px solid var(--c)}
+  .ev-zs{display:grid}
+  .ev-z{display:flex;align-items:center;gap:8px;padding:8px 0}
+  .ev-z + .ev-z{border-top:1px solid var(--line)}
+  .ev-z::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
   .ev-z b{font-size:15px}
   .ev-z .m{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);text-align:right}
   .ev-z .m b{font-size:15px;color:var(--c)}
@@ -107,7 +110,7 @@
     }).join("");
     const pts = series.filter(s => !S.evOff[s.k]).map(s => D.map((x, i) => x[s.k] === null ? "" : `<span class="ev-pt" style="left:${X(i)}%;top:${Y(x[s.k])}%;--c:${s.c}" title="${esc(fmt(x.f))} · ${esc(s.n)}: ${dec(x[s.k])}"></span>`).join("")).join("");
     const yl = ticks.map(t => `<span class="ev-yl" style="top:${Y(t)}%">${t}</span>`).join("");
-    const paso = Math.max(1, Math.ceil((N - 1) / 3)); const xl = D.map((x, i) => (i % paso === 0 || i === N - 1) && !(i !== N - 1 && N - 1 - i < paso * 0.8) ? `<span class="ev-xl" style="left:${X(i)}%">${esc(corta(x.f))}</span>` : "").join("");
+    const paso = Math.max(1, Math.ceil((N - 1) / 3)); const xl = D.map((x, i) => (i % paso === 0 || i === N - 1) && !(i !== N - 1 && N - 1 - i < paso * 0.8) ? `<span class="ev-xl${i === N - 1 ? " ult" : ""}" style="left:${X(i)}%">${esc(corta(x.f))}</span>` : "").join("");
     return `<div class="ev-ch" role="img" aria-label="Gráfica de ${series.map(s => s.n).join(", ")}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${grid}${paths}</svg>${pts}${yl}${xl}</div>`;
   }
   function barras(D, k, min, max, ticks, color) {

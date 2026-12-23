@@ -161,6 +161,12 @@ El texto de 26 px se reserva para lo principal. Los títulos de apartado y los n
 - **Ficha** (`visual-ficha.js`): el nombre del cliente y, a 20 px, la próxima sesión, con el borde y el botón principal; entonces «Diseñar» de la cabecera es secundario. En el móvil la cabecera va sin caja y en menos filas: entrenador, meses y entrenos en una línea (`.vf-lin`).
 - **Centro** (`centro.js`): «Actúa hoy», con su lista enmarcada.
 
+## Espacio: más aire entre grupos que dentro
+Entre bloques, 16 px en la Ficha, 24 en Diseñar y 32 en Centro; dentro de cada bloque, 8. Una tarjeta no lleva otra dentro: los apartados se separan con aire o con una línea fina.
+- **Ficha** (`visual-ficha.js`): en Evolución las tarjetas van sueltas, sin la que las envolvía ni su título repetido, y «Zonas con dolor» es una lista (`evolucion.js`). En «Plan mes a mes», la meta, el objetivo y las sesiones del mes van sin caja. Una columna sin bloques a la vista no ocupa sitio.
+- **Diseñar** (`index.html`, `visual-disenar.js`): la fecha y «Objetivo de hoy» comparten tarjeta, separados por una línea.
+- **Centro** (`centro.js`): apartados más separados y filas de una línea más bajas.
+
 ## Nueva línea visual y Registrar (`visual.js`)
 - **Base común (toda la app):** fondo blanco o gris muy claro, texto casi negro, índigo como único color de acción, ámbar solo para avisos y verde solo para lo hecho. Letra Roboto en todo (la de la marca para web), con las cifras del mismo ancho para que las columnas queden alineadas; se carga y se define en un solo sitio, al principio de `index.html`. Los títulos en Nebulica quedan pendientes de confirmar su licencia web. Botón principal relleno en índigo y secundarios con borde fino (44 px al tocar). Sin degradados ni sombras fuertes. Modo oscuro con los mismos criterios.
 - **Registrar, de arriba abajo:** cabecera (cliente, plantilla, fecha y «X de Y ejercicios» con barra fina) → «Ahora» (el ejercicio en curso en grande, series en tarjetas con los kg: verde = hecha, borde discontinuo = la siguiente; «La última vez») → franja de descanso (usa el temporizador de siempre: «Iniciar», cuenta atrás, «luego: …», «Saltar») → lista corta del resto (✓ hechos, círculo pendientes; tocar uno lo pasa a «Ahora») → barra fija «Nota» / «Finalizar sesión».
@@ -188,7 +194,7 @@ El texto de 26 px se reserva para lo principal. Los títulos de apartado y los n
 - Se carga justo después de `visual-disenar.js` y usa la misma base de `visual.js`.
 - **Cabecera:** iniciales en círculo, nombre, etiquetas (READ/AFS, fase, entrenador, condiciones y «Compartido con…») y una fila de cifras en grande: meses con nosotros, entrenos (o «en la app» si no tiene todas sus sesiones) y el objetivo principal del mes en verde. «Desde plantilla» es el botón principal; en el móvil los botones van debajo.
 - **Pestañas** sin cajas, la activa subrayada en índigo.
-- **Resumen:** la misma cuadrícula ordenable por entrenador, con menos bordes y sombras; «A tener en cuenta» en ámbar suave sin cajas dentro; objetivo del mes en verde; «Tendencias articulares» como tarjeta normal.
+- **Resumen:** la misma cuadrícula ordenable por entrenador, con menos bordes y sombras; «A tener en cuenta» en ámbar suave sin cajas dentro; objetivo del mes con icono verde, sin caja; «Tendencias articulares» como tarjeta normal.
 - **Sesiones** como lista; **Evolución** con RPE e índigo como color principal y gris para lo secundario (los avisos de bienestar bajo siguen en rojo/ámbar), números alineados a la derecha; **Ficha** en una sola columna con campos de 16 px.
 - **Avisos:** logros en verde, «Para no olvidar» en ámbar e incidencias en rojo, sin bordes ni cajas repetidas.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.

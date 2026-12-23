@@ -118,7 +118,7 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style"); st.id = "eh-css";
   st.textContent = `
-  .eh{margin-top:12px} .eh-cli{margin-bottom:12px} .stack > .eh{margin-top:0}
+  .eh{margin-top:12px} .eh-cli{margin-bottom:16px;padding:12px 16px} .stack > .eh{margin-top:0}
   .eh-sw{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
   .eh-sw button{min-height:44px;min-width:92px;padding:4px 16px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .eh-sw button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 0 0 1px var(--line)}
@@ -126,7 +126,7 @@
   .eh.fx-off{display:none!important}
   .eh h2{margin:0}
   .eh-s{margin:4px 0 12px;font-size:15px;color:var(--muted)} .eh-s b{color:var(--ink)}
-  .eh-p{display:flex;align-items:center;gap:4px;margin:0 0 12px;max-width:560px}
+  .eh-p{display:flex;align-items:center;gap:4px;margin:0 0 8px;max-width:560px}
   .eh-m{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
   .eh-m:disabled{opacity:.35;cursor:default}
   .eh-ms{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}

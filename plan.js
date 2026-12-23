@@ -83,7 +83,7 @@
   .pmv-prog{display:flex;gap:4px;height:10px;margin-bottom:12px}
   .pmv-prog span{flex:1;border-radius:3px;background:var(--line)}
   .pmv-prog .h{background:var(--ok)} .pmv-prog .p{background:color-mix(in srgb,var(--accent) 55%,transparent)} .pmv-prog .r{background:var(--bad)}
-  .pmv-tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:4px}
+  .pmv-tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:4px}
   .pmv-s{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:58px;padding:8px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer;line-height:1.2}
   .pmv-s .d{font-weight:800;font-size:15px}
   .pmv-s small{font-size:13px;color:var(--muted);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

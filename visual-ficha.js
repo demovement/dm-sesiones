@@ -127,16 +127,16 @@
   body.vis-fic #main .tendc::before{display:none!important}
   body.vis-fic #main .tendc .tch-i,body.vis-fic #main .tendc .rz-th > span:first-child{background:var(--surface-2)!important;color:var(--muted)!important}
   /* Plan mes a mes: objetivo del mes en verde */
-  body.vis-fic #main .pmv-lp{background:var(--surface-2)!important;border:0!important}
+  body.vis-fic #main .pmv-lp{background:none!important;border:0!important;padding:0!important}
   body.vis-fic #main .pmv-pri{border-left:3px solid var(--ok)!important;background:var(--ok-soft)!important}
   body.vis-fic #main .pmv-pri.vacio{border-left-color:var(--warn)!important;background:var(--warn-soft)!important}
   body.vis-fic #main .pmv-pri label{color:var(--ok)!important}
   body.vis-fic #main .pmv-pri.vacio label{color:var(--warn)!important}
-  body.vis-fic #main .pmv-goal{background:var(--ok-soft)!important;color:var(--ink)!important;box-shadow:none!important;border-left:3px solid var(--ok)}
+  body.vis-fic #main .pmv-goal{background:none!important;color:var(--ink)!important;padding:0!important;align-items:center;gap:8px}
   body.vis-fic #main .pmv-goal :is(small,span,b,p,div,h3,label){color:inherit}
   body.vis-fic #main .pmv-goal :is(.pmv-gi,svg){color:var(--ok)!important}
   body.vis-fic #main .pmv-goal button{color:var(--ok)!important;background:transparent!important;border-color:color-mix(in srgb,var(--ok) 35%,transparent)!important}
-  body.vis-fic #main .pmv-ses{background:var(--surface-2)!important;border:0!important;box-shadow:none!important}
+  body.vis-fic #main .pmv-ses{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:16px 0 0!important;margin-top:16px}
 
   /* ---------- Sesiones: lista limpia ---------- */
   body.vis-fic #main .srowx{border-bottom:1px solid var(--line)}
@@ -147,6 +147,16 @@
   body.vis-fic #main .srow .pill{background:transparent!important;border:0!important;padding:0!important;color:var(--muted)!important;font-weight:600}
   body.vis-fic #main .srow .pill.hecha,body.vis-fic #main .srow .pill.ok{color:var(--ok)!important}
   body.vis-fic #main .srow .dot{width:8px!important;height:8px!important}
+
+  /* ---------- Aire: más entre bloques (16) que dentro (8), sin cajas dentro de cajas ---------- */
+  body.vis-fic #main :is(.rz,.rz-col,.fgrid,.fgrid > .fcol){gap:16px}
+  body.vis-fic #main .fgrid.fx-one > .fcol:not(:has(> :not(.fx-off))){display:none!important}
+  body.vis-fic #main .pmv-obj{gap:16px}
+  /* Evolución: la pestaña ya lo dice; sus tarjetas van sueltas, sin otra que las envuelva */
+  body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"]{border:0!important;background:none!important;border-radius:0!important}
+  body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"] > .fh{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+  body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"] > .fh button{display:none}
+  body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"] > .fb{padding:0}
 
   /* ---------- Evolución: índigo y gris ---------- */
   body.vis-fic #main .ev-k{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important}

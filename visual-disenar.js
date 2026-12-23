@@ -42,6 +42,10 @@
   .vd-avb > .pendc .btn.primary{background:var(--surface);color:var(--accent);border-color:var(--line)}
 
   /* bloques */
+  /* más aire entre apartados (24) que dentro de cada uno (8) */
+  body.vis-dis #main > .stack{gap:24px}
+  body.vis-dis #main > .stack > .card.stack{padding:4px 16px 16px;gap:4px}
+  body.vis-dis #bbnav{margin:0;padding:0}
   body.vis-dis #blocks .blk{border-left:1px solid var(--line)!important;box-shadow:none}
   body.vis-dis #blocks .blk-h{background:none!important;border-bottom:1px solid var(--line)}
   body.vis-dis #blocks .blk-h .bname{font-size:15px!important;font-weight:700;border-color:transparent;background:transparent;padding-left:4px}
