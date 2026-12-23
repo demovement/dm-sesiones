@@ -197,9 +197,12 @@
     ] },
     { id: "equipo", g: "Equipo", ic: "users", c: "var(--bad)", t: "Equipo", s: "Solo admins", admin: true, p: [
       { t: "El número rojo dice cuántos esperan aprobación.", v: `<span class="gx-team">${ic("users", 16)}Equipo<i>1</i></span>` },
-      { t: "Dale su rol: entrenador/a o admin.", v: row(select("Pendiente"), `<span class="gx-arrow">→</span>`, select("Entrenador/a")) },
+      { t: "Sale arriba, en «Por aprobar». Comprueba que el correo es de quien crees y pulsa «Aprobar»: verá los datos de todos los clientes.", v: row(btn("Aprobar", 1), btn("Rechazar")) },
+      { t: "Cambiar un rol pide confirmación y te dice qué podrá ver o dejará de ver esa persona.", v: row(select("Admin"), `<span class="gx-arrow">→</span>`, btn("Cambiar rol", 1)) },
       { t: "Su nombre debe ser el mismo que en las fichas.", v: row(chip("David"), `<span class="gx-arrow">=</span>`, `<span class="gx-lab">Entrenador: David</span>`) },
-      { t: "Descarga una copia de los datos de vez en cuando.", v: btn("Exportar copia") }
+      { t: "«Exportar copia» descarga todos los datos y no cambia nada. Hazla de vez en cuando y guárdala en un sitio privado: lleva datos de salud.", v: btn("Exportar copia") },
+      { t: "«Importar copia» puede sustituir datos de todo el equipo. Primero te enseña qué falta y qué es distinto; lo normal es «Añadir solo lo que falta».", v: row(chip("No están en la app: 3"), chip("Son distintos: 1")) },
+      { t: "Si eliges sustituir, antes tienes que descargar una copia de cómo está todo ahora: es la única forma de volver atrás.", v: btn("Descargar copia de ahora", 1) }
     ] }
   ];
   const DIA = [["today", "Abre Hoy", "hoy"], ["check", "Registra en sala", "registrar"], ["grid", "Revisa los avisos", "dash"], ["history", "Mira el histórico", "historico"], ["chat", "Consulta al equipo", "comunidad"]];

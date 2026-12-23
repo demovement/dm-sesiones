@@ -14,7 +14,7 @@ Nace del artefacto de Claude «DE MOVEMENT SesioneS».
 | Pendiente | Ha creado cuenta; espera aprobación. No ve datos |
 | Sin acceso | Cuenta dada de baja |
 
-La **primera cuenta** que se crea es admin automáticamente.
+Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la primera se hace admin a mano en Supabase (Table Editor → `profiles` → `rol` = `admin`).
 
 ## Puesta en marcha
 1. Crea un proyecto en Supabase (región UE).
@@ -22,7 +22,7 @@ La **primera cuenta** que se crea es admin automáticamente.
 3. Authentication → URL Configuration → *Site URL* = la dirección de GitHub Pages.
 4. Rellena `config.js` con *Project URL* y *anon public key*.
 5. GitHub → Settings → Pages → rama `main`, carpeta raíz.
-6. Entra, crea tu cuenta (serás admin) y en **Equipo → Importar copia** sube la copia de datos.
+6. Entra, crea tu cuenta, hazla admin en Supabase y en **Equipo → Importar copia** sube la copia de datos.
 
 ## Diferencias con el artefacto
 - Las funciones de IA (Claude) y la conexión con Google Drive y Notion solo existían dentro de claude.ai; aquí están desactivadas.
@@ -302,3 +302,11 @@ La **primera cuenta** que se crea es admin automáticamente.
 - **Toques para empezar a registrar (móvil):** antes 2, o 3 si el cliente tenía nota; ahora 1.
 - Arreglado: en la vista «Mes» del equipo, tocar un día vuelve a enseñar sus sesiones.
 - No cambia datos ni base de datos. Para volver atrás: deshacer el commit de esta fase (toca `visual-dash.js`, `cubrir.js`, `notas.js`, `comunicados.js`, `compartidos.js`, `calendario.js` y una línea de `index.html`).
+
+## Panel Equipo seguro (fase 2 de UX, `supabase-shim.js`)
+- **Personas:** «Por aprobar», «Con acceso» y «Sin acceso». Cambiar un rol, aprobar o rechazar pide confirmación y explica qué verá o dejará de ver la persona, y cuántos clientes activos tiene a su nombre. Cambiar un nombre también avisa si hay clientes con el anterior.
+- **Exportar copia:** solo descarga. Lee todos los registros con un orden fijo y comprueba el total; si falta alguno, no descarga nada y lo dice. No incluye cuentas ni contraseñas.
+- **Importar copia:** separada y con vista previa por tipo de dato (no están en la app / son distintos). De serie, **«Añadir solo lo que falta»**, que no toca lo que hay. **«Sustituir»** avisa de cuántos registros se guardaron después de la copia y obliga a descargar antes una copia de cómo está todo. Nunca borra lo que no está en el archivo. Si se corta, se puede seguir.
+- **Quién lo protege:** los roles y el borrado de clientes, la base de datos (políticas de `supabase-schema.sql`). Que solo los admins vean «Exportar» e «Importar» es cosa de la pantalla: cualquier entrenador aprobado ya puede leer y editar todos los datos.
+- También se carga con orden fijo cada colección al abrir la app, para que no falte nada al pasar de 1.000 registros.
+- No cambia la base de datos. Para volver atrás: deshacer el commit de esta fase.

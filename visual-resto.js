@@ -197,7 +197,7 @@
   /* ================= EQUIPO (ventana) ================= */
   html.vis .modal.dmx-team .dmx-row{border-bottom:1px solid var(--line);padding:10px 0}
   html.vis .modal.dmx-team .dmx-row:last-child{border-bottom:0}
-  html.vis .modal.dmx-team input,html.vis .modal.dmx-team select{min-height:40px;border-radius:10px;border:1px solid var(--line)}
+  html.vis .modal.dmx-team input,html.vis .modal.dmx-team select{min-height:44px;border-radius:10px;border:1px solid var(--line)}
   `;
   const st = document.createElement("style"); st.id = "visual-resto-css"; st.textContent = css; document.head.appendChild(st);
 
