@@ -6873,7 +6873,8 @@ async function rvSave(quiet){ const r = rvRead(); if(!r) return null; const c = 
 A["rv-save"] = async () => { await rvSave(); closeModal(); render(); };
 A["rv-ses-go"] = async () => { const c = await rvSave(true); closeModal(); if(c && c.relevo.ultimaSid) go("sesion",{id:c.relevo.ultimaSid}); };
 A["rv-quitar"] = async () => { const c0 = S.clients[S.rvId]; if(!c0) return; const prevR = clone(c0.relevo); const c = clone(c0);
-  if(String(prevR.vuelta||"").trim()) (c.relevosHist ||= []).push({...prevR, cerrado:today()}); delete c.relevo; await saveClientObj(c); closeModal(); render();
+  const fv = (window.dmVac && dmVac(prevR.titular||c0.entrenador)) || {}, fd = prevR.desde||fv.desde||"", fh = prevR.hasta||fv.hasta||"", cub = prevR.sustituto || (prevR.dias||[]).some(d=>d && d.q);
+  if(String(prevR.vuelta||"").trim() || (cub && !(fd > today()))) (c.relevosHist ||= []).push({...prevR, desde:fd, hasta:fh, cerrado:today()}); /* con sus fechas: cuenta en el reparto (equipo.js) */ delete c.relevo; await saveClientObj(c); closeModal(); render();
   toastUndo(`${c.nombre} quitado de sustituciones`, async ()=>{ const c2 = clone(S.clients[c.id]); c2.relevo = prevR; if(c2.relevosHist) c2.relevosHist = c2.relevosHist.filter(x=>x.creado!==prevR.creado); await saveClientObj(c2); render(); }); };
 
 /* Mensajes de WhatsApp */
@@ -7563,6 +7564,7 @@ boot();
 <script src="notas.js"></script>
 <script src="comunicados.js"></script>
 <script src="cubrir.js"></script>
+<script src="equipo.js"></script>
 <script src="compartidos.js"></script>
 <script src="calendario.js"></script>
 <script src="siguientes.js"></script>

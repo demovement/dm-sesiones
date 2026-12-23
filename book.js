@@ -180,6 +180,7 @@
   document.addEventListener("change", async ev => {
     const el = ev.target; if (!el || !el.dataset || !el.dataset.vac) return;
     ev.stopImmediatePropagation();
+    if (window.dmCongela) await dmCongela(); // equipo.js: lo ya terminado conserva sus fechas
     const k = nrm(yo()); const todas = { ...(conf().vacacionesPor || {}) };
     todas[k] = { ...vacDe(yo()), [el.dataset.vac]: el.value };
     if (await saveConfig({ vacacionesPor: todas })) toast("Fechas de vacaciones guardadas");
