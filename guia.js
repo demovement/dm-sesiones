@@ -32,7 +32,7 @@
       { t: "Tienes cuatro secciones: Hoy (la app se abre aquí), Clientes, Sustituciones y Comunidad.", v: tabbar("Hoy") },
       { t: "Toca el logo para volver a Hoy desde cualquier pantalla.", v: row(`<span class="gx-logo">DE MOVEMENT <b>book</b></span>`, `<span class="gx-arrow">→</span>`, pill("Hoy", "var(--accent)")) },
       { t: "La lupa busca en toda la app: clientes, ejercicios, plantillas, notas, consultas y ayuda. En «Solo clientes» busca únicamente personas.", v: segs("Toda la app", "Toda la app", "Solo clientes") },
-      { t: "El círculo con tu inicial abre el menú, por grupos: Trabajo (Plantillas, Histórico, Calculadora de RM), Equipo, Ayuda y Este dispositivo.", v: row(avatar(), menu([["clipboard", "Plantillas"], ["history", "Histórico"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
+      { t: "El círculo con tu inicial abre el menú, por grupos: Trabajo (Ejercicios, Plantillas, Histórico, Calculadora de RM), Equipo, Ayuda y Este dispositivo.", v: row(avatar(), menu([["clipboard", "Plantillas"], ["history", "Histórico"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
       { t: "En el móvil, las secciones pasan a la barra de abajo y «Sustituciones» se llama «Relevos».", v: `<span class="gx-phone">${tabbar("Hoy")}</span>` },
       { t: "Instálala: Safari → Compartir → «Añadir a pantalla de inicio».", v: row(`<span class="gx-appicon"></span>`, chip("DM book")) }
     ] },
@@ -163,6 +163,14 @@
       { t: "🏆 = récord del ejercicio; 📈 = mejora sobre la anterior comparable. Toca un ejercicio para ver su gráfica, la tabla de cargas, el historial y la asimetría. «Copiar resumen» lo deja listo para pegar.", v: row(pill("🏆 Récord", "var(--ok)"), pill("📈 Mejora", "var(--accent)"), btn("Copiar resumen")) },
       { t: "¿El ejercicio no está? «+ Crear» lo añade para todo el equipo con su patrón y, si la conoces, su velocidad mínima (MVT). Si luego se corrige la MVT, las marcas antiguas guardan la que usaron.", v: row(chip("+ Crear"), select("Patrón: sentadilla")) },
       { t: "Las marcas salen en el WhatsApp para entrenador, en la ficha de sustitución y, las de todo el equipo, en Histórico.", v: row(btn("📲 WhatsApp para entrenador"), btn("Histórico")) }
+    ] },
+    { id: "ejercicios", g: "Seguimiento", ic: "dumbbell", c: "var(--ph-F1)", t: "Ejercicios", s: "La biblioteca del equipo", go: "ejercicios", cta: "Ver ejercicios", p: [
+      { t: "Están en el menú, en «Trabajo». Salen solos los de vuestras sesiones, plantillas y Smart Groups.", v: menu([["dumbbell", "Ejercicios"]]) },
+      { t: "Toca una figura para elegir la posición inicial. Debajo, filtra por tipo, patrón, región, músculo o material.", v: row(chip("Kneel"), chip("Fuerza")) },
+      { t: "La app los clasifica por su nombre y su uso. Si algo no encaja, ábrelo y toca «Editar»: ahí también puedes explicar cómo se hace y pegar un vídeo.", v: btn("Editar", 1) },
+      { t: "En «Por lesión», elige una lesión o patología y toca «Añadir ejercicios». Primero salen los que ya habéis usado con clientes que la tienen; vosotros decidís cuáles se quedan.", v: segs("Por lesión", "Por posición", "Por lesión") },
+      { t: "Si falta un material, un tipo u otra categoría, toca «Añadir otro» al editar un ejercicio.", v: chip("Añadir otro") },
+      { t: "Escribe la posición entre paréntesis al principio del nombre y se colocará sola.", v: chip("(kneel) PRESS landmine") }
     ] },
     { id: "plantillas", g: "Seguimiento", ic: "clipboard", c: "var(--ph-F1)", t: "Plantillas", s: "Las bases de cada sesión", go: "plantillas", cta: "Ver plantillas", p: [
       { t: "Están en el menú, en «Trabajo».", v: menu([["clipboard", "Plantillas"]]) },

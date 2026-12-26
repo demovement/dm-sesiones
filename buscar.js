@@ -31,6 +31,8 @@
     ["Comunidad", "Consultas del equipo", "chat foro preguntas casos ideas", "chat", () => { S.fo.id = null; S.fo.esp = "equipo"; go("comunidad"); }],
     ["Mejora o error de la app", "Menú de cuenta", "fallo problema sugerencia avisar", "alert", act("fo-app-new")],
     ["Grupos", "Smart Groups", "clases smart sala", "dumbbell", nav("grupos"), () => !!(window.DMgrupos && DMgrupos.puede())],
+    ["Biblioteca de ejercicios", "Menú de cuenta", "catalogo hub posicion patron musculo region movilidad activacion plyo", "dumbbell", nav("ejercicios")],
+    ["Ejercicios por lesión o patología", "Ejercicios", "condicion rehabilitacion rodilla hombro lumbar readaptacion", "dumbbell", () => DMejer.porLesion()],
     ["Plantillas", "Menú de cuenta", "sesiones tipo modelo", "clipboard", nav("plantillas")],
     ["Histórico", "Menú de cuenta", "sesiones pasadas hechas marcas", "history", nav("historico")],
     ["Calculadora de RM", "Menú de cuenta", "1rm marca repeticion maxima fuerza kilos", "trend", act("mc-open")],
@@ -76,7 +78,7 @@
     const Se = Object.values(S.sessions).filter(s => S.clients[s.clientId]).map(s => [s, it(s)]).filter(x => x[1]).sort((a, b) => String(b[0].fecha).localeCompare(String(a[0].fecha)));
     const Pl = Object.values(S.templates).filter(it);
     const pauta = i => [[i.series, i.reps].filter(Boolean).join(" × "), i.carga ? i.carga + (/^[\d.,]+$/.test(String(i.carga)) ? " kg" : "") : ""].filter(Boolean).join(" · ");
-    return `<button type="button" class="bq-mas" data-act="bq-atras">Volver a los resultados</button><h3 class="bq-ej">${esc(e.nombre)}</h3>
+    return `<button type="button" class="bq-mas" data-act="bq-atras">Volver a los resultados</button><h3 class="bq-ej">${esc(e.nombre)}</h3>${window.DMejer && DMejer.lista().some(x => x.k === e.k) ? `<button type="button" class="bq-mas" data-act="ejh-ver" data-v="${esc(e.k)}">Ver su ficha</button>` : ""}
       ${grupo("se", "Sesiones", Se, ([s, i]) => fila("today", nCli(s.clientId), [fmt(s.fecha), s.estado === "hecha" ? "hecha" : "planificada", pauta(i)].filter(Boolean).join(" · "), () => A["open-session"]({ dataset: { id: s.id }, textContent: "" })), 8)}
       ${grupo("pl", "Plantillas", Pl, t => fila("clipboard", t.nombre || "Plantilla", "", act("open-template", { id: t.id })), 5)}
       ${Se.length || Pl.length ? "" : `<p class="bq-0">Está en el catálogo, pero no sale en ninguna sesión ni plantilla.</p>`}`;

@@ -274,7 +274,7 @@
     pendiente: "Dejará de ver los datos hasta que un admin vuelva a aprobar su cuenta.",
     baja: "Dejará de ver los datos. Su cuenta y lo que ha registrado no se borran, y puedes devolverle el acceso cuando quieras."
   };
-  const TIPOS = [["Clientes", "clients"], ["Sesiones", "sessions"], ["Plantillas", "templates"], ["Marcas y mediciones", "metrics"], ["Valoraciones", "valoraciones"], ["Ajustes del equipo", "config"], ["Incidencias", "incidencias"], ["Comunidad", "foro", "foromsg"], ["Chat de clientes", "chatcli", "chatleido"], ["Comunicados", "comunicados", "comleido"], ["Vacaciones", "vacaciones"]];
+  const TIPOS = [["Clientes", "clients"], ["Sesiones", "sessions"], ["Plantillas", "templates"], ["Ejercicios", "ejercicios"], ["Marcas y mediciones", "metrics"], ["Valoraciones", "valoraciones"], ["Ajustes del equipo", "config"], ["Incidencias", "incidencias"], ["Comunidad", "foro", "foromsg"], ["Chat de clientes", "chatcli", "chatleido"], ["Comunicados", "comunicados", "comleido"], ["Vacaciones", "vacaciones"]];
   const tipoDe = c => (TIPOS.find(t => t.indexOf(c) > 0) || [/^sg/.test(c) ? "Smart Groups" : "Otros"])[0];
   const porTipo = L => { const g = new Map(); L.forEach(d => { const t = tipoDe(d.collection); g.set(t, (g.get(t) || 0) + 1); }); return [...TIPOS.map(t => t[0]), "Smart Groups", "Otros"].filter(t => g.has(t)).map(t => [t, g.get(t)]); };
   const clave = d => d.collection + "/" + d.id;

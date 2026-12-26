@@ -325,6 +325,18 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - El botón «+ Desde plantilla» pasa a llamarse **Diseñar**. Abre una hoja sencilla: eliges el día (Hoy, Mañana, los siguientes días laborables u Otro día) y pulsas «Diseñar». Por defecto **sigue donde lo dejó** (copia el diseño de su última sesión, sin lo registrado). «Otra forma de empezar» permite otra sesión suya, una plantilla limpia o copiar de otro cliente (sin sus kg).
 - En la tarjeta principal del cliente aparecen dos filas: **Condición** (su salud: lesión, patología, dolor; se cambia en la pestaña Ficha) y **Etiquetas** (para agrupar y encontrar clientes). El botón «?» explica cuándo usar cada una.
 
+## Biblioteca de ejercicios (`ejercicios.js`)
+Menú de cuenta › Trabajo › «Ejercicios» (vista `ejercicios`, estado `S.ejh`, también desde la lupa).
+- Reúne los ejercicios de sesiones, plantillas y catálogo (sin `ejOcultos` ni los nombres de método, como AMRAP). No modifica sesiones ni plantillas.
+- Siete apartados (`DIM`): posición inicial, tipo, material, patrón, región, músculo y lesión. Dentro de uno, los filtros suman; entre apartados se cruzan.
+- `propuesta(e)` clasifica cada ejercicio por su nombre, su bloque y su patrón. Lo que va entre paréntesis en el nombre manda para la posición (`RPOS`); `ABR` son las abreviaturas del equipo.
+- Lo corregido a mano va a la colección `ejercicios` (`f` = solo los apartados tocados, más `nota` y `video`). No necesita tablas ni permisos nuevos y entra en las copias.
+- «Por lesión» (`S.ejh.m` = les): lesiones y patologías por zona (`ZONA_COND` + Parkinson + las añadidas) con el criterio de `COND_GUIA`. La lista de cada una la decide el equipo (`f.les`), nunca la app; `usados(n)` solo propone lo ya hecho con clientes que la tienen.
+- Opciones añadidas por el equipo: `config.ejOpciones` = {tipo: [nombres], mat: [nombres]…, les: [{n, z}]}.
+- De Smart Groups toma los nombres de `DMsgMotor.LIBRARY` y de `sgejercicios` (solo lee); los ven todos los entrenadores.
+- Corregir un nombre (`renameEj`) arrastra su ficha. Quitar un ejercicio usa `ej-del`, con Deshacer.
+- Quitar `ejercicios.js` de index.html quita la pantalla; las fichas guardadas se conservan.
+
 ## Buscador de toda la app (`buscar.js`)
 - La lupa (o Ctrl+K) abre «Toda la app» y «Solo clientes» (el buscador de antes). Recuerda el último en el dispositivo (`dm-buscar`).
 - Busca en clientes, pantallas y acciones (`SITIOS`), notas pendientes, plantillas, ejercicios (con las sesiones y plantillas donde salen), Comunidad y Guía. Solo lee.

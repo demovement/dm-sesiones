@@ -135,7 +135,7 @@
     else { const brand = document.querySelector(".top-in .brand"); if (brand && tabs.previousElementSibling !== brand) brand.after(tabs); }
   }
   mq.addEventListener("change", colocarTabs);
-  const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "guia"];
+  const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "ejercicios", "guia"];
 
   /* ---------- menú de cuenta ---------- */
   const ROL = { admin: "Admin", entrenador: "Entrenador/a" };
@@ -151,7 +151,7 @@
     const it = (v, n, l) => `<button data-act="nav" data-v="${v}">${icon(n, 18)}${l}</button>`;
     const gr = (k, t) => `<p class="bkm-g" data-g="${k}">${t}</p>`; // otros archivos añaden sus entradas a cada grupo
     pop.innerHTML = `<div class="bkm-user"><span class="bkav2">${esc(ini)}</span><div><b>${esc(me.nombre || "")}</b><small>${esc(me.email || "")}</small><span class="bkm-role">${esc(ROL[me.rol] || me.rol)}</span></div></div>
-      ${gr("trabajo", "Trabajo")}${it("plantillas", "clipboard", "Plantillas")}${it("historico", "history", "Histórico")}
+      ${gr("trabajo", "Trabajo")}${it("ejercicios", "dumbbell", "Ejercicios")}${it("plantillas", "clipboard", "Plantillas")}${it("historico", "history", "Histórico")}
       ${gr("equipo", "Equipo")}${me.rol === "admin" ? `<button data-act="bk-team">${icon("users", 18)}Personas y copias</button>` : ""}
       ${gr("ayuda", "Ayuda")}${it("guia", "help", "Guía")}
       ${gr("aqui", "Este dispositivo")}<button data-act="bk-logout" class="bkm-out">${icon("logout", 18)}Cerrar sesión</button>`;
