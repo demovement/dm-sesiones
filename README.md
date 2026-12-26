@@ -153,7 +153,7 @@ Una medida nueva sale siempre de esta lista, y se escribe en el archivo de su pa
 - **Separaciones:** 4, 8, 12, 16, 24 y 32 px. Por encima de 32 px solo quedan los huecos que dejan sitio a las barras fijas.
 - **Letra:** Roboto en 13, 15, 17, 20 y 26 px. Excepciones: el reloj de los bloques por tiempo, la pantalla de la sala, los dibujos y la felicitación de cumpleaños.
 - **Bordes de 1 px y sin sombras, degradados ni desenfoques.** Se conservan los que tienen función: contornos de foco y selección, lo que se está arrastrando, los interruptores y deslizadores, las escalas de dolor de verde a rojo, el rayado de «no realizado» y de la leyenda, y el cumpleaños.
-- `arrastre.js` aún tiene sus medidas de antes. Los avisos del equipo (`comunicados.js`) conservan sus degradados hasta que se rediseñen los avisos.
+- `arrastre.js` aún tiene sus medidas de antes.
 
 ## Jerarquía: una sola cosa manda en cada pantalla
 El texto de 26 px se reserva para lo principal. Los títulos de apartado y los nombres van a 15 px en negrita, y el detalle a 15 o 13.
@@ -186,6 +186,17 @@ Se definen una sola vez en `index.html` (bloque «Carga»).
 - **Vacío:** `vacio("frase", "accion", "Botón", "valor")`: una frase y, como mucho, un botón que ya exista. Sin dibujos ni emojis. Si el botón ya está a la vista en la misma pantalla («Nuevo», «Nueva consulta»), no se repite.
 - En Clientes la frase distingue entre búsqueda sin resultados, filtro («Ver todos»), etiquetas («Quitar filtro») y cartera sin nadie.
 - Dentro de una tarjeta de la ficha basta la frase, sin otra caja. Evolución sin sesiones enseña una sola frase en lugar de cuatro gráficas en blanco.
+
+## Avisos: tarjeta, ventana o mensaje breve
+Un solo formato, definido en `index.html` (bloque «Avisos», clases `.avi`): icono de línea y título que dice qué pasa, datos, un botón y, como mucho, un enlace (`.avi-e`).
+- **Tarjeta en Hoy** (siempre debajo de las sesiones): sustitución nueva (`cubrir.js`; si falta la hora dice «Hora por confirmar»), mensajes del equipo (`comunicados.js`) y mensajes de clientes compartidos (`compartidos.js`).
+- **Ventana** (`.avi-v`; desde abajo en el móvil, centrada en iPad y ordenador): solo los mensajes del equipo, todos juntos con su número, y las notas del cliente al abrirlo (`notas.js`). No conviertas en ventana lo que es tarjeta.
+- **Destacado** (`.avi-k`): solo la sustitución asignada y los mensajes del equipo, en tarjeta y en ventana. Fondo índigo suave, borde índigo de 1 px, icono en un cuadro relleno y título a 20 px. No se lo pongas a otros avisos: si todos destacan, no destaca ninguno.
+- **Mensaje breve:** `toastUndo()` con ✓ y «Deshacer», 5 segundos. `toast("✓ …")` pone el icono de hecho.
+- **Mientras se registra** (`registrando()`) no salta ningún mensaje del equipo: sale al terminar o salir. Las notas del cliente salen al abrir una sesión sin empezar; si ya hay ejercicios hechos, esperan.
+- **Cerrar no es aceptar:** «Leer luego», tocar fuera o deslizar la ventana la cierran, y el aviso sigue en Hoy.
+- **Animación:** la ventana sube 16 px en 200 ms y su contenido entra en tres grupos (acaba en 320 ms); la tarjeta aparece en 200 ms; cierre en 150 ms (`aviFuera()`). Solo la primera vez que se ve cada aviso en ese dispositivo (`aviNuevo(clave)`, guardado en `dm-avi`). Con «reducir movimiento», nada.
+- La felicitación de cumpleaños conserva su propio estilo.
 
 ## Al marcar una serie o un ejercicio
 Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 ms. La clase `recien` va solo en lo que se acaba de marcar, para que no se repita al repintar.
@@ -327,7 +338,7 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 ## Notas para varios y comunicados (`comunicados.js`)
 - «+ Para varios clientes» (en la fila Notas de la ficha) o menú de cuenta › «Notas y comunicados» › «Nueva…».
 - **A clientes**: todos tus clientes o algunos (admins: también todos los clientes del equipo o los de los entrenadores que elijan). Sale en la ficha de cada uno (y en Diseñar si se elige) hasta que se pulsa «Hecho» en ese cliente.
-- **A entrenadores**: los entrenadores escriben siempre a todo el equipo (administración incluida; no hay mensajes privados). Los admins pueden elegir todo el equipo o algunos. Les salta al abrir la app, con el estilo del aviso de cumpleaños, y queda en Hoy hasta «Hecho 👍🏽». Si lo envía un admin sale como «Comunicado DE MOVEMENT» y elige: «Una sola vez» (hasta «Hecho 👍🏽») o «Hasta una fecha» (desaparece ese día; campo `dura`).
+- **A entrenadores**: los entrenadores escriben siempre a todo el equipo (administración incluida; no hay mensajes privados). Los admins pueden elegir todo el equipo o algunos. Les salta al abrir la app en una sola ventana (ver «Avisos») y queda en Hoy hasta «Marcar como leído». Si lo envía un admin sale como «Comunicado DE MOVEMENT» y elige: «Una sola vez» (hasta «Marcar como leído») o «Hasta una fecha» (desaparece ese día; campo `dura`).
 - En «Notas y comunicados» se ve cuántos clientes faltan o quién no lo ha leído, y se puede retirar (con Deshacer).
 - Datos: colecciones nuevas `comunicados` y `comleido` (tabla `docs` de siempre, no hace falta tocar la base de datos) y `comHechos` en cada cliente.
 
@@ -338,7 +349,7 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - **Libres:** juntos por entrenador y fechas; abiertos los que empiezan en 7 días o menos. Los tuyos, aparte al final; el número de la pestaña no los cuenta.
 - **Equipo:** quién cubre a cada cliente, con lo que falta por cubrir arriba. Plegadas, las vacaciones del equipo y, para los admins, el reparto.
 - **Mis vacaciones:** de los tres pasos se enseña solo el que toca.
-- Sin ventanas al abrir. Si te asignan a alguien, sale una tarjeta en Hoy (debajo de tus sesiones) hasta «Lo tengo»; después, y también los clientes libres, en «Cuando tengas un momento». En Fases ya no sale. «Lo tengo 👍🏽» confirma y el titular lo ve («Lo sabe ✓»).
+- Sin ventanas al abrir. Si te asignan a alguien, sale una tarjeta en Hoy (debajo de tus sesiones) hasta «Lo tengo»; después, y también los clientes libres, en «Cuando tengas un momento». En Fases ya no sale. «Lo tengo» confirma y el titular lo ve («Lo sabe ✓»).
 - El titular puede elegir «Lo elige el equipo» en la ficha o «Que lo elija el equipo» para todos los que le falten. Cuando alguien se queda o suelta un cliente, le sale un aviso.
 - «+ Cliente de sustitución» permite elegir quién lo cubre: yo, otro entrenador o el equipo.
 - **Sesiones y disponibilidad son dos datos distintos.** «¿Cuántas sesiones hay que cubrir?» es el número que cuenta para el equipo y para el reparto; solo cambia con − y +. «¿Qué días puede venir?» es la disponibilidad del cliente: marcar de lunes a viernes no suma sesiones. Quien cubre solo puede coger tantos días como sesiones falten, y elige entre los días en que puede venir.

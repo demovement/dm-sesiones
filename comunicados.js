@@ -5,11 +5,11 @@
       entrenadores:[nombres] (equipo; vacío = todo el equipo), donde:"ficha"|"ses", hasta}
    - Para clientes: sale en la fila «Notas» de cada uno (y en Diseñar si donde = ses) hasta que se marca
      «Hecho» en ese cliente (cliente.comHechos = {id: {fecha, por}}).
-   - Mensajes de admin al equipo: `dura` = "una" (hasta «Hecho 👍🏽») o "fecha" (visible hasta `hasta`
-     incluido y después desaparece; salta una vez y «Hecho 👍🏽» solo evita que vuelva a saltar).
+   - Mensajes de admin al equipo: `dura` = "una" (hasta «Marcar como leído») o "fecha" (visible hasta `hasta`
+     incluido y después desaparece; salta una vez y «Marcar como leído» solo evita que vuelva a saltar).
    - Para el equipo (cualquiera puede escribir a todo el equipo o a algunos; de un admin = «Comunicado DE
-     MOVEMENT», campo adm): salta al abrir la app con el estilo del aviso de cumpleaños (.bdmodal) y queda
-     como tarjeta .bdparty en Hoy hasta «Hecho 👍🏽» (colección `comleido`, una fila por
+     MOVEMENT», campo adm): salta al abrir la app (ventana .avi-v, todos juntos y nunca mientras se registra) y queda
+     como tarjeta .avi en Hoy hasta «Marcar como leído» (colección `comleido`, una fila por
      persona y comunicado: {com, quien, fecha}).
    - Entrenadores: todos sus clientes, algunos o todo el equipo (no hay mensajes privados entre
      entrenadores: lo que escribe un entrenador lo ve todo el equipo, administración incluida). Admins además: todos
@@ -31,7 +31,7 @@
   const nom1 = c => capi(String((c && c.nombre) || "").split(" ")[0] || "");
   const vigente = x => !x.hasta || x.hasta >= today();
   const IC = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-8v18L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`;
-  const OK = "Hecho 👍🏽";
+  const OK = "Marcar como leído";
   const DUR = [["siempre", "Siempre"], ["7", "1 semana"], ["14", "2 semanas"], ["30", "1 mes"], ["fecha", "Hasta…"]];
 
   /* ---------- quién ---------- */
@@ -79,25 +79,6 @@
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nt-t.c{color:#C9A5F0}}
   .nt-ses li.cm-li{border-left:4px solid #7A3BB8}
   .nt-ses li.cm-li > div{flex:1;min-width:0;padding:4px 0}
-  /* mensajes al equipo: mismo estilo que el aviso de cumpleaños (.bdparty / .bdmodal de index.html) */
-  .cm-party{margin:0 0 8px}
-  .cm-party .bdconf{font-size:26px}
-  .cm-party .bdpt{min-width:180px}
-  .cm-party .bdpt small{color:#5B2BB5}
-  .cm-party.adm .bdpt small{color:#C2185B}
-  .cm-party .bdpt b{font-size:17px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
-  .cm-party .bdpt span{color:#4A4A55}
-  .cm-party .btn{min-height:40px}
-  .cm-pop h2{margin:0 0 4px}
-  .cm-pop > p{margin:0 0 4px;color:var(--muted);font-size:15px}
-  .cm-mrow{display:block;text-align:left;padding:12px 12px;margin:8px 0;border-radius:12px;background:linear-gradient(90deg,#EDE6FF,#FFE3F1);color:#1D1D1B}
-  .cm-mrow.adm{background:linear-gradient(90deg,#FFF3C4,#FFE3F1)}
-  .cm-mrow small{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:#5B2BB5;margin-bottom:4px}
-  .cm-mrow.adm small{color:#C2185B}
-  .cm-mrow p{margin:0;font-size:17px;font-weight:650;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
-  .cm-mrow span{display:block;margin-top:4px;font-size:13px;color:#5a4a6a}
-  .cm-pop .row{margin-top:12px;gap:8px}
-  @media (max-width:1024px),(pointer:coarse){.cm-party .btn{min-height:44px}}
   /* hoja */
   .cm-hoja h2,.cm-lista h2{margin:0 0 12px}
   #cm-txt{width:100%;font:inherit;font-size:17px;line-height:1.4;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical;box-sizing:border-box;min-height:84px}
@@ -158,41 +139,36 @@
   /* ---------- tarjeta del equipo en Hoy ---------- */
   const esAdm = x => !!x.adm;
   const etiq = x => esAdm(x) ? "Comunicado DE MOVEMENT" : `Mensaje de ${x.autor || "un compañero"}`;
-  const emoji = x => esAdm(x) ? "📣" : "💬";
   const pendientesMios = () => Object.values(C).filter(x => paraMi(x) && (porFecha(x) || !leido(x, yo()))).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
   function tarjetaEquipo() {
     const m = document.getElementById("main"); if (!m) return;
     m.querySelectorAll(".cm-party").forEach(x => x.remove());
     if (S.view !== "hoy") return;
-    const X = pendientesMios(); if (!X.length) return;
-    const html = X.map(x => `<div class="bdparty cm-party${esAdm(x) ? " adm" : ""}" role="note"><span class="bdconf" aria-hidden="true">${emoji(x)}</span>
-      <div class="bdpt"><small>${esc(etiq(x))}</small><b>${esc(x.txt)}</b><span>${esc(esAdm(x) ? (x.autor || "") + " · " : "")}${esc(fmt(x.fecha || today()))}${porFecha(x) ? " · se ve hasta el " + esc(fmt(x.hasta)) : ""}</span></div>
-      ${porFecha(x) && leido(x, yo()) ? "" : `<div class="bdpb"><button type="button" class="btn sm bdwa" data-act="cm-leido" data-id="${esc(x.id)}">${OK}</button></div>`}</div>`).join("");
-    if (S.view === "hoy" && window.DMvisDash) { const d = document.createElement("div"); d.innerHTML = html; if (DMvisDash.trasHoy(d)) return; }
+    const X = pendientesMios(); if (!X.length) return; const nl = X.filter(x => !leido(x, yo()));
+    const html = `<section class="avi avi-k cm-party${aviNuevo("com-t:" + X[0].id)}" aria-label="Mensajes del equipo">${cuerpo(X)}${nl.length ? `<div class="avi-b">${bLeido(nl)}</div>` : ""}</section>`;
+    if (window.DMvisDash) { const d = document.createElement("div"); d.innerHTML = html; if (DMvisDash.trasHoy(d)) return; }
     const h = m.querySelector(":scope > h1"); if (h) h.insertAdjacentHTML("afterend", html); else m.insertAdjacentHTML("afterbegin", html);
   }
-  /* aviso que salta al abrir la app (como el de cumpleaños) */
+  /* título con el número y los mensajes, igual en la tarjeta y en la ventana */
+  const titulo = X => X.length > 1 ? `${X.length} mensajes del equipo` : etiq(X[0]);
+  const cuerpo = X => aviT("chat", esc(titulo(X))) + `<div class="avi-l">${X.map(x => `<div class="avi-d"><p>${esc(x.txt)}</p><small>${esc([X.length > 1 && esAdm(x) ? "Comunicado" : "", X.length > 1 || esAdm(x) ? x.autor : "", fmt(x.fecha || today()), porFecha(x) ? "se ve hasta el " + fmt(x.hasta) : ""].filter(Boolean).join(" · "))}</small></div>`).join("")}</div>`;
+  const bLeido = X => `<button type="button" class="btn primary" data-act="cm-leido" data-ids="${esc(X.map(x => x.id).join(","))}">${X.length > 1 ? "Marcar como leídos" : OK}</button>`;
+  /* ventana al abrir la app; «Leer luego» o cerrarla no los da por leídos: siguen en Hoy */
   const yaSalto = new Set();
   function saltar() {
-    if (!S.clients || !Object.keys(S.clients).length || !db) return;
+    if (!S.clients || !Object.keys(S.clients).length || !db || registrando()) return; // al salir de Registrar, render() lo vuelve a programar
     const X = pendientesMios().filter(x => !leido(x, yo()) && !yaSalto.has(x.id)); if (!X.length) return;
     const mo = document.getElementById("modal"); if (!mo || mo.innerHTML.trim()) return; // si hay otra ventana (p. ej. cumpleaños), espera
     X.forEach(x => yaSalto.add(x.id));
-    const adm = X.some(esAdm); const n = X.length;
-    modal(`<div class="bdmodal cm-pop"><div class="bdbig" aria-hidden="true">${adm ? "📣" : "💬"}</div><h2>${n > 1 ? `Tienes ${n} mensajes` : adm ? "Comunicado DE MOVEMENT" : `Mensaje de ${esc(X[0].autor || "un compañero")}`}</h2>
-      ${X.map(x => `<div class="cm-mrow${esAdm(x) ? " adm" : ""}">${n > 1 ? `<small>${esc(etiq(x))}</small>` : ""}<p>${esc(x.txt)}</p><span>${esc(esAdm(x) ? (x.autor || "") + " · " : "")}${esc(fmt(x.fecha || today()))}${porFecha(x) ? " · se ve hasta el " + esc(fmt(x.hasta)) : ""}</span></div>`).join("")}
-      <div class="row"><button type="button" class="btn" data-act="modal-close">Luego</button><span class="spacer"></span><button type="button" class="btn primary" data-act="cm-leido-todo" data-ids="${esc(X.map(x => x.id).join(","))}">${OK}</button></div></div>`);
+    modal(`<div class="avi-v avi-k cm-pop${aviNuevo("com-v:" + X[0].id)}">${cuerpo(X)}<div class="avi-b">${bLeido(X)}<button type="button" class="avi-e" data-act="modal-close">Leer luego</button></div></div>`);
   }
   let tSaltar = 0; const programarSalto = () => { clearTimeout(tSaltar); tSaltar = setTimeout(saltar, 1500); };
-  A["cm-leido-todo"] = async el => {
-    const ids = String(el.dataset.ids || "").split(",").filter(Boolean); closeModal();
-    for (const id of ids) { const k = leidoId(id, yo()); const d = { com: id, quien: yo(), fecha: today() }; L[k] = d; await guardar("comleido/" + k, d); }
-    render(); toast("Hecho 👍🏽");
-  };
   A["cm-leido"] = async el => {
-    const id = el.dataset.id; const k = leidoId(id, yo()); const d = { com: id, quien: yo(), fecha: today() };
-    L[k] = d; render(); await guardar("comleido/" + k, d);
-    toastUndo("Hecho 👍🏽", async () => { delete L[k]; render(); await borrar("comleido/" + k); });
+    const ids = String(el.dataset.ids || el.dataset.id || "").split(",").filter(Boolean), D = ids.map(id => ({ com: id, quien: yo(), fecha: today() })), K = ids.map(id => leidoId(id, yo())), pon = () => K.forEach((k, i) => { L[k] = D[i]; }); let fin = null;
+    if (el.closest("#modal .cm-pop")) closeModal(); else fin = aviFuera(el.closest(".avi"));
+    pon(); await fin; render();
+    await Promise.all(K.map((k, i) => guardar("comleido/" + k, D[i]))); pon(); // el aviso de la base puede llegar entre un guardado y otro
+    toastUndo(ids.length > 1 ? "Mensajes leídos" : "Mensaje leído", async () => { K.forEach(k => { delete L[k]; }); render(); await Promise.all(K.map(k => borrar("comleido/" + k))); });
   };
 
   /* ---------- hoja para escribir ---------- */
@@ -239,7 +215,7 @@
       <div class="cm-sub">¿Hasta cuándo?</div><div class="nt-du">${DUR.map(([v, l]) => `<button type="button" class="chip" data-act="cm-dur" data-v="${v}" aria-pressed="${n.dur === v}">${l}</button>`).join("")}${n.dur === "fecha" ? `<input type="date" id="cm-fecha" aria-label="Hasta qué día" min="${today()}" value="${esc(n.fecha || addDays(today(), 14))}">` : ""}</div>
       <p class="cm-aviso">En cada cliente se quita al pulsar «Hecho».</p>` : (admin() ? `<div class="cm-sub">¿Cuánto tiempo lo ven?</div><div class="cm-ops"><button type="button" class="cm-op" data-act="cm-dura" data-v="una" aria-pressed="${n.dura !== "fecha"}"><b>Una sola vez</b><small>Hasta que pulsen «${OK}»</small></button><button type="button" class="cm-op" data-act="cm-dura" data-v="fecha" aria-pressed="${n.dura === "fecha"}"><b>Hasta una fecha</b><small>Desaparece de su app ese día</small></button></div>
       ${n.dura === "fecha" ? `<div class="nt-du"><label class="cm-hl" for="cm-fecha">Se ve hasta el</label><input type="date" id="cm-fecha" min="${today()}" value="${esc(n.fecha || addDays(today(), 7))}"></div>` : ""}` : "")
-      + `<p class="cm-aviso">${n.dura === "fecha" && admin() ? `Les salta al abrir la app (como el aviso de cumpleaños) y queda en Hoy hasta ese día incluido; después desaparece solo.` : `Les salta al abrir la app (como el aviso de cumpleaños) y queda arriba en Hoy hasta que pulsen «${OK}».`} No aparece en las fichas de sus clientes.${admin() ? " Sale como «Comunicado DE MOVEMENT»." : ""}</p>`;
+      + `<p class="cm-aviso">${n.dura === "fecha" && admin() ? `Les salta al abrir la app y queda en Hoy hasta ese día incluido; después desaparece solo.` : `Les salta al abrir la app y queda en Hoy hasta que pulsen «${OK}».`} No aparece en las fichas de sus clientes.${admin() ? " Sale como «Comunicado DE MOVEMENT»." : ""}</p>`;
     const cuantos = cli ? destino(n).length : (n.modo === "equipo" ? equipo().filter(e => !same(e, yo())).length : n.ents.length);
     const enviar = cuantos ? `Enviar a ${cuantos} ${cli ? (cuantos === 1 ? "cliente" : "clientes") : (cuantos === 1 ? "entrenador" : "entrenadores")}` : "Enviar";
     const html = `<div class="cm-hoja"><h2>${admin() ? "Nota o comunicado" : "Nota o mensaje"}</h2>
@@ -312,7 +288,7 @@
     const rec = Object.values(C).filter(paraMi).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || ""))).slice(0, 10);
     const html = `<div class="cm-lista"><h2>Notas y comunicados</h2>
       <button type="button" class="btn primary cm-nuevo" data-act="cm-new">${admin() ? "Nueva nota o comunicado" : "Nueva nota o mensaje"}</button>
-      ${rec.length ? `<div class="cm-sub">Recibidos</div>${rec.map(x => `<div class="cm-it"><p>${esc(x.txt)}</p><div class="cm-m">${esc(etiq(x))} · ${esc(fmt(x.fecha || today()))}${porFecha(x) ? " · hasta el " + esc(fmt(x.hasta)) : ""}${leido(x, yo()) ? " · hecho 👍🏽" : ""}</div>${leido(x, yo()) ? "" : `<div class="cm-acc"><button type="button" class="btn sm" data-act="cm-leido" data-id="${esc(x.id)}">${OK}</button></div>`}</div>`).join("")}` : ""}
+      ${rec.length ? `<div class="cm-sub">Recibidos</div>${rec.map(x => `<div class="cm-it"><p>${esc(x.txt)}</p><div class="cm-m">${esc(etiq(x))} · ${esc(fmt(x.fecha || today()))}${porFecha(x) ? " · hasta el " + esc(fmt(x.hasta)) : ""}${leido(x, yo()) ? " · leído" : ""}</div>${leido(x, yo()) ? "" : `<div class="cm-acc"><button type="button" class="btn sm" data-act="cm-leido" data-id="${esc(x.id)}">${OK}</button></div>`}</div>`).join("")}` : ""}
       <div class="cm-sub">${admin() ? "Enviados (todo el equipo)" : "Enviados por ti"}</div>
       ${env.length ? env.map(itemEnviado).join("") : `<div class="cm-vacio">Todavía no has enviado ninguna.</div>`}
       <div class="cm-pie"><span class="spacer"></span><button type="button" class="btn" data-act="modal-close">Cerrar</button></div></div>`;

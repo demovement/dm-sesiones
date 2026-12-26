@@ -105,9 +105,8 @@
   .qe-op button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
   .qe-op button small{display:block;font-size:13px;color:var(--muted)}
   .cx-r.cx-ch .cx-lnk{display:inline-flex;align-items:center;gap:4px}
-  .cc-hero{display:flex;flex-direction:column;gap:4px;margin:12px 0 0;padding:12px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
-  .cc-hero h2{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}
-  .cc-hero button.cc-it{font:inherit;display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+  .cc-hero .cc-it{font:inherit;display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+  .cc-hero .cc-it + .cc-it{border-top:1px solid var(--line)}
   .cc-hero .cc-it span.t{flex:1;min-width:0;display:flex;flex-direction:column}
   .cc-hero .cc-it span.t small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cc-hoja h2{margin:0 0 4px}
@@ -299,10 +298,10 @@
     const m = document.getElementById("main"); if (!m) return; const old = m.querySelector(".cc-hero");
     const X = S.view === "hoy" ? sinLeer() : [];
     if (!X.length) { if (old) old.remove(); return; }
-    const html = `<h2>${IC_CH}Mensajes de clientes compartidos</h2>${X.map(({ c, L: l }) => { const u = l[l.length - 1];
+    const nm = X.reduce((a, x) => a + x.L.length, 0), html = `${aviT("chat", X.length > 1 ? `${nm} mensajes de ${X.length} clientes compartidos` : `${nm > 1 ? `${nm} mensajes` : "Mensaje"} sobre ${esc(nom1(X[0].c))}`)}${X.map(({ c, L: l }) => { const u = l[l.length - 1];
       return `<button type="button" class="cc-it" data-act="cc-open" data-cid="${esc(c.id)}"><span class="t"><b>${esc(c.nombre || "")}</b><small>${esc(u.autor)}: ${esc(u.txt)}</small></span><span class="cc-b">${l.length}</span></button>`; }).join("")}`;
     if (old && old.dataset.h === html) return;
-    const sec = old || document.createElement("section"); sec.className = "cc-hero"; sec.setAttribute("aria-label", "Mensajes de clientes compartidos"); sec.innerHTML = html; sec.dataset.h = html;
+    const sec = old || document.createElement("section"); sec.className = "avi cc-hero" + aviNuevo("chat:" + X.map(x => x.L[x.L.length - 1].id).join("+")); sec.setAttribute("aria-label", "Mensajes de clientes compartidos"); sec.innerHTML = html; sec.dataset.h = html;
     if (!old && !(window.DMvisDash && DMvisDash.trasHoy(sec))) { const r = m.querySelector(":scope > .row") || m.querySelector("h1"); if (r) r.after(sec); else m.prepend(sec); }
   }
 

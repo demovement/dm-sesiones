@@ -208,9 +208,9 @@
   function toastMarca(m, antes) {
     if (m.testId === "MARCA") { const L = otras(m.clientId); const nm = L.find(x => x.id === m.id); const ins = nm ? insigniaO(L, nm) : "";
       const undo = async () => { try { if (antes) await grabar(antes); else await borrar(m); render(); } catch (e) {} };
-      toastUndo(`${ins === "rec" ? "🏆 Nuevo récord" : ins === "mej" ? "📈 Mejora" : "Marca guardada"}: ${marcaTxt(m)}`, undo, 6000); return; }
+      toastUndo(`${ins === "rec" ? "Nuevo récord" : ins === "mej" ? "Mejora" : "Marca guardada"}: ${marcaTxt(m)}`, undo, 6000); return; }
     const L = marcas(m.clientId); const nm = L.find(x => x.id === m.id); const ins = nm ? insignia(L, nm) : "";
-    const pre = ins === "rec" ? "🏆 Nuevo récord" : ins === "mej" ? "📈 Mejora" : "Marca guardada";
+    const pre = ins === "rec" ? "Nuevo récord" : ins === "mej" ? "Mejora" : "Marca guardada";
     const undo = async () => { try { if (antes) await grabar(antes); else await borrar(m); render(); } catch (e) {} };
     toastUndo(`${pre}: ${m.ejercicio} · ${kgTxt(m.e1rm)}`, undo, 6000);
   }

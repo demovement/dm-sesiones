@@ -193,8 +193,8 @@
     const auto = (c.ciclo || {}).auto !== false;
     return `<section class="card pmv" aria-label="Plan mes a mes">
       <div class="pmv-top"><h2>Plan mes a mes</h2></div>
-      <div class="pmv-lp">${lp.map((t, i) => `<div class="pmv-lpi"><span class="pmv-lpk">🏁 Meta</span><b>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</b><button type="button" class="btn sm" data-act="pmv-lp-ok" data-i="${i}" title="Meta conseguida">✓ Conseguida</button><button type="button" class="pmv-x" data-act="pmv-lp-del" data-i="${i}" aria-label="Quitar meta">✕</button></div>`).join("")}
-        ${lp.length ? "" : `<div class="pmv-lpi"><span class="pmv-lpk">🏁 Meta</span><input type="text" class="pmv-add" data-k="lp" placeholder="¿Qué quiere conseguir a largo plazo?" aria-label="Meta a largo plazo"></div>`}
+      <div class="pmv-lp">${lp.map((t, i) => `<div class="pmv-lpi"><span class="pmv-lpk">Meta</span><b>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</b><button type="button" class="btn sm" data-act="pmv-lp-ok" data-i="${i}" title="Meta conseguida">✓ Conseguida</button><button type="button" class="pmv-x" data-act="pmv-lp-del" data-i="${i}" aria-label="Quitar meta">✕</button></div>`).join("")}
+        ${lp.length ? "" : `<div class="pmv-lpi"><span class="pmv-lpk">Meta</span><input type="text" class="pmv-add" data-k="lp" placeholder="¿Qué quiere conseguir a largo plazo?" aria-label="Meta a largo plazo"></div>`}
         ${ok.length ? `<details><summary>${ok.length} meta${ok.length > 1 ? "s" : ""} conseguida${ok.length > 1 ? "s" : ""} 🎉</summary><ul>${ok.map(x => `<li>${esc(x.txt)} <small>· ${esc(fmt(x.fecha))}</small></li>`).join("")}</ul></details>` : ""}
       </div>
       <div class="pmv-ms" role="group" aria-label="Meses">${tira}</div>
@@ -202,7 +202,7 @@
       <div class="pmv-obj">
         ${(M.primario || "").trim() && !S.pmvEd[c.id + k]
           ? `<div class="pmv-goal"><span class="pmv-gi" aria-hidden="true">🎯</span><div class="pmv-gt"><small>Objetivo principal · ${esc(nomMes(k))}</small><p>${(typeof capFmt === "function" ? capFmt(M.primario) : esc(M.primario))}</p></div><button type="button" class="pmv-ged" data-act="pmv-pri-ed" data-k="${k}" aria-label="Cambiar el objetivo principal">✎</button></div>`
-          : `<div class="pmv-pri${(M.primario || "").trim() ? "" : " vacio"}"><label for="pmv-pri-${k}">🎯 Objetivo principal de ${esc(nomMes(k))}</label>
+          : `<div class="pmv-pri${(M.primario || "").trim() ? "" : " vacio"}"><label for="pmv-pri-${k}">Objetivo principal de ${esc(nomMes(k))}</label>
           <textarea id="pmv-pri-${k}" rows="2" data-f="objetivos.mes.${k}.primario" placeholder="Lo que tiene que conseguir este mes">${esc(M.primario || "")}</textarea>
           <div class="pmv-pra">${(M.primario || "").trim() ? `<button type="button" class="btn sm primary" data-act="pmv-pri-ok" data-k="${k}">Listo</button>` : ""}${!(M.primario || "").trim() && (prev.primario || (prev.secundarios || []).length) ? `<button type="button" class="linkbtn pmv-cp" data-act="pmv-copiar" data-m="${k}">Copiar los de ${esc(nomMes(mesMas(k, -1)))}</button>` : ""}</div></div>`}
         <div class="pmv-sec"><div class="h">Objetivos secundarios</div>
@@ -218,7 +218,7 @@
       <div class="pmv-foot">
         <div class="pmv-fh">Cómo siguen sus sesiones</div>
         <div class="pmv-modo" role="radiogroup" aria-label="Cómo siguen sus sesiones">
-          <button type="button" role="radio" aria-checked="${auto}" data-act="pmv-auto" data-v="1"><b>🔁 Progresar con sus cargas</b><small>Al registrar una sesión, sus kg pasan solos a la siguiente con la misma plantilla.</small></button>
+          <button type="button" role="radio" aria-checked="${auto}" data-act="pmv-auto" data-v="1"><b>Progresar con sus cargas</b><small>Al registrar una sesión, sus kg pasan solos a la siguiente con la misma plantilla.</small></button>
           <button type="button" role="radio" aria-checked="${!auto}" data-act="pmv-auto" data-v="0"><b>✋ Las cargas las pongo yo</b><small>Cada sesión se queda como está diseñada; no se copia nada.</small></button>
         </div>
         <button type="button" class="pmv-nuevo" data-act="ciclo-fin"><span class="pmv-ni" aria-hidden="true">🆕</span><span><b>Empezar un entrenamiento nuevo</b><small>Para cambiar de plantilla o de bloque: eliges la plantilla y la fecha, y empieza limpia.</small></span><span class="pmv-ngo" aria-hidden="true">›</span></button>
@@ -239,7 +239,7 @@
     toastUndo("Objetivo quitado", () => { L.splice(i, 0, old); queueSave(); pintar(); }); };
   A["pmv-lp-ok"] = el => { const c = C(); if (!c) return; const O = (c.objetivos ||= {}); const L = (O.largo ||= []); const i = +el.dataset.i; const t = L.splice(i, 1)[0]; if (!t) return;
     const x = { txt: t, fecha: today() }; (O.largoLogrados ||= []).push(x); queueSave(); pintar();
-    toastUndo("🎉 Meta conseguida. Pon la siguiente cuando la tengáis clara", () => { O.largoLogrados = O.largoLogrados.filter(y => y !== x); L.splice(i, 0, t); queueSave(); pintar(); }, 7000); };
+    toastUndo("Meta conseguida. Pon la siguiente cuando la tengáis clara", () => { O.largoLogrados = O.largoLogrados.filter(y => y !== x); L.splice(i, 0, t); queueSave(); pintar(); }, 7000); };
   A["pmv-lp-del"] = el => { const c = C(); if (!c) return; const L = ((c.objetivos ||= {}).largo ||= []); const i = +el.dataset.i; const t = L.splice(i, 1)[0]; queueSave(); pintar();
     toastUndo("Meta quitada", () => { L.splice(i, 0, t); queueSave(); pintar(); }); };
   function anadir(t) {

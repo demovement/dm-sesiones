@@ -33,7 +33,7 @@
       if (P.length) add("incid", `${pl(P.length, "incidencia", "incidencias")}${eq ? " del equipo" : ""} por pasar a Notion`, [...new Set(P.map(x => x.cliente || "").filter(Boolean))].slice(0, 3).join(" · "), DMinc.tarjeta);
       const v = DMinc.viernes(); if (v) add("viernes", "Es viernes: actualiza tus incidencias abiertas", "", () => v); }
     const h = window.DMhitos ? DMhitos.tarjeta() : "", nh = cuenta(h, /class="hi-row"/g), nb = bd ? bd.querySelectorAll(".bday").length : 0;
-    if (nh || nb) add("celebrar", [nh ? pl(nh, "logro", "logros") : "", nb ? pl(nb, "cumpleaños", "cumpleaños") : ""].filter(Boolean).join(" y ") + " 🎉", "", () => h + (bd ? bd.outerHTML : ""));
+    if (nh || nb) add("celebrar", [nh ? pl(nh, "logro", "logros") : "", nb ? pl(nb, "cumpleaños", "cumpleaños") : ""].filter(Boolean).join(" y "), "", () => h + (bd ? bd.outerHTML : ""));
     if (S.dh.open && !L.some(x => x.k === S.dh.open)) S.dh.open = "";
     return L;
   }

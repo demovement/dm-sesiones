@@ -66,7 +66,7 @@
   .hi-chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface-2);border-radius:999px;padding:4px 8px}
   .hi-card{margin:12px 0 16px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));border-left:5px solid var(--ok);border-radius:12px;background:color-mix(in srgb,var(--ok) 8%,var(--surface));padding:12px 12px}
   .hi-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .hi-h .em{font-size:24px;line-height:1}
+  .hi-h .em{display:flex;color:var(--ok)}
   .hi-h h2{margin:0;font-size:17px;color:var(--ink)}
   .hi-h p{margin:4px 0 0;font-size:13px;color:var(--muted);flex-basis:100%}
   .hi-l{margin:8px 0 0;padding-left:16px;font-size:15px;line-height:1.5;color:var(--ink)}
@@ -85,7 +85,7 @@
   /* ---------- piezas ---------- */
   function tarjetaCliente(c, h) {
     const L = logros(c);
-    return `<section class="info hi-card" aria-label="Logro de ${esc(nombre1(c))}"><div class="hi-h"><span class="em" aria-hidden="true">🎉</span><h2>${esc(nombre1(c))} cumple ${tiempo(h.meses)} entrenando</h2><p>Aprovecha la próxima sesión para recordárselo: motiva mucho ver lo conseguido.</p></div>
+    return `<section class="info hi-card" aria-label="Logro de ${esc(nombre1(c))}"><div class="hi-h"><span class="em" aria-hidden="true">${ic("party", 22)}</span><h2>${esc(nombre1(c))} cumple ${tiempo(h.meses)} entrenando</h2><p>Aprovecha la próxima sesión para recordárselo: motiva mucho ver lo conseguido.</p></div>
       <ul class="hi-l">${L.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul>
       <div class="hi-msg" id="hi-msg-${esc(c.id)}">${typeof waFmt === "function" ? waFmt(mensaje(c, h)) : esc(mensaje(c, h))}</div>
       <div class="hi-ac"><button type="button" class="btn sm primary" data-act="hi-copiar" data-c="${esc(c.id)}">${ic("clipboard", 15)} Copiar mensaje</button><button type="button" class="btn sm" data-act="hi-wa" data-c="${esc(c.id)}">${ic("send", 15)} WhatsApp</button><button type="button" class="btn sm ghost" data-act="hi-hecho" data-c="${esc(c.id)}" data-m="${h.meses}">${ic("check", 15)} Hecho</button></div></section>`;
@@ -93,7 +93,7 @@
   function tarjetaDashboard() {
     const L = Object.values(S.clients).filter(c => c.activo !== false).map(c => ({ c, h: hito(c) })).filter(x => x.h);
     if (!L.length) return "";
-    return `<section class="hi-card" aria-label="Para celebrar"><div class="hi-h"><span class="em" aria-hidden="true">🎉</span><h2>Para celebrar con tus clientes</h2><p>Cumplen meses entrenando: abre su ficha para ver lo que han conseguido y enviarles un mensaje.</p></div>
+    return `<section class="hi-card" aria-label="Para celebrar"><div class="hi-h"><span class="em" aria-hidden="true">${ic("party", 22)}</span><h2>Para celebrar con tus clientes</h2><p>Cumplen meses entrenando: abre su ficha para ver lo que han conseguido y enviarles un mensaje.</p></div>
       <div class="hi-rows">${L.map(({ c, h }) => `<div class="hi-row"><b>${esc(nombre1(c))}</b><small>${tiempo(h.meses)}${contador(c).completo ? ` · ${hechas(c).length} entrenos` : ""}</small><button type="button" class="btn sm" data-act="hi-ver" data-c="${esc(c.id)}">Ver logros</button></div>`).join("")}</div></section>`;
   }
   function pintar() {

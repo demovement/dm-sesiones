@@ -47,8 +47,8 @@
     html.vis .modal-bg .modal::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:3px;background:var(--line);margin:-4px auto 4px}
   }
   /* avisos emergentes */
-  html.vis .toast{background:var(--ink);color:var(--surface);border-radius:12px;padding:12px 16px;font-size:15px;font-weight:500;box-shadow:none}
-  html.vis .toast .btn,html.vis .toast button{min-height:36px;border-radius:8px}
+  html.vis .toast{background:var(--ink);color:var(--surface);border-radius:12px;font-size:15px;font-weight:500;box-shadow:none} html.vis .toast:not(.undo){padding:12px 16px}
+  html.vis .toast .btn,html.vis .toast button{min-height:44px;border-radius:8px}
   /* buscador (Ctrl+K) */
   html.vis .modal .gsbox{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
   html.vis .clrow.cln{border-radius:12px}

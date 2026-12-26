@@ -25,7 +25,7 @@
     { k: "agenda", sel: "#main > .ag-ses", txt: el => [[3, "Calendario", limpio(el.dataset.res) || "tiene un evento cerca"]] },
     { k: "conv", sel: "#main > .cv-box", txt: el => [...el.querySelectorAll("li p")].map(x => [4, "No olvides", limpio(x.textContent)]) },
     { sel: "#main > .stack > .objreg, #main > .objreg", txt: el => [[6, "Objetivo", limpio(ses().objetivo) || limpio(el.textContent).replace(/^\W*Objetivo( de hoy)?\s*:?\s*/i, "")]] },
-    { k: "hito", sel: "#main > .hi-card", txt: el => { const m = (el.textContent || "").match(/(\d+)\s+(mes(?:es)?|años?)/); return [[7, "Para celebrar", m ? `${m[1]} ${m[2]} 🎉` : "🎉"]]; } }
+    { k: "hito", sel: "#main > .hi-card", txt: el => { const m = (el.textContent || "").match(/(\d+)\s+(mes(?:es)?|años?)/); return [[7, "Para celebrar", m ? `${m[1]} ${m[2]}` : "Logro"]]; } }
   ];
 
   const st = document.createElement("style");

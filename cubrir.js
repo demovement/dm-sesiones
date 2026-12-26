@@ -5,7 +5,7 @@
      B) cliente provisional tipo "sustitucion" con `sustitucion` = {titular, desde, hasta, …} (su `entrenador` es quien cubre)
    Campos nuevos en `relevo` / `sustitucion`:
      pendiente  = true: sin sustituto, «lo elige el equipo» (sale en Libres)
-     asignado / asignadoPor = cuándo y quién puso al sustituto; visto = cuándo pulsó «Lo tengo 👍🏽»
+     asignado / asignadoPor = cuándo y quién puso al sustituto; visto = cuándo pulsó «Lo tengo»
      diasSust   = cuántas SESIONES hay que cubrir (número; solo en `relevo`, B ya tiene `sesiones`). Solo lo cambia el titular con − / +.
      disp       = [fechas] en las que el cliente PUEDE venir (disponibilidad). Nunca cuenta como sesiones: puede venir 5 días y necesitar 2.
                   Antes estas fechas se guardaban en `dias` sin `q`; `dispDe` las sigue leyendo y al guardar la ficha pasan a `disp`.
@@ -36,7 +36,7 @@
   const capi = s => String(s || "").toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
   const pl = (n, uno, mas) => `${n} ${n === 1 ? uno : mas}`;
   const lista = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " y " + L[L.length - 1];
-  const OK = "Lo tengo 👍🏽";
+  const OK = "Lo tengo";
   S.rvw = null;
 
   /* ---------- datos: los dos modelos con la misma forma ---------- */
@@ -134,22 +134,7 @@
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb-s:#12303F;--cb-t:#8FD3F5}}
   /* aviso grande */
   body:has(#modal > *) .fabnext{display:none!important} /* «Registrar» flotante tapaba las ventanas */
-  .cb-hero .btn,.cb-card .btn{justify-content:center;text-align:center;gap:4px}
-  /* tarjeta en Hoy */
-  .cb-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 16px;border-radius:12px;background:var(--cb);color:#fff}
-  .cb-hero .e{font-size:26px;line-height:1;flex:none}
-  .cb-hero .t{flex:1;min-width:190px}
-  .cb-hero .t small{display:block;font-size:13px;font-weight:700;color:#fff}
-  .cb-hero .t b{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere;color:#fff}
-  .cb-hero .t span{display:block;font-size:15px;margin-top:4px;color:#fff}
-  .cb-hero .bt{display:flex;gap:8px;flex-wrap:wrap}
-  html body .cb-hero .btn{min-height:44px;background:#fff!important;color:#0A567F!important;border:1px solid #fff!important}
-  html body .cb-hero .btn.l{background:transparent!important;color:#fff!important}
-  .cb-hero.lib{background:var(--cb-s);color:var(--ink);border:1px solid color-mix(in srgb,var(--cb) 35%,var(--line))}
-  .cb-hero.lib .t b,.cb-hero.lib .t span{color:var(--ink)}
-  .cb-hero.lib .t small{color:var(--cb-t)}
-  html body .cb-hero.lib .btn{background:var(--cb)!important;color:#fff!important;border-color:var(--cb)!important}
-  @media (max-width:560px){.cb-hero{padding:12px 12px}.cb-hero .bt{width:100%}.cb-hero .bt .btn{flex:1}}
+  .cb-card .btn{justify-content:center;text-align:center;gap:4px}
   /* pestaña */
   .cb-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 16px;border-bottom:1px solid var(--line)}
   .cb-tab{font:inherit;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 4px;min-height:60px;min-width:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px}
@@ -387,9 +372,9 @@
 
   /* ---------- acciones del sustituto ---------- */
   A["cb-visto"] = async el => {
-    const ids = String(el.dataset.ids || el.dataset.id || "").split(",").filter(Boolean); if (el.closest && el.closest("#modal")) closeModal();
+    const ids = String(el.dataset.ids || el.dataset.id || "").split(",").filter(Boolean), fin = aviFuera(el.closest && el.closest(".avi"));
     for (const id of ids) if (S.clients[id]) await poner(id, (c, r) => { const h = new Date().toISOString(); if (todoYo(c)) r.visto = h; (r.dias || []).forEach(d => { if (same(d.q, yo())) d.visto = h; }); });
-    render(); toast("Anotado 👍🏽 Lo tienes en Sustituciones");
+    await fin; render(); toast("✓ Anotado. Lo tienes en Sustituciones");
   };
   A["cb-ir"] = el => { closeModal(); S.rvw = el.dataset.v || null; go("relevos"); };
   A["cb-nueva"] = el => { S.clientId = el.dataset.id; openNewSession(); };
@@ -584,7 +569,7 @@
   A["rv-open"] = (prev => function (el) {
     const r = prev.call(this, el); const c = S.clients[S.rvId], z = document.getElementById("rv-sub"); if (!c || !c.relevo || !z || !S.rvForm) return r;
     S.rvForm.pend = libre(c);
-    z.insertAdjacentHTML("afterbegin", `<button type="button" class="rvch cb-eq" data-act="cb-pend" aria-pressed="${S.rvForm.pend}">🙋 Lo elige el equipo</button>`);
+    z.insertAdjacentHTML("afterbegin", `<button type="button" class="rvch cb-eq" data-act="cb-pend" aria-pressed="${S.rvForm.pend}">Lo elige el equipo</button>`);
     z.insertAdjacentHTML("afterend", `<p class="cb-ay">«Lo elige el equipo» lo deja libre: se lo queda quien tenga hueco y te avisamos.</p>`);
     const dp = document.getElementById("rv-disp"), lb = dp && dp.closest("label"); // cuántas sesiones hay que cubrir y, aparte, qué días puede venir
     if (lb) lb.insertAdjacentHTML("beforebegin", `<div class="rvsec"><label class="rvlab" for="rv-dias">¿Cuántas sesiones hay que cubrir?</label>
@@ -653,7 +638,7 @@
     A["sust-new"] = (prev => function (...a) {
       const r = prev.apply(this, a); const s = document.querySelectorAll("#modal .al .al-st"); if (s.length < 2) return r; S.alS.quien = "yo";
       const eq = ((window.DM && DM.team) || []).map(p => p.nombre).filter(n => n && !same(n, yo()));
-      s[1].insertAdjacentHTML("afterend", `<div class="al-st"><div class="al-h">¿Quién lo cubre?</div><div class="al-chips" role="group" aria-label="Quién lo cubre">${[["yo", "Yo"], ["", "🙋 Lo elige el equipo"], ...eq.map(n => [n, n])].map(([v, t]) => `<button type="button" class="al-chip" data-act="cb-quien" data-v="${esc(v)}" aria-pressed="${v === "yo"}">${esc(t)}</button>`).join("")}</div></div>`);
+      s[1].insertAdjacentHTML("afterend", `<div class="al-st"><div class="al-h">¿Quién lo cubre?</div><div class="al-chips" role="group" aria-label="Quién lo cubre">${[["yo", "Yo"], ["", "Lo elige el equipo"], ...eq.map(n => [n, n])].map(([v, t]) => `<button type="button" class="al-chip" data-act="cb-quien" data-v="${esc(v)}" aria-pressed="${v === "yo"}">${esc(t)}</button>`).join("")}</div></div>`);
       const p = document.querySelector("#modal .al-sub"); if (p) p.textContent = "Para un cliente que no está en la app y que alguien cubre unos días. Se diseña y se registra como cualquier otro.";
       const x = document.querySelector("#modal .al-next p"); if (x) x.textContent = "Se crea su ficha de sustitución y quien lo cubra la verá en «Sustituciones». Al terminar, se manda al titular el registro de vuelta.";
       return r;
@@ -685,16 +670,22 @@
   function heroes() {
     const m = document.getElementById("main"); if (!m) return; m.querySelectorAll(".cb-hero").forEach(x => x.remove());
     if (S.view !== "hoy") return;
-    const enHoy = S.view === "hoy" && !!window.DMvisDash, L = cubroYa(), N = L.filter(nueva), F = enHoy ? [] : libresParaMi(), V = enHoy ? [] : avisosTit(); let h = "";
-    if (L.length && (N.length || !enHoy)) { // en Hoy solo la sustitución nueva, hasta «Lo tengo»; el resto va en `lineas`
-      const X = N.length ? N : L; const T = [...new Set(X.map(c => titular(c)).filter(Boolean))];
-      const extra = (N.length ? [] : [citasTx(X), sinCitaTx(X)]).filter(Boolean).map(t => `<span>${esc(t.replace(/^./, m => m.toUpperCase()))}</span>`).join("");
-      h += `<div class="cb-hero" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>${N.length ? "Nueva sustitución" : "Estás cubriendo"}${T.length ? ` · ${N.length ? "de " : "a "}${esc(lista(T))}` : ""}</small><b>${esc(X.slice(0, 4).map(c => capi(c.nombre)).join(" · "))}${X.length > 4 ? ` y ${X.length - 4} más` : ""}</b><span>${esc(X.length === 1 ? `${rangoYo(X[0])} · ${cuandoYo(X[0]).t}` : [...new Set(X.map(rangoYo))].slice(0, 2).join(" · "))}</span>${extra}</div>
-        <div class="bt">${N.length ? `<button type="button" class="btn" data-act="cb-visto" data-ids="${esc(N.map(c => c.id).join(","))}">${OK}</button><button type="button" class="btn l" data-act="cb-ir" data-v="cub">Ver</button>` : `<button type="button" class="btn" data-act="cb-ir" data-v="cub">Diseñar y registrar</button>`}</div></div>`;
+    const enHoy = !!window.DMvisDash, N = cubroYa().filter(nueva); let h = "";
+    if (N.length) { // en Hoy solo la sustitución nueva, hasta «Lo tengo»; el resto va en `lineas`
+      const T = lista([...new Set(N.map(titular).filter(Boolean))].map(capi)), uno = N.length === 1, quien = c => uno || new Set(N.map(titular)).size < 2 ? "" : ` · por ${esc(capi(titular(c)))}`;
+      h = `<section class="avi avi-k cb-hero${aviNuevo("sus:" + N.map(c => c.id + (R(c).asignado || "")).join("+"))}" aria-label="Nueva sustitución">${aviT("relevo", esc(uno ? `Cubres a ${capi(N[0].nombre).split(" ")[0]}${diaTit(N[0])}` : `Cubres a ${N.length} clientes nuevos`))}
+        ${N.slice(0, 4).map(c => `<p class="avi-d"><b>${esc(capi(c.nombre))}</b> · ${esc(rangoYo(c))}${quien(c)} · ${proxCitas([c]).length ? esc(citaTx(proxCitas([c])[0].x)) : `<span class="avi-f">Hora por confirmar</span>`}</p>`).join("")}${N.length > 4 ? `<p class="avi-d">y ${N.length - 4} más</p>` : ""}
+        <p class="avi-d"><small>${T ? `Sustituyes a ${esc(T)}` : "Falta apuntar a quién sustituyes"}</small></p>
+        <div class="avi-b"><button type="button" class="btn primary" data-act="cb-visto" data-ids="${esc(N.map(c => c.id).join(","))}">${OK}</button><button type="button" class="avi-e" data-act="cb-ir" data-v="cub">Ver detalles</button></div></section>`;
     }
-    if (F.length) h += `<div class="cb-hero lib" role="note"><span class="e" aria-hidden="true">🙋</span><div class="t"><small>Sin sustituto</small><b>${pl(F.length, "cliente libre", "clientes libres")}: ¿puedes tú?</b>${F.map(soltoTx).filter(Boolean).length ? `<span>${esc(F.filter(soltoTx).slice(0, 2).map(c => `${capi(c.nombre)}: ${soltoTx(c)}`).join(" · "))}</span>` : ""}<span>${esc(F.slice(0, 3).map(c => `${capi(c.nombre)} (${rango(c)})`).join(" · "))}${F.length > 3 ? "…" : ""}</span></div><div class="bt"><button type="button" class="btn" data-act="cb-ir" data-v="lib">Ver libres</button></div></div>`;
-    if (V.length) h += `<div class="cb-hero lib" role="note"><span class="e" aria-hidden="true">🤝</span><div class="t"><small>Tus sustituciones</small>${V.map(c => avisosDe(c).map(a => `<span>${avisoTx(c, a)}</span>`).join("")).join("")}</div><div class="bt"><button type="button" class="btn" data-act="cb-vale" data-ids="${esc(V.map(c => c.id).join(","))}">Vale</button></div></div>`;
+    if (!enHoy) h += lineas().map(x => `<section class="avi cb-hero"><h2 class="avi-t"><span>${esc(x.t)}</span></h2>${x.s ? `<p class="avi-d">${x.s}</p>` : ""}<div class="avi-b">${x.b}</div></section>`).join("");
     if (!h) return; if (enHoy) { const d = document.createElement("div"); d.innerHTML = h; if (DMvisDash.trasHoy(d)) return; } const h1 = m.querySelector(":scope > h1"); if (h1) h1.insertAdjacentHTML("afterend", h); else m.insertAdjacentHTML("afterbegin", h);
+  }
+  /* « el jueves», « desde mañana»… para el título */
+  function diaTit(c) {
+    const L = todoYo(c) ? [] : misDias(c).filter(d => d.f >= today() && !falta(c, d.f, yo())).map(d => d.f), { d, h } = todoYo(c) ? fechas(c) : { d: L[0], h: L[L.length - 1] }; if (!d) return "";
+    const n = dias(today(), d); if (n < 0) return " estos días"; const t = n === 0 ? "hoy" : n === 1 ? "mañana" : n < 7 ? "el " + new Date(d + "T12:00:00").toLocaleDateString("es", { weekday: "long" }) : "el " + fmt(d);
+    return (h === d ? " " : " desde ") + t;
   }
 
   const mqM = matchMedia("(max-width:1000px)"); // en el móvil y en el iPad vertical «Sustituciones» no cabe holgado: «Relevos»
