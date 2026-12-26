@@ -132,7 +132,8 @@
       { t: "En Clientes, en el móvil, el botón azul abre la siguiente.", v: `<span class="gx-fab"><small>Registrar</small><b>Alejo</b> →</span>` }
     ] },
     { id: "etiquetas", g: "Seguimiento", ic: "user", c: "#7A3BB8", t: "Etiquetas", s: "Agrupa y encuentra clientes", go: "clientes", cta: "Ir a Clientes", p: [
-      { t: "En la ficha, bajo el nombre: «+ Etiqueta». Marca las que tenga o escribe una nueva y pulsa «Crear».", v: row(pill("PK", "#7A3BB8"), pill("Caídas", "#B42318"), btn("+ Etiqueta")) },
+      { t: "En la ficha, dentro de la tarjeta del cliente, hay dos filas: «Condición» y «Etiquetas». Toca «+ Etiqueta» (o «Cambiar», si ya tiene alguna) para marcar las que tenga o escribir una nueva y pulsar «Crear».", v: row(chip("Condición"), pill("LCA", "#B45309"), chip("Etiquetas"), pill("Running", "#0F6E56"), btn("+ Etiqueta")) },
+      { t: "¿Condición o etiqueta? La condición es su salud (lesión, patología, dolor: LCA, PK, lumbalgia) y la app la usa para avisos y sesiones modelo. La etiqueta sirve para agrupar y encontrar clientes (Running, Caídas, Mañanas…). El «?» de la tarjeta lo recuerda.", v: row(pill("Condición = salud", "#B45309"), pill("Etiqueta = agrupar", "#7A3BB8")) },
       { t: "Las etiquetas son del equipo: todos ven y usan las mismas. Los clientes con Parkinson llevan la etiqueta PK.", v: row(pill("PK", "#7A3BB8")) },
       { t: "Para encontrar clientes: Clientes → toca una o varias etiquetas. Salen los que tienen todas las marcadas. También puedes escribir la etiqueta en el buscador.", v: row(chip("Etiquetas"), pill("PK 3", "#7A3BB8"), pill("Caídas 1", "#B42318")) },
       { t: "«Gestionar» (en Clientes o desde la ficha) sirve para crear, renombrar, cambiar el color o borrar una etiqueta. Borrarla no borra a los clientes.", v: row(btn("Gestionar etiquetas")) }
@@ -208,7 +209,8 @@
       { t: "Sale arriba, en «Por aprobar». Comprueba que el correo es de quien crees y pulsa «Aprobar»: verá los datos de todos los clientes.", v: row(btn("Aprobar", 1), btn("Rechazar")) },
       { t: "Cambiar un rol pide confirmación y te dice qué podrá ver o dejará de ver esa persona.", v: row(select("Admin"), `<span class="gx-arrow">→</span>`, btn("Cambiar rol", 1)) },
       { t: "Su nombre debe ser el mismo que en las fichas.", v: row(chip("David"), `<span class="gx-arrow">=</span>`, `<span class="gx-lab">Entrenador: David</span>`) },
-      { t: "«Exportar copia» descarga todos los datos y no cambia nada. Hazla de vez en cuando y guárdala en un sitio privado: lleva datos de salud.", v: btn("Exportar copia") },
+      { t: "«Exportar copia» descarga todos los datos y no cambia nada. Guárdala en un sitio privado: lleva datos de salud.", v: btn("Exportar copia") },
+      { t: "Cada 15 días, Hoy te recuerda hacerla, con los pasos. Vale para todos los admins: cuando uno la descarga, el aviso se va y la cuenta empieza de nuevo.", v: row(chip("Toca hacer la copia de seguridad"), btn("Hacer la copia", 1)) },
       { t: "«Importar copia» puede sustituir datos de todo el equipo. Primero te enseña qué falta y qué es distinto; lo normal es «Añadir solo lo que falta».", v: row(chip("No están en la app: 3"), chip("Son distintos: 1")) },
       { t: "Si eliges sustituir, antes tienes que descargar una copia de cómo está todo ahora: es la única forma de volver atrás.", v: btn("Descargar copia de ahora", 1) }
     ] }

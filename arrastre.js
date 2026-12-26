@@ -11,15 +11,15 @@
   const GRIP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>`;
   const st = document.createElement("style");
   st.textContent = `
-  .dz-sort{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px;touch-action:none;user-select:none;-webkit-user-select:none}
-  .dz-hint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent);padding:2px 0 4px}
-  .dz-row{display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 10px 7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .15s;will-change:transform;position:relative}
-  .dz-row.ss{box-shadow:inset 4px 0 0 #4341EC}
-  .dz-row .dz-n{font-weight:800;font-size:13px;color:var(--muted);min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
-  .dz-row.ss .dz-n{color:#4341EC}
+  .dz-sort{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .dz-hint{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--accent);padding:0 0 4px}
+  .dz-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .15s;will-change:transform;position:relative}
+  .dz-row.ss{box-shadow:inset 4px 0 0 var(--accent)}
+  .dz-row .dz-n{font-weight:650;font-size:13px;color:var(--muted);min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+  .dz-row.ss .dz-n{color:var(--accent)}
   .dz-row .dz-t{flex:1;min-width:0}
-  .dz-row b{display:block;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-  .dz-row small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dz-row b{display:block;font-size:15px;font-weight:650;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .dz-row small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dz-row .dz-g{color:var(--muted);flex:none;display:grid;place-items:center}
   .dz-row.done b{color:var(--muted)}
   .dz-row.lift{transition:box-shadow .15s;z-index:6;border-color:var(--accent);box-shadow:0 16px 36px rgba(29,29,27,.24);cursor:grabbing;background:var(--surface)}
@@ -30,11 +30,9 @@
   /* asas más fáciles de coger con el dedo */
   @media (pointer:coarse){
     .items .item .drag{width:40px;height:40px}
-    .rgrip{padding:11px 10px!important;margin-right:-6px}
+    .rgrip{padding:12px 8px!important;margin-right:-4px}
   }
-  .drag:focus-visible,.rgrip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  :root[data-theme="dark"] .dz-row.ss{box-shadow:inset 4px 0 0 #8F8DFF}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dz-row.ss{box-shadow:inset 4px 0 0 #8F8DFF}}`;
+  .drag:focus-visible,.rgrip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}`;
   document.head.appendChild(st);
 
   let D = null;
@@ -93,7 +91,7 @@
     // que la fila cogida quede bajo el dedo
     const r = D.row.getBoundingClientRect(); window.scrollBy(0, (r.top + r.height / 2) - D.y);
     D.slots = D.rows.map(x => { const q = x.getBoundingClientRect(); return { top: q.top + scrollY, h: q.height }; });
-    D.gap = D.rows.length > 1 ? D.slots[1].top - (D.slots[0].top + D.slots[0].h) : 6;
+    D.gap = D.rows.length > 1 ? D.slots[1].top - (D.slots[0].top + D.slots[0].h) : 8;
     D.startPageY = D.y + scrollY; D.activo = true; document.body.classList.add("dz-drag", "is-dragging");
     try { if (D.tactil && navigator.vibrate) navigator.vibrate(8); } catch (e) {}
     D.timer = setInterval(autoScroll, 16);

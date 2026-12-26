@@ -153,7 +153,7 @@ Una medida nueva sale siempre de esta lista, y se escribe en el archivo de su pa
 - **Separaciones:** 4, 8, 12, 16, 24 y 32 px. Por encima de 32 px solo quedan los huecos que dejan sitio a las barras fijas.
 - **Letra:** Roboto en 13, 15, 17, 20 y 26 px. Excepciones: el reloj de los bloques por tiempo, la pantalla de la sala, los dibujos y la felicitación de cumpleaños.
 - **Bordes de 1 px y sin sombras, degradados ni desenfoques.** Se conservan los que tienen función: contornos de foco y selección, lo que se está arrastrando, los interruptores y deslizadores, las escalas de dolor de verde a rojo, el rayado de «no realizado» y de la leyenda, y el cumpleaños.
-- `arrastre.js` aún tiene sus medidas de antes.
+- `arrastre.js` ya usa estas medidas (dic. 2026). Conserva la sombra de lo que se está arrastrando.
 
 ## Jerarquía: una sola cosa manda en cada pantalla
 El texto de 26 px se reserva para lo principal. Los títulos de apartado y los nombres van a 15 px en negrita, y el detalle a 15 o 13.
@@ -177,7 +177,7 @@ Se definen una sola vez en `index.html` (bloque «Estados»). Ningún otro archi
 - **Error en un campo:** `falla("#campo", "Escribe su nombre")` pone el borde rojo, el motivo debajo con icono y el cursor dentro. Se quita al escribir.
 - **Mensajes breves:** `toast()` añade solo un icono rojo a lo que ha fallado («No se ha podido…») y uno ámbar a lo que falta («Elige…», «Escribe…», «Pon…»). Un mensaje nuevo debe empezar así para llevarlo.
 - **Color:** rojo, actuar ya; ámbar, atención; verde, hecho. Nunca solo: tendencia controlada = punto lleno, aparece = punto hueco; mes con objetivo = lleno con ✓, sin objetivo = hueco.
-- Conservan lo suyo `arrastre.js` y la pantalla de la sala.
+- Conserva lo suyo la pantalla de la sala; `arrastre.js`, solo su contorno de foco en las asas.
 
 ## Carga y pantallas vacías (Hoy, Clientes, Ficha, Comunidad)
 Se definen una sola vez en `index.html` (bloque «Carga»).
@@ -383,7 +383,8 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - **El equipo:** por orden alfabético y sin ranking: clientes, a cuántos cubre, vacaciones y si le queda alguien sin cubrir. «Ver clientes» no cambia «Mi día».
 - **Lo que la app no sabe:** si una incidencia ya está resuelta (solo si se pasó a Notion) y las vacaciones que nadie ha apuntado.
 - Si no puede comprobar las cuentas o las incidencias, lo dice; no enseña «Al día».
-- Solo lee datos. Se carga justo antes de `arrastre.js`. Para volver atrás: quitar su línea de `index.html`.
+- **Aviso de copia de seguridad** (tarjeta `.co-av` en «Mi día», solo admins): sale con los pasos si la app no tiene apuntada ninguna copia o la última tiene 15 días o más. La fecha se apunta sola al descargar una copia (registro `config/copia` = {fecha, por}) y vale para todos los admins. Ese registro ni se exporta ni se compara al importar. «Recordármelo mañana» solo cuenta en ese dispositivo. La app sabe que se ha descargado, no que se haya guardado bien.
+- Lo demás solo lee datos. Se carga justo antes de `arrastre.js`. Para volver atrás: quitar su línea de `index.html`.
 
 ## Registrar y cierre (fase 4 de UX, `cierre.js`)
 - **Kilos puestos:** en «Ahora», cada serie propone los kilos previstos o, si no hay, los de la última vez. Es una propuesta: solo se guarda al pulsar «Hecho con… kg» y «Deshacer» la quita. No se proponen en tests, peso corporal ni cuando no hay dato (ahí se escribe la primera serie). En un DUO, los kilos del compañero no se rellenan.

@@ -3,7 +3,7 @@
    dentro de #main y `body.ce-on` esconde el resto de Hoy. Cuenta a TODO el equipo, no a los de «Clientes de». Tres apartados:
    1 Actúa hoy (`actua`): sustituciones sin cubrir que empiezan en 2 días o menos, incidencias sin pasar a Notion (DMinc) y cuentas por
      aprobar (DM.porAprobar). 2 Se está quedando atrás (`atras`): listas plegadas (`S.ceAb`). 3 El equipo (`equipo`): alfabético, sin ranking.
-   Solo lee: cada botón lleva a la pantalla o la hoja que ya existía. Se repasa cada 3 s mientras se ve (`repasa`).
+   Al final, el aviso de la copia de seguridad (`copia`), en «Mi día». Lo demás solo lee: cada botón lleva a la pantalla o la hoja que ya existía. Se repasa cada 3 s mientras se ve (`repasa`).
    Quitarlo de index.html lo revierte. Pruebas: datos-privados/_centro.js (`__centro()`). */
 (function () {
   "use strict";
@@ -56,6 +56,8 @@
   .ce-d ul{list-style:none;margin:0;padding:0}
   .ce-d > p{padding:8px 12px;margin:0}
   .ce-d .ce-f{min-height:48px;justify-content:center;color:var(--accent);font-size:15px;font-weight:650}
+  .co-av ol{margin:8px 0;padding-left:20px;font-size:15px;line-height:1.45}
+  .co-av li + li{margin-top:4px}
   @media (min-width:900px){.ce-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}`;
   document.head.appendChild(st);
 
@@ -168,7 +170,34 @@
     return prev.call(this, view, ...a);
   })(go);
 
-  render = (prev => function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("centro.js", e); } return r; })(render);
+  /* ---------- copia de seguridad: aviso a los admins cada 15 días ----------
+     `config/copia` = {fecha, por}: la escribe sola la app al descargar una copia (evento `dm-copia` de supabase-shim.js) y vale para
+     todos los admins. «Recordármelo mañana» solo cuenta en este dispositivo (localStorage dm-copia-luego). */
+  const CADA = 15, LUEGO = "dm-copia-luego"; let CO; // undefined = todavía no se sabe: no se avisa
+  const luego = () => { try { return localStorage.getItem(LUEGO) || ""; } catch (e) { return ""; } };
+  const tocaCopia = () => CO !== undefined && adm() && !(CO && CO.fecha && dias(CO.fecha, today()) < CADA) && luego() <= today();
+  function copia() {
+    const m = document.getElementById("main"); if (!m) return; m.querySelectorAll(".co-av").forEach(x => x.remove());
+    if (S.view !== "hoy" || !S.db || S.err || S.noDb || !listo() || !tocaCopia()) return;
+    const el = document.createElement("section"); el.className = "avi co-av" + aviNuevo("copia:" + ((CO && CO.fecha) || "0")); el.setAttribute("aria-label", "Copia de seguridad");
+    el.innerHTML = `${aviT("save", "Toca hacer la copia de seguridad")}<p class="avi-d">${CO && CO.fecha ? `La última es del ${esc(fmt(CO.fecha))}, ${hace(CO.fecha)}${CO.por ? `. La hizo ${esc(CO.por)}` : ""}.` : "La app todavía no tiene apuntada ninguna."}</p>
+      <ol><li>Mejor desde el ordenador. Pulsa «Hacer la copia» y, en la ventana, «Exportar copia».</li><li>Espera a que ponga «Copia completa». El archivo queda en tus descargas.</li><li>Pásalo a un sitio privado y bórralo de Descargas. Guarda también la copia anterior.</li><li>Lleva datos de salud: no lo envíes por WhatsApp ni por correo.</li></ol>
+      <p class="avi-d"><small>Al descargarla, este aviso se va y vuelve a los ${CADA} días.</small></p><div class="avi-b"><button type="button" class="btn primary" data-act="co-ir">Hacer la copia</button><button type="button" class="avi-e" data-act="co-luego">Recordármelo mañana</button></div>`;
+    let a = m.querySelector(":scope > .stack > .hsec-hoy") || m.querySelector(":scope > .ce-seg"); if (!a) return m.prepend(el);
+    while (a.nextElementSibling && a.nextElementSibling.querySelector(":scope > .avi")) a = a.nextElementSibling; // después de los otros avisos
+    while (a.nextElementSibling && a.nextElementSibling.matches(".avi")) a = a.nextElementSibling;
+    a.after(el);
+  }
+  A["co-ir"] = async () => {
+    if (!window.DM || !DM.openTeam) return; DM.openTeam(); const b = document.getElementById("dmx-exp"); if (!b) return;
+    for (let i = 0; i < 30 && !document.querySelector(".dmx-team :is(.dmx-row,#dmx-otra)"); i++) await new Promise(r => setTimeout(r, 100)); // la lista de personas empuja el botón al cargar
+    if (b.isConnected) { b.closest("section").scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); }
+  };
+  A["co-luego"] = async el => { const n = addDays(today(), 1); try { localStorage.setItem(LUEGO, n); } catch (e) {} await aviFuera(el.closest(".avi")); render(); toastUndo("Te lo recordaré mañana", () => { try { localStorage.removeItem(LUEGO); } catch (e) {} render(); }); };
+  window.addEventListener("dm-copia", () => { write("config/copia", { fecha: today(), por: yo() }).catch(() => {}); });
+  const oyeCopia = setInterval(() => { if (!S.db) return; clearInterval(oyeCopia); S.db.doc("config/copia").onSnapshot(d => { CO = d.exists ? d.data() : null; if (S.view === "hoy") render(); }, () => {}); }, 300);
+
+  render = (prev => function (...a) { const r = prev.apply(this, a); try { aplicar(); copia(); } catch (e) { console.error("centro.js", e); } return r; })(render);
   window.DMcentro = { actua, atras, equipo, dudas };
   if (S.view === "hoy" && S.db) render();
 })();

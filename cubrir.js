@@ -325,6 +325,7 @@
   const actual = () => S.rvw || (mias().some(c => !acabadaYo(c)) ? "cub" : libresParaMi().length ? "lib" : "vac");
   const misRel = () => todas().filter(c => !esB(c) && same(titular(c), yo()));
   viewRelevos = function () {
+    document.querySelectorAll("#main details[data-cbg]").forEach(d => { S.cbG[d.dataset.cbg] = d.open; }); // «toggle» llega un instante después: si se repinta antes, no se pierde
     const v = actual(), M = mias(), ya = M.filter(c => !acabadaYo(c)), fin = M.filter(acabadaYo).reverse(), Lb = libres(), Lm = Lb.filter(c => same(titular(c), yo())), Lo = Lb.filter(c => !Lm.includes(c)), V = misRel();
     const tab = (k, n, t) => `<button type="button" class="cb-tab" data-act="rvw" data-v="${k}" aria-pressed="${v === k}"><span class="n">${n}</span><b>${t}</b></button>`;
     let h = "";

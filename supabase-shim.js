@@ -292,7 +292,7 @@
         if (error) throw error; if (!data.length) break;
         data.forEach(d => m.set(clave(d), d)); from += data.length; if (avisa) avisa(Math.min(m.size, n), n);
       }
-      if (m.size >= await total()) return [...m.values()]; // si alguien ha guardado algo a la vez, se repite
+      if (m.size >= await total()) return [...m.values()].filter(d => clave(d) !== "config/copia"); // si alguien ha guardado algo a la vez, se repite. config/copia = cuándo se hizo la última: ni se exporta ni se compara
     }
     throw new Error("No han llegado todos los datos");
   }
@@ -301,7 +301,7 @@
     const blob = new Blob([JSON.stringify({ formato: "dm-sesiones-copia", version: 1, creada: ahora.toISOString(), total: docs.length, docs: docs.map(d => ({ collection: d.collection, id: d.id, data: d.data })) })], { type: "application/json" });
     const a = document.createElement("a"), url = URL.createObjectURL(blob); a.href = url;
     a.download = `dm-sesiones-copia-${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}-${dos(ahora.getHours())}${dos(ahora.getMinutes())}.json`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return a.download;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); window.dispatchEvent(new Event("dm-copia")); return a.download;
   }
 
   async function openTeam() {
