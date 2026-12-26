@@ -165,7 +165,7 @@
       { t: "Las marcas salen en el WhatsApp para entrenador, en la ficha de sustitución y, las de todo el equipo, en Histórico.", v: row(btn("📲 WhatsApp para entrenador"), btn("Histórico")) }
     ] },
     { id: "ejercicios", g: "Seguimiento", ic: "dumbbell", c: "var(--ph-F1)", t: "Ejercicios", s: "La biblioteca del equipo", go: "ejercicios", cta: "Ver ejercicios", p: [
-      { t: "Están en el menú, en «Trabajo». Salen solos los de vuestras sesiones, plantillas y Smart Groups.", v: menu([["dumbbell", "Ejercicios"]]) },
+      { t: "En el ordenador tienen su pestaña arriba; en el móvil están en el menú, en «Trabajo». Salen solos los de vuestras sesiones, plantillas y Smart Groups.", v: menu([["figura", "Ejercicios"]]) },
       { t: "Toca una figura para elegir la posición inicial. Debajo, filtra por tipo, patrón, región, músculo o material.", v: row(chip("Kneel"), chip("Fuerza")) },
       { t: "La app los clasifica por su nombre y su uso. Si algo no encaja, ábrelo y toca «Editar»: ahí también puedes explicar cómo se hace y pegar un vídeo.", v: btn("Editar", 1) },
       { t: "En «Por lesión», elige una lesión o patología y toca «Añadir ejercicios». Primero salen los que ya habéis usado con clientes que la tienen; vosotros decidís cuáles se quedan.", v: segs("Por lesión", "Por posición", "Por lesión") },

@@ -29,6 +29,7 @@
     target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
     note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+    figura: '<circle cx="9" cy="4" r="2"/><path d="M9 9v6l5 1 5 5M9 15H5v6"/>',
     dumbbell: '<path d="m6.5 6.5 11 11"/><path d="m21 21-1-1M3 3l1 1"/><path d="m18 22 4-4M2 6l4-4M3 10l7-7M14 21l7-7"/>',
     pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
     mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
@@ -151,7 +152,7 @@
     const it = (v, n, l) => `<button data-act="nav" data-v="${v}">${icon(n, 18)}${l}</button>`;
     const gr = (k, t) => `<p class="bkm-g" data-g="${k}">${t}</p>`; // otros archivos añaden sus entradas a cada grupo
     pop.innerHTML = `<div class="bkm-user"><span class="bkav2">${esc(ini)}</span><div><b>${esc(me.nombre || "")}</b><small>${esc(me.email || "")}</small><span class="bkm-role">${esc(ROL[me.rol] || me.rol)}</span></div></div>
-      ${gr("trabajo", "Trabajo")}${it("ejercicios", "dumbbell", "Ejercicios")}${it("plantillas", "clipboard", "Plantillas")}${it("historico", "history", "Histórico")}
+      ${gr("trabajo", "Trabajo")}${it("ejercicios", "figura", "Ejercicios")}${it("plantillas", "clipboard", "Plantillas")}${it("historico", "history", "Histórico")}
       ${gr("equipo", "Equipo")}${me.rol === "admin" ? `<button data-act="bk-team">${icon("users", 18)}Personas y copias</button>` : ""}
       ${gr("ayuda", "Ayuda")}${it("guia", "help", "Guía")}
       ${gr("aqui", "Este dispositivo")}<button data-act="bk-logout" class="bkm-out">${icon("logout", 18)}Cerrar sesión</button>`;

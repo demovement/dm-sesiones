@@ -291,13 +291,23 @@
     S.db.collection("sgejercicios").onSnapshot(s => { for (const k in SG) delete SG[k]; s.docs.forEach(x => { SG[x.id] = x.data(); }); L = null; if (enVista()) partes(); }, e => errLog("ejercicios-sg", e));
     S.db.collection("ejercicios").onSnapshot(s => { for (const k in F) delete F[k]; s.docs.forEach(x => { F[x.id] = { ...dmClone(x.data()), id: x.id }; }); L = null; if (enVista()) partes(); }, e => { errLog("ejercicios", e); if (S.view === "ejercicios") toast("No se han podido cargar las fichas de los ejercicios"); });
   }
+  // pestaña de arriba: solo en ordenador (ratón y 1024 px o más; lo decide `#ejh-css`). En tableta y móvil se entra por el menú
+  function pestana() {
+    const t = $("#tabs"); if (!t || t.querySelector('[data-v="ejercicios"]')) return;
+    const b = document.createElement("button"); b.dataset.act = "nav"; b.dataset.v = "ejercicios"; b.title = "Ejercicios"; b.innerHTML = `${window.DMicon ? DMicon("figura", 18) : ""}<span>Ejercicios</span>`; if (S.view === "ejercicios") b.setAttribute("aria-current", "page");
+    const g = t.querySelector('[data-v="grupos"]'); if (g) g.before(b); else t.appendChild(b);
+  }
   render = (prev => function (...a) {
-    const r = prev.apply(this, a); try { L = null; if (window.DM && DM.me) datos(); if (S.view === "ejercicios" && !S.noDb && !S.err && S.db) pintar(); } catch (e) { console.error(e); errLog("ejercicios", e); } return r;
+    const r = prev.apply(this, a); try { L = null; if (window.DM && DM.me) { datos(); pestana(); } if (S.view === "ejercicios" && !S.noDb && !S.err && S.db) pintar(); } catch (e) { console.error(e); errLog("ejercicios", e); } return r;
   })(render);
   window.DMejer = { usados, porLesion: () => { S.ejh = { ...nuevoEstado(), m: "les" }; go("ejercicios"); }, lista, propuesta, ver, posDe };
 
   const st = document.createElement("style"); st.id = "ejh-css";
   st.textContent = `
+  @media (max-width:1023px),not all and (pointer:fine){html body #tabs.tabs button[data-v="ejercicios"]{display:none}}
+  /* con Ejercicios y Grupos son seis pestañas: hasta 1279 px van sin icono para que la cabecera siga en una fila */
+  @media (min-width:1024px) and (max-width:1099px) and (pointer:fine){html body #tabs.tabs button{padding:8px}}
+  @media (min-width:1100px) and (max-width:1279px) and (pointer:fine){#tabs.tabs:has([data-v="grupos"]) button > .bki{display:none}}
   .ejh{display:grid;gap:16px;min-width:0} .ejh>*{min-width:0} .ejh [hidden]{display:none!important}
   .ejh-h{display:flex;align-items:center;justify-content:space-between;gap:12px} .ejh-h h1{margin:0}
   .ejh #ejh-q,.ejh-e #ejh-vi,.ejh-e #ejh-hq{display:block;width:100%;min-height:44px;margin:0;padding:8px 12px;border:1px solid var(--grey);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none} .ejh #ejh-q::placeholder,.ejh-e #ejh-vi::placeholder,.ejh-e #ejh-hq::placeholder{color:var(--muted);opacity:1} .ejh-e #ejh-vi{margin-top:4px}

@@ -326,7 +326,7 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - En la tarjeta principal del cliente aparecen dos filas: **Condición** (su salud: lesión, patología, dolor; se cambia en la pestaña Ficha) y **Etiquetas** (para agrupar y encontrar clientes). El botón «?» explica cuándo usar cada una.
 
 ## Biblioteca de ejercicios (`ejercicios.js`)
-Menú de cuenta › Trabajo › «Ejercicios» (vista `ejercicios`, estado `S.ejh`, también desde la lupa).
+Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y móvil, menú de cuenta › Trabajo › «Ejercicios» (vista `ejercicios`, estado `S.ejh`, también desde la lupa).
 - Reúne los ejercicios de sesiones, plantillas y catálogo (sin `ejOcultos` ni los nombres de método, como AMRAP). No modifica sesiones ni plantillas.
 - Siete apartados (`DIM`): posición inicial, tipo, material, patrón, región, músculo y lesión. Dentro de uno, los filtros suman; entre apartados se cruzan.
 - `propuesta(e)` clasifica cada ejercicio por su nombre, su bloque y su patrón. Lo que va entre paréntesis en el nombre manda para la posición (`RPOS`); `ABR` son las abreviaturas del equipo.
