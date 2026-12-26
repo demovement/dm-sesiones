@@ -2,7 +2,8 @@
    DE MOVEMENT book · etiquetas.js
    - Etiquetas del equipo (config.etiquetas = [{id, nombre, color}]) que se ponen a cada cliente (cliente.etiquetas = [id]).
    - Ficha: filas «Condición» y «Etiquetas» dentro de la tarjeta del cliente (con «?» que explica la diferencia) y hoja para poner/quitar o crear.
-   - Clientes: filtro por etiquetas (clientes que tienen TODAS las marcadas) y etiquetas en cada fila.
+   - Clientes: fila de filtros siempre a la vista (`.et-filt`): «Notas pendientes» (S.etN) y etiquetas (S.etF); se suman: salen los
+     clientes que cumplen TODO lo marcado. Con «Notas pendientes», cada fila de la Lista enseña la nota.
    - Gestor: crear, renombrar, cambiar color y borrar (con número de clientes).
    - Una vez (solo admin, con todo cargado): «Parkinson (multidominio)» pasa a «PK» en plantillas,
      sesiones y condiciones, y los clientes de Parkinson reciben la etiqueta PK (config.migPK).
@@ -22,7 +23,7 @@
   const chip = (t, extra) => `<span class="et-chip" style="--etc:${colHex(t.color)}"${extra || ""}>${esc(t.nombre)}</span>`;
   const coarse = () => matchMedia("(pointer:coarse)").matches;
 
-  S.etF = S.etF || []; // filtro de Clientes (no se guarda)
+  S.etN = !!S.etN; S.etF = S.etF || []; // filtro de Clientes (no se guarda)
   S.et = S.et || null; // hoja abierta: {modo:"poner"|"gestor", q, ed}
 
   /* ---------- estilos ---------- */
@@ -55,7 +56,9 @@
   .clrow .et-rw{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 1px}
   .clrow .et-rw .et-chip{font-size:13px;padding:0 8px}
   .et-filt{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0 4px}
-  .et-filt .et-lab{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px}
+  .et-filt button{flex:none}
+  .et-nt{display:block;margin:4px 0;font-size:15px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+  @media (max-width:760px){.et-filt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding:4px 16px 4px 0}.et-filt::-webkit-scrollbar{display:none}}
   .et-filt button.et-f{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:34px;
     border:1px solid color-mix(in srgb,var(--etc) 35%,transparent);background:transparent;color:var(--ink)}
   .et-filt button.et-f::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--etc)}
@@ -63,7 +66,7 @@
   .et-filt button.et-f[aria-pressed="true"]{background:var(--etc);border-color:var(--etc);color:#fff}
   .et-filt button.et-f[aria-pressed="true"]::before{background:#fff}
   .et-filt button.et-f[aria-pressed="true"] small{color:inherit;opacity:.85}
-  .et-filt .et-lnk{border:0;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 4px;min-height:34px}
+  .et-filt .et-lnk,.et-res .et-lnk{border:0;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 4px;min-height:34px}
   .et-res{font-size:13px;color:var(--muted);margin:4px 0 0}
   .et-res b{color:var(--ink)}
   .et-sh h2{display:flex;align-items:center;gap:8px;margin:0 0 4px}
@@ -89,7 +92,7 @@
   .et-cols button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:var(--etc);cursor:pointer;padding:0}
   .et-cols button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px var(--etc)}
   .et-vac{color:var(--muted);font-size:13px;padding:8px 4px}
-  @media (max-width:1024px),(pointer:coarse){.et-fic .et-add,.et-filt button.et-f,.et-filt .et-lnk,.et-g .et-acc button{min-height:44px}.et-cols button{width:44px;height:44px}}`;
+  @media (max-width:1024px),(pointer:coarse){.et-fic .et-add,.et-filt button.et-f,.et-filt .et-lnk,.et-res .et-lnk,.et-g .et-acc button{min-height:44px}.et-cols button{width:44px;height:44px}}`;
   document.head.appendChild(st);
 
   /* ---------- guardar ---------- */
@@ -210,27 +213,37 @@
   };
 
   /* ---------- Clientes: filtro y etiquetas en cada fila ---------- */
-  const tiene = c => S.etF.every(id => (c.etiquetas || []).includes(id));
+  // S.etN = solo clientes con notas pendientes (sin «Solucionado» ni «Hecho»). Se suma a las etiquetas marcadas.
+  const pend = c => (window.DMnotas && DMnotas.pendientes ? DMnotas.pendientes(c) : []);
+  const filtra = () => S.etF.length || S.etN;
+  const tiene = c => S.etF.every(id => (c.etiquetas || []).includes(id)) && (!S.etN || pend(c).length > 0);
+  const enVista = fn => (window.DMscope ? DMscope(fn)() : fn()); // los números cuentan los clientes que se están viendo
   if (typeof cliMatch === "function") cliMatch = (function (prev) { return function (c, q) { if (prev(c, q)) return true; if (!q) return true; const h = norm(deCliente(c).map(t => t.nombre).join(" ")); return norm(q).split(" ").every(w => h.includes(w)); }; })(cliMatch);
   if (typeof cliRow === "function") cliRow = (function (prev) {
     return function (c, act) { const h = prev(c, act); const L = deCliente(c); if (!L.length) return h; return h.replace(/(<small>)/, `<span class="et-rw">${L.map(t => chip(t)).join("")}</span>$1`); };
   })(cliRow);
   function filtroHtml() {
-    const L = lista().slice().sort((a, b) => a.nombre.localeCompare(b.nombre));
-    if (!L.length) return `<div class="et-filt"><span class="et-lab">Etiquetas</span><button class="et-lnk" data-act="et-gestor">+ Crear etiquetas</button></div>`;
-    return `<div class="et-filt" role="group" aria-label="Filtrar por etiquetas"><span class="et-lab">Etiquetas</span>${L.map(t => `<button class="et-f" data-act="et-fil" data-id="${esc(t.id)}" aria-pressed="${S.etF.includes(t.id)}" style="--etc:${colHex(t.color)}">${esc(t.nombre)} <small>${cuantos(t.id)}</small></button>`).join("")}
-      ${S.etF.length ? `<button class="et-lnk" data-act="et-fil-x">Quitar filtro</button>` : ""}<button class="et-lnk" data-act="et-gestor">Gestionar</button></div>`;
+    const act = Object.values(S.clients || {}).filter(c => c.activo !== false), N = act.filter(c => pend(c).length).length;
+    const on = id => S.etF.includes(id), num = id => act.filter(c => (c.etiquetas || []).includes(id)).length;
+    const L = lista().slice().sort((a, b) => on(b.id) - on(a.id) || num(b.id) - num(a.id) || a.nombre.localeCompare(b.nombre)); // marcadas, y luego las más usadas
+    return `<div class="et-filt" role="group" aria-label="Filtrar por notas pendientes y etiquetas"><button class="et-f et-fn" data-act="et-notas" aria-pressed="${!!S.etN}" style="--etc:#4341EC">Notas pendientes <small>${N}</small></button>${L.map(t => `<button class="et-f" data-act="et-fil" data-id="${esc(t.id)}" aria-pressed="${on(t.id)}" style="--etc:${colHex(t.color)}">${esc(t.nombre)} <small>${num(t.id)}</small></button>`).join("")}
+      <button class="et-lnk" data-act="et-gestor">${L.length ? "Gestionar etiquetas" : "+ Crear etiquetas"}</button></div>`;
   }
-  if (typeof cliList === "function") cliList = (function (prev) { return function (q, f) { const L = prev(q, f); return S.view === "clientes" && S.etF.length && !document.getElementById("gq") ? L.filter(tiene) : L; }; })(cliList);
+  if (typeof cliList === "function") cliList = (function (prev) { return function (q, f) { const L = prev(q, f); return S.view === "clientes" && filtra() && !document.getElementById("gq") ? L.filter(tiene) : L; }; })(cliList);
+  // con el filtro de notas puesto, cada fila enseña la nota
+  cliRow = (function (prev) { return function (c, act) { const h = prev(c, act); if (!S.etN || S.view !== "clientes") return h; const P = pend(c); return P.length ? h.replace(/(<small>)/, `<span class="et-nt">${esc(P[0])}${P.length > 1 ? ` <b>y ${P.length - 1} más</b>` : ""}</span>$1`) : h; }; })(cliRow);
   const conFiltro = prev => function () {
     S.etF = S.etF.filter(porId); const h = prev();
-    const res = S.etF.length ? `<p class="et-res" id="et-res">Con ${S.etF.map(id => `<b>${esc(porId(id).nombre)}</b>`).join(" y ")}</p>` : "";
-    return h.replace("<!--et-->", () => filtroHtml()).replace(/(<p class="small muted" id="(?:clcount|count)">)/, m => res + m);
+    const res = filtra() ? `<p class="et-res" id="et-res">Con ${[...S.etF.map(id => `<b>${esc(porId(id).nombre)}</b>`), ...(S.etN ? ["<b>notas pendientes</b>"] : [])].join(" y ")} <button class="et-lnk" data-act="et-fil-x">Quitar filtro</button></p>` : "";
+    return h.replace("<!--et-->", () => enVista(filtroHtml)).replace(/(<p class="small muted" id="(?:clcount|count)">)/, m => res + m);
   };
   viewClientes = conFiltro(viewClientes); viewPanel = conFiltro(viewPanel);
-  filteredClients = (prev => function () { const L = prev(); return S.view === "panel" && S.etF.length ? L.filter(tiene) : L; })(filteredClients);
-  A["et-fil"] = el => { const id = el.dataset.id; S.etF = S.etF.includes(id) ? S.etF.filter(x => x !== id) : [...S.etF, id]; if (S.etF.length && S.cf === "antiguos") S.cf = "todos"; render(); };
-  A["et-fil-x"] = () => { S.etF = []; render(); };
+  vacioCli = (prev => function (q, f, a) { return !(q || "").trim() && filtra() ? vacio(S.etN && !S.etF.length ? "Ningún cliente tiene notas pendientes." : "Ningún cliente cumple estos filtros.", "et-fil-x", "Quitar filtro") : prev(q, f, a); })(vacioCli);
+  filteredClients = (prev => function () { const L = prev(); return S.view === "panel" && filtra() ? L.filter(tiene) : L; })(filteredClients);
+  const pulsa = sel => { if (filtra() && S.cf === "antiguos") S.cf = "todos"; render(); const b = document.querySelector(sel); if (b) b.focus({ preventScroll: true }); };
+  A["et-fil"] = el => { const id = el.dataset.id; S.etF = S.etF.includes(id) ? S.etF.filter(x => x !== id) : [...S.etF, id]; pulsa(`.et-filt [data-id="${id}"]`); };
+  A["et-notas"] = () => { S.etN = !S.etN; pulsa('.et-filt [data-act="et-notas"]'); };
+  A["et-fil-x"] = () => { S.etF = []; S.etN = false; pulsa('.et-filt [data-act="et-notas"]'); };
 
   /* ---------- Parkinson (multidominio) → PK (una vez, admin) ---------- */
   const PK_RE = /parkinson\s*\(\s*multidominio\s*\)/gi, PARK_RE = /parkinson/gi;

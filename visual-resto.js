@@ -88,7 +88,7 @@
   html.vis .seg.clvista button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
   html.vis .seg.clvista button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .clmas{display:grid;gap:8px;margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-  .clmas .clseg,.clmas .et-filt{margin:0}
+  .clmas .clseg{margin:0}
   ${CL} .cqbox{border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
   ${V("clientes")} .cllist:not(:has(> .esq)),${V("clientes")} .card:has(.clrow){border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:none!important;padding:0!important}
   ${V("clientes")} .clrow{border-bottom:1px solid var(--line);padding:12px 12px;gap:12px;min-height:60px}

@@ -221,5 +221,7 @@
 
   /* ---------- enganche ---------- */
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { filaFicha(); cajaSesion(); vigilaCliente(); repintaPop(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMnotas = { notas };
+  // textos de todo lo que sigue sin «Solucionado» o «Hecho» (lo usan el filtro de Clientes y el buscador)
+  const pendientes = c => [...notas(c).map(x => x.txt), ...(window.DMcom ? DMcom.deCliente(c).map(x => x.txt) : [])];
+  window.DMnotas = { notas, pendientes };
 })();

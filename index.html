@@ -6129,10 +6129,10 @@ function cliRow(c, act){ const ss = sessionsOf(c.id); const next = ss.filter(s=>
 const clEnFases = () => S.view==="panel";
 function clVista(){ return `<div class="seg clvista" role="group" aria-label="Cómo ver los clientes">${[["clientes","Lista"],["panel","Fases"]].map(([v,l])=>`<button data-act="cl-vista" data-v="${v}" aria-pressed="${S.view===v}">${l}</button>`).join("")}</div>`; }
 function clFiltros(){ const fa = clEnFases(), cur = fa ? S.filter.perfil : S.cf, mas = fa ? [["CANJEO","Canjeos"]] : [["CANJEO","Canjeos"],["antiguos","Antiguos"]];
-  const chips = L => L.map(([v,l])=>`<button data-act="${fa?"perfil":"cl-f"}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join(""); const n = mas.filter(x=>x[0]===cur).length + (S.etF||[]).length;
+  const chips = L => L.map(([v,l])=>`<button data-act="${fa?"perfil":"cl-f"}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join(""); const n = mas.filter(x=>x[0]===cur).length;
   return `<div class="cqbox">${SRCH_I}<input id="${fa?"q":"cq"}" type="search" placeholder="Buscar por nombre, zona o condición" value="${esc(fa?S.filter.q:S.cq)}" aria-label="Buscar cliente" autocomplete="off"></div>
   <div class="seg clseg" role="group" aria-label="Filtrar">${chips([["todos","Todos"],["READ","READ"],["AFS","AFS"]])}<button data-act="cl-mas" class="${n?"con":""}" aria-expanded="${!!S.clMas}">Filtros${n?` · ${n}`:""}</button></div>
-  ${S.clMas ? `<div class="clmas"><div class="seg clseg" role="group" aria-label="Más filtros">${chips(mas)}</div><!--et--></div>` : ""}`; }
+  ${S.clMas ? `<div class="clmas"><div class="seg clseg" role="group" aria-label="Más filtros">${chips(mas)}</div></div>` : ""}<!--et-->`; }
 A["ce-otra"] = () => location.reload();
 A["cl-tab"] = () => go(lsGet("dm-cli-vista","panel")==="clientes" ? "clientes" : "panel");
 A["cl-vista"] = el => { const v = el.dataset.v; lsSet("dm-cli-vista", v); if(v===S.view) return;
@@ -7601,6 +7601,7 @@ boot();
 <script src="siguientes.js"></script>
 <script src="norealizado.js"></script>
 <script src="cambiar.js"></script>
+<script src="buscar.js"></script>
 <script src="grupos-motor.js"></script>
 <script src="grupos.js"></script>
 <script src="grupos-clase.js"></script>

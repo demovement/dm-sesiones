@@ -57,7 +57,9 @@
   .ce-d > p{padding:8px 12px;margin:0}
   .ce-d .ce-f{min-height:48px;justify-content:center;color:var(--accent);font-size:15px;font-weight:650}
   .co-av ol{margin:8px 0;padding-left:20px;font-size:15px;line-height:1.45}
-  .co-av li + li{margin-top:4px}
+  .co-av li + li,.co-g li + li{margin-top:4px}
+  .co-g{margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+  .co-g ol{margin:8px 0;padding-left:20px;line-height:1.45}
   @media (min-width:900px){.ce-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}`;
   document.head.appendChild(st);
 
@@ -176,25 +178,39 @@
   const CADA = 15, LUEGO = "dm-copia-luego"; let CO; // undefined = todavía no se sabe: no se avisa
   const luego = () => { try { return localStorage.getItem(LUEGO) || ""; } catch (e) { return ""; } };
   const tocaCopia = () => CO !== undefined && adm() && !(CO && CO.fecha && dias(CO.fecha, today()) < CADA) && luego() <= today();
+  // Instrucciones abiertas (localStorage dm-copia-guia): "1" desde que se pulsa «Hacer la copia», "AAAA-MM-DD" cuando se ha descargado. Solo las quita quien las cierra.
+  const GUIA = "dm-copia-guia", guia = () => { try { return localStorage.getItem(GUIA) || ""; } catch (e) { return ""; } };
+  const ponGuia = v => { try { v ? localStorage.setItem(GUIA, v) : localStorage.removeItem(GUIA); } catch (e) {} };
+  const bajada = () => { const g = guia(); return g.length === 10 && dias(g, today()) < CADA; };
+  const PASOS = ["Mejor desde el ordenador. Pulsa «Hacer la copia» y, en la ventana, «Exportar copia».", "Espera a que ponga «Copia completa». El archivo queda en tus descargas.", "Pásalo a un sitio privado y bórralo de Descargas. Guarda también la copia anterior.", "Lleva datos de salud: no lo envíes por WhatsApp ni por correo."];
+  const pasos = () => `<ol>${PASOS.map((p, i) => `<li>${bajada() && i < 2 ? `<b>Hecho.</b> ` : ""}${p}</li>`).join("")}</ol>`;
   function copia() {
     const m = document.getElementById("main"); if (!m) return; m.querySelectorAll(".co-av").forEach(x => x.remove());
-    if (S.view !== "hoy" || !S.db || S.err || S.noDb || !listo() || !tocaCopia()) return;
-    const el = document.createElement("section"); el.className = "avi co-av" + aviNuevo("copia:" + ((CO && CO.fecha) || "0")); el.setAttribute("aria-label", "Copia de seguridad");
-    el.innerHTML = `${aviT("save", "Toca hacer la copia de seguridad")}<p class="avi-d">${CO && CO.fecha ? `La última es del ${esc(fmt(CO.fecha))}, ${hace(CO.fecha)}${CO.por ? `. La hizo ${esc(CO.por)}` : ""}.` : "La app todavía no tiene apuntada ninguna."}</p>
-      <ol><li>Mejor desde el ordenador. Pulsa «Hacer la copia» y, en la ventana, «Exportar copia».</li><li>Espera a que ponga «Copia completa». El archivo queda en tus descargas.</li><li>Pásalo a un sitio privado y bórralo de Descargas. Guarda también la copia anterior.</li><li>Lleva datos de salud: no lo envíes por WhatsApp ni por correo.</li></ol>
-      <p class="avi-d"><small>Al descargarla, este aviso se va y vuelve a los ${CADA} días.</small></p><div class="avi-b"><button type="button" class="btn primary" data-act="co-ir">Hacer la copia</button><button type="button" class="avi-e" data-act="co-luego">Recordármelo mañana</button></div>`;
+    if (S.view !== "hoy" || !S.db || S.err || S.noDb || !listo() || !adm() || !(tocaCopia() || guia())) return;
+    const ya = bajada(), el = document.createElement("section"); el.className = "avi co-av" + aviNuevo("copia:" + ((CO && CO.fecha) || "0")); el.setAttribute("aria-label", "Copia de seguridad");
+    el.innerHTML = `${aviT("save", ya ? "Copia descargada: ahora guárdala" : "Toca hacer la copia de seguridad")}<p class="avi-d">${ya ? "Sigue los pasos 3 y 4. El aviso no se va hasta que lo cierres." : CO && CO.fecha ? `La última es del ${esc(fmt(CO.fecha))}, ${hace(CO.fecha)}${CO.por ? `. La hizo ${esc(CO.por)}` : ""}.` : "La app todavía no tiene apuntada ninguna."}</p>
+      ${pasos()}
+      <p class="avi-d"><small>${ya ? `Te lo recordaré otra vez en ${CADA} días.` : "Las instrucciones siguen aquí hasta que las cierres."}</small></p><div class="avi-b">${ya ? `<button type="button" class="btn primary" data-act="co-fin">Ya está guardada</button><button type="button" class="avi-e" data-act="co-ir">Descargarla otra vez</button>` : `<button type="button" class="btn primary" data-act="co-ir">Hacer la copia</button><button type="button" class="avi-e" data-act="co-luego">Recordármelo mañana</button>`}</div>`;
     let a = m.querySelector(":scope > .stack > .hsec-hoy") || m.querySelector(":scope > .ce-seg"); if (!a) return m.prepend(el);
     while (a.nextElementSibling && a.nextElementSibling.querySelector(":scope > .avi")) a = a.nextElementSibling; // después de los otros avisos
     while (a.nextElementSibling && a.nextElementSibling.matches(".avi")) a = a.nextElementSibling;
     a.after(el);
   }
   A["co-ir"] = async () => {
-    if (!window.DM || !DM.openTeam) return; DM.openTeam(); const b = document.getElementById("dmx-exp"); if (!b) return;
+    if (!window.DM || !DM.openTeam) return; if (!bajada()) ponGuia("1"); DM.openTeam(); const b = document.getElementById("dmx-exp"); if (!b) return;
+    pintaGuia(b);
     for (let i = 0; i < 30 && !document.querySelector(".dmx-team :is(.dmx-row,#dmx-otra)"); i++) await new Promise(r => setTimeout(r, 100)); // la lista de personas empuja el botón al cargar
     if (b.isConnected) { b.closest("section").scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); }
   };
-  A["co-luego"] = async el => { const n = addDays(today(), 1); try { localStorage.setItem(LUEGO, n); } catch (e) {} await aviFuera(el.closest(".avi")); render(); toastUndo("Te lo recordaré mañana", () => { try { localStorage.removeItem(LUEGO); } catch (e) {} render(); }); };
-  window.addEventListener("dm-copia", () => { write("config/copia", { fecha: today(), por: yo() }).catch(() => {}); });
+  // las mismas instrucciones, dentro de «Personas y copias», encima del botón
+  function pintaGuia(b) {
+    const sec = b.closest("section"); let g = sec.querySelector(".co-g"); if (!guia()) { if (g) g.remove(); return; }
+    if (!g) { g = document.createElement("div"); g.className = "co-g"; b.before(g); g.addEventListener("click", e => { if (e.target.closest("button")) { ponGuia(""); g.remove(); b.focus({ preventScroll: true }); render(); } }); }
+    g.innerHTML = `<b>Cómo hacer la copia</b>${pasos()}<button type="button" class="avi-e">Cerrar instrucciones</button>`;
+  }
+  A["co-fin"] = async el => { const g = guia(); ponGuia(""); await aviFuera(el.closest(".avi")); render(); toastUndo("Aviso cerrado", () => { ponGuia(g); render(); }); };
+  A["co-luego"] = async el => { const g = guia(); ponGuia(""); const n = addDays(today(), 1); try { localStorage.setItem(LUEGO, n); } catch (e) {} await aviFuera(el.closest(".avi")); render(); toastUndo("Te lo recordaré mañana", () => { try { localStorage.removeItem(LUEGO); } catch (e) {} ponGuia(g); render(); }); };
+  window.addEventListener("dm-copia", () => { if (guia()) { ponGuia(today()); const b = document.getElementById("dmx-exp"); if (b) pintaGuia(b); if (S.view === "hoy") render(); } write("config/copia", { fecha: today(), por: yo() }).catch(() => {}); });
   const oyeCopia = setInterval(() => { if (!S.db) return; clearInterval(oyeCopia); S.db.doc("config/copia").onSnapshot(d => { CO = d.exists ? d.data() : null; if (S.view === "hoy") render(); }, () => {}); }, 300);
 
   render = (prev => function (...a) { const r = prev.apply(this, a); try { aplicar(); copia(); } catch (e) { console.error("centro.js", e); } return r; })(render);

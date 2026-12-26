@@ -31,6 +31,7 @@
     { id: "mover", g: "Empezar", ic: "sparkle", c: "var(--accent)", t: "Moverte por la app", s: "Dónde está cada cosa", go: "hoy", cta: "Ir a Hoy", p: [
       { t: "Tienes cuatro secciones: Hoy (la app se abre aquí), Clientes, Sustituciones y Comunidad.", v: tabbar("Hoy") },
       { t: "Toca el logo para volver a Hoy desde cualquier pantalla.", v: row(`<span class="gx-logo">DE MOVEMENT <b>book</b></span>`, `<span class="gx-arrow">→</span>`, pill("Hoy", "var(--accent)")) },
+      { t: "La lupa busca en toda la app: clientes, ejercicios, plantillas, notas, consultas y ayuda. En «Solo clientes» busca únicamente personas.", v: segs("Toda la app", "Toda la app", "Solo clientes") },
       { t: "El círculo con tu inicial abre el menú, por grupos: Trabajo (Plantillas, Histórico, Calculadora de RM), Equipo, Ayuda y Este dispositivo.", v: row(avatar(), menu([["clipboard", "Plantillas"], ["history", "Histórico"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
       { t: "En el móvil, las secciones pasan a la barra de abajo y «Sustituciones» se llama «Relevos».", v: `<span class="gx-phone">${tabbar("Hoy")}</span>` },
       { t: "Instálala: Safari → Compartir → «Añadir a pantalla de inicio».", v: row(`<span class="gx-appicon"></span>`, chip("DM book")) }
@@ -41,7 +42,7 @@
       { t: "Los avisos de tus clientes están en Hoy. El urgente sale solo, en rojo, debajo de «Siguiente»; los demás, en «Cuando tengas un momento».", v: row(alerta("var(--bad)", "Dolor repetido", "2 de 3 sesiones"), alerta("var(--warn)", "18 días", "sin sesión"), alerta("var(--ok)", "Listo ↑", "cumple criterios")) },
       { t: "Filtra los avisos por nivel.", v: segs("Todos", "Todos", "Urgente", "Atención", "Listo para subir") },
       { t: "¿Ya lo has visto? Quítalo con la ✕ (en el móvil, deslízalo). «N quitados · Ver» lo recupera.", v: row(alerta("var(--warn)", "18 días", "sin sesión"), `<span class="gx-x">✕</span>`) },
-      { t: "Filtra por READ o AFS y busca por nombre, zona, condición o etiqueta. En «Filtros» tienes Canjeos, Antiguos y las etiquetas.", v: row(`<span class="gx-seg"><span class="on">Todos</span><span>READ</span><span>AFS</span><span>Filtros</span></span>`) },
+      { t: "Filtra por READ o AFS y busca por nombre, zona, condición o etiqueta. Debajo tienes «Notas pendientes» y las etiquetas: puedes marcar varias a la vez. En «Filtros», Canjeos y Antiguos.", v: row(`<span class="gx-seg"><span class="on">Todos</span><span>READ</span><span>AFS</span><span>Filtros</span></span>`) },
       { t: "Cambia a los clientes de un compañero.", v: row(`<span class="gx-lab">Clientes de</span>`, select("Mis clientes")) },
       { t: "Cada tarjeta dice lo justo: punto de estado, nombre, READ/AFS y un dato (el aviso más importante o la última sesión). Las condiciones y lo demás, en la ficha.", v: `<span class="gx-list"><span><b>● CARMEN</b><small>READ · Última 26 nov</small></span></span>` },
       { t: "El icono de personas junto al nombre indica un cliente compartido; pasa el ratón para ver con quién.", v: row(chip("👥 Compartido")) }
@@ -135,7 +136,7 @@
       { t: "En la ficha, dentro de la tarjeta del cliente, hay dos filas: «Condición» y «Etiquetas». Toca «+ Etiqueta» (o «Cambiar», si ya tiene alguna) para marcar las que tenga o escribir una nueva y pulsar «Crear».", v: row(chip("Condición"), pill("LCA", "#B45309"), chip("Etiquetas"), pill("Running", "#0F6E56"), btn("+ Etiqueta")) },
       { t: "¿Condición o etiqueta? La condición es su salud (lesión, patología, dolor: LCA, PK, lumbalgia) y la app la usa para avisos y sesiones modelo. La etiqueta sirve para agrupar y encontrar clientes (Running, Caídas, Mañanas…). El «?» de la tarjeta lo recuerda.", v: row(pill("Condición = salud", "#B45309"), pill("Etiqueta = agrupar", "#7A3BB8")) },
       { t: "Las etiquetas son del equipo: todos ven y usan las mismas. Los clientes con Parkinson llevan la etiqueta PK.", v: row(pill("PK", "#7A3BB8")) },
-      { t: "Para encontrar clientes: Clientes → toca una o varias etiquetas. Salen los que tienen todas las marcadas. También puedes escribir la etiqueta en el buscador.", v: row(chip("Etiquetas"), pill("PK 3", "#7A3BB8"), pill("Caídas 1", "#B42318")) },
+      { t: "Para encontrar clientes: Clientes → toca «Notas pendientes» o una o varias etiquetas. Salen los que cumplen todo lo marcado. También puedes escribir la etiqueta en el buscador.", v: row(chip("Etiquetas"), pill("PK 3", "#7A3BB8"), pill("Caídas 1", "#B42318")) },
       { t: "«Gestionar» (en Clientes o desde la ficha) sirve para crear, renombrar, cambiar el color o borrar una etiqueta. Borrarla no borra a los clientes.", v: row(btn("Gestionar etiquetas")) }
     ] },
     { id: "historico", g: "Seguimiento", ic: "history", c: "var(--accent)", t: "Histórico", s: "Todo lo registrado", go: "historico", cta: "Ver el histórico", p: [
@@ -210,12 +211,13 @@
       { t: "Cambiar un rol pide confirmación y te dice qué podrá ver o dejará de ver esa persona.", v: row(select("Admin"), `<span class="gx-arrow">→</span>`, btn("Cambiar rol", 1)) },
       { t: "Su nombre debe ser el mismo que en las fichas.", v: row(chip("David"), `<span class="gx-arrow">=</span>`, `<span class="gx-lab">Entrenador: David</span>`) },
       { t: "«Exportar copia» descarga todos los datos y no cambia nada. Guárdala en un sitio privado: lleva datos de salud.", v: btn("Exportar copia") },
-      { t: "Cada 15 días, Hoy te recuerda hacerla, con los pasos. Vale para todos los admins: cuando uno la descarga, el aviso se va y la cuenta empieza de nuevo.", v: row(chip("Toca hacer la copia de seguridad"), btn("Hacer la copia", 1)) },
+      { t: "Cada 15 días, Hoy te recuerda hacer la copia de seguridad, con los pasos. Las instrucciones siguen a la vista hasta que tú las cierras. Cuando un admin la descarga, el aviso deja de salir a los demás y la cuenta empieza de nuevo.", v: row(chip("Toca hacer la copia de seguridad"), btn("Hacer la copia", 1)) },
       { t: "«Importar copia» puede sustituir datos de todo el equipo. Primero te enseña qué falta y qué es distinto; lo normal es «Añadir solo lo que falta».", v: row(chip("No están en la app: 3"), chip("Son distintos: 1")) },
       { t: "Si eliges sustituir, antes tienes que descargar una copia de cómo está todo ahora: es la única forma de volver atrás.", v: btn("Descargar copia de ahora", 1) }
     ] }
   ];
   const DIA = [["today", "Abre Hoy", "hoy"], ["check", "Registra en sala", "registrar"], ["grid", "Revisa los avisos", "dash"], ["history", "Mira el histórico", "historico"], ["chat", "Consulta al equipo", "comunidad"]];
+  window.DMguia = { temas: () => temas() }; // lo usa buscar.js
   const temas = () => T.filter(x => !x.admin || (window.DM && DM.me && DM.me.rol === "admin"));
 
   /* ---------- estilos ---------- */

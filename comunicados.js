@@ -311,5 +311,5 @@
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { tarjetaEquipo(); menu(); programarSalto(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMcom = { fichaHtml, sesItems, C, L, deFicha: c => deCliente(c).filter(x => x.donde !== "ses") };
+  window.DMcom = { fichaHtml, sesItems, C, L, deCliente, deFicha: c => deCliente(c).filter(x => x.donde !== "ses") };
 })();

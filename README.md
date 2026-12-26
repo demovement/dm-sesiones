@@ -325,6 +325,12 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - El botón «+ Desde plantilla» pasa a llamarse **Diseñar**. Abre una hoja sencilla: eliges el día (Hoy, Mañana, los siguientes días laborables u Otro día) y pulsas «Diseñar». Por defecto **sigue donde lo dejó** (copia el diseño de su última sesión, sin lo registrado). «Otra forma de empezar» permite otra sesión suya, una plantilla limpia o copiar de otro cliente (sin sus kg).
 - En la tarjeta principal del cliente aparecen dos filas: **Condición** (su salud: lesión, patología, dolor; se cambia en la pestaña Ficha) y **Etiquetas** (para agrupar y encontrar clientes). El botón «?» explica cuándo usar cada una.
 
+## Buscador de toda la app (`buscar.js`)
+- La lupa (o Ctrl+K) abre «Toda la app» y «Solo clientes» (el buscador de antes). Recuerda el último en el dispositivo (`dm-buscar`).
+- Busca en clientes, pantallas y acciones (`SITIOS`), notas pendientes, plantillas, ejercicios (con las sesiones y plantillas donde salen), Comunidad y Guía. Solo lee.
+- Lo de administrador (Centro, Personas y copias y su tema de la Guía) no sale a un entrenador. Una pantalla nueva se añade a `SITIOS`.
+- Quitar `buscar.js` de index.html deja la lupa como estaba.
+
 ## Buscar cliente y sesiones modelo (`nueva.js`)
 - En «Diseñar» › «Otra forma de empezar» › «Copiar de otro cliente» hay un buscador: escribes el nombre, eliges al cliente y salen sus últimas sesiones para elegir cuál copiar.
 - **Sesión modelo**: cualquier sesión se puede marcar para una condición, lesión o estado de ánimo (botón «Reutilizar» en Diseñar, o «⋯» en Registrar). Las sesiones modelo salen en «Diseñar» › «Otra forma de empezar», primero las que encajan con las condiciones del cliente.
@@ -383,7 +389,7 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - **El equipo:** por orden alfabético y sin ranking: clientes, a cuántos cubre, vacaciones y si le queda alguien sin cubrir. «Ver clientes» no cambia «Mi día».
 - **Lo que la app no sabe:** si una incidencia ya está resuelta (solo si se pasó a Notion) y las vacaciones que nadie ha apuntado.
 - Si no puede comprobar las cuentas o las incidencias, lo dice; no enseña «Al día».
-- **Aviso de copia de seguridad** (tarjeta `.co-av` en «Mi día», solo admins): sale con los pasos si la app no tiene apuntada ninguna copia o la última tiene 15 días o más. La fecha se apunta sola al descargar una copia (registro `config/copia` = {fecha, por}) y vale para todos los admins. Ese registro ni se exporta ni se compara al importar. «Recordármelo mañana» solo cuenta en ese dispositivo. La app sabe que se ha descargado, no que se haya guardado bien.
+- **Aviso de copia de seguridad** (tarjeta `.co-av` en «Mi día», solo admins): sale con los pasos si la app no tiene apuntada ninguna copia o la última tiene 15 días o más. La fecha se apunta sola al descargar una copia (registro `config/copia` = {fecha, por}) y vale para todos los admins. Ese registro ni se exporta ni se compara al importar. «Recordármelo mañana» solo cuenta en ese dispositivo. Al pulsar «Hacer la copia», las instrucciones se quedan en la ventana (`.co-g`) y en Hoy, también después de descargarla, hasta que se cierran (`dm-copia-guia`, en ese dispositivo). La app sabe que se ha descargado, no que se haya guardado bien.
 - Lo demás solo lee datos. Se carga justo antes de `arrastre.js`. Para volver atrás: quitar su línea de `index.html`.
 
 ## Registrar y cierre (fase 4 de UX, `cierre.js`)
@@ -396,7 +402,7 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 
 ## Pestañas y «⋯» (fase 5 de UX)
 - **Pestañas:** Hoy, Clientes, Sustituciones («Relevos» en móvil y iPad vertical) y Comunidad; los admins, además, Grupos. Todas llevan siempre su nombre.
-- **Clientes** tiene dos vistas, «Lista» y «Fases», con el mismo título, buscador y filtros. Cada dispositivo recuerda la última (`dm-cli-vista`; de serie, Fases). Canjeos, Antiguos y etiquetas están en «Filtros». La búsqueda y READ/AFS pasan de una vista a otra.
+- **Clientes** tiene dos vistas, «Lista» y «Fases», con el mismo título, buscador y filtros. Cada dispositivo recuerda la última (`dm-cli-vista`; de serie, Fases). Canjeos y Antiguos están en «Filtros»; «Notas pendientes» y las etiquetas, siempre a la vista en `.et-filt` (se suman: salen los que cumplen todo). La búsqueda y READ/AFS pasan de una vista a otra.
 - **Avisos en Hoy:** el urgente sale solo, en rojo, debajo de «Siguiente»; lo demás, en «Cuando tengas un momento». Fases ya no enseña avisos.
 - **Diseñar:** pie con «⋯», «Vista previa» y «Listo para sala». «⋯» agrupa: Esta sesión (cambiar fecha, DUO, incidencia), Usarla otra vez (duplicar, copiar a otro cliente, modelo o plantilla), Enviar (WhatsApp, copiar texto) y, aparte, Anular.
 - **Menú de cuenta** por grupos: Trabajo, Equipo, Ayuda y Este dispositivo. «Equipo» se llama «Personas y copias».
