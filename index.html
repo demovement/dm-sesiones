@@ -2963,7 +2963,7 @@ function diaryEntries(c){
     E.push({fecha:x.fecha, ord:"z", tipo:"sesion", color:SEMC[r.semaforo]||"var(--grey)", tag:"Sesión", titulo:sesTitle(x), meta, texto:r.nota||"", feedback:r.feedback||"", notes, sid:x.id});
   });
   (c.historialFase||[]).forEach((h,i)=>{ const f=FASES.find(z=>z.id===h.fase); E.push({fecha:h.fecha, ord:"a"+i, tipo:"fase", color:`var(--ph-${h.fase})`, tag:"Fase", titulo: i===0 ? `Empieza en ${f?f.largo:h.fase}` : `Pasa a ${f?f.largo:h.fase}`}); });
-  Object.values(S.metrics).filter(m=>m.clientId===c.id).forEach(m=>{ const t=m.testId&&testById(m.testId); const L=t&&isDI(t)?lsi(m.vals):null; E.push({fecha:m.fecha, ord:"m", tipo:"metrica", color:"var(--ph-F2)", tag:m.testId==="RM"?"RM":"Test", titulo:m.soloFecha?`${m.test} · resultados en Kinvent`:t?`${t.n}: ${valsText(t,m.vals)}${L!==null?` · LSI ${L}%`:""}`:`${m.test}: ${m.valor}${m.unidad||""}`, texto:m.nota||""}); });
+  Object.values(S.metrics).filter(m=>m.clientId===c.id).forEach(m=>{ const t=m.testId&&testById(m.testId); const L=t&&isDI(t)?lsi(m.vals):null; E.push({fecha:m.fecha, ord:"m", tipo:"metrica", color:"var(--ph-F2)", tag:m.testId==="RM"?"RM":"Test", titulo:m.soloFecha?`${m.test} · resultados en Kinvent`:t?`${t.n}: ${valsText(t,m.vals)}${L!==null?` · LSI ${L}%`:""}`:m.testId==="RM"?`${m.ejercicio||m.test}: ${String(m.e1rm??m.valor??m.kg??"—").replace(".",",")} kg`:`${m.test}: ${m.valor}${m.unidad||""}`, texto:m.nota||""}); });
   Object.values(S.valoraciones).filter(v=>v.clientId===c.id).forEach(v=>E.push({fecha:v.fecha, ord:"v", tipo:"val", color:"var(--ph-HIB)", tag:v.tipo==="inicial"?"Valoración":"Retest", titulo:valSummary(v), texto:v.conclusion||"", vid:v.id}));
   (c.resumenes||[]).forEach((r,i)=>E.push({fecha:r.fecha, ord:"r", tipo:"res", color:"var(--accent)", tag:"Resumen", titulo:`Resumen del caso · versión ${i+1}`, texto:r.cambios||""}));
   return E.sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"") || String(b.ord).localeCompare(String(a.ord)));
@@ -3375,7 +3375,7 @@ document.addEventListener("pointerup", endDragC); document.addEventListener("poi
 
 /* ---------- Cuerpos de los bloques ---------- */
 function diaryBody(c){
-  const E = diaryEntries(c); const lim = S.diaryAll ? 200 : 3;
+  const E = diaryEntries(c); const lim = S.diaryAll ? 200 : 7;
   return `<div class="dadd"><textarea id="dia-txt" placeholder="Anota cómo llega, cambios, sensaciones, decisiones…" aria-label="Nueva anotación"></textarea><button class="btn primary" data-act="add-diary">Añadir</button></div>
     <div class="diary">${E.slice(0,lim).map(e=>{
       const body = `<div class="dt"><span class="tag">${esc(e.tag)}</span>${e.titulo?esc(e.titulo):""}</div>
@@ -3384,14 +3384,16 @@ function diaryBody(c){
       return `<div class="dentry" style="--dc:${e.color}"><span class="dd num">${esc(fmt(e.fecha))}</span>
         <div class="dc">${e.sid?`<button class="open" data-act="open-session" data-id="${esc(e.sid)}">${body}</button>`:e.vid?`<button class="open" data-act="open-val" data-id="${esc(e.vid)}">${body}</button>`:body}</div>
         <span>${e.tipo==="nota"?`<button class="iconbtn trash" data-act="del-diary" data-i="${e.idx}" aria-label="Eliminar anotación">${TRASH_SVG}</button>`:""}</span></div>`; }).join("") || `<p class="small muted">Aún no hay entradas: aparecen solas al registrar.</p>`}</div>
-    ${E.length>3?`<button class="btn sm ghost" data-act="diary-all">${S.diaryAll?"Ver menos":"Ver todo ("+E.length+")"}</button>`:""}`;
+    ${E.length>7?`<button class="btn sm ghost" data-act="diary-all">${S.diaryAll?"Ver menos":"Ver todo ("+E.length+")"}</button>`:""}`;
 }
 function sesionesBody(c){
   const ss = sessionsOf(c.id).sort(byFechaDesc);
-  return ss.length ? ss.slice(0,30).map(s=>`<button class="srow" data-act="open-session" data-id="${esc(s.id)}">
+  const todas = S.sesAll===c.id; const mas = ss.length>8 ? `<button class="btn sm ghost" data-act="ses-all">${todas?"Ver menos":"Ver todas ("+ss.length+")"}</button>` : "";
+  const i0 = todas ? 0 : Math.max(0, ss.filter(s=>s.estado==="plan" && s.fecha>=today()).length-3); // de entrada: las 3 próximas más cercanas y las últimas hechas
+  return ss.length ? ss.slice(i0,todas?ss.length:i0+8).map(s=>`<button class="srow" data-act="open-session" data-id="${esc(s.id)}">
     <span class="d num">${fmt(s.fecha)}</span>
     <span class="t">${esc(sesTitle(s))}<small>${s.objetivo?esc(s.objetivo.slice(0,70))+" · ":""}${s.registro&&n(s.registro.evaIni)!==null?`EVA ${s.registro.evaIni}→${s.registro.evaFin??"?"} · `:""}${s.registro&&n(s.registro.rpe)!==null?`RPE ${s.registro.rpe}`:""}</small></span>
-    <span class="row" style="gap:4px"><span class="dot ${esc(s.registro?.semaforo||"")}"></span><span class="pill ${esc(s.estado)}">${s.estado==="hecha"?"Hecha":s.estado==="cancelada"?"Cancelada":"Plan"}</span></span></button>`).join("") : `<p class="muted small">Aún no hay sesiones.</p>`;
+    <span class="row" style="gap:4px"><span class="dot ${esc(s.registro?.semaforo||"")}"></span><span class="pill ${esc(s.estado)}">${s.estado==="hecha"?"Hecha":s.estado==="cancelada"?"Cancelada":"Plan"}</span></span></button>`).join("")+mas : `<p class="muted small">Aún no hay sesiones.</p>`;
 }
 function resumenBody(c){
   const rs = c.resumenes || []; const idx = S.resIdx!==undefined && S.resIdx<rs.length ? S.resIdx : rs.length-1; const r = rs[idx];
@@ -3493,7 +3495,7 @@ function viewCliente(){
   </div>
   <section class="card row" style="margin-top:12px">
     <label class="row small" style="gap:8px"><input type="checkbox" data-f="activo" data-re ${c.activo!==false?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)">Cliente activo <span class="muted">(si lo desmarcas pasa a «Clientes antiguos»)</span></label>
-    <span class="spacer"></span><button class="btn sm ghost" data-act="layout-reset">Restaurar orden de bloques</button>
+    <span class="spacer"></span>
     ${dmAdmin()?`<button class="btn danger sm" data-act="del-client">Borrar cliente</button>`:`<span class="small muted">Para borrar un cliente, pídeselo a un admin.</span>`}
   </section>`;
 }
@@ -3618,6 +3620,7 @@ const VAL_HINT = {isa:"De pie, al final de la espiración; eje en el xifoides.",
 
 Object.assign(A, {
   "card-fold": el => { const l=layout(); l.plegadas[el.dataset.v] = !l.plegadas[el.dataset.v]; saveLayout(l); render(); },
+  "ses-all": () => { const c=S.draft&&S.draft.data; S.sesAll = c && S.sesAll!==c.id ? c.id : null; render(); },
   "layout-reset": () => { saveLayout(clone(LAYOUT_DEF)); render(); toast("Orden de bloques restaurado"); },
   "canjeo-to-read": () => { const c=S.draft.data; c.tipo=""; c.perfil="READ"; c.fase="F1"; (c.historialFase ||= []).push({fase:"F1", fecha:today()}); queueSave(); render(); toast("Ahora es cliente habitual READ en Fase 1"); },
   "cj-ai": el => cjDesign([+el.dataset.i]),

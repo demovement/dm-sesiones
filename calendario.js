@@ -105,11 +105,11 @@
     };
   })(viewHoy);
   function ficha() {
-    const m = document.getElementById("main"); if (!m) return; let el = m.querySelector(":scope > .eh-cli");
+    const m = document.getElementById("main"); if (!m) return; let el = m.querySelector(".eh-cli");
     const c = S.view === "cliente" && S.draft && S.draft.scope === "client" ? S.draft.data : null; if (!c) { if (el) el.remove(); return; }
     if (S.eh.cid !== c.id) { S.eh.cid = c.id; S.eh.cli = nuevo(); if (el) { el.remove(); el = null; } }
     const tabs = m.querySelector(":scope > .fx-tabs");
-    if (!el) { const T = document.createElement("template"); T.innerHTML = html("cli"); el = T.content.firstElementChild; if (tabs) tabs.after(el); else m.appendChild(el); }
+    if (!el) { const T = document.createElement("template"); T.innerHTML = html("cli"); el = T.content.firstElementChild; const g = m.querySelector(":scope > .fgrid"); if (g) g.prepend(el); else if (tabs) tabs.after(el); else m.appendChild(el); } // dentro de la cuadrícula de la pestaña Sesiones
     el.classList.toggle("fx-off", !!tabs && (S.fxTab || "res") !== "ses");
   }
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { ficha(); } catch (e) { console.error("calendario.js", e); } return r; }; })(render);
@@ -137,7 +137,7 @@
   .eh-w,.eh-ds{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:4px}
   .eh-w span{text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:0 0 4px}
   .eh-d{position:relative;box-sizing:border-box;min-width:0;min-height:48px;margin:0;padding:4px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);font:inherit;text-align:left;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between;gap:0 4px}
-  .eh-d.fut{border-style:dashed;opacity:.6}
+  .eh-d.fut{border-style:dashed}
   .eh-d.hoy{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
   .eh-n{font-size:13px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
   .eh-d.si{cursor:pointer;color:var(--ink);border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) var(--v),var(--surface))}

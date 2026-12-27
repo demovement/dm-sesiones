@@ -226,10 +226,12 @@
       const c = S.draft && S.draft.data; const sinResumen = !(c && (c.resumenes || []).length); // el resumen se generaba con IA: si no hay ninguno guardado, el bloque no aporta nada
       g.querySelectorAll(".fcard[data-card]").forEach(cd => cd.classList.toggle("fx-off", (CARD_TAB[cd.dataset.card] || "res") !== t || (cd.dataset.card === "resumen" && sinResumen) || oculto(c, cd.dataset.card)));
       const cols = [...g.querySelectorAll(".fcol")]; const llenas = cols.filter(cl => [...cl.children].some(x => !x.classList.contains("fx-off")));
+      const fi = g.querySelector(":scope > .fi"); if (fi) fi.classList.toggle("fx-off", t !== "fic");
+      const hay = llenas.length || (t === "ses" && !!A["eh-tri"]) || (t === "fic" && !!fi); // el calendario de entrenos y la ficha por tarjetas también cuentan
       g.classList.toggle("fx-one", llenas.length < 2);
-      g.classList.toggle("fx-off", !llenas.length);
+      g.classList.toggle("fx-off", !hay);
       let vac = m.querySelector(".fx-vacio");
-      if (!llenas.length) {
+      if (!hay) {
         if (!vac) { vac = document.createElement("div"); vac.className = "fx-vacio"; g.after(vac); }
         vac.innerHTML = `${ic("sliders", 22)}<b>No hay bloques en esta pestaña</b><span>Los has quitado de la ficha de este cliente.</span><button class="btn sm" data-act="fx-blq">Añadir bloques</button>`;
       } else if (vac) vac.remove();
@@ -252,21 +254,104 @@
         + `<button class="fx-edit" data-act="fx-blq" aria-label="Añadir o quitar bloques${nOc ? ` (${nOc} quitados)` : ""}" title="Añadir o quitar bloques">${ic("sliders", 17)}<span>Bloques</span>${nOc ? `<i>${nOc}</i>` : ""}</button>`;
       const ancla = m.querySelector(":scope > .info") || m.querySelector(":scope > .head"); if (ancla) ancla.after(bar); else m.prepend(bar); // solo los avisos de primer nivel, no los que hay dentro de un bloque
     }
-    aplicar(m);
+    fichaBento(m, c); aplicar(m);
   }
   A["fx-tab"] = el => { S.fxTab = el.dataset.v; const m = $("#main"); if (m) aplicar(m); const bar = m && m.querySelector(".fx-tabs"); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: "start" }); };
 
+  /* ---------- pestaña Ficha por tarjetas ----------
+     Contexto y Niveles se escriben como siempre (index.html y quien los amplía); aquí sus campos se reparten en tarjetas `.fi`.
+     Los campos son los mismos (mismo `data-f`), así que se guardan igual. Los desplegables cortos se tocan como botones: el desplegable sigue debajo, oculto. */
+  const SEG = { perfil: { n: "Perfil", t: v => v }, fase: { n: "Fase", c: "fases", t: v => (FASES.find(f => f.id === v) || {}).nombre || v },
+    nivelMec: { n: "Estrés mecánico", c: "niv", t: v => v }, nivelCoord: { n: "Estrés coordinativo", c: "niv", t: v => v, s: { F1: "Sagital", F2: "Frontal-transversal", F3: "3D" } },
+    cc: { n: "Prep. cadera", c: "niv", t: v => v, s: { CC1: "Movilidad", CC2: "Estabilidad", CC3: "Control motor" } }, cr: { n: "Prep. raquis", c: "niv", t: v => v, s: { CR1: "Movilidad", CR2: "Estabilidad", CR3: "Control motor" } },
+    plyo: { n: "Pliometría", c: "niv", t: v => v } };
+  const fiSel = k => document.querySelector(`#main .fi select[data-f="${k}"]`);
+  function segHtml(sel, k) {
+    const o = SEG[k], op = [...sel.options].filter(x => x.value !== ""), i = op.findIndex(x => x.value === sel.value);
+    const pie = o.c !== "niv" ? "" : i < 0 ? "Sin poner" : o.s ? o.s[sel.value] : k === "plyo" ? op[i].textContent.replace(/^\d+ · /, "") : `Nivel ${i + 1} de ${op.length}`;
+    return `<div class="fi-sh"><span>${o.n}</span>${pie ? `<small>${esc(pie)}</small>` : ""}</div><div class="fi-seg ${o.c || ""}" role="group" aria-label="${o.n}">${op.map((x, j) => `<button type="button" data-act="fi-set" data-k="${k}" data-v="${esc(x.value)}" aria-pressed="${j === i}"${o.c && j < i ? ' class="antes"' : ""} title="${esc(x.textContent)}">${esc(o.t(x.value))}</button>`).join("")}</div>`;
+  }
+  A["fi-set"] = el => {
+    const { k, v } = el.dataset, sel = fiSel(k), d = S.draft; if (!sel || !d) return; const antes = sel.value, c = d.data;
+    const igual = antes === v; if (igual && !(SEG[k].c === "niv")) return;
+    const H = (c.historialFase || []).slice(); sel.value = igual ? "" : v; applyField(sel); // tocar otra vez un nivel lo quita
+    const caja = sel.closest(".fi-s"); if (caja) { caja.querySelectorAll(":scope > .fi-sh,:scope > .fi-seg").forEach(x => x.remove()); caja.insertAdjacentHTML("afterbegin", segHtml(sel, k)); fiEstado(c); }
+    const b = document.querySelector(`#main .fi [data-act="fi-set"][data-k="${k}"][data-v="${v}"]`); if (b) b.focus({ preventScroll: true });
+    if (k === "fase" || k === "perfil") toastUndo(`${SEG[k].n}: ${SEG[k].t(v)}`, () => { if (!S.draft || S.draft.data !== c) return; c[k] = antes; if (k === "fase") c.historialFase = H; queueSave(); render(); });
+  };
+  const FI_IR = { limitaciones: "limitaciones.directas", banderas: "banderasRevisadas" };
+  A["fi-ir"] = el => {
+    const k = el.dataset.k; if (k === "zonas") { wzOpen(false); A["wz-goto"]({ dataset: { k } }); return; }
+    const x = k === "condiciones" ? document.querySelector("#main #fi-cond") : SEG[k] ? document.querySelector(`#main .fi [data-act="fi-set"][data-k="${k}"]`) : document.querySelector(`#main .fi [data-f="${FI_IR[k] || k}"]`);
+    if (x) { x.closest(".fi-c").scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); }
+  };
+  function condAdd() {
+    const i = document.querySelector("#main #fi-cond"), d = S.draft; if (!i || !d) return; const L = i.value.split(",").map(x => x.trim()).filter(Boolean); if (!L.length) { i.focus(); return; }
+    const c = d.data, ya = (c.condiciones || []).map(x => x.toLowerCase()); c.condiciones = [...(c.condiciones || []), ...L.filter(x => !ya.includes(x.toLowerCase()))]; queueSave(); render(); const n = document.querySelector("#main #fi-cond"); if (n) n.focus({ preventScroll: true });
+  }
+  A["fi-cadd"] = condAdd;
+  A["fi-cdel"] = el => { const c = S.draft && S.draft.data; if (!c) return; const antes = (c.condiciones || []).slice(); c.condiciones = antes.filter(x => x !== el.dataset.v); queueSave(); render(); toastUndo("Condición quitada", () => { if (!S.draft || S.draft.data !== c) return; c.condiciones = antes; queueSave(); render(); }); };
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fi-cond") { e.preventDefault(); condAdd(); } });
+  document.addEventListener("change", e => { const f = e.target.dataset && e.target.dataset.f; if (f && e.target.closest(".fi") && S.draft && S.draft.scope === "client") fiEstado(S.draft.data); });
+  function estadoHtml(c) {
+    const p = fichaPct(c), F = fichaChecks(c).filter(x => !x.ok), R = 40, C = 2 * Math.PI * R;
+    return `<div class="fi-ring${p >= 100 ? " ok" : ""}"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="${R}"/><circle class="v" cx="48" cy="48" r="${R}" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)"/></svg><b>${p} %</b></div>
+      <div class="fi-et"><h2>${F.length ? "Ficha a medias" : "Ficha completa"}</h2><p>${F.length ? `${F.length === 1 ? "Falta 1 dato" : `Faltan ${F.length} datos`}. Toca uno para rellenarlo.` : "Está todo lo que la app necesita para diseñar."}</p></div>
+      ${F.length ? `<div class="fi-fal">${F.slice(0, 6).map(x => `<button type="button" data-act="fi-ir" data-k="${esc(x.k)}">${esc(x.l)}</button>`).join("")}${F.length > 6 ? `<span>y ${F.length - 6} más</span>` : ""}</div>` : ""}<button type="button" class="btn sm" data-act="wz-open">Revisar paso a paso</button>`;
+  }
+  function fiEstado(c) {
+    const e = document.querySelector("#main .fi > .fi-est"); if (e) e.innerHTML = estadoHtml(c);
+    const n = document.querySelector("#main .fi > .fi-ban .fi-n"); if (n) { const k = Object.values(c.banderas || {}).filter(Boolean).length; n.textContent = k ? `${k} marcada${k > 1 ? "s" : ""}` : ""; }
+  }
+  function fichaBento(m, c) {
+    const g = m.querySelector(":scope > .fgrid"); if (!g || g.querySelector(":scope > .fi")) return;
+    const X = g.querySelector('.fcard[data-card="contexto"]'), N = g.querySelector('.fcard[data-card="niveles"]'); if (!X && !N) return;
+    const verX = X && !oculto(c, "contexto"), verN = N && !oculto(c, "niveles"); [X, N].forEach(x => x && x.classList.add("fi-orig"));
+    const fi = document.createElement("div"); fi.className = "fi"; if (!verX && !verN) return;
+    const campo = (r, f) => { const x = r.querySelector(`[data-f="${f}"]`); return x && (x.closest("label") || x); };
+    const seg = (r, k) => { const s = r.querySelector(`select[data-f="${k}"]`); if (!s) return null; const d = document.createElement("div"); d.className = "fi-s"; d.innerHTML = segHtml(s, k); s.hidden = true; d.appendChild(s); return d; };
+    const tar = (cl, icn, tit, extra, ...P) => { const s = document.createElement("section"); s.className = "card fi-c fi-" + cl; if (tit) s.innerHTML = `<header>${icn ? ic(icn, 18) : ""}<h2>${tit}</h2>${extra || ""}</header>`; P.flat().forEach(x => { if (!x) return; if (typeof x === "string") s.insertAdjacentHTML("beforeend", x); else s.appendChild(x); }); fi.appendChild(s); return s; };
+    const grid = (...P) => { const d = document.createElement("div"); d.className = "fi-g"; P.filter(Boolean).forEach(x => d.appendChild(x)); return d; };
+    const est = () => { if (fichaChecks(c).length) tar("est", "", "", "", estadoHtml(c)); };
+    if (verX) {
+      const cmp = X.querySelector(".cmp-f"), dep = X.querySelector(".ag-dep"), guia = X.querySelector(".cguia"), cnd = campo(X, "condiciones"), ed = typeof edad === "function" ? edad(c.nacimiento) : null;
+      const ob = campo(X, "objetivo").querySelector("textarea"); ob.setAttribute("aria-label", "Objetivo: por qué viene"); ob.placeholder = "¿Por qué viene? Escríbelo con sus palabras.";
+      tar("obj", "target", "Su objetivo", "", ob); est();
+      tar("prog", "calendar", "Programa", "", seg(X, "fase"), grid(seg(X, "perfil"), campo(X, "servicio"), campo(X, "inicio"), campo(X, "proximoRetest")));
+      tar("per", "user", "Persona", ed !== null ? `<span class="fi-d">${ed} años</span>` : "", grid(campo(X, "nacimiento"), campo(X, "tipo")));
+      const L = c.condiciones || [], Z = c.zonas || []; cnd.hidden = true;
+      tar("sal", "alert", "Salud", "", `<div class="fi-ch" role="group" aria-label="Condiciones">${L.map(x => `<span>${esc(x)}<button type="button" data-act="fi-cdel" data-v="${esc(x)}" aria-label="Quitar ${esc(x)}">×</button></span>`).join("") || `<p class="fi-no">Sin condiciones apuntadas.</p>`}</div>${Z.length ? `<p class="fi-z">Zona: <b>${esc(Z.join(", "))}</b></p>` : ""}
+        <div class="fi-add"><input type="text" id="fi-cond" list="fi-conds" placeholder="Añadir condición" aria-label="Añadir condición" autocomplete="off"><button type="button" class="btn" data-act="fi-cadd">Añadir</button><datalist id="fi-conds">${[...new Set(Object.values(ZONA_COND).flat())].map(x => `<option value="${esc(x)}">`).join("")}</datalist></div>`, guia, cnd);
+      tar("lim", "sliders", "Limitaciones", "", grid(campo(X, "limitaciones.directas"), campo(X, "limitaciones.indirectas")));
+      if (dep) { const l = dep.querySelector(".ag-lab"); if (l) l.remove(); tar("dep", "figura", "Deportes que practica", '<span class="fi-d">Puedes marcar varios</span>', dep); }
+      if (cmp) cmp.remove(); fi._cmp = cmp;
+    } else est();
+    if (verN) {
+      const k = Object.values(c.banderas || {}).filter(Boolean).length, fl = N.querySelector(".flags"), pr = campo(N, "prioridad"), nt = campo(N, "notas").querySelector("textarea"); nt.setAttribute("aria-label", "Notas del entrenador");
+      const niv = document.createElement("div"); niv.className = "fi-nv"; ["nivelMec", "nivelCoord", "cc", "cr", "plyo"].forEach(x => { const s = seg(N, x); if (s) niv.appendChild(s); });
+      pr.firstChild.textContent = "Limitación prioritaria a limar en la preparación"; pr.querySelector("input").placeholder = "p. ej. 45º hip flex, T8";
+      tar("niv", "trend", "Niveles AMMMA", "", niv, pr);
+      fl.insertAdjacentHTML("beforeend", `<label class="rev"><input type="checkbox" data-f="banderasRevisadas" ${c.banderasRevisadas ? "checked" : ""}>Revisadas con el cliente</label>`);
+      tar("ban", "alert", "Banderas rojas", `<span class="fi-n">${k ? `${k} marcada${k > 1 ? "s" : ""}` : ""}</span>`, fl);
+      if (fi._cmp) tar("equ", "users", "Quién lo entrena", "", fi._cmp);
+      tar("not", "note", "Notas del entrenador", "", nt);
+    } else if (fi._cmp) tar("equ", "users", "Quién lo entrena", "", fi._cmp);
+    g.prepend(fi);
+  }
+
   /* ---------- 6 · bloques plegados al entrar ----------
      Antes el plegado se guardaba para todas las fichas. Ahora cada vez que entras en un cliente
-     todo aparece plegado y tú despliegas lo que necesitas (solo durante esa visita). */
+     el Resumen aparece plegado y tú despliegas lo que necesitas (solo durante esa visita).
+     Sesiones, Evolución y Ficha van siempre desplegadas (lo pidió David, dic. 2026). */
+  const SIEMPRE = k => !!CARD_TAB[k] && CARD_TAB[k] !== "res";
   S.fxOpen = new Set();
   layout = (function (prev) {
-    return function () { const l = prev(); if (S.view === "cliente") { const p = {}; [...l.izq, ...l.der].forEach(k => { p[k] = !S.fxOpen.has(k); }); l.plegadas = p; } return l; };
+    return function () { const l = prev(); if (S.view === "cliente") { const p = {}; [...l.izq, ...l.der].forEach(k => { p[k] = !SIEMPRE(k) && !S.fxOpen.has(k); }); l.plegadas = p; } return l; };
   })(layout);
   const goPrev = go;
   go = function (view, opts) { if (view === "cliente") S.fxOpen = new Set(); return goPrev(view, opts); };
   const foldBase = A["card-fold"];
-  A["card-fold"] = el => { if (S.view !== "cliente") return foldBase(el); const k = el.dataset.v; S.fxOpen.has(k) ? S.fxOpen.delete(k) : S.fxOpen.add(k); render(); };
+  A["card-fold"] = el => { if (S.view !== "cliente") return foldBase(el); const k = el.dataset.v; if (SIEMPRE(k)) return; S.fxOpen.has(k) ? S.fxOpen.delete(k) : S.fxOpen.add(k); render(); };
   const openBase = A["card-open"];
   if (openBase) A["card-open"] = el => { const k = el.dataset.v; S.fxOpen.add(k); if (CARD_TAB[k]) S.fxTab = CARD_TAB[k]; return openBase(el); };
   // toda la cabecera del bloque sirve para plegar y desplegar

@@ -209,7 +209,7 @@
     <div class="row"><span class="spacer"></span><button class="btn primary" data-act="modal-close">Entendido</button></div></div>`);
   A["cx-cond"] = () => {
     if (A["fx-tab"]) A["fx-tab"]({ dataset: { v: "fic" } });
-    setTimeout(() => { const i = document.querySelector('#main [data-f="condiciones"]'); if (!i) { toast("Las condiciones están en la pestaña Ficha"); return; } const card = i.closest("details, .fcard"); if (card && card.tagName === "DETAILS") card.open = true; i.scrollIntoView({ block: "center" }); i.focus({ preventScroll: true }); }, 80);
+    setTimeout(() => { const i = document.querySelector('#main #fi-cond') || document.querySelector('#main [data-f="condiciones"]'); if (!i) { toast("Las condiciones están en la pestaña Ficha"); return; } const card = i.closest("details, .fcard"); if (card && card.tagName === "DETAILS") card.open = true; i.scrollIntoView({ block: "center" }); i.focus({ preventScroll: true }); }, 80);
   };
 
   /* ---------- Clientes: filtro y etiquetas en cada fila ---------- */

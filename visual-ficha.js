@@ -137,11 +137,11 @@
   body.vis-fic #main .pmv-goal :is(.pmv-gi,svg){color:var(--ok)!important}
   body.vis-fic #main .pmv-goal button{color:var(--ok)!important;background:transparent!important;border-color:color-mix(in srgb,var(--ok) 35%,transparent)!important}
   body.vis-fic #main .pmv-ses{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0}
-  /* en el PC, los bloques del Resumen tienen algo de relieve (lo pidió David, dic. 2026); en móvil y tablet, planos */
+  /* en el PC, las tarjetas de las cuatro pestañas tienen algo de relieve (lo pidió David, dic. 2026); en móvil y tablet, planos */
   @media (min-width:1024px){
-    body.vis-fic #main .rz > [data-rz]{box-shadow:0 1px 2px var(--vf-re1),0 10px 28px var(--vf-re2),inset 0 1px 0 var(--vf-re3)!important}
-    body.vis-fic #main .rz{--vf-re1:rgba(29,29,27,.12);--vf-re2:rgba(29,29,27,.16);--vf-re3:rgba(255,255,255,.9)}
-    ${[':root[data-theme="dark"] body.vis-fic #main .rz{', '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.vis-fic #main .rz{'].map((p, i) => p + '--vf-re1:rgba(0,0,0,.5);--vf-re2:rgba(0,0,0,.6);--vf-re3:rgba(255,255,255,.12)}' + (i ? '}' : '')).join('')}
+    body.vis-fic #main :is(.rz > [data-rz],.ev > .ev-c,.ev-k,.fi > .fi-c,.fgrid > .eh-cli,.fgrid > .fcol > .fcard:not([data-card="evolucion"])){box-shadow:0 1px 2px var(--vf-re1),0 10px 28px var(--vf-re2),inset 0 1px 0 var(--vf-re3)!important}
+    body.vis-fic #main{--vf-re1:rgba(29,29,27,.12);--vf-re2:rgba(29,29,27,.16);--vf-re3:rgba(255,255,255,.9)}
+    ${[':root[data-theme="dark"] body.vis-fic #main{', '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.vis-fic #main{'].map((p, i) => p + '--vf-re1:rgba(0,0,0,.5);--vf-re2:rgba(0,0,0,.6);--vf-re3:rgba(255,255,255,.12)}' + (i ? '}' : '')).join('')}
     body.vis-fic #main .rz > .pmv-plan{--vf-re3:rgba(255,255,255,.3)}
   }
 
@@ -160,7 +160,7 @@
   body.vis-fic #main .fgrid.fx-one > .fcol:not(:has(> :not(.fx-off))){display:none!important}
   body.vis-fic #main .pmv-obj{gap:16px}
   /* Evolución: la pestaña ya lo dice; sus tarjetas van sueltas, sin otra que las envuelva */
-  body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"]{border:0!important;background:none!important;border-radius:0!important}
+  body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"]{overflow:visible;border:0!important;background:none!important;border-radius:0!important}
   body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"] > .fh{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
   body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"] > .fh button{display:none}
   body.vis-fic[data-vft="evo"] #main .fcard[data-card="evolucion"] > .fb{padding:0}
@@ -174,15 +174,99 @@
   body.vis-fic #main .ev-yl,body.vis-fic #main .ev-xl{font-family:var(--f-num)}
   body.vis-fic #main .ev-c table td:not(:first-child),body.vis-fic #main .ev-c table th:not(:first-child){text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums}
 
-  /* ---------- Ficha: una columna tranquila ---------- */
-  body.vis-fic[data-vft="fic"] #main .grid2.fgrid{display:block!important;max-width:760px;margin-left:auto;margin-right:auto}
-  body.vis-fic[data-vft="fic"] #main .grid2.fgrid > .fcol{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}
-  body.vis-fic[data-vft="fic"] #main > section.card.row{max-width:760px;margin-left:auto;margin-right:auto}
-  body.vis-fic[data-vft="fic"] #main .fcard .fields{grid-template-columns:minmax(0,1fr)!important}
-  body.vis-fic[data-vft="fic"] #main .fcard :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:44px}
-  body.vis-fic[data-vft="fic"] #main .fcard textarea{min-height:88px}
-  body.vis-fic[data-vft="fic"] #main .fcard label.f > span:first-child,body.vis-fic[data-vft="fic"] #main .fcard .fields label > span:first-child{font-size:13px!important;font-weight:600!important;color:var(--muted)!important}
-  body.vis-fic[data-vft="fic"] #main .cmp-f{background:var(--surface-2)!important;border:0!important}
+  /* ---------- Sesiones: calendario, estímulos, sesiones y diario en una cuadrícula, siempre desplegados ---------- */
+  body.vis-fic:is([data-vft="ses"],[data-vft="fic"]) #main .fgrid .fh :is(.fold,.cdrag){display:none!important}
+  body.vis-fic:is([data-vft="ses"],[data-vft="fic"]) #main .fgrid .fh{cursor:default;padding-left:16px}
+  body.vis-fic[data-vft="ses"] #main .fgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch}
+  body.vis-fic[data-vft="ses"] #main .fgrid > .fcol{display:contents!important}
+  body.vis-fic[data-vft="ses"] #main .fgrid :is(.eh-cli,.fcard){margin:0;min-width:0}
+  body.vis-fic[data-vft="ses"] #main .eh-cli{order:1} body.vis-fic[data-vft="ses"] #main [data-card="sesiones"]{order:2} body.vis-fic[data-vft="ses"] #main [data-card="estimulos"]{order:3} body.vis-fic[data-vft="ses"] #main [data-card="diario"]{order:4}
+  body.vis-fic[data-vft="ses"] #main .fcard > .fb > .btn.ghost{width:100%;justify-content:center;margin-top:8px}
+  @media (min-width:720px){
+    body.vis-fic[data-vft="ses"] #main .fgrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+    body.vis-fic[data-vft="ses"] #main .fgrid :is(.eh-cli,.fcard){grid-column:1/-1}
+    body.vis-fic[data-vft="ses"] #main .fgrid:not(:has(:is([data-card="estimulos"],[data-card="diario"]).fx-off)) :is([data-card="estimulos"],[data-card="diario"]){grid-column:span 3}
+  }
+  @media (min-width:1024px){
+    body.vis-fic[data-vft="ses"] #main [data-card="estimulos"]{order:2}
+    body.vis-fic[data-vft="ses"] #main .fgrid:has([data-card="estimulos"]:not(.fx-off)) .eh-cli{grid-column:span 4} body.vis-fic[data-vft="ses"] #main .fgrid [data-card="estimulos"]{grid-column:span 2!important}
+    body.vis-fic[data-vft="ses"] #main .fgrid:not(:has(:is([data-card="sesiones"],[data-card="diario"]).fx-off)) :is([data-card="sesiones"],[data-card="diario"]){grid-column:span 3}
+    body.vis-fic[data-vft="ses"] #main .fgrid [data-card="sesiones"]{order:3}
+  }
+  /* en pantalla táctil o justa de ancho, los tres meses necesitan todo el ancho: los días no pueden ser diminutos */
+  @media (min-width:1024px) and (max-width:1199px),(min-width:1024px) and (pointer:coarse){
+    body.vis-fic[data-vft="ses"] #main .fgrid:has(.fcard) .eh-cli{grid-column:1/-1!important}
+    body.vis-fic[data-vft="ses"] #main .fgrid:not(:has(:is([data-card="sesiones"],[data-card="estimulos"]).fx-off)) [data-card="sesiones"]{grid-column:span 4}
+    body.vis-fic[data-vft="ses"] #main .fgrid [data-card="diario"]{grid-column:1/-1!important}
+  }
+
+  /* ---------- Ficha: por tarjetas (las monta ficha.js) ---------- */
+  body.vis-fic[data-vft="fic"] #main .grid2.fgrid{display:block!important}
+  body.vis-fic[data-vft="fic"] #main .grid2.fgrid > .fcol{display:flex;flex-direction:column;gap:16px;margin:16px 0 0}
+  .fi-orig{display:none!important}
+  .fi{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  body.vis-fic #main .fi-c{margin:0!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:16px}
+  .fi-c > header{display:flex;align-items:center;gap:8px;min-height:24px}
+  .fi-c > header > svg{flex:none;color:var(--accent)}
+  .fi-c > header h2{margin:0;flex:1;min-width:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+  .fi-d,.fi-n{font-size:13px;font-weight:600;color:var(--muted)} .fi-n{color:var(--bad)}
+  .fi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px 12px;align-items:start}
+  .fi-c label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+  body.vis-fic #main .fi :is(input:not([type=checkbox]),select,textarea){width:100%;min-height:44px;font-weight:400}
+  body.vis-fic #main .fi textarea{min-height:96px;field-sizing:content;line-height:1.45}
+  .fi [hidden]{display:none!important}
+  /* objetivo: lo primero que hay que tener claro, sobre el índigo de la marca */
+  body.vis-fic #main .fi-obj{background:#4341EC!important;border-color:#4341EC!important;color:#fff}
+  .fi-obj > header > svg{color:#fff}
+  .fi-obj > header h2{color:#fff}
+  body.vis-fic #main .fi .fi-obj textarea{flex:1;border:1px solid rgba(255,255,255,.55);background:rgba(29,29,27,.14);color:#fff;font-weight:600;line-height:1.35}
+  .fi-obj textarea::placeholder{color:#E4E3FD;opacity:1}
+  body.vis-fic #main .fi .fi-obj textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  /* cuánto falta por rellenar */
+  body.vis-fic #main .fi-est{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 16px}
+  .fi-ring{position:relative;width:88px;height:88px;display:grid;place-items:center}
+  .fi-ring svg{position:absolute;inset:0} .fi-ring circle{fill:none;stroke:var(--surface-2);stroke-width:9} .fi-ring .v{stroke:var(--accent);stroke-linecap:round} .fi-ring.ok .v{stroke:var(--ok)}
+  .fi-ring b{position:relative;font-size:20px;font-variant-numeric:tabular-nums}
+  .fi-et h2{margin:0;font-size:17px;font-weight:650} .fi-et p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+  .fi-fal{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .fi-fal button{min-height:36px;padding:0 12px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:999px;background:var(--warn-soft);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .fi-est > .btn{grid-column:1/-1;justify-content:center}
+  /* botones en lugar de desplegables */
+  .fi-s{min-width:0}
+  .fi-sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px;font-size:13px;font-weight:600;color:var(--muted)} .fi-sh small{font-size:13px;font-weight:600;color:var(--ink);text-align:right}
+  .fi-seg{display:flex;gap:4px}
+  .fi-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .fi-seg.niv{flex-wrap:wrap} .fi-seg.niv button{flex:1 1 44px;min-width:44px}
+  @media (max-width:1024px),(pointer:coarse){ .fi-fal button{min-height:44px} }
+  .fi-seg button:hover{border-color:var(--accent)}
+  .fi-seg button.antes{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
+  .fi-seg button[aria-pressed="true"]{background:#4341EC;border-color:#4341EC;color:#fff}
+  @media (max-width:719px){ .fi-seg.fases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .fi-nv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 24px}
+  /* salud */
+  .fi-ch{display:flex;flex-wrap:wrap;gap:8px}
+  .fi-ch > span{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 0 0 12px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:12px;background:var(--warn-soft);color:var(--ink);font-size:15px;font-weight:600}
+  .fi-ch button{width:44px;height:44px;border:0;background:none;color:var(--muted);font:inherit;font-size:20px;cursor:pointer}
+  .fi-no,.fi-z{margin:0;font-size:15px;color:var(--muted)} .fi-z b{color:var(--ink)}
+  .fi-add{display:flex;gap:8px} .fi-add input{flex:1;min-width:0}
+  /* limitaciones: ámbar lo que manda en la sesión, gris lo que solo hay que vigilar */
+  .fi-lim .fi-g{flex:1;align-items:stretch} .fi-lim label.f{padding-left:12px;border-left:3px solid var(--line)} .fi-lim label.f:first-child{border-left-color:var(--warn)}
+  .fi-lim label.f textarea{flex:1}
+  .fi-ban .flags{grid-template-columns:minmax(0,1fr);gap:4px}
+  .fi-ban .flags label{min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.3;cursor:pointer}
+  .fi-ban .flags label:has(input:checked){border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface));font-weight:600}
+  .fi-ban .flags input{flex:none;width:20px;height:20px}
+  .fi-ban .flags .rev{margin-top:8px;border-style:dashed} .fi-ban .flags .rev:has(input:checked){border-color:var(--ok);border-style:solid;background:var(--ok-soft)} .fi-ban .flags .rev input{accent-color:var(--ok)}
+  .fi-not textarea{flex:1}
+  body.vis-fic #main .fi .cmp-f{background:none!important;border:0!important;padding:0!important;margin:0!important}
+  @media (min-width:720px){
+    .fi{grid-template-columns:repeat(6,minmax(0,1fr))} .fi-c{grid-column:1/-1} .fi-obj{grid-column:span 3} .fi-est,.fi-sal,.fi-lim,.fi-equ,.fi-not{grid-column:span 3}
+    .fi-ban .flags{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fi-est:first-child,.fi-dep,.fi-equ:last-child,.fi-c:not(.fi-equ) + .fi-not{grid-column:1/-1}
+  }
+  @media (min-width:1024px){
+    .fi-obj,.fi-prog,.fi-niv{grid-column:span 4} .fi-est:not(:first-child),.fi-per,.fi-ban{grid-column:span 2} .fi-ban .flags{grid-template-columns:minmax(0,1fr)}
+  }
 
   /* ---------- avisos de la ficha: verde bueno, ámbar atención, rojo actuar ---------- */
   body.vis-fic #main > .info{border:0!important;border-radius:12px!important;box-shadow:none!important}
@@ -225,8 +309,8 @@
     B.classList.add("vis-fic"); B.dataset.vft = S.fxTab || "res";
     cabecera(S.draft.data);
     // campos de 16 px en la pestaña Ficha (estilo.js reescribe los px de las hojas de estilo, así que va en línea)
-    document.querySelectorAll('#main .fcard:is([data-card="contexto"],[data-card="niveles"],[data-card="drive"]) :is(input:not([type=checkbox]):not([type=radio]),select,textarea)')
-      .forEach(x => { if (x.style.fontSize !== "17px") x.style.setProperty("font-size", "17px", "important"); });
+    document.querySelectorAll('#main .fcard:is([data-card="contexto"],[data-card="niveles"],[data-card="drive"]) :is(input:not([type=checkbox]):not([type=radio]),select,textarea),#main .fi :is(input:not([type=checkbox]),select,textarea)')
+      .forEach(x => { if (x.closest(".fi-obj")) { x.style.setProperty("font-size", "20px", "important"); return; } if (x.style.fontSize !== "17px") x.style.setProperty("font-size", "17px", "important"); });
   }
 
   const tabPrev = A["fx-tab"];

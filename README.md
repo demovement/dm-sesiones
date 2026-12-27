@@ -115,15 +115,15 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 ## Resumen en Bento Grid (`resumen.js`)
 - La pestaña Resumen es una sola cuadrícula. **Próxima sesión** va siempre la primera; el resto son bloques: A tener en cuenta, Plan mes a mes, Sesiones del mes, Marcas, Calendario, Tendencias articulares, Resumen semanal, Criterios, Resumen del caso y Sustitución.
 - `colocar()` mide los bloques y los reparte sin huecos. Desde 1024 px, 6 columnas: Próxima sesión ocupa 4 y el primer bloque 2; el plan, las sesiones del mes y cualquiera de más de 560 px de alto ocupan 4 y a su lado se apilan los siguientes hasta su altura; el resto, en filas de 3, 2 o 1. De 720 a 1023 px, 2 columnas. En el móvil, una.
-- **Plan y sesiones, separados:** `plan.js` pinta dos tarjetas, `.pmv-plan` (meta, meses y objetivos) y `.pmv-mes` (sesiones, «Planificar mes» y cómo siguen); el mes elegido vale para las dos. El plan lleva la malla negra y azul en claro y en oscuro: solo cambia los tokens (`--ink`, `--surface`…) dentro de su tarjeta. Desde 1024 px los bloques del Resumen tienen sombra suave (visual-ficha.js, `--vf-re1/2/3`); en tablet y móvil van planos. Excepciones pedidas por David (dic. 2026): no las lleves a otras pantallas.
+- **Plan y sesiones, separados:** `plan.js` pinta dos tarjetas, `.pmv-plan` (meta, meses y objetivos) y `.pmv-mes` (sesiones, «Planificar mes» y cómo siguen); el mes elegido vale para las dos. El plan lleva la malla negra y azul en claro y en oscuro: solo cambia los tokens (`--ink`, `--surface`…) dentro de su tarjeta. Desde 1024 px los bloques de las cuatro pestañas de la ficha tienen sombra suave (visual-ficha.js, `--vf-re1/2/3`); en tablet y móvil van planos. Excepciones pedidas por David (dic. 2026): no las lleves a otras pantallas.
 - **Cara de los bloques plegados** (`caraDe`, `.rz-cara`): próximas sesiones y citas, días entrenados de los últimos 7, criterios que faltan, últimas marcas con sus botones (`DMmarcas.cara`).
 - **Ordenar:** al arrastrar el asa ⠿ la cuadrícula no se mueve; se marca el bloque cuyo sitio se va a ocupar. Con el teclado, las flechas lo mueven un puesto. El orden es de cada entrenador: `config.resumenOrden[nombre].b` (lista). Los campos `c0`/`c1` de las dos columnas de antes se conservan y, si no hay `b`, se usan uno detrás de otro. «Volver al orden de serie» borra los dos.
 - **Tendencias articulares** en un bloque propio (morado, con número de activas y leyenda de los puntos). Los bloques plegados enseñan lo importante en su cabecera: próximo evento, sesiones de la semana, criterios cumplidos con barra, versión del resumen del caso. El calendario es más compacto y pone «Próximos» arriba.
 
 ## Evolución (`evolucion.js`)
-- **Cuadrícula (solo iPad y ordenador, desde 720 px):** la gráfica de dolor y esfuerzo es el bloque grande, con las cuatro cifras pequeñas al lado; el resto, medianos de dos en dos («Zonas» y «Tendencias» apiladas junto a «Bienestar»; «Tests» y «Valoraciones», junto a «Marcas»). En el móvil, una columna, con las cifras en una lista. No se usa en ninguna otra pantalla.
+- **Cuadrícula:** «Marcas» va lo primero. Desde 1024 px ocupa tres de cuatro columnas y a su derecha van «Tests» y «Valoraciones» (3:1); debajo, las cuatro cifras y, en pequeño, dolor y esfuerzo, bienestar, zonas y tendencias. En tablet, marcas a todo el ancho y el resto a medias; en el móvil, una columna. Cada marca es una tarjeta con su número a 26 px (la excepción de esta pantalla).
 - Cuatro cifras clave con su tendencia (últimas 4 sesiones frente a las 4 anteriores): entrenos, dolor (EVA), esfuerzo (RPE) y bienestar al llegar.
-- Gráficas grandes: dolor y esfuerzo por sesión (EVA al empezar, al terminar y RPE; la leyenda las oculta) y bienestar al llegar en barras de colores. Escala, fechas y valor de cada punto. Rango 8 / 16 / todas.
+- Gráficas (140 px de alto): dolor y esfuerzo por sesión (EVA al empezar, al terminar y RPE; la leyenda las oculta) y bienestar al llegar en barras de colores. Escala, fechas y valor de cada punto. Rango 8 / 16 / todas.
 - Zonas con dolor (sesiones y EVA primera → última), tendencias articulares, Fuerza (RM), Tests y Valoraciones en tarjetas. El bloque ya no se pliega.
 
 ## Alta de clientes (`alta.js`)
@@ -182,6 +182,12 @@ Se definen una sola vez en `index.html` (bloque «Estados»). Ningún otro archi
 - **Color:** rojo, actuar ya; ámbar, atención; verde, hecho. Nunca solo: tendencia controlada = punto lleno, aparece = punto hueco; mes con objetivo = lleno con ✓, sin objetivo = hueco.
 - Conserva lo suyo la pantalla de la sala; `arrastre.js`, solo su contorno de foco en las asas.
 
+## Sesiones y Ficha por tarjetas (`ficha.js`, `visual-ficha.js`)
+- Fuera de Resumen los bloques están **siempre desplegados** (`SIEMPRE`) y en posición fija: no se pliegan ni se arrastran; «Bloques» los sigue quitando.
+- **Sesiones:** calendario (4 de 6 columnas) y Estímulos (2); debajo, Sesiones y Diario a medias. En tablet y en pantalla táctil el calendario va a todo el ancho. La lista enseña 8 (hasta 3 próximas y las últimas) y «Ver todas» (`ses-all`).
+- **Ficha:** `fichaBento` mueve los campos originales (mismo `data-f`, mismo guardado) a tarjetas `.fi-c`: objetivo, estado (anillo y lo que falta), programa, persona, salud, limitaciones, deportes, niveles, banderas, quién lo entrena y notas. Los desplegables cortos son botones (`fi-set`); fase y perfil tienen Deshacer. Quitar la llamada a `fichaBento` devuelve los dos bloques de antes, sin tocar datos.
+- Pruebas: `datos-privados/_tabs.js` (`__tabs()`, tras `_res.js`).
+
 ## Carga y pantallas vacías (Hoy, Clientes, Ficha, Comunidad)
 Se definen una sola vez en `index.html` (bloque «Carga»).
 - **Carga:** `esqueleto("Cargando clientes…", 5)` pinta una silueta quieta, sin brillo ni movimiento. Solo se ve si la espera pasa de 0,3 s, contados desde que se abre la app. A los 10 s cambia a «Los datos tardan en llegar» con «Volver a cargar». Centro usa la misma.
@@ -236,7 +242,7 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - **Cabecera:** iniciales en círculo, nombre, etiquetas (READ/AFS, fase, entrenador, condiciones y «Compartido con…») y una fila de cifras en grande: meses con nosotros, entrenos (o «en la app» si no tiene todas sus sesiones) y el objetivo principal del mes en verde. «Desde plantilla» es el botón principal; en el móvil los botones van debajo.
 - **Pestañas** sin cajas, la activa subrayada en índigo.
 - **Resumen:** la misma cuadrícula ordenable por entrenador, con menos bordes y sombras; «A tener en cuenta» en ámbar suave sin cajas dentro; objetivo del mes con icono verde, sin caja; «Tendencias articulares» como tarjeta normal.
-- **Sesiones** como lista; **Evolución** con RPE e índigo como color principal y gris para lo secundario (los avisos de bienestar bajo siguen en rojo/ámbar), números alineados a la derecha; **Ficha** en una sola columna con campos de 16 px.
+- **Sesiones** como lista; **Evolución** con RPE e índigo como color principal y gris para lo secundario (los avisos de bienestar bajo siguen en rojo/ámbar), números alineados a la derecha; **Ficha** por tarjetas (ver abajo).
 - **Avisos:** logros en verde, «Para no olvidar» en ámbar e incidencias en rojo, sin bordes ni cajas repetidas.
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-ficha.js` de `index.html`.
