@@ -144,7 +144,7 @@
   const ORDEN = ["alta", "media", "ok", "baja"];
   S.fxAvF = S.fxAvF || "todos"; S.fxAvAll = false;
   function todos() {
-    const al = []; Object.values(S.clients).filter(c => c.activo !== false && c.tipo !== "canjeo").sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "")).forEach(c => alertsFor(c).forEach(a => al.push({ ...a, c })));
+    const al = []; Object.values(S.clients).filter(c => c.activo !== false && c.tipo !== "canjeo").sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "")).forEach(c => alertsFor(c).forEach(a => { if (!(window.DMina && /^\d+ días sin sesión registrada$/.test(a.txt))) al.push({ ...a, c }); })); // los días sin venir los lleva inactivos.js
     return al.sort((a, b) => ALERT_ORDER[a.nivel] - ALERT_ORDER[b.nivel]);
   }
   function avisosHtml() {

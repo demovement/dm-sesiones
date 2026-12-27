@@ -186,6 +186,12 @@
     window.open(E.url, "_blank", "noopener");
     p.then(ok => toast(ok ? "Texto copiado: pégalo en una entrada nueva de Notion" : "Notion abierto (no se ha podido copiar el texto)"));
   };
+  // la abre otra pantalla (inactivos.js). `ir`: además copia el texto y abre Notion en el mismo toque
+  function crear(c, texto, origen, ir) {
+    const x = { clientId: c.id, cliente: c.nombre || "", fecha: today(), texto, autor: yo(), autorId: yoId(), creado: new Date().toISOString(), sid: "", origen }, g = db ? guardar("i_" + rid(), x) : Promise.resolve(false);
+    if (ir && db) { copiar(textoNotion(x)); window.open(enlace().url, "_blank", "noopener"); }
+    return g;
+  }
   A["inc-abrir"] = () => { window.open(enlace().url, "_blank", "noopener"); };
   A["inc-hecha"] = async el => {
     const id = el.dataset.id; const x = I[id]; if (!x) return; const antes = { ...x };
@@ -293,5 +299,5 @@
 
   /* ---------- enganche ---------- */
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); botonAviso(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMinc = { I, pendientes, tarjeta: tarjetaDashboard, viernes: tarjetaViernes, textoNotion, get listo() { return listo; } };
+  window.DMinc = { I, crear, pendientes, tarjeta: tarjetaDashboard, viernes: tarjetaViernes, textoNotion, get listo() { return listo; } };
 })();

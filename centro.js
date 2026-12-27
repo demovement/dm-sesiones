@@ -1,6 +1,6 @@
 /* centro.js — «Centro»: el día del equipo para quien administra (fase 3 de UX). Se carga justo antes de arrastre.js.
    En Hoy, solo admins: «Mi día | Centro» (`.ce-seg`, `S.ce`, no se guarda: la app abre siempre en Mi día). Centro es un bloque `.ce`
-   dentro de #main y `body.ce-on` esconde el resto de Hoy. Cuenta a TODO el equipo, no a los de «Clientes de». Tres apartados:
+   dentro de #main y `body.ce-on` esconde el resto de Hoy. Cuenta a TODO el equipo, no a los de «Clientes de». Apartados, además de «Clientes sin venir» (lo calcula inactivos.js):
    1 Actúa hoy (`actua`): sustituciones sin cubrir que empiezan en 2 días o menos, incidencias sin pasar a Notion (DMinc) y cuentas por
      aprobar (DM.porAprobar). 2 Se está quedando atrás (`atras`): listas plegadas (`S.ceAb`). 3 El equipo (`equipo`): alfabético, sin ranking.
    Al final, el aviso de la copia de seguridad (`copia`), en «Mi día». Lo demás solo lee: cada botón lleva a la pantalla o la hoja que ya existía. Se repasa cada 3 s mientras se ve (`repasa`).
@@ -120,17 +120,19 @@
   const tag = (k, i, t) => `<span class="ce-e ${k}">${i}${t}</span>`;
   function html() {
     if (!listo()) return esqueleto("Cargando los datos del equipo…", 3, "", "<h1>Centro</h1>");
-    const L = actua(), D = dudas(), R = atras(), E = equipo(), n = L.length, hay = R.some(r => r.v.length), mal = D.filter(d => d[1]).map(d => d[0]), esp = D.filter(d => !d[1]).map(d => d[0]);
+    const L = actua(), D = dudas(), R = atras(), E = equipo(), V = window.DMina ? DMina.grupos() : [], nV = V.reduce((a, g) => a + g.v.length, 0), n = L.length, hay = R.some(r => r.v.length), mal = D.filter(d => d[1]).map(d => d[0]), esp = D.filter(d => !d[1]).map(d => d[0]);
     const grupo = r => { const m = r.v.length, ab = !!S.ceAb[r.k] && m, todo = S.ceAb[r.k] === "todo" || m <= MAX + 1, V = todo ? r.v : r.v.slice(0, MAX);
       if (!m) return `<li class="ce-i"><span class="ce-t"><b>${r.t}</b></span>${tag("ve", OK, "Al día")}</li>`;
-      return `<li><button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" aria-expanded="${!!ab}"><span class="n">${m}</span><span class="ce-t"><b>${r.t}</b><small>${esc(r.s)}</small></span><i>${ab ? "Cerrar" : "Ver"}</i></button>${ab ? `<div class="ce-d">${r.nota ? `<p>${r.nota}</p>` : ""}<ul>${V.map(x => it(x)).join("")}</ul>${todo ? "" : `<button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" data-v="todo">Ver los ${m - MAX} restantes</button>`}</div>` : ""}</li>`; };
+      return `<li><button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" aria-expanded="${!!ab}"><span class="n">${m}</span><span class="ce-t"><b>${r.t}</b>${r.s ? `<small>${esc(r.s)}</small>` : ""}</span><i>${ab ? "Cerrar" : "Ver"}</i></button>${ab ? `<div class="ce-d">${r.nota ? `<p>${r.nota}</p>` : ""}<ul>${V.map(x => it(x)).join("")}</ul>${todo ? "" : `<button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" data-v="todo">Ver los ${m - MAX} restantes</button>`}</div>` : ""}</li>`; };
     return `<h1>Centro</h1><p>${n ? `${n === 1 ? "1 cosa necesita" : `${n} cosas necesitan`} que actúes hoy.` : D.length ? "Todavía no está todo comprobado." : "Hoy no hay nada que te necesite."} Cuenta a todo el equipo.</p>
       <section class="ce-s" aria-labelledby="ce-1"><header><h2 id="ce-1">Actúa hoy</h2>${n ? tag("ro", OJO, `${n} por resolver`) : D.length ? "" : tag("ve", OK, "Al día")}</header>
         ${n ? `<ul class="ce-l ya">${L.map((x, i) => it(x, !i)).join("")}</ul>` : D.length ? "" : `<p>Aquí saldrán los clientes sin sustituto, las incidencias y las cuentas por aprobar.</p>`}
         ${esp.length ? `<p role="status">Comprobando ${esp.join(" y ")}…</p>` : ""}${mal.length ? `<p role="alert">${tag("ro", OJO, `No se han podido comprobar ${mal.join(" ni ")}.`)}</p><button type="button" class="btn" style="margin-top:8px" data-act="ce-otra">Volver a cargar</button>` : ""}</section>
+      ${window.DMina ? `<section class="ce-s" aria-labelledby="ce-ina"><header><h2 id="ce-ina">Clientes sin venir</h2>${!DMina.listo ? "" : nV ? tag("am", REL, `${nV} con más de ${DMina.LIM} días`) : tag("ve", OK, "Al día")}</header>${!DMina.listo ? `<p role="status">Comprobando las sesiones…</p>` : nV ? `<ul class="ce-l">${V.map(grupo).join("")}</ul>` : `<p>Aquí saldrán, por motivos, los clientes que lleven más de ${DMina.LIM} días sin sesiones.</p>`}</section>` : ""}
       <div class="ce-dos"><section class="ce-s" aria-labelledby="ce-2"><header><h2 id="ce-2">Se está quedando atrás</h2>${hay ? tag("am", REL, "Atención") : tag("ve", OK, "Al día")}</header><ul class="ce-l">${R.map(grupo).join("")}</ul></section>
       <section class="ce-s" aria-labelledby="ce-3"><header><h2 id="ce-3">El equipo</h2></header><ul class="ce-l">${E.map(e => { const x = `<span class="ce-t"><b>${esc(e.q)}</b><small>${esc(e.tx)}</small><small>${esc(e.va)}</small>${e.cb ? `<small>${e.mal ? tag("am", REL, e.cb) : esc(e.cb)}</small>` : ""}</span>`; return `<li>${e.n ? `<button type="button" class="ce-f" data-act="ce-cli" data-q="${esc(e.q)}" aria-label="Ver los clientes de ${esc(e.q)}">${x}<i>Ver clientes</i></button>` : `<div class="ce-i">${x}</div>`}</li>`; }).join("")}
-        <li><button type="button" class="ce-f" data-act="ce-eq"><span class="ce-t"><b>Vacaciones y reparto</b><small>En Sustituciones › Equipo</small></span><i>Abrir</i></button></li></ul></section></div>`;
+        <li><button type="button" class="ce-f" data-act="ce-eq"><span class="ce-t"><b>Vacaciones y reparto</b><small>En Sustituciones › Equipo</small></span><i>Abrir</i></button></li>
+        ${window.DMprog ? `<li><button type="button" class="ce-f" data-act="pg-lista"><span class="ce-t"><b>Mensajes programados</b><small>${esc(DMprog.resumen())}</small></span><i>Abrir</i></button></li>` : ""}</ul></section></div>`;
   }
   let H = "", N = "";
   const cuenta = () => { const n = listo() ? actua().length : 0; return `Centro${n ? ` · ${n}` : ""}`; };

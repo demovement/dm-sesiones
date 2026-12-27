@@ -241,7 +241,7 @@
     const st = m.querySelector(":scope > .stack"), sec = m.querySelector(".hsec-hoy"); if (!st || !sec || st.querySelector(".vh-mom")) return;
     const pen = st.querySelector(".hsec-pend"), nP = pen ? pen.querySelectorAll(".srow.hrow").length : 0;
     const bd = m.querySelector(":scope > .bdays"); if (bd) bd.remove(); // próximos cumpleaños: dentro del recuadro, con los logros
-    const L = [...(window.DMdh ? DMdh.lineas(bd) : []), ...(window.DMcubrir && DMcubrir.lineas ? DMcubrir.lineas() : [])];
+    const L = [...(window.DMina ? DMina.lineas() : []), ...(window.DMdh ? DMdh.lineas(bd) : []), ...(window.DMcubrir && DMcubrir.lineas ? DMcubrir.lineas() : [])];
     if (!nP && !L.length) return;
     const R = [nP ? `${pl(nP, "sesión pasada", "sesiones pasadas")} sin registrar` : "", ...L.map(x => x.r)].filter(Boolean), ab = !!S.vhMom;
     const d = document.createElement("section"); d.className = "vh-mom";

@@ -11,6 +11,7 @@
      MOVEMENT», campo adm): salta al abrir la app (ventana .avi-v, todos juntos y nunca mientras se registra) y queda
      como tarjeta .avi en Hoy hasta «Marcar como leído» (colección `comleido`, una fila por
      persona y comunicado: {com, quien, fecha}).
+   - Los mensajes programados (programados.js) entran por `conProg()`: misma ventana, tarjeta y «Marcar como leído».
    - Entrenadores: todos sus clientes, algunos o todo el equipo (no hay mensajes privados entre
      entrenadores: lo que escribe un entrenador lo ve todo el equipo, administración incluida). Admins además: todos
      los clientes y clientes de los entrenadores elegidos (y en «algunos clientes» ven a todos).
@@ -50,9 +51,10 @@
   const leido = (x, n) => !!L[leidoId(x.id, n)];
     // los mensajes de entrenadores van siempre a todo el equipo (admins incluidos); solo un admin puede elegir a quién
   const aTodos = x => !x.adm || !(x.entrenadores || []).length;
-  const destinatarios = x => (aTodos(x) ? equipo() : x.entrenadores).filter(n => !same(n, x.autor));
+  const destinatarios = x => { const E = (aTodos(x) ? equipo() : x.entrenadores).filter(n => !same(n, x.autor)); return x.yo ? [...E, x.autor] : E; };
+  const conProg = () => [...Object.values(C), ...(window.DMprog ? DMprog.deHoy() : [])]; // los programados que han tocado (programados.js) se leen como un comunicado más
   const porFecha = x => x.para === "equipo" && x.dura === "fecha";
-  const paraMi = x => x.para === "equipo" && vigente(x) && !same(x.autor, yo()) && (aTodos(x) || x.entrenadores.some(n => same(n, yo())));
+  const paraMi = x => x.para === "equipo" && vigente(x) && (same(x.autor, yo()) ? !!x.yo : aTodos(x) || x.entrenadores.some(n => same(n, yo())));
   const hecho = (c, x) => !!(c && c.comHechos && c.comHechos[x.id]);
   const deCliente = c => Object.values(C).filter(x => x.para === "clientes" && vigente(x) && (x.clientes || []).includes(c.id) && !hecho(c, x))
     .sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
@@ -139,7 +141,7 @@
   /* ---------- tarjeta del equipo en Hoy ---------- */
   const esAdm = x => !!x.adm;
   const etiq = x => esAdm(x) ? "Comunicado DE MOVEMENT" : `Mensaje de ${x.autor || "un compañero"}`;
-  const pendientesMios = () => Object.values(C).filter(x => paraMi(x) && (porFecha(x) || !leido(x, yo()))).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
+  const pendientesMios = () => conProg().filter(x => paraMi(x) && (porFecha(x) || !leido(x, yo()))).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
   function tarjetaEquipo() {
     const m = document.getElementById("main"); if (!m) return;
     m.querySelectorAll(".cm-party").forEach(x => x.remove());
@@ -155,9 +157,10 @@
   const bLeido = X => `<button type="button" class="btn primary" data-act="cm-leido" data-ids="${esc(X.map(x => x.id).join(","))}">${X.length > 1 ? "Marcar como leídos" : OK}</button>`;
   /* ventana al abrir la app; «Leer luego» o cerrarla no los da por leídos: siguen en Hoy */
   const yaSalto = new Set();
+  const porSaltar = () => pendientesMios().filter(x => !leido(x, yo()) && !yaSalto.has(x.id));
   function saltar() {
     if (!S.clients || !Object.keys(S.clients).length || !db || registrando()) return; // al salir de Registrar, render() lo vuelve a programar
-    const X = pendientesMios().filter(x => !leido(x, yo()) && !yaSalto.has(x.id)); if (!X.length) return;
+    const X = porSaltar(); if (!X.length) return;
     const mo = document.getElementById("modal"); if (!mo || mo.innerHTML.trim()) return; // si hay otra ventana (p. ej. cumpleaños), espera
     X.forEach(x => yaSalto.add(x.id));
     modal(`<div class="avi-v avi-k cm-pop${aviNuevo("com-v:" + X[0].id)}">${cuerpo(X)}<div class="avi-b">${bLeido(X)}<button type="button" class="avi-e" data-act="modal-close">Leer luego</button></div></div>`);
@@ -285,9 +288,10 @@
   }
   function pintarLista() {
     const env = Object.values(C).filter(x => admin() || same(x.autor, yo())).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
-    const rec = Object.values(C).filter(paraMi).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || ""))).slice(0, 10);
+    const rec = conProg().filter(paraMi).sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || ""))).slice(0, 10);
     const html = `<div class="cm-lista"><h2>Notas y comunicados</h2>
       <button type="button" class="btn primary cm-nuevo" data-act="cm-new">${admin() ? "Nueva nota o comunicado" : "Nueva nota o mensaje"}</button>
+      ${admin() && window.DMprog ? `<button type="button" class="btn cm-nuevo" style="margin-top:8px" data-act="pg-lista">Mensajes programados</button>` : ""}
       ${rec.length ? `<div class="cm-sub">Recibidos</div>${rec.map(x => `<div class="cm-it"><p>${esc(x.txt)}</p><div class="cm-m">${esc(etiq(x))} · ${esc(fmt(x.fecha || today()))}${porFecha(x) ? " · hasta el " + esc(fmt(x.hasta)) : ""}${leido(x, yo()) ? " · leído" : ""}</div>${leido(x, yo()) ? "" : `<div class="cm-acc"><button type="button" class="btn sm" data-act="cm-leido" data-id="${esc(x.id)}">${OK}</button></div>`}</div>`).join("")}` : ""}
       <div class="cm-sub">${admin() ? "Enviados (todo el equipo)" : "Enviados por ti"}</div>
       ${env.length ? env.map(itemEnviado).join("") : `<div class="cm-vacio">Todavía no has enviado ninguna.</div>`}
@@ -311,5 +315,5 @@
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { tarjetaEquipo(); menu(); programarSalto(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMcom = { fichaHtml, sesItems, C, L, deCliente, deFicha: c => deCliente(c).filter(x => x.donde !== "ses") };
+  window.DMcom = { porSaltar, equipo, destinatarios, leido, fichaHtml, sesItems, C, L, deCliente, deFicha: c => deCliente(c).filter(x => x.donde !== "ses") };
 })();

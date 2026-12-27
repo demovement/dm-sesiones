@@ -196,6 +196,7 @@
       { t: "Te sale en Hoy, en «Cuando tengas un momento», y con un número en la pestaña hasta que la pases a Notion. «Copiar y abrir Notion» te deja el texto listo para pegar.", v: row(btn("Copiar y abrir Notion", 1), btn("Hecho · ya en Notion ✓")) },
       { t: "Al finalizar la sesión, marca «Esto es una incidencia» en «Añadir más». Si la nota suena a incidencia (operación, baja, viaje…), la app te lo sugiere.", v: row(check("Esto es una incidencia"), chip("Notas para las próximas sesiones")) },
       { t: "Si se te pasó, en la siguiente sesión el aviso «Última sesión» te deja abrirla con la nota ya escrita.", v: row(chip("📌 Se va de viaje 3 semanas"), btn("Abrir incidencia")) },
+      { t: "Si un cliente tuyo lleva más de 10 días sin sesiones, la app te pregunta el motivo al abrirla. Ahí mismo puedes abrir la incidencia: copia el texto y te lleva a Notion. Si dices cuándo vuelve, no te lo pregunta hasta entonces.", v: row(alerta("var(--warn)", "Laura", "14 días sin venir"), btn("Decir el motivo", 1)) },
       { t: "Los viernes te recuerda actualizar tus incidencias abiertas.", v: row(pill("Viernes", "var(--warn)"), chip("Actualizaciones")) }
     ] },
     { id: "comunidad", g: "Equipo", ic: "chat", c: "var(--pain)", t: "Comunidad", s: "Pregunta y aprende del equipo", go: "comunidad", cta: "Ir a Comunidad", p: [
@@ -211,7 +212,9 @@
       { t: "«Actúa hoy»: clientes sin sustituto que empiezan en 2 días o menos, incidencias sin pasar a Notion y cuentas por aprobar. El botón te lleva a resolverlo.", v: row(chip("Hugo no tiene sustituto"), btn("Asignar", 1)) },
       { t: "«Se está quedando atrás»: sesiones sin registrar, clientes sin próxima sesión y fichas incompletas. Toca «Ver» para abrir cada lista.", v: row(chip("Sesiones sin registrar: 9"), btn("Ver")) },
       { t: "Si registras la sesión de otra persona, constará que la has dado tú. Mejor que la registre quien la dio.", v: alerta("var(--warn)", "Sesiones sin registrar", "de Ana · hace 6 días") },
-      { t: "«El equipo»: clientes de cada entrenador, a quién cubre y sus vacaciones. «Ver clientes» los enseña sin cambiar tu «Mi día».", v: row(chip("Ana"), btn("Ver clientes")) }
+      { t: "«El equipo»: clientes de cada entrenador, a quién cubre y sus vacaciones. «Ver clientes» los enseña sin cambiar tu «Mi día».", v: row(chip("Ana"), btn("Ver clientes")) },
+      { t: "«Clientes sin venir»: todos los que llevan más de 10 días sin sesiones, por motivos. «Sin motivo todavía» son los que su entrenador aún no ha contestado; también puedes ponerlo tú.", v: row(chip("Sin motivo todavía: 2"), btn("Ver")) },
+      { t: "«Mensajes programados»: avisos al equipo que salen solos, un día concreto, cada semana, un día del mes o unos días antes de fin de mes. Antes de guardar ves los próximos días en que saltará, y después, quién lo ha leído. Puedes pausarlos.", v: row(chip("Una semana antes de fin de mes"), btn("Programar", 1)) }
     ] },
     { id: "equipo", g: "Equipo", ic: "users", c: "var(--bad)", t: "Personas y copias", s: "Solo admins", admin: true, p: [
       { t: "El número rojo dice cuántos esperan aprobación.", v: `<span class="gx-team">${ic("users", 16)}Personas<i>1</i></span>` },

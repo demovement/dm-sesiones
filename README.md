@@ -360,6 +360,23 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - En «Notas y comunicados» se ve cuántos clientes faltan o quién no lo ha leído, y se puede retirar (con Deshacer).
 - Datos: colecciones nuevas `comunicados` y `comleido` (tabla `docs` de siempre, no hace falta tocar la base de datos) y `comHechos` en cada cliente.
 
+## Mensajes programados (`programados.js`)
+- Solo admins: Hoy › Centro › «Mensajes programados», «Notas y comunicados» o la lupa. Un día concreto, cada semana (días a elegir, cada 1–4 semanas), un día del mes o X días antes de fin de mes (cada 1, 2, 3, 6 o 12 meses).
+- «Si cae en fin de semana, el viernes antes» (marcado de serie en los mensuales). La hoja enseña los próximos días antes de guardar.
+- Al equipo le llega como un comunicado más: ventana al abrir, tarjeta en Hoy y «Marcar como leído». Cada envío se lee aparte (`comleido`, id del envío = `id__fecha`). Si no se lee, desaparece a la semana o sigue hasta el siguiente envío.
+- **No es una notificación del móvil:** cada dispositivo calcula al abrir la app si toca. Quien no la abra no lo ve. Al crear, cambiar los días o reanudar se cuenta desde hoy: nunca salen envíos atrasados.
+- Datos: colección `programados` (tabla `docs`). En la app solo lo ven los admins; la protección en la base de datos está preparada en `propuesta-ux/mensajes-inactivos/solo-admins-programan.sql` (sin aplicar).
+- Para volver atrás: quitar su línea de `index.html`.
+
+## Clientes sin venir (`inactivos.js`)
+- Más de 10 días desde la última sesión registrada o valoración. No cuentan antiguos, canjeos, fichas de sustitución, fase SMART ni quien todavía no ha entrenado.
+- **Entrenador** (titular, y quien lo cubre esos días): ventana en Hoy una vez al día y línea en «Cuando tengas un momento» hasta que diga el motivo. Con fecha de vuelta no se le pregunta hasta que pase; sin fecha, a los 10 días (30 si «Viene cada más tiempo»). «Vino, falta registrarlo» lleva a registrar la sesión.
+- **Incidencia:** casilla en la misma hoja (marcada de serie en enfermedad, no contesta y lo deja). Crea la incidencia de siempre, copia el texto y abre Notion.
+- **Admins:** ventana cuando hay clientes nuevos en la lista y apartado «Clientes sin venir» en Centro, por motivos, con las respuestas anteriores.
+- El aviso «N días sin sesión registrada» ya no sale en los avisos de Hoy (sigue en Fases y en la ficha).
+- Si a la vez hay un mensaje del equipo, sale primero el mensaje.
+- Datos: colección `inactivos`, una fila por cliente. Para volver atrás: quitar su línea de `index.html`.
+
 ## Sustituciones (`cubrir.js`)
 - Pestaña propia (en la barra del móvil se llama «Relevos» para que quepa) con cuatro apartados: **Cubro yo**, **Libres**, **Mis vacaciones** y **Equipo**.
 - **Tarjetas:** solo tres tamaños de texto: 26 px (cliente), 20 px (cuándo puede venir) y 15 px (el resto). «Puede venir» va resaltado. A la vista, solo lo necesario para decidir, la alerta y «No hacer»; un botón principal, que es lo siguiente que toca (confirmar, registrar, poner la hora o diseñar). Debajo, «No viene» y «Ya no puedo». Lo demás, en «Cambiar algo o ver más».

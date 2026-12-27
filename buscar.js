@@ -37,6 +37,8 @@
     ["Histórico", "Menú de cuenta", "sesiones pasadas hechas marcas", "history", nav("historico")],
     ["Calculadora de RM", "Menú de cuenta", "1rm marca repeticion maxima fuerza kilos", "trend", act("mc-open")],
     ["Notas y comunicados", "Menú de cuenta", "mensajes equipo avisos recibidos enviados", "chat", act("cm-lista")],
+    ["Mensajes programados", "Centro", "recurrentes automaticos aviso equipo recordatorio creditos timp abono fin de mes", "calendar", act("pg-lista"), adm],
+    ["Clientes sin venir", "Centro", "inactivos ausentes sin actividad dias motivo", "calendar", () => A["ina-centro"](), adm],
     ["Incidencias", "Hoy", "notion pendiente", "alert", () => { S.ce = false; DMdh.abrir("incid"); }],
     ["Personas y copias", "Menú de cuenta", "copia seguridad exportar importar equipo permisos cuentas aprobar", "save", act("bk-team"), adm],
     ["Guía de uso", "Menú de cuenta", "ayuda como funciona instrucciones", "help", nav("guia")],
