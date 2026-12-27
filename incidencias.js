@@ -13,7 +13,7 @@
 (function () {
   "use strict";
   const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");
-  const NOTION_ANIO = "https://www.notion.so/2e2d86a9538280628368e0aa021b3475"; // INCIDENCIAS 2026 (todas las bases del año)
+  const NOTION_ANIO = "https://www.notion.so/443d86a95382803b81edddf1f6ae4738"; // INCIDENCIAS 2027 (todas las bases del año)
   const NOTION_DEF = { mes: "2026-12", url: "https://www.notion.so/426d86a9538280a397c2e600b0690ccf" }; // DICIEMBRE 2026
   const I = {}; let db = null, listo = false;
   S.inc = S.inc || { todo: false };
@@ -118,7 +118,7 @@
         ${esAdmin() ? `<span class="inc-seg" role="group" aria-label="Ver"><button type="button" data-act="inc-ver" data-v="mias" aria-pressed="${!todo}">Mías</button><button type="button" data-act="inc-ver" data-v="todo" aria-pressed="${todo}">Equipo${eq ? ` · ${eq}` : ""}</button></span>` : ""}
         <p>Regístralas hoy en Notion, como pide el procedimiento: copia el texto, pégalo en una entrada nueva y márcala aquí.</p></div>
         ${L.length ? `<ul class="inc-l">${L.map(x => filaHtml(x, todo)).join("")}</ul>` : `<p class="small muted" style="margin:8px 0 0">No tienes ninguna pendiente.</p>`}
-        <div class="inc-foot"><span>Se abre ${E.mes ? "la base de incidencias de este mes" : "INCIDENCIAS 2026 (elige el mes)"}.</span>${esAdmin() ? `<button type="button" class="lnk linkbtn" data-act="inc-enlace">Cambiar enlace del mes</button>` : ""}</div></section>`;
+        <div class="inc-foot"><span>Se abre ${E.mes ? "la base de incidencias de este mes" : "INCIDENCIAS 2027 (elige el mes)"}.</span>${esAdmin() ? `<button type="button" class="lnk linkbtn" data-act="inc-enlace">Cambiar enlace del mes</button>` : ""}</div></section>`;
     }
     return h;
   }
@@ -206,7 +206,7 @@
   A["inc-enlace"] = () => {
     const E = enlace(); const c = (S.config && S.config.notionIncidencias) || NOTION_DEF;
     modal(`<h2>Enlace de incidencias de este mes</h2>
-      <p class="small muted">Cada mes tenéis una base de datos nueva en Notion. Abre la de este mes, copia su enlace (Compartir → Copiar enlace) y pégalo aquí. Si no lo cambias, se abrirá «INCIDENCIAS 2026» y el entrenador elegirá el mes.</p>
+      <p class="small muted">Cada mes tenéis una base de datos nueva en Notion. Abre la de este mes, copia su enlace (Compartir → Copiar enlace) y pégalo aquí. Si no lo cambias, se abrirá «INCIDENCIAS 2027» y el entrenador elegirá el mes.</p>
       <label class="f">Enlace de la base de ${esc(new Date().toLocaleDateString("es-ES", { month: "long", year: "numeric" }))}<input id="inc-url" type="url" placeholder="https://www.notion.so/…" value="${E.mes ? esc(c.url) : ""}"></label>
       <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="inc-enlace-ok">Guardar</button></div>`);
   };
