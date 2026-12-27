@@ -216,10 +216,10 @@
   body.vis-fic #main .fi textarea{min-height:96px;field-sizing:content;line-height:1.45}
   .fi [hidden]{display:none!important}
   /* objetivo: lo primero que hay que tener claro, sobre el índigo de la marca */
-  body.vis-fic #main .fi-obj{background:#4341EC!important;border-color:#4341EC!important;color:#fff}
+  body.vis-fic #main .fi-obj{background:var(--dm-malla,#4341EC)!important;border-color:rgba(255,255,255,.34)!important;color:#fff}
   .fi-obj > header > svg{color:#fff}
   .fi-obj > header h2{color:#fff}
-  body.vis-fic #main .fi .fi-obj textarea{flex:1;border:1px solid rgba(255,255,255,.55);background:rgba(29,29,27,.14);color:#fff;font-weight:600;line-height:1.35}
+  body.vis-fic #main .fi .fi-obj textarea{flex:1;border:1px solid rgba(255,255,255,.55);background:rgba(18,18,40,.25);color:#fff;font-weight:600;line-height:1.35}
   .fi-obj textarea::placeholder{color:#E4E3FD;opacity:1}
   body.vis-fic #main .fi .fi-obj textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
   /* cuánto falta por rellenar */

@@ -106,9 +106,10 @@
   /* en el Resumen (4 de las 6 columnas): objetivos en dos columnas y el pie en tres */
   /* dos bloques: el plan (meta, meses y objetivos) sobre la malla negra y azul, y las sesiones del mes aparte.
      El plan solo cambia los tokens: todo lo de dentro se recolorea solo, igual en claro y en oscuro. */
+  html{--dm-malla:radial-gradient(70% 95% at 0% 0%,#4341EC 0,transparent 70%),radial-gradient(60% 90% at 100% 100%,#4341EC 0,transparent 68%),radial-gradient(45% 80% at 72% 0%,#2A2996 0,transparent 75%),linear-gradient(#1D1D1B,#1D1D1B),#4341EC} /* la usa también «Su objetivo» en la pestaña Ficha (visual-ficha.js) */
   .card.pmv-plan{--ink:#fff;--muted:#DEDDFC;--line:rgba(255,255,255,.34);--line-2:rgba(255,255,255,.5);--surface:rgba(18,18,40,.5);--surface-2:rgba(255,255,255,.16);--accent:#D3D2FF;--accent-soft:rgba(255,255,255,.14);
     --ok:#8FEDB6;--ok-soft:rgba(18,18,40,.5);--warn:#FFD082;--warn-soft:rgba(18,18,40,.5);--bad:#FFB4AE;--vis-acc-fill:#fff;--vis-acc-fill-ink:#1D1D1B;color:var(--ink);
-    background:radial-gradient(70% 95% at 0% 0%,#4341EC 0,transparent 70%),radial-gradient(60% 90% at 100% 100%,#4341EC 0,transparent 68%),radial-gradient(45% 80% at 72% 0%,#2A2996 0,transparent 75%),linear-gradient(#1D1D1B,#1D1D1B),#4341EC}
+    background:var(--dm-malla)}
   .pmv-sh h2{margin:0 0 4px;font-size:17px;line-height:1.25}
   .pmv-plan input::placeholder,.pmv-plan textarea::placeholder{color:var(--muted);opacity:1}
   .pmv-plan .pmv-ged{color:#fff!important}
