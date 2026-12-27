@@ -83,6 +83,11 @@
   S.ag = S.ag || { cid: "", mes: "", dia: "" };
   function estado(c) { if (S.ag.cid !== c.id) { S.ag = { cid: c.id, mes: hoy().slice(0, 7), dia: "" }; } return S.ag; }
 
+  // el entreno diseñado ese día, en las mismas filas que Diseñar
+  function resumenDia(c, f) {
+    if (!(window.DMvisDis && DMvisDis.resumen)) return "";
+    return sessionsOf(c.id).filter(s => s.fecha === f && s.estado !== "cancelada" && !s.cancelada).map(s => `<div class="ag-res"><b>${esc(s.plantilla || "Sesión")}</b>${DMvisDis.resumen(s)}</div>`).join("");
+  }
   function calBody(c) {
     const E = estado(c); const [y, m] = E.mes.split("-").map(Number); const primero = new Date(y, m - 1, 1);
     const desfase = (primero.getDay() + 6) % 7; const nd = new Date(y, m, 0).getDate(); const t = hoy();
@@ -106,7 +111,7 @@
       <div class="ag-grid">${celdas}</div>
       <div class="ag-ley" aria-hidden="true">${Object.values(TIPOS).map(T => `<span><b style="--k:${T.c}"></b>${T.t.split(" ")[0]}</span>`).join("")}<span><u></u>Sesión</span></div>
     </div>
-    ${E.dia ? `<div class="ag-dia"><div class="ag-dh"><b>${esc(fmtLong ? fmtLong(E.dia) : fechaCorta(E.dia))}</b><span class="spacer"></span><button type="button" class="btn sm primary" data-act="ag-nuevo" data-f="${E.dia}">＋ Evento este día</button></div>${delDia.length ? delDia.map(fila).join("") : `<p class="small muted" style="margin:4px 0 0">Nada apuntado este día.</p>`}</div>` : ""}
+    ${E.dia ? `<div class="ag-dia"><div class="ag-dh"><b>${esc(fmtLong ? fmtLong(E.dia) : fechaCorta(E.dia))}</b><span class="spacer"></span><button type="button" class="btn sm primary" data-act="ag-nuevo" data-f="${E.dia}">＋ Evento este día</button></div>${delDia.length ? delDia.map(fila).join("") : `<p class="small muted" style="margin:4px 0 0">Nada apuntado este día.</p>`}${resumenDia(c, E.dia)}</div>` : ""}
     <div class="ag-prox"><h3>Próximos</h3>${prox.length ? prox.map(fila).join("") : `<p class="small muted" style="margin:0">Sin eventos próximos: toca un día para apuntar uno.</p>`}${pasados ? `<p class="small muted" style="margin:8px 0 0">${pasados} evento${pasados === 1 ? "" : "s"} pasado${pasados === 1 ? "" : "s"}: los ves en el calendario.</p>` : ""}</div>`;
   }
 
@@ -210,6 +215,8 @@
   .ag-sem,.ag-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .ag-sem span{text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:4px 0}
   .ag-d{position:relative;aspect-ratio:1/1;min-height:36px;border:0;border-radius:12px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font-variant-numeric:tabular-nums}
+  .ag-res{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .ag-res > b{display:block;font-size:15px;margin:0 0 8px}
   .ag-d.pas{color:var(--muted);background:transparent}
   .ag-d.hoy{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent);font-weight:800}
   .ag-d.sel{background:var(--accent);color:#fff}

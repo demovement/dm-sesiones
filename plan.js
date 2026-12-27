@@ -6,6 +6,8 @@
    - Para el mes elegido: objetivo primario y secundarios (cada mes los suyos; «Copiar los de …» trae los del mes anterior)
      y una línea de sesiones: hechas (verde), planificadas, sin registrar (rojo) y huecos que faltan hasta su servicio.
      Dice por dónde va («Sesión 3 de 8 · próxima: jue 10») y cada sesión se abre con un toque.
+   - Ratón (o foco del teclado) sobre una sesión: resumen del entreno (`#pmv-rv`, mismas filas que Diseñar, `DMvisDis.resumen`); vale también en los
+     días con sesión del bloque Calendario. En táctil, el resumen sale en la hoja al tocarla (también en las hechas).
    - Tocar una sesión del mes: Diseñar / Registrar, cambiarla por otra plantilla (avisa de que se pierde la creada y ofrece pasarla
      a otro día) o moverla de día. Mantener pulsada y arrastrarla sobre otra: las dos intercambian el día. Todo con «Deshacer».
    - Objetivo principal del mes en grande (se cambia con ✎); meta a largo plazo en una línea.
@@ -101,9 +103,29 @@
   .pmv-dias{margin-top:8px;font-size:15px;color:var(--muted)}
   .pmv-dias b{color:var(--ink)}
   .pmv-foot{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  /* en el Resumen (4 de las 6 columnas): objetivos en dos columnas y el pie en tres */
+  /* dos bloques: el plan (meta, meses y objetivos) sobre la malla negra y azul, y las sesiones del mes aparte.
+     El plan solo cambia los tokens: todo lo de dentro se recolorea solo, igual en claro y en oscuro. */
+  .card.pmv-plan{--ink:#fff;--muted:#DEDDFC;--line:rgba(255,255,255,.34);--line-2:rgba(255,255,255,.5);--surface:rgba(18,18,40,.5);--surface-2:rgba(255,255,255,.16);--accent:#D3D2FF;--accent-soft:rgba(255,255,255,.14);
+    --ok:#8FEDB6;--ok-soft:rgba(18,18,40,.5);--warn:#FFD082;--warn-soft:rgba(18,18,40,.5);--bad:#FFB4AE;--vis-acc-fill:#fff;--vis-acc-fill-ink:#1D1D1B;color:var(--ink);
+    background:radial-gradient(70% 95% at 0% 0%,#4341EC 0,transparent 70%),radial-gradient(60% 90% at 100% 100%,#4341EC 0,transparent 68%),radial-gradient(45% 80% at 72% 0%,#2A2996 0,transparent 75%),linear-gradient(#1D1D1B,#1D1D1B),#4341EC}
+  .pmv-sh h2{margin:0 0 4px;font-size:17px;line-height:1.25}
+  .pmv-plan input::placeholder,.pmv-plan textarea::placeholder{color:var(--muted);opacity:1}
+  .pmv-plan .pmv-ged{color:#fff!important}
+  .pmv-mes .pmv-sh{padding-right:48px} /* sitio para el asa */
+  .pmv-mes .pmv-tl{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .pmv-mes .pmv-s{min-height:64px;padding:8px 12px}
+  @media (max-width:719px){ .pmv-mes .pmv-tl{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))} .pmv-mes .pmv-s{padding:8px} }
+  .pmv-sh small b{display:inline!important;font-size:inherit!important}
+  @media (min-width:1024px){
+    .pmv-obj{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .pmv-foot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+    .pmv-foot > .pmv-fh{grid-column:1/-1}
+  }
   .pmv-foot .pm-row{display:flex;align-items:center;gap:12px}
   .pmv-foot .pm-row > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   .pmv-foot small{color:var(--muted);font-size:13px}
+  @media (max-width:420px){ .pmv-mes .pmv-sh{padding-right:0} .pmv-mes .pmv-sh > div{padding-right:44px} }
   .pmv-foot .pm-fin{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
   @media (max-width:420px){ .pmv{padding:12px 12px} .pmv-sh .btn{width:100%;justify-content:center} .pmv-lpi{flex-wrap:wrap} .pmv-lpi b{flex-basis:100%} }
   /* v2: meta compacta, objetivos con presencia y «cómo siguen sus sesiones» */
@@ -183,7 +205,7 @@
     // línea de sesiones
     const huecos = n !== null ? Math.max(0, n - ses.length) : 0;
     const tl = ses.map(s => { const e = estado(s); const cls = [e, s === sig ? "sig" : "", s.fecha === today() ? "hoy" : ""].join(" ");
-      return `<button type="button" class="pmv-s ${cls}${e === "h" ? "" : " arr"}" data-act="${e === "h" ? "open-session" : "pmv-ses"}" data-id="${esc(s.id)}" data-mode="disenar" title="${esc(fmtLong(s.fecha))} · ${esc(s.plantilla || "")}"><span class="d">${wd(s.fecha)} ${+s.fecha.slice(8)}</span><small>${e === "r" ? "sin registrar" : esc(corto(s.plantilla) || s.dia || "Sesión")}</small></button>`; }).join("")
+      return `<button type="button" class="pmv-s ${cls}${e === "h" ? "" : " arr"}" data-act="pmv-ses" data-id="${esc(s.id)}" data-mode="disenar" aria-label="${esc(fmtLong(s.fecha))}, ${esc(s.plantilla || "Sesión")}, ${e === "h" ? "hecha" : e === "r" ? "sin registrar" : "planificada"}"><span class="d">${wd(s.fecha)} ${+s.fecha.slice(8)}</span><small>${e === "r" ? "sin registrar" : esc(corto(s.plantilla) || s.dia || "Sesión")}</small></button>`; }).join("")
       + Array.from({ length: huecos }, () => `<span class="pmv-s v" aria-hidden="true"><small>—</small></span>`).join("");
     const prog = [...ses.map(s => `<span class="${estado(s)}"></span>`), ...Array.from({ length: huecos }, () => "<span></span>")].join("");
     const posTxt = !ses.length ? (pasado ? "No hubo sesiones este mes." : "Aún no hay sesiones este mes.")
@@ -191,7 +213,7 @@
       : `${hechas} de ${n !== null ? n : ses.length} hechas${ses.some(s => estado(s) === "r") ? " · hay sesiones sin registrar" : ""}`;
     const dias = (c.diasEntreno || []).map(d => `${DN[d]}${(c.plantillaDia || {})[d] && S.templates[c.plantillaDia[d]] ? ` (${esc(corto(S.templates[c.plantillaDia[d]].nombre))})` : ""}`);
     const auto = (c.ciclo || {}).auto !== false;
-    return `<section class="card pmv" aria-label="Plan mes a mes">
+    return `<section class="card pmv pmv-plan" aria-label="Plan mes a mes">
       <div class="pmv-top"><h2>Plan mes a mes</h2></div>
       <div class="pmv-lp">${lp.map((t, i) => `<div class="pmv-lpi"><span class="pmv-lpk">Meta</span><b>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</b><button type="button" class="btn sm" data-act="pmv-lp-ok" data-i="${i}" title="Meta conseguida">✓ Conseguida</button><button type="button" class="pmv-x" data-act="pmv-lp-del" data-i="${i}" aria-label="Quitar meta">✕</button></div>`).join("")}
         ${lp.length ? "" : `<div class="pmv-lpi"><span class="pmv-lpk">Meta</span><input type="text" class="pmv-add" data-k="lp" placeholder="¿Qué quiere conseguir a largo plazo?" aria-label="Meta a largo plazo"></div>`}
@@ -209,10 +231,12 @@
           ${(M.secundarios || []).length ? `<div class="pmv-chips">${M.secundarios.map((t, i) => `<span class="pmv-chip"><i aria-hidden="true">✓</i><span>${(typeof capFmt === "function" ? capFmt(t) : esc(t))}</span><button type="button" data-act="pmv-sec-del" data-m="${k}" data-i="${i}" aria-label="Quitar">✕</button></span>`).join("")}</div>` : ""}
           <input type="text" class="pmv-add" data-k="sec" data-m="${k}" placeholder="＋ Añadir objetivo secundario" aria-label="Añadir objetivo secundario"></div>
       </div>
+    </section>
+    <section class="card pmv pmv-mes" aria-label="Sesiones de ${esc(nomMes(k))}">
       <div class="pmv-ses">
-        <div class="pmv-sh"><div><b>Sesiones de ${esc(nomMes(k))}</b><small>${posTxt}</small></div>${pasado ? "" : `<button type="button" class="btn sm primary" data-act="pm-open" data-c="${esc(c.id)}" data-m="${k}">Planificar mes</button>`}</div>
+        <div class="pmv-sh"><div><h2>Sesiones de ${esc(nomMes(k))}</h2><small>${posTxt}</small></div>${pasado ? "" : `<button type="button" class="btn sm primary" data-act="pm-open" data-c="${esc(c.id)}" data-m="${k}">Planificar mes</button>`}</div>
         ${ses.length || huecos ? `<div class="pmv-tl">${tl}</div>
-        <div class="pmv-ley" aria-hidden="true">${ses.some(s => estado(s) === "h") ? `<span><i style="background:var(--ok)"></i>Hecha</span>` : ""}${sig ? `<span><i style="background:var(--accent)"></i>Siguiente</span>` : ""}${ses.some(s => estado(s) === "p" && s !== sig) ? `<span><i style="background:color-mix(in srgb,var(--accent) 55%,transparent)"></i>Planificada</span>` : ""}${ses.some(s => estado(s) === "r") ? `<span><i style="background:var(--bad)"></i>Sin registrar</span>` : ""}${huecos ? `<span><i style="border:1px dashed var(--muted)"></i>Falta planificar</span>` : ""}</div>${ses.some(s => s.estado !== "hecha") ? `<p class="pmv-tip">Toca una sesión para cambiarla. Mantén pulsada y suéltala sobre otra para intercambiar los días.</p>` : ""}` : ""}
+        <div class="pmv-ley" aria-hidden="true">${ses.some(s => estado(s) === "h") ? `<span><i style="background:var(--ok)"></i>Hecha</span>` : ""}${sig ? `<span><i style="background:var(--accent)"></i>Siguiente</span>` : ""}${ses.some(s => estado(s) === "p" && s !== sig) ? `<span><i style="background:color-mix(in srgb,var(--accent) 55%,transparent)"></i>Planificada</span>` : ""}${ses.some(s => estado(s) === "r") ? `<span><i style="background:var(--bad)"></i>Sin registrar</span>` : ""}${huecos ? `<span><i style="border:1px dashed var(--muted)"></i>Falta planificar</span>` : ""}</div>${ses.some(s => s.estado !== "hecha") ? `<p class="pmv-tip">${matchMedia("(hover:hover) and (pointer:fine)").matches ? "Pasa el ratón por un día para ver el entreno. Arrástralo sobre otro para intercambiarlos." : "Toca un día para ver el entreno. Mantén pulsado y suéltalo sobre otro para intercambiarlos."}</p>` : ""}` : ""}
         <div class="pmv-dias">${dias.length ? (c.planModo === "una" && c.plantillaMes && S.templates[c.plantillaMes] ? `Entrena: <b>${(c.diasEntreno || []).map(d => DN[d]).join(" · ")}</b> · todo el mes con <b>${esc(corto(S.templates[c.plantillaMes].nombre))}</b>` : `Entrena: <b>${dias.join(" · ")}</b>`) : "Sin días habituales: márcalos en «Planificar mes»."}</div>
       </div>
       <div class="pmv-foot">
@@ -296,7 +320,20 @@
   .pms .pms-av{border-radius:12px;padding:12px;background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));font-size:15px;margin:4px 0 12px}
   .pms .pms-op{display:flex;flex-direction:column;gap:8px}
   .pms .pms-op .btn{min-height:48px;justify-content:center}
-  .pms .row{margin-top:16px}`;
+  .pms .row{margin-top:16px}
+  .pms .pms-rs{margin:0 0 8px}
+  .pms .pms-rs + .pms-ab,.pms .pms-rs + .row{position:sticky;bottom:0;z-index:1;margin-top:0;padding:8px 0;background:var(--surface)}
+  .pms .pms-mas{margin-top:16px;border-top:1px solid var(--line)}
+  .pms .pms-mas > summary{display:flex;align-items:center;min-height:48px;font-weight:700;font-size:15px;color:var(--accent);cursor:pointer;list-style:none}
+  .pms .pms-mas > summary::-webkit-details-marker{display:none}
+  .pms .pms-mas > .pms-h:first-of-type{margin-top:0}
+  #pmv-rv{position:fixed;z-index:70;width:min(420px,calc(100vw - 16px));box-sizing:border-box;overflow:auto;padding:16px;border:1px solid color-mix(in srgb,var(--ink) 45%,var(--line));border-radius:12px;background:var(--surface);color:var(--ink)}
+  .pmv-rvh{margin:0 0 12px}
+  .pmv-rvh b{display:block;font-size:17px;line-height:1.25}
+  .pmv-rvh small{font-size:13px;color:var(--muted)}
+  #pmv-rv .vd-res + .pmv-rvh{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  #pmv-rv .vd-sum{grid-template-columns:28px minmax(0,1fr) auto}
+  #pmv-rv .vd-rx{max-width:190px}`;
   document.head.appendChild(st2);
 
   const fLarga = f => { const d = new Date(f + "T12:00:00"); return `${wd(f)} ${d.getDate()} ${MES3[d.getMonth()]}`; };
@@ -314,14 +351,20 @@
           <p class="pms-n">Elige el día y pulsa «Pasarla»: la actual se va a ese día y la nueva queda el ${esc(fLarga(s.fecha))}.</p>
           <button type="button" class="btn" data-act="pms-sust" data-pasar="0">No, sustituirla (se pierde)</button>
           <button type="button" class="btn ghost" data-act="pms-volver">Volver</button></div></div>`;
+    } else if (s.estado === "hecha") { // solo al tocar: con ratón se abre la sesión
+      h = `<div class="pms"><h2>${esc(fLarga(s.fecha))}</h2><p class="sub">${esc(s.plantilla || "Sesión")} · ${esc(capi1(c))} · hecha</p>
+        <div class="pms-rs">${resumenDe(s)}</div>
+        <div class="row"><button type="button" class="btn" data-act="modal-close">Cerrar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="pms-abrir" data-mode="registrar">Ver registro</button></div></div>`;
     } else {
       const L = window.DMperiodo ? DMperiodo.tplOrden(c) : tplList();
       h = `<div class="pms"><h2>${esc(fLarga(s.fecha))}</h2><p class="sub">${esc(s.plantilla || "Sesión")} · ${esc(capi1(c))}${s.fecha < today() ? " · sin registrar" : ""}</p>
+        ${P.tac ? `<div class="pms-rs">${resumenDe(s)}</div>` : ""}
         <div class="pms-ab"><button type="button" class="btn" data-act="pms-abrir" data-mode="disenar">Diseñar</button><button type="button" class="btn primary" data-act="pms-abrir" data-mode="registrar">Registrar</button></div>
+        ${P.tac ? `<details class="pms-mas"><summary>Cambiar de plantilla o de día</summary>` : ""}
         <div class="pms-h">Cambiar por otra plantilla</div>
         <div class="pms-tp">${L.map(t => `<button type="button" data-act="pms-tpl" data-v="${esc(t.id)}"${t.id === s.plantillaId ? ' aria-current="true"' : ""}>${esc(corto(t.nombre) || t.nombre)}<small>${esc(t.tipo || "")}${t.id === s.plantillaId ? " · la actual" : ""}</small></button>`).join("")}</div>
         <div class="pms-h">Mover a otro día <small>si ese día ya tiene sesión, se intercambian</small></div>
-        <div class="pms-mv"><input type="date" id="pms-fecha" value="${esc(s.fecha)}" aria-label="Nuevo día"><button type="button" class="btn" data-act="pms-mover">Mover</button></div>
+        <div class="pms-mv"><input type="date" id="pms-fecha" value="${esc(s.fecha)}" aria-label="Nuevo día"><button type="button" class="btn" data-act="pms-mover">Mover</button></div>${P.tac ? "</details>" : ""}
         <div class="row"><span class="spacer"></span><button type="button" class="btn" data-act="modal-close">Cerrar</button></div></div>`;
     }
     const box = document.querySelector("#modal .modal");
@@ -342,7 +385,40 @@
     return true;
   }
 
-  A["pmv-ses"] = el => { S.pms = { id: el.dataset.id, paso: "" }; hojaSes(); };
+  /* ---------- resumen del entreno: al pasar el ratón (o con el teclado) sobre un día; en táctil, al tocarlo ---------- */
+  let toque = matchMedia("(pointer:coarse)").matches; // cómo fue la última pulsación
+  document.addEventListener("pointerdown", e => { toque = e.pointerType !== "mouse"; }, true);
+  document.addEventListener("keydown", () => { toque = false; }, true);
+  const resumenDe = s => (window.DMvisDis && DMvisDis.resumen ? DMvisDis.resumen(s) : `<p>${esc(s.plantilla || "Sesión")}</p>`);
+  const abreHoja = id => { quitaRv(); S.pms = { id, paso: "", tac: toque }; hojaSes(); };
+  A["pmv-ses"] = el => { const s = S.sessions[el.dataset.id]; if (!s) return; if (s.estado === "hecha" && !toque) { quitaRv(); A["open-session"](el); return; } abreHoja(s.id); };
+
+  let RV = null, rvT = 0;
+  const RVSEL = ".pmv-s[data-id],.ag-d.se[data-f]";
+  function quitaRv() { clearTimeout(rvT); if (!RV) return; RV.el.removeAttribute("aria-describedby"); RV.box.remove(); RV = null; }
+  function ponRv(el) {
+    if (RV && RV.el === el) { clearTimeout(rvT); return; } quitaRv(); if (!el.isConnected || D) return;
+    const c = C(); const L = el.dataset.id ? [S.sessions[el.dataset.id]] : c ? sessionsOf(c.id).filter(s => s.fecha === el.dataset.f && s.estado !== "cancelada" && !s.cancelada) : [];
+    if (!L.filter(Boolean).length) return;
+    const box = document.createElement("div"); box.id = "pmv-rv"; box.setAttribute("role", "tooltip");
+    box.innerHTML = L.filter(Boolean).map(s => `<div class="pmv-rvh"><b>${esc(s.plantilla || "Sesión")}</b><small>${esc(fLarga(s.fecha))} · ${s.estado === "hecha" ? "hecha" : s.fecha < today() ? "sin registrar" : "planificada"}${s.duracion ? ` · ${esc(s.duracion)} min` : ""}</small></div>${resumenDe(s)}`).join("");
+    document.body.appendChild(box);
+    const r = el.getBoundingClientRect(), W = box.offsetWidth, ab = innerHeight - r.bottom - 16, ar = r.top - 16; const abajo = ab >= Math.min(box.offsetHeight, 320) || ab >= ar;
+    box.style.maxHeight = Math.max(160, abajo ? ab : ar) + "px";
+    box.style.left = Math.max(8, Math.min(r.left, innerWidth - W - 8)) + "px"; box.style.top = (abajo ? r.bottom + 4 : Math.max(8, r.top - 4 - box.offsetHeight)) + "px";
+    el.setAttribute("aria-describedby", "pmv-rv"); RV = { el, box };
+  }
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse" || !e.target.closest) return;
+    if (e.target.closest("#pmv-rv")) { clearTimeout(rvT); return; }
+    const el = e.target.closest(RVSEL); clearTimeout(rvT);
+    if (el) rvT = setTimeout(() => ponRv(el), RV ? 60 : 180); else if (RV) rvT = setTimeout(quitaRv, 200); // da tiempo a entrar en el resumen
+  });
+  document.addEventListener("focusin", e => { const el = e.target.closest && e.target.closest(RVSEL); if (el && el.matches(":focus-visible")) ponRv(el); else if (RV) quitaRv(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") quitaRv(); });
+  document.addEventListener("pointerdown", e => { if (RV && !(e.target.closest && e.target.closest("#pmv-rv"))) quitaRv(); }, true);
+  document.addEventListener("scroll", e => { if (RV && !RV.box.contains(e.target)) quitaRv(); }, true);
+  render = (function (prev) { return function (...a) { quitaRv(); return prev.apply(this, a); }; })(render);
   A["pms-abrir"] = el => { const id = S.pms && S.pms.id; closeModal(); if (id) go("sesion", { id, mode: el.dataset.mode }); };
   A["pms-tpl"] = el => { const s = S.sessions[S.pms.id]; if (!s) return; if (el.dataset.v === s.plantillaId) { toast("Ya es esa plantilla"); return; } S.pms.tpl = el.dataset.v; S.pms.paso = "aviso"; hojaSes(); };
   A["pms-volver"] = () => { S.pms.paso = ""; hojaSes(); };
@@ -452,5 +528,5 @@
     if (cc === d) { queueSave(); if (typeof flush === "function") flush(); } else await saveClientObj(dmClone(cc));
     try { await write("sessions/" + ns.id, ns); S.sessions[ns.id] = ns; go("sesion", { id: ns.id, mode: "disenar" }); toast(`Entrenamiento nuevo con ${tpl.nombre}: diséñalo y las siguientes progresarán sobre él`); } catch (e) {}
   };
-  window.DMplan = { html, meses, mover };
+  window.DMplan = { html, meses, mover, abrir: abreHoja, toque: () => toque };
 })();

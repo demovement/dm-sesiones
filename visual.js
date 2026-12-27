@@ -403,6 +403,7 @@
     html.vis :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select){min-height:44px!important}
     html.vis button:is(.btn,.chip,.pkb,.zb,.rvch,.al-chip,.c-pat,.iosw,.linkbtn,.lnk,.gx-back,.ddel,.inc-btn,.objchip,.srow,.ag-d,.rdone,.fx-x),html.vis .seg>button,html.vis .toolbar .seg button{min-height:44px!important}
     html.vis button:is(.iconbtn,.drag,.bnmenu,.rgrip,.rz-grip,.sdup,.sldx,.thbtn,.dmx-teambtn,.mnubtn),html.vis button.btn.sm{min-width:44px!important;min-height:44px!important}
+    html.vis button.pmv-x,html.vis .pmv-chip button,html.vis .card.now .linkbtn{min-width:44px!important;min-height:44px!important}
     html.vis button.stpb{min-width:40px!important;min-height:44px!important}
     html.vis .fx-tabs button,html.vis #tabs button,html.vis .ev-rg button,html.vis button:is([data-act=smg-cd],[data-act=smg-sem]){min-width:44px}
     html.vis label:not([hidden]):has(> input[type=checkbox]),html.vis label:not([hidden]):has(> input[type=radio]){min-height:44px;display:inline-flex;align-items:center}

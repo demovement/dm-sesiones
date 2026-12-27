@@ -752,8 +752,93 @@
     const vistos = []; for (let i = todas.length - 1; i >= 0 && vistos.length < 4; i--) { const m = todas[i]; if (MET[m._met].g === "transf" || vistos.some(x => x._k === m._k)) continue; vistos.push(m); }
     const rep = vistos.length ? `<div class="mk-rep"><span>Medir otra vez</span>${vistos.map(m => `<button type="button" class="mk-rb" data-act="mk-calc-ej" data-cid="${esc(c.id)}" data-ej="${esc(m.ejercicio)}" data-g="${MET[m._met].g}" title="Abrir la calculadora con ${esc(m.ejercicio)} (${esc(MET[m._met].t)})">${esc(m.ejercicio)}<small>${MET[m._met].g === "vel" ? "K-Power" : "RIR"}</small></button>`).join("")}</div>` : "";
     return `<div class="mk-go"><button type="button" class="mk-calc" data-act="mc-open-c" data-cid="${esc(c.id)}"><span class="mk-ci">${CALC_I}</span><span class="mk-ct"><b>Calcular 1RM</b><small>K-Power, RIR, otros patrones o asimetría</small></span></button>
-      <button type="button" class="btn mk-plus" data-act="mq-new" data-cid="${esc(c.id)}">+ Marca</button></div>${rep}`;
+      <button type="button" class="mk-calc" data-act="prm-open" data-cid="${esc(c.id)}"><span class="mk-ci" aria-hidden="true"><b>%</b></span><span class="mk-ct"><b>% de RM</b><small>Kilos para cada % a partir de sus marcas</small></span></button>
+      <button type="button" class="mk-neu" data-act="mq-new" data-cid="${esc(c.id)}">+ Marca</button></div>${rep}`;
   }
+  // cara del bloque en el Resumen mientras está plegado: sus últimas marcas y los tres botones
+  function cara(c) {
+    const T = marcas(c.id); const G = porEjercicio(T); const O = otras(c.id);
+    const filas = G.slice(0, 3).map(a => { const m = a[a.length - 1]; return `<button type="button" class="mk-cf" data-act="mk-det" data-cid="${esc(c.id)}" data-k="${esc(m._k)}"><span>${esc(m.ejercicio)}${m._lado !== "bi" ? ` <small>${LADO[m._lado]}</small>` : ""}</span><b>${esc(kgTxt(m._e))}</b></button>`; }).join("");
+    return `<div class="mk mk-cara">${filas ? `<div class="mk-cfs">${filas}</div>` : `<p class="mk-vacio">${O.length ? "Sin 1RM. Sus marcas de tiempo, distancia o salto están dentro." : "Sin marcas todavía."}</p>`}${lanzador(c, [])}</div>`;
+  }
+
+  /* ======================================================================
+     CALCULADORA DE % DE RM: kilos para cada % a partir de una marca guardada (o de un 1RM escrito a mano).
+     Estado S.prm (no se guarda). Desde Diseñar pone los kilos en la carga del ejercicio.
+     ====================================================================== */
+  const INCS = [["0.5", "0,5 kg"], ["1", "1 kg"], ["2", "2 kg"], ["2.5", "2,5 kg"], ["5", "5 kg"]];
+  const gruposRM = cid => { const g = {}; marcas(cid).forEach(m => (g[m._k + "|" + m._lado] ||= []).push(m)); return Object.entries(g).sort((a, b) => ordenM(b[1][b[1].length - 1], a[1][a[1].length - 1])); };
+  // el récord solo se compara con marcas del mismo tipo que la última
+  const mejorDe = a => { const u = a[a.length - 1]; return a.filter(x => MET[x._met].g === MET[u._met].g).reduce((p, x) => !p || x._e > p._e ? x : p, null); };
+  function basePrm() {
+    const P = S.prm; if (P.k === "mano") { const v = num(P.man); return v > 0 ? { rm: v, m: null } : null; }
+    const a = (gruposRM(P.cid).find(x => x[0] === P.k) || [])[1]; if (!a) return null; const m = P.base === "mejor" ? mejorDe(a) : a[a.length - 1]; return { rm: m._e, m };
+  }
+  const redondea = (kg, inc) => Math.round(Math.round(kg / inc) * inc * 100) / 100;
+  const repsEpley = p => { const r = Math.max(1, Math.floor(30 * (100 / p - 1) + 1e-9)); return r > 15 ? "más de 15" : String(r); }; // la fórmula que ya usa la app; con más de 15 repeticiones no es fiable
+  function prmRes() {
+    const P = S.prm, B = basePrm(), inc = num(P.inc); if (!B) return `<p class="prm-no">${P.k === "mano" ? "Escribe el 1RM para ver los kilos." : "Elige una marca."}</p>`;
+    const ex = B.rm * P.pct / 100, kg = redondea(ex, inc), r = repsEpley(P.pct);
+    return `<div class="prm-big"><b>${f1(kg)}<small> kg</small></b><span>${P.pct} % de ${f1(Math.round(B.rm * 10) / 10)} kg${Math.abs(kg - ex) >= 0.05 ? ` · exacto ${f1(Math.round(ex * 10) / 10)}` : ""}<br>${r === "1" ? "1 repetición máxima" : r === "más de 15" ? "Más de 15 repeticiones al fallo" : `Unas ${r} repeticiones al fallo`}</span></div>`;
+  }
+  function prmTabla() {
+    const P = S.prm, B = basePrm(), inc = num(P.inc); if (!B) return "";
+    return `<div class="prm-t" role="group" aria-label="Kilos para cada porcentaje"><div class="prm-th" aria-hidden="true"><span>%</span><span>Kilos</span><span>Reps al fallo</span></div>${[100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50].map(p => `<button type="button" data-act="prm-pct" data-v="${p}" aria-pressed="${P.pct === p}"><span>${p} %</span><b>${f1(redondea(B.rm * p / 100, inc))}<small> kg</small></b><span>${repsEpley(p)}</span></button>`).join("")}</div>`;
+  }
+  function prmInv() { const B = basePrm(), v = num(S.prm.kg); return B && v > 0 ? `Es el <b>${f1(Math.round(v / B.rm * 1000) / 10)} %</b> de su 1RM.` : ""; }
+  function prmAviso() {
+    const P = S.prm, B = basePrm(), L = []; if (P.falta) L.push(`«${esc(P.falta)}» no tiene marca. Elige otra o escribe el 1RM a mano.`);
+    if (B && B.m) { const sem = Math.floor((new Date(hoy() + "T12:00:00") - new Date(B.m.fecha + "T12:00:00")) / 6048e5); if (sem >= 8) L.push(`Marca de hace ${sem} semanas: puede haber cambiado.`); if (B.m._conf === "baja") L.push("Es una estimación con confianza baja."); }
+    return L.map(t => `<p class="prm-av">${t}</p>`).join("");
+  }
+  const sesPrm = () => (S.view === "sesion" && S.draft && S.draft.scope === "session" ? S.draft.data : null);
+  const itPrm = () => { const P = S.prm, s = sesPrm(); return P && P.bi != null && s && S.mode === "disenar" ? ((s.bloques[P.bi] || {}).items || [])[P.ii] : null; };
+  const prmBtn = () => { const P = S.prm, B = basePrm(); return B && itPrm() ? `Poner ${f1(redondea(B.rm * P.pct / 100, num(P.inc)))} kg` : ""; };
+  function abrirPrm(o) {
+    const G = gruposRM(o.cid); const kk = key(o.ej || ""); const g = kk ? G.find(x => x[1][0]._k === kk) : G[0];
+    S.prm = { cid: o.cid, k: g ? g[0] : G.length && kk ? G[0][0] : "mano", falta: kk && !g ? o.ej : "", base: "ult", man: "", pct: 75, inc: "2.5", kg: "", bi: o.b, ii: o.i };
+    if (kk && !g) S.prm.k = "mano"; pintaPrm();
+  }
+  function pintaPrm() {
+    const P = S.prm; if (!P) return; const c = S.clients[P.cid]; const G = gruposRM(P.cid); const a = (G.find(x => x[0] === P.k) || [])[1]; const u = a && a[a.length - 1], mj = a && mejorDe(a);
+    const en = itPrm(); const md0 = q("#modal .modal"), y = q("#prm") && md0 ? md0.scrollTop : 0;
+    modal(`<div id="prm" class="mc prm"><div class="mc-top"><div><h2>Calculadora de % de RM</h2><p class="mc-sub">${esc(c ? c.nombre : "")}${en ? ` · para ${esc(ejName(en) || "el ejercicio")}` : ""}</p></div></div>
+      <div class="mc-grid"><div class="prm-a">
+        <label class="mk-l" for="prm-k">Marca</label>
+        <select id="prm-k">${G.map(([k, L]) => { const m = L[L.length - 1]; return `<option value="${esc(k)}" ${P.k === k ? "selected" : ""}>${esc(m.ejercicio)}${m._lado !== "bi" ? ` (${LADO[m._lado]})` : ""}: ${esc(kgTxt(m._e))}</option>`; }).join("")}<option value="mano" ${P.k === "mano" ? "selected" : ""}>Escribir el 1RM a mano</option></select>
+        ${P.k === "mano" ? `<label class="mk-l" for="prm-man">1RM en kilos</label><input type="text" id="prm-man" inputmode="decimal" value="${esc(P.man)}" placeholder="p. ej. 100" autocomplete="off">` : ""}
+        ${u && mj && mj.id !== u.id ? `<div class="prm-seg" role="group" aria-label="Qué marca usar"><button type="button" data-act="prm-base" data-v="ult" aria-pressed="${P.base !== "mejor"}">Última: ${esc(kgTxt(u._e))}<small>${esc(fechaL(u.fecha))}</small></button><button type="button" data-act="prm-base" data-v="mejor" aria-pressed="${P.base === "mejor"}">Mejor: ${esc(kgTxt(mj._e))}<small>${esc(fechaL(mj.fecha))}</small></button></div>` : u ? `<p class="prm-f">${esc(MET[u._met].t)} · ${esc(fechaL(u.fecha))}</p>` : ""}
+        <div id="prm-av">${prmAviso()}</div>
+        <label class="mk-l" for="prm-r">Porcentaje</label>
+        <div class="prm-sl"><button type="button" class="btn" data-act="prm-paso" data-v="-1" aria-label="Bajar 1 %">−</button><input type="range" id="prm-r" min="30" max="100" step="1" value="${P.pct}" aria-valuetext="${P.pct} %"><button type="button" class="btn" data-act="prm-paso" data-v="1" aria-label="Subir 1 %">+</button></div>
+        <div id="prm-res" role="status">${prmRes()}</div>
+        <div class="mk-row2"><div><label class="mk-l" for="prm-inc">Redondear a</label><select id="prm-inc">${INCS.map(([v, t]) => `<option value="${v}" ${P.inc === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div><label class="mk-l" for="prm-kg">¿Qué % son estos kilos?</label><input type="text" id="prm-kg" inputmode="decimal" value="${esc(P.kg)}" placeholder="p. ej. 80" autocomplete="off"></div></div>
+        <p id="prm-inv" class="prm-f" role="status">${prmInv()}</p>
+      </div><div><div id="prm-tb">${prmTabla()}</div><p class="mk-note">Reps al fallo: estimación con la fórmula de Epley. Cambia según el ejercicio y la persona.</p></div></div>
+      <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button>${en ? `<button type="button" class="btn primary" id="prm-go" data-act="prm-usar"${prmBtn() ? "" : " disabled"}>${prmBtn() || "Poner en la carga"}</button>` : ""}</div></div>`);
+    prepModal(); const md = q("#modal .modal"); if (md) md.scrollTop = y;
+  }
+  // al mover el % o escribir, cambian solo los resultados: no se pierde el foco ni el arrastre
+  function refPrm(sinRango) {
+    const P = S.prm; if (!P || !q("#prm")) return; const pon = (id, h) => { const e = q(id); if (e) e.innerHTML = h; };
+    pon("#prm-res", prmRes()); pon("#prm-inv", prmInv()); pon("#prm-av", prmAviso());
+    const T = q("#prm-tb"); const act = document.activeElement && T && T.contains(document.activeElement) ? document.activeElement.dataset.v : ""; pon("#prm-tb", prmTabla()); if (act) { const b = T.querySelector(`[data-v="${act}"]`); if (b) b.focus({ preventScroll: true }); }
+    const r = q("#prm-r"); if (r) { if (!sinRango) r.value = P.pct; r.setAttribute("aria-valuetext", P.pct + " %"); }
+    const g = q("#prm-go"); if (g) { const t = prmBtn(); g.disabled = !t; g.textContent = t || "Poner en la carga"; }
+  }
+  A["prm-open"] = el => { const d = el.dataset; const s = sesPrm(); const b = d.b != null ? +d.b : undefined, i = d.i != null ? +d.i : undefined; const it = b != null && s ? ((s.bloques[b] || {}).items || [])[i] : null;
+    const cid = d.cid || (s && s.clientId); if (cid) abrirPrm({ cid, ej: d.ej || (it ? ejName(it) : ""), b, i }); };
+  A["prm-pct"] = el => { S.prm.pct = +el.dataset.v; refPrm(); };
+  A["prm-paso"] = el => { S.prm.pct = Math.max(30, Math.min(100, S.prm.pct + +el.dataset.v)); refPrm(); };
+  A["prm-base"] = el => { const v = el.dataset.v; S.prm.base = v; pintaPrm(); const b = q(`#prm [data-act="prm-base"][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); };
+  A["prm-usar"] = () => { const it = itPrm(), B = basePrm(); if (!it || !B) return; const kg = redondea(B.rm * S.prm.pct / 100, num(S.prm.inc)); const antes = it.carga; const pct = S.prm.pct;
+    it.carga = `${f1(kg)} kg`; S.prm = null; queueSave(); closeModal(); render(); toastUndo(`Carga: ${f1(kg)} kg (${pct} % de RM)`, () => { it.carga = antes; queueSave(); render(); }); };
+  document.addEventListener("input", ev => { const t = ev.target; if (!S.prm || !t || !t.id) return;
+    if (t.id === "prm-r") { S.prm.pct = +t.value; refPrm(true); } else if (t.id === "prm-man") { S.prm.man = t.value; refPrm(); } else if (t.id === "prm-kg") { S.prm.kg = t.value; refPrm(); } });
+  document.addEventListener("change", ev => { const t = ev.target; if (!S.prm || !t) return;
+    if (t.id === "prm-k") { S.prm.k = t.value; S.prm.falta = ""; S.prm.base = "ult"; pintaPrm(); const e = q(S.prm.k === "mano" ? "#prm-man" : "#prm-k"); if (e) e.focus({ preventScroll: true }); } else if (t.id === "prm-inc") { S.prm.inc = t.value; refPrm(); } });
+
   A["mk-calc-ej"] = el => { const d = el.dataset; abrir({ cid: d.cid, ej: d.ej, edit: d.g === "vel" ? null : () => ({ modo: "b" }) }); };
   function marcasBlock(c, donde) {
     const todas = marcas(c.id); const f = filtro(c.id); const full = donde === "evo";
@@ -926,7 +1011,7 @@
     modal(`<div id="md" class="mc md"><div class="mc-top"><div><h2>Registros por fecha</h2><p class="mc-sub">${esc(c ? c.nombre : "")} · ${L.length} registro${L.length === 1 ? "" : "s"}</p></div></div>
       <label class="mk-l" for="md-ej">Ejercicio</label><select id="md-ej"><option value="">Todos los ejercicios</option>${G.map(a => `<option value="${esc(a[0]._k)}" ${D.ej === a[0]._k ? "selected" : ""}>${esc(a[a.length - 1].ejercicio)} (${a.length})</option>`).join("")}</select>
       <section class="md-sec">${listaReg(L, todas, true)}</section>
-      <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button><button type="button" class="btn primary" data-act="mq-new" data-cid="${esc(D.cid)}">+ Marca</button></div></div>`);
+      <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button><button type="button" class="mk-neu" data-act="mq-new" data-cid="${esc(D.cid)}">+ Marca</button></div></div>`);
     prepModal();
   }
   document.addEventListener("change", ev => { if (ev.target && ev.target.id === "md-ej" && S.mkd) { S.mkd.ej = ev.target.value; abrirTodos(); } });
@@ -997,7 +1082,7 @@
       let h = prev(data, scope, b, bi, it, ii); if (!h || scope !== "session" || !data || !data.clientId) return h;
       let P = ""; try { P = itemProfile(b, it); } catch (e) {} if (!(P === "full" || P === "pot")) return h;
       const k = h.lastIndexOf("</div>"); if (k < 0) return h;
-      return h.slice(0, k) + `<div class="mk-dis"><button type="button" class="btn sm" data-act="mc-open" data-b="${bi}" data-i="${ii}">${ic("trend", 15)}Calcular carga</button></div>` + h.slice(k);
+      return h.slice(0, k) + `<div class="mk-dis"><button type="button" class="btn sm" data-act="mc-open" data-b="${bi}" data-i="${ii}">${ic("trend", 15)}Calcular carga</button><button type="button" class="btn sm" data-act="prm-open" data-b="${bi}" data-i="${ii}">% de RM</button></div>` + h.slice(k);
     };
   })(itemEditorHtml);
   if (typeof rmModal === "function") rmModal = (function (prev) {
@@ -1265,7 +1350,7 @@
   /* Registrar y Diseñar */
   .mk-kp{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--accent-soft,transparent);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
   .mk-kp b{color:var(--accent)}
-  .mk-dis{margin-top:8px}
+  .mk-dis{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
   .mk-dis .btn{min-height:44px;display:inline-flex;align-items:center;gap:4px}
   /* Histórico del equipo */
   .mk-team{margin-top:12px;padding:0!important}
@@ -1280,14 +1365,60 @@
   @media (max-width:600px){ .mc-res{flex-direction:column;align-items:flex-start} .mc-kv{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));flex:none} .mc-t{font-size:13px} .mc-t th,.mc-t td{padding:4px 4px} .mc-fig{height:240px} .mk-fil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .mk-fil #mf-q{grid-column:1/-1} }
   @media (max-width:480px){ .mc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))} .mc-clin{width:100%} .mc-big{font-size:26px} .mc .mc-acts .btn{flex:1 1 auto} .mk-row{padding:8px 12px;gap:8px} }
   /* --- tarjeta Marcas más clara y calculadora más a mano --- */
-  .mk-go{display:flex;gap:8px;margin:0 0 8px}
+  .mk-go{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:0 0 12px}
   .mk-calc{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
   .mk-calc:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
   .mk-ci{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}
   .mk-ct{display:flex;flex-direction:column;gap:1px;min-width:0}
   .mk-ct b{font-size:17px;font-weight:700;color:var(--accent)}
   .mk-ct small{font-size:13px;color:var(--muted);line-height:1.3}
-  .mk-go .mk-plus{flex:none;min-height:60px!important;border-radius:12px;padding:0 16px}
+  .mk-ci > b{font-size:20px;font-weight:700;line-height:1}
+  /* «+ Marca»: el único botón de la app con relieve y degradado (lo pidió David, dic. 2026). Negro y azul en claro; blanco y azul en oscuro.
+     El texto va siempre sobre la zona negra o blanca de la malla: el azul fuerte queda en las esquinas. */
+  .mk-neu{--n-ink:#fff;--n-bd:#1D1D1B;--n-a:rgba(29,29,27,.28);--n-b:#fff;--n-c:rgba(255,255,255,.28);--n-d:rgba(0,0,0,.45);
+    --n-bg:radial-gradient(95% 150% at 0% 0%,#4341EC 0,transparent 62%),radial-gradient(80% 140% at 100% 100%,#4341EC 0,transparent 58%),radial-gradient(60% 110% at 78% 0%,#2A2996 0,transparent 70%),#1D1D1B;
+    grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:1px solid var(--n-bd);border-radius:12px;background:var(--n-bg);color:var(--n-ink);font:inherit;font-size:17px;font-weight:700;cursor:pointer;
+    box-shadow:5px 5px 12px var(--n-a),-5px -5px 12px var(--n-b),inset 1px 1px 1px var(--n-c);transition:box-shadow .15s}
+  .mk-neu:hover{box-shadow:7px 7px 16px var(--n-a),-6px -6px 14px var(--n-b),inset 1px 1px 1px var(--n-c)}
+  .mk-neu:active{box-shadow:inset 4px 4px 8px var(--n-d),inset -2px -2px 6px var(--n-c)}
+  .mc-acts .mk-neu{min-height:48px}
+  ${[":root[data-theme=\"dark\"] .mk-neu{", "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) .mk-neu{"].map((p, i) => `${p}--n-ink:#1D1D1B;--n-bd:#fff;--n-a:rgba(0,0,0,.6);--n-b:rgba(255,255,255,.07);--n-c:#fff;--n-d:rgba(29,29,27,.35);--n-bg:radial-gradient(70% 130% at 0% 0%,#8E8CF5 0,transparent 62%),radial-gradient(60% 120% at 100% 100%,#8E8CF5 0,transparent 60%),radial-gradient(60% 110% at 78% 0%,#D9D8FC 0,transparent 70%),#fff}${i ? "}" : ""}`).join("\n")}
+  @media (prefers-reduced-motion:reduce){.mk-neu{transition:none}}
+  /* cara del bloque Marcas y calculadora de % de RM */
+  .mk-cfs{margin:0 0 12px}
+  .mk-cf{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+  .mk-cf:last-child{border-bottom:0}
+  .mk-cf span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .mk-cf small{font-size:13px;color:var(--muted)}
+  .mk-cf b{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+  .mk-cf:hover span{color:var(--accent)}
+  .mk-cara .mk-go{margin:0}
+  .mk-cara .mk-ct small{display:none}
+  .prm-f{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+  .prm-f:empty{display:none}
+  .prm-f b{color:var(--ink);font-size:15px}
+  .prm-av{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px;line-height:1.4}
+  .prm-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .prm-seg button{min-height:52px;padding:4px 12px;border:1px solid color-mix(in srgb,var(--ink) 45%,var(--line));border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+  .prm-seg small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+  .prm-seg button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent)}
+  .prm-sl{display:flex;align-items:center;gap:8px}
+  .prm-sl .btn{flex:none;width:44px;min-height:44px;padding:0;justify-content:center;font-size:20px}
+  .prm-sl input{flex:1;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .prm-big{display:flex;align-items:center;gap:16px;margin:8px 0 4px;padding:12px 16px;border-radius:12px;background:var(--accent-soft)}
+  .prm-big > b{flex:none;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .prm-big > b small{font-size:15px}
+  .prm-big > span{font-size:13px;line-height:1.45;color:var(--ink)}
+  .prm-no{margin:12px 0 4px;font-size:15px;color:var(--muted)}
+  .prm-t{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+  .prm-t > *{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;width:100%;padding:0 12px}
+  .prm-th{min-height:36px;font-size:13px;color:var(--muted)}
+  .prm-t button{min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+  .prm-t button b small{font-size:13px;font-weight:500;color:var(--muted)}
+  .prm-t button span:last-child{color:var(--muted)}
+  .prm-t button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+  .prm-t button[aria-pressed="true"] :is(small,span:last-child){color:inherit}
+  .prm-t button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .mk-rep{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 12px}
   .mk-rep > span{flex-basis:100%;font-size:13px;font-weight:600;color:var(--muted)}
   .mk-rb{display:inline-flex;align-items:center;gap:4px;min-height:44px;max-width:100%;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1319,7 +1450,7 @@
   .mk-rb small{margin-left:4px}
   .mk-m1{white-space:nowrap}
   @media (max-width:560px){ [data-card="marcas"] > .fh:has(.mk-fhc) .fmeta{display:none} }
-  @media (max-width:420px){ .mk-ct small{display:none} .mk-go .mk-plus{padding:0 12px} }
+  @media (max-width:420px){ .mk-ct small{display:none} }
   `;
   document.head.appendChild(st);
 
@@ -1408,5 +1539,5 @@
     abrirMq({ cid: s.clientId, ej: baseTest(it), pre: { met, kg: kg === null ? "" : String(kg).replace(".", ","), reps, rir: rir === null ? 0 : rir, fecha, sid: s.id, nota: k >= 0 ? `Test en sesión · S${k + 1}` : "Test en sesión" } });
   };
 
-  window.DMmarcas = { esTest, baseTest, marcaTest, abrir, abrirMq, marcas, insignia, calcA, calcB, calcC, calcD, logroHito, EX, TR };
+  window.DMmarcas = { cara, abrirPrm, esTest, baseTest, marcaTest, abrir, abrirMq, marcas, insignia, calcA, calcB, calcC, calcD, logroHito, EX, TR };
 })();

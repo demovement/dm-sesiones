@@ -110,6 +110,19 @@
   .vd-menu .ss-menu.fin{margin-top:12px}
   .vd-menu .ss-menu button.bad{color:var(--bad)}
 
+  /* resumen de una sesión fuera de Diseñar (Plan mes a mes, aviso de mismo día): las mismas filas, sin editar */
+  .vd-res{display:flex;flex-direction:column;gap:12px}
+  .vd-res .vd-rb{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 4px}
+  .vd-res .vd-rb i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--vd-dot,#9ca3af)}
+  .vd-res .vd-rb span{margin-left:auto;font-weight:500;color:var(--muted);white-space:nowrap}
+  .vd-res .vd-sum{min-height:0;padding:4px 0;cursor:default;align-items:start}
+  .vd-res .vd-sum:hover .vd-nm b{color:inherit}
+  .vd-res .vd-sum + .vd-sum{border-top:1px solid var(--line)}
+  .vd-res .vd-sum.ss{border-left:2px solid var(--accent);padding-left:8px}
+  .vd-res .vd-lab{line-height:20px}
+  .vd-res .vd-met{margin:0 0 4px;font-size:13px;color:var(--muted)}
+  .vd-res .vd-nada{margin:0;font-size:15px;color:var(--muted)}
+
   /* vista previa */
   .vd-pv{white-space:pre-wrap;font-family:var(--f-body);font-size:15px;line-height:1.5;background:var(--surface-2);border-radius:12px;padding:12px;max-height:60vh;overflow:auto;margin:8px 0 0}
   `;
@@ -267,6 +280,25 @@
   };
   A["vd-m"] = el => { const k = el.dataset.k, s = on() && S.draft.data; closeModal(); if (s) setTimeout(() => A[k]({ dataset: { id: s.id, c: s.clientId } }), 30); };
 
+  /* la sesión en las mismas filas de Diseñar, solo para leer: sin bloques ni ejercicios apagados */
+  function resumen(s) {
+    let letra = 0; const out = [];
+    (s.bloques || []).forEach(b => {
+      if (b.activo === false) return;
+      const L = LET[letra++ % 26]; const met = b.grupo === "metabolico"; const items = b.items || [];
+      const filas = items.map((it, ii) => {
+        if (it.noHecho || !(it.ejercicio || it.cat || it.ejemplos || it.reps)) return "";
+        const ss = !met && (it.ss || (ii > 0 && items[ii - 1].ss));
+        const nm = it.ejercicio ? `<b>${esc(it.ejercicio)}</b>` : `<b class="vd-none">${esc(it.cat || it.ejemplos || "Sin elegir")}</b>`;
+        return `<div class="vd-sum${ss ? " ss" : ""}"><span class="vd-lab">${L}${ii + 1}</span><span class="vd-nm">${nm}${it.cue ? `<small>${esc(it.cue)}</small>` : ""}</span><span class="vd-rx">${pauta(it)}</span></div>`;
+      }).join("");
+      const mt = met && typeof metodoTxt === "function" ? metodoTxt(b) : "";
+      if (!filas && !mt) return;
+      out.push(`<section style="--vd-dot:${DOT[b.grupo] || DOT.otro}"><div class="vd-rb"><i aria-hidden="true"></i>${esc(b.nombre || "Bloque")}${b.min ? `<span>${esc(b.min)} min</span>` : ""}</div>${mt ? `<p class="vd-met">${esc(mt)}</p>` : ""}${filas}</section>`);
+    });
+    return `<div class="vd-res">${out.join("") || `<p class="vd-nada">Todavía no tiene ejercicios.</p>`}</div>`;
+  }
+
   function aplicar() {
     if (!on()) { quitar(); return; }
     const s = S.draft.data;
@@ -276,5 +308,5 @@
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-disenar.js", e); } return r; }; })(render);
-  window.DMvisDis = { aplicar };
+  window.DMvisDis = { aplicar, resumen };
 })();

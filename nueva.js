@@ -92,6 +92,23 @@
   .nd-mcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
   .nd-mc{font-size:13px;font-weight:700;padding:1px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--warn,#B45309) 45%,transparent);background:color-mix(in srgb,var(--warn,#B45309) 10%,var(--surface));color:color-mix(in srgb,var(--warn,#B45309) 80%,var(--ink))}
   .nd-mc.an{border-radius:999px;border-color:color-mix(in srgb,#2563EB 40%,transparent);background:color-mix(in srgb,#2563EB 9%,var(--surface));color:color-mix(in srgb,#2563EB 75%,var(--ink))}
+  .dd-l{margin:0 0 4px;display:grid;gap:8px}
+  .dd-l > div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:baseline}
+  .dd-l dt{font-size:13px;color:var(--muted)}
+  .dd-l dd{margin:0;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+  .dd-l dd small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+  .dd-res > summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}
+  .dd-res > summary::-webkit-details-marker{display:none}
+  .dd-res[open]{padding-bottom:12px}
+  .dd-fijo{margin:4px 0 0;font-size:15px;line-height:1.4;padding:8px 12px;border-radius:12px;background:var(--warn-soft)}
+  .dd-ops{display:grid;gap:8px;margin:8px 0 16px}
+  .dd-op{border:1px solid color-mix(in srgb,var(--ink) 45%,var(--line));border-radius:12px;background:var(--surface)}
+  .dd-op[data-on="1"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+  .dd-op > button{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .dd-op b{display:block;font-size:15px}.dd-op small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+  .dd-op .nd-ck{width:18px;height:18px;margin-top:1px;border-radius:50%;border:2px solid var(--muted);flex:none;box-sizing:border-box}
+  .dd-op[data-on="1"] .nd-ck{border-color:var(--ss-d,#4341EC);background:var(--ss-d,#4341EC);box-shadow:inset 0 0 0 3px var(--surface)}
+  .dd-dias{padding:8px 12px 12px}
   @media (max-width:1024px),(pointer:coarse){.nd-dias button,.nd-mas,.nd-op > button,.nd-f{min-height:44px}}`;
   document.head.appendChild(st);
 
@@ -106,7 +123,7 @@
     const DS = dias(); const enLista = DS.includes(n.fecha);
     const diasH = DS.map(f => `<button type="button" data-act="nd-dia" data-v="${f}" aria-pressed="${n.fecha === f && !n.otroDia}" class="${D.ocup.has(f) ? "oc" : ""}"${D.ocup.has(f) ? ` aria-label="${esc(etiqDia(f))}, ya tiene sesión"` : ""}>${esc(etiqDia(f))}</button>`).join("")
       + `<button type="button" data-act="nd-dia" data-v="otro" aria-pressed="${!!n.otroDia || !enLista}">Otro día</button>`;
-    const ocupado = D.ocup.has(n.fecha) ? `<p class="nd-oc">Ese día ya tiene una sesión de ${esc(corto(c.nombre))}. Puedes crear otra igualmente.</p>` : "";
+    const ocupado = D.ocup.has(n.fecha) ? `<p class="nd-oc">Ese día ya tiene una sesión de ${esc(corto(c.nombre))}. Al pulsar «Diseñar» eliges qué hacer con las dos.</p>` : "";
     const principal = ult
       ? `<button type="button" class="nd-main" data-act="nd-modo" data-v="ult" aria-pressed="${n.modo === "ult"}"><span class="nd-ck" aria-hidden="true"></span><b>Seguir donde lo dejó</b><span class="nd-det">${esc(fmtLong(ult.fecha))} · ${esc(titulo(ult))}</span><span></span><small>Copia el diseño de su última sesión para progresar. Sin lo registrado.</small></button>`
       : `<button type="button" class="nd-main" data-act="nd-modo" data-v="tpl" aria-pressed="${n.modo === "tpl"}"><span class="nd-ck" aria-hidden="true"></span><b>Empezar con plantilla</b><span class="nd-det">${esc((S.templates[n.tpl] || {}).nombre || "")}</span><span></span><small>Aún no tiene sesiones: se crea desde la plantilla limpia.</small></button>`;
@@ -182,14 +199,90 @@
     if (base !== "tpl") { const src = S.sessions[base === "other" ? otro : base]; tplId = (src && S.templates[src.plantillaId]) ? src.plantillaId : (tplId || (D.tpls[0] || {}).id); }
     if (!S.templates[tplId]) tplId = (D.tpls[0] || {}).id;
     if (!tplId) { toast("No hay plantillas. Crea una en Plantillas."); return; }
+    const src0 = base === "tpl" ? S.templates[tplId] : S.sessions[base === "other" ? otro : base]; const nom = (base === "tpl" ? src0 && src0.nombre : src0 && titulo(src0)) || "Sesión";
+    mismoDia({ c, fecha: n.fecha || today(), nombre: nom, volver: hoja, crear: fecha => {
     const m = document.querySelector("#modal .modal"); if (!m) return;
     const f = document.createElement("div"); f.hidden = true;
-    f.innerHTML = `<input id="ns-fecha" value="${esc(n.fecha || today())}"><select id="ns-tpl"><option value="${esc(tplId)}" selected></option></select>
+    f.innerHTML = `<input id="ns-fecha" value="${esc(fecha)}"><select id="ns-tpl"><option value="${esc(tplId)}" selected></option></select>
       <input type="radio" name="ns-base" value="${esc(base)}" checked><select id="ns-other"><option value="${esc(otro)}" selected></option></select>`;
     m.querySelectorAll("#ns-fecha,#ns-tpl,#ns-other,[name=ns-base]").forEach(x => x.remove());
     m.appendChild(f); S.nd = null;
-    A["create-session"]();
+    return A["create-session"]();
+    } });
   };
+
+  /* ---------- dos sesiones el mismo día: se pregunta antes de crear la nueva ----------
+     Sustituir la que había · pasar la que había a otro día · poner la nueva otro día · dejar las dos.
+     Vale para «Diseñar», «Duplicar en otra fecha», «Copiar a otro cliente» y «Empezar un entrenamiento nuevo».
+     Una sesión ya hecha, empezada o en DUO no se sustituye ni se mueve desde aquí. Estado en S.dd (no se guarda). */
+  const empezada = x => (x.bloques || []).some(b => (b.items || []).some(it => it.hecho || (it.sets || []).some(v => String(v ?? "").trim())));
+  const delDia = (cid, f, sin) => sessionsOf(cid).filter(x => x.fecha === f && x.estado !== "cancelada" && !x.cancelada && !(sin || []).includes(x.id));
+  const nEj = x => (x.bloques || []).filter(b => b.activo !== false).reduce((a, b) => a + (b.items || []).filter(it => it.ejercicio).length, 0);
+  function mismoDia(o) {
+    const L = delDia(o.c.id, o.fecha, o.sin); if (!L.length) return o.crear(o.fecha);
+    const x = L[0]; const fijo = L.length > 1 ? "Ese día ya tiene varias sesiones: ordénalas desde el plan del mes." : x.estado === "hecha" ? "La que había ya está hecha: no se cambia." : x.duo ? "La que había es un DUO: para moverla, ábrela y usa «Cambiar fecha»." : empezada(x) ? "La que había ya tiene kilos apuntados: no se cambia." : "";
+    S.dd = { o, id: x.id, n: L.length, fijo, que: "", dia: "", otro: false }; hojaDd();
+  }
+  function libres() { const { o } = S.dd; const out = []; let d = o.fecha; while (out.length < 4) { d = addDays(d, 1); const w = diaSem(d); if (w >= 1 && w <= 5 && !delDia(o.c.id, d, o.sin).length) out.push(d); } return out; }
+  function hojaDd() {
+    const Q = S.dd, o = Q.o, x = S.sessions[Q.id]; if (!x) { closeModal(); return; } const nx = esc(titulo(x));
+    const F = libres(); const fTx = f => new Date(f + "T12:00:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
+    const dias = `<div class="dd-dias"><div class="nd-dias" role="group" aria-label="Nuevo día">${F.map(f => `<button type="button" data-act="dd-dia" data-v="${f}" aria-pressed="${!Q.otro && Q.dia === f}">${esc(fTx(f))}</button>`).join("")}<button type="button" data-act="dd-dia" data-v="otro" aria-pressed="${Q.otro}">Otro día</button></div>${Q.otro ? `<label class="f nd-otro">Fecha<input type="date" id="dd-fecha" value="${esc(Q.dia)}" min="${esc(today())}"></label>` : ""}</div>`;
+    const op = (k, t, sub, extra) => `<div class="dd-op" data-on="${Q.que === k ? 1 : 0}"><button type="button" data-act="dd-que" data-v="${k}" aria-pressed="${Q.que === k}"><span class="nd-ck" aria-hidden="true"></span><span><b>${t}</b><small>${sub}</small></span></button>${extra && Q.que === k ? dias : ""}</div>`;
+    const go = Q.que === "sust" ? "Sustituir y diseñar" : (Q.que === "mover" || Q.que === "nueva") && Q.dia ? `${Q.que === "mover" ? "Pasarla" : "Diseñar"} al ${esc(fTx(Q.dia))}` : Q.que === "dos" ? "Dejar las dos" : "Continuar";
+    const est = x.estado === "hecha" ? "hecha" : "sin hacer"; const ne = nEj(x); const md0 = document.querySelector("#modal .modal .dd"); const y0 = md0 ? md0.parentElement.scrollTop : 0; const ab = md0 && md0.querySelector("details[open]");
+    modal(`<div class="nd dd"><h2>Ya hay una sesión ese día</h2><p class="nd-sub">${esc(corto(o.c.nombre))} · ${esc(fmtLong(o.fecha))}</p>
+      <dl class="dd-l"><div><dt>La que había</dt><dd>${nx}${Q.n > 1 ? ` y ${Q.n - 1} más` : ""}<small>${ne} ejercicio${ne === 1 ? "" : "s"} · ${est}</small></dd></div><div><dt>La nueva</dt><dd>${esc(o.nombre)}</dd></div></dl>
+      ${window.DMvisDis && DMvisDis.resumen ? `<details class="dd-res"${ab ? " open" : ""}><summary>Ver la que había</summary>${DMvisDis.resumen(x)}</details>` : ""}
+      ${Q.fijo ? `<p class="dd-fijo">${esc(Q.fijo)}</p>` : ""}
+      <div class="dd-ops" role="group" aria-label="Qué hacer con las dos">
+      ${Q.fijo ? "" : op("sust", "Sustituir la que había", "Se borra y queda la nueva") + op("mover", "Pasar la que había a otro día", "La nueva se queda en este", true)}
+      ${op("nueva", "Poner la nueva otro día", "La que había se queda como está", true)}
+      ${op("dos", "Dejar las dos este día", "Si entrena dos veces")}</div>
+      <div class="nd-pie"><button type="button" class="btn" data-act="dd-volver">${o.volver ? "Volver" : "Cancelar"}</button><button type="button" class="btn primary" data-act="dd-go">${go}</button></div></div>`);
+    const md = document.querySelector("#modal .modal"); if (md) md.scrollTop = y0;
+    const a = document.activeElement; if (a && a.id === "dd-fecha" && coarse()) a.blur();
+  }
+  const foco = sel => { const b = document.querySelector(sel); if (b) b.focus({ preventScroll: true }); };
+  A["dd-que"] = el => { const Q = S.dd; if (!Q) return; Q.que = el.dataset.v; if (!Q.dia && !Q.otro && (Q.que === "mover" || Q.que === "nueva")) Q.dia = libres()[0]; hojaDd(); foco(`[data-act="dd-que"][data-v="${Q.que}"]`); };
+  A["dd-dia"] = el => { const Q = S.dd, v = el.dataset.v; if (!Q) return; Q.otro = v === "otro"; Q.dia = Q.otro ? "" : v; hojaDd(); if (!Q.otro) foco(`[data-act="dd-dia"][data-v="${v}"]`); };
+  A["dd-volver"] = () => { const v = S.dd && S.dd.o.volver; S.dd = null; if (v) v(); else closeModal(); };
+  document.addEventListener("change", ev => { if (ev.target && ev.target.id === "dd-fecha" && S.dd) { S.dd.dia = ev.target.value; hojaDd(); foco("#dd-fecha"); } });
+  A["dd-go"] = async () => {
+    const Q = S.dd; if (!Q || Q.busy) return; const o = Q.o, x = S.sessions[Q.id];
+    if (!Q.que) { toast("Elige qué hacer con las dos sesiones"); return; }
+    const otroDia = Q.que === "mover" || Q.que === "nueva";
+    if (otroDia) { const i = document.getElementById("dd-fecha"); if (i) Q.dia = i.value;
+      if (!Q.dia) { falla("#dd-fecha", "Elige el día"); return; }
+      if (Q.dia === o.fecha) { falla("#dd-fecha", "Elige un día distinto"); return; }
+      if (delDia(o.c.id, Q.dia, o.sin).length) { falla("#dd-fecha", "Ese día también tiene sesión: elige otro"); return; } }
+    if (!x && (Q.que === "sust" || Q.que === "mover")) { closeModal(); return; }
+    Q.busy = true; const antes = new Set(Object.keys(S.sessions));
+    try { await o.crear(Q.que === "nueva" ? Q.dia : o.fecha); } finally { S.dd = null; }
+    const ns = Object.values(S.sessions).find(k => !antes.has(k.id) && k.clientId === o.c.id); if (!ns || (Q.que !== "sust" && Q.que !== "mover")) return; // si no se ha creado, la que había no se toca
+    const copia = dmClone(x);
+    try {
+      if (Q.que === "sust") { await remove("sessions/" + x.id); delete S.sessions[x.id]; }
+      else { const y = dmClone(x); y.fecha = Q.dia; y.movida = [...(y.movida || []), { de: o.fecha, a: Q.dia, motivo: "", motivoTxt: "", nota: "Se diseñó otra ese día", por: (window.dmYo && dmYo()) || "", cuando: new Date().toISOString() }]; y.actualizada = y.movida[y.movida.length - 1].cuando; await write("sessions/" + y.id, y); S.sessions[y.id] = y; }
+    } catch (e) { toast("La nueva está creada, pero la que había no se ha podido cambiar: siguen las dos ese día"); return; }
+    render();
+    toastUndo(Q.que === "sust" ? `Sustituida: ${titulo(copia)}` : `La que había pasa al ${fmtLong(Q.dia)}`, async () => { // vuelve la que había y se quita la nueva
+      try { await write("sessions/" + copia.id, copia); S.sessions[copia.id] = copia; } catch (e) { return; }
+      if (S.draft && S.draft.data && S.draft.data.id === ns.id) { clearTimeout(S.saveTimer); S.saveTimer = null; S.draft = null; }
+      try { await remove("sessions/" + ns.id); delete S.sessions[ns.id]; } catch (e) {}
+      go("cliente", { id: o.c.id });
+    }, 8000);
+  };
+  /* las otras formas de crear una sesión pasan por la misma pregunta */
+  const campos = h => { const m = document.querySelector("#modal .modal"); if (!m) return; const d = document.createElement("div"); d.hidden = true; d.innerHTML = Object.entries(h).map(([k, v]) => `<input id="${k}" value="${esc(v)}">`).join(""); Object.keys(h).forEach(k => { const e = document.getElementById(k); if (e) e.remove(); }); m.appendChild(d); };
+  const val = id => (document.getElementById(id) || {}).value || "";
+  if (A["do-dup"]) { const prev = A["do-dup"]; A["do-dup"] = () => { const s = S.draft && S.draft.data, c = s && S.clients[s.clientId]; if (!c) return; const f = val("dup-fecha") || today();
+    return mismoDia({ c, fecha: f, nombre: titulo(s), crear: fecha => { campos({ "dup-fecha": fecha }); return prev(); } }); }; }
+  if (A["ses-dup-go"]) { const prev = A["ses-dup-go"]; A["ses-dup-go"] = () => { const src = S.sessions[S.dupSrc], cid = val("dupo-cli"), c = S.clients[cid]; if (!src || !c) return prev(); const f = val("dupo-fecha") || today();
+    return mismoDia({ c, fecha: f, nombre: titulo(src), crear: fecha => { campos({ "dupo-cli": cid, "dupo-fecha": fecha }); return prev(); } }); }; }
+  if (A["nv-crear"]) { const prev = A["nv-crear"]; A["nv-crear"] = () => { const N = S.nv, c = N && S.clients[N.cid], t = N && S.templates[N.tpl]; if (!c || !t) return prev();
+    const autos = sessionsOf(c.id).filter(x => x.autoCiclo && x.estado === "plan" && !(x.registro || {}).registrada).map(x => x.id); // estas ya las quita «Empezar un entrenamiento nuevo»
+    return mismoDia({ c, fecha: N.fecha, nombre: t.nombre, sin: autos, crear: fecha => { N.fecha = fecha; return prev(); } }); }; }
 
   /* ---------- marcar una sesión como modelo ---------- */
   const sesAct = () => (S.draft && S.draft.scope === "session" && S.draft.data) || null;

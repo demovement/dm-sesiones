@@ -1,36 +1,32 @@
-/* DE MOVEMENT book · Resumen del cliente en bloques que se ordenan
-   - La pestaña Resumen de la ficha pasa a ser una cuadrícula de bloques: en tablet y ordenador, dos por fila (cada uno media pantalla);
-     en el móvil, uno debajo de otro.
-   - Bloques: Próxima sesión · A tener en cuenta (ahora un bloque propio, en ámbar, con lo pendiente contado) · Plan mes a mes ·
-     Tendencias articulares · Resumen semanal · Criterios de fase · Calendario · Resumen del caso · Sustitución.
-   - «Próxima sesión» va fija arriba, a todo el ancho; debajo, la cuadrícula.
-   - Dos columnas independientes: cada bloque se arrastra por su asa ⠿ (ratón o dedo; un hueco marca dónde caerá; con el teclado, ↑/↓ en su columna y ←/→ a la otra). El orden es de cada entrenador:
-     se guarda en config.resumenOrden[entrenador] y se aplica a todos sus clientes, sin tocar el de los demás.
-   - Los bloques que ya se quitan por cliente con «Bloques» siguen funcionando igual. */
+/* DE MOVEMENT book · Resumen del cliente en Bento Grid
+   - La pestaña Resumen de la ficha es una sola cuadrícula. «Próxima sesión» va siempre la primera; el resto son bloques que se ordenan.
+   - `colocar()` reparte los bloques con sus alturas reales para que no queden huecos:
+       ≥1024 px, 6 columnas: «Próxima sesión» ocupa 4 y el primer bloque de la lista 2, a su lado. El plan, las sesiones del mes y cualquier bloque muy alto ocupan 4
+       y a su lado se apilan los siguientes hasta igualar su altura. Lo que queda va en filas de 3, de 2 o de 1.
+       720–1023 px, 2 columnas (próxima, plan y sesiones a todo el ancho). En el móvil, una.
+   - Un bloque plegado enseña su «cara» (`.rz-cara`): próximos eventos, días entrenados, criterios que faltan, últimas marcas.
+   - Se arrastra por el asa ⠿: el bloque ocupa el sitio del que se marca al pasar por encima. Con el teclado, las flechas lo mueven un puesto.
+     El orden es de cada entrenador: config.resumenOrden[entrenador].b. Los campos c0/c1 (las dos columnas de antes) se conservan para poder volver atrás.
+   - Los bloques que se quitan por cliente con «Bloques» siguen funcionando igual. */
 (function () {
   "use strict";
   const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");
   const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
   const yoKey = () => nrm(window.dmYo ? dmYo() : "") || "_";
-  const DEF0 = ["prox", "plan"], DEF1 = ["aten", "tend", "agenda", "semana", "criterios", "resumen", "sust"];
+  const DEF = ["aten", "plan", "mes", "marcas", "agenda", "tend", "semana", "criterios", "resumen", "sust"];
   const OTRAS = ["sesiones", "estimulos", "diario", "evolucion", "contexto", "niveles", "drive", "canjeo"]; // fichas de otras pestañas
-  const NOMBRE = { aten: "A tener en cuenta", plan: "Plan mes a mes", tend: "Tendencias articulares" };
+  const NOMBRE = { aten: "A tener en cuenta", plan: "Plan mes a mes", mes: "Sesiones del mes", tend: "Tendencias articulares" };
   const GRIP = `<svg width="14" height="18" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>`;
 
   const st = document.createElement("style");
   st.textContent = `
-  .rz{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 12px;align-items:start}
+  .rz{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0 0 16px;align-items:stretch}
   @media (min-width:720px){ .rz{grid-template-columns:repeat(2,minmax(0,1fr))} }
-  .rz-col{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:60px}
-  .rz-col > *{margin:0!important;min-width:0;position:relative}
-  .rz-top{grid-column:1/-1;min-width:0}
-  .rz-top:empty{display:none}
-  .rz-top > *{margin:0!important}
-  /* si una columna se queda sin bloques, la otra ocupa todo el ancho (al arrastrar vuelven las dos) */
-  @media (min-width:720px){ body:not(.rz-dragging) .rz.rz-una > .rz-col{grid-column:1/-1} }
-  body:not(.rz-dragging) .rz.rz-una > .rz-col.rz-vacia{display:none}
-  .rz-ph{border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,transparent);flex:none}
-  body.rz-dragging .rz-col{border-radius:12px;outline:1.5px dashed color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:4px}
+  @media (min-width:1024px){ .rz{grid-template-columns:repeat(6,minmax(0,1fr))} }
+  .rz.rz-mide{align-items:start}
+  .rz > [data-rz]{position:relative}
+  .rz-ph{border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .rz > .rz-meta{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}
   .rz .tendc{padding-right:52px}
   .rz > *{margin:0!important;min-width:0}
   .rz .rz-off{display:none!important}
@@ -40,6 +36,20 @@
   .rz-grip.abs{position:absolute;top:6px;right:6px;z-index:3}
   .rz .rz-drag{position:fixed!important;z-index:60;pointer-events:none;opacity:.95;box-shadow:0 18px 40px rgba(0,0,0,.22);transform:rotate(.6deg);max-height:70vh;overflow:hidden}
   body.rz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+  .rz-cara{padding:0 16px 16px;font-size:15px}
+  /* la cara ya lo cuenta: sin etiqueta ni botón repetidos en la cabecera */
+  .rz .fcard:is([data-rz="agenda"],[data-rz="marcas"]).pleg > .fh :is(.fmeta,.mk-fhc),.rz .fcard[data-rz="marcas"] > .fh .fmeta{display:none!important}
+  .rz-cara .rz-nada{margin:0;color:var(--muted)}
+  .rz-cara > ul > li:first-child{border-top:0;padding-top:0}
+  .rz-cara > ul{list-style:none;margin:0;padding:0}
+  .rz-cara li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);line-height:1.35}
+  .rz-cara li > span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .rz-cara li > small{flex:none;font-size:13px;color:var(--muted)}
+  .rz-cara .rz-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .rz-dias > span{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--muted)}
+  .rz-dias i{width:100%;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+  .rz-dias .si i{background:var(--vis-acc-fill,var(--accent));color:var(--vis-acc-fill-ink,#fff)}
+  .rz-dias .si{color:var(--ink);font-weight:700}
   .rz-pie{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;color:var(--muted);padding:0 4px}
   .rz-pie .linkbtn{font-size:13px}
   /* Próxima sesión: a todo el ancho; en iPad y ordenador, la sesión a la izquierda y cómo va a la derecha */
@@ -114,8 +124,10 @@
   document.head.appendChild(st);
 
   /* ---------- orden por entrenador ---------- */
-  // { c0: [...], c1: [...] }: dos columnas independientes (mover un bloque no recoloca los demás)
-  function orden() { const o = ((S.config || {}).resumenOrden || {})[yoKey()]; return o && Array.isArray(o.c0) && Array.isArray(o.c1) ? o : null; }
+  const propio = () => ((S.config || {}).resumenOrden || {})[yoKey()] || null;
+  // lista única; quien ya tenía sus dos columnas las conserva, una detrás de otra
+  function orden() { const o = propio(); if (!o) return null; const L = Array.isArray(o.b) ? o.b : Array.isArray(o.c0) && Array.isArray(o.c1) ? [...o.c0, ...o.c1] : null; return L && L.filter(k => k !== "prox"); }
+  const copia = o => (o ? JSON.parse(JSON.stringify(o)) : null);
   async function guardarOrden(ids) {
     if (!S.config) { toast("Aún no se ha cargado la configuración"); return; }
     const todos = { ...((S.config || {}).resumenOrden || {}) };
@@ -181,11 +193,36 @@
     return "";
   }
   function pintarResumenes(c, rz) {
-    rz.querySelectorAll(".rz-col > .fcard[data-rz]").forEach(el => {
+    rz.querySelectorAll(":scope > .fcard[data-rz]").forEach(el => {
       const k = el.dataset.rz; const sm = el.querySelector(":scope > .fh .fx-tt small"); if (!sm) return;
       const t = resumenDe(k, c, el); if (!t) return;
       if (!sm.dataset.orig) { sm.dataset.orig = sm.textContent; sm.title = sm.textContent; }
       sm.innerHTML = t;
+    });
+  }
+  /* cara de un bloque plegado: lo que se quiere saber sin abrirlo */
+  function caraDe(k, c) {
+    if (k === "marcas") return window.DMmarcas && DMmarcas.cara ? DMmarcas.cara(c) : "";
+    if (k === "agenda") {
+      const L = (Array.isArray(c.eventos) ? c.eventos : []).filter(e => e && e.fecha && e.fecha >= today()).map(e => ({ f: e.fecha, t: e.titulo || (TIPO_EV[e.tipo] || "Evento").replace(/^[^A-Za-zÀ-ÿ]+/, "") || "Evento", ev: true }))
+        .concat(sessionsOf(c.id).filter(s => s.estado === "plan" && s.fecha >= today()).map(s => ({ f: s.fecha, t: s.plantilla || "Sesión" }))).sort((a, b) => a.f.localeCompare(b.f));
+      const v = L.slice(0, 3), ev = L.find(e => e.ev); if (ev && !v.includes(ev)) v[v.length - 1] = ev; // el próximo evento siempre sale
+      return v.length ? `<ul>${v.map(e => `<li><span>${e.ev ? `<b>${esc(e.t)}</b>` : esc(e.t)}</span><small>${esc(fmt(e.f))}</small></li>`).join("")}</ul>` : `<p class="rz-nada">Sin sesiones ni citas próximas.</p>`;
+    }
+    if (k === "semana") {
+      const H = sessionsOf(c.id).filter(x => x.estado === "hecha"); const D7 = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6));
+      return `<div class="rz-dias" role="img" aria-label="Días entrenados: ${esc(D7.filter(f => H.some(x => x.fecha === f)).map(f => fmt(f)).join(", ") || "ninguno")}">${D7.map(f => { const x = H.filter(y => y.fecha === f), d = new Date(f + "T12:00:00"); return `<span class="${x.length ? "si" : ""}">${"DLMXJVS"[d.getDay()]}<i>${d.getDate()}</i></span>`; }).join("")}</div>`;
+    }
+    if (k === "criterios") {
+      const L = criteriosFor(c).filter((_, i) => !critOk(c, i)).map(critText); return L.length ? `<ul>${L.slice(0, 3).map(t => `<li><span>${esc(t)}</span></li>`).join("")}</ul>` : "";
+    }
+    if (k === "resumen") { const u = (c.resumenes || []).slice(-1)[0]; const t = String((u && (u.texto || u.txt)) || "").replace(/[#*_]/g, "").replace(/\s+/g, " ").trim(); return t ? `<p style="margin:0;line-height:1.45">${esc(t.slice(0, 160))}${t.length > 160 ? "…" : ""}</p>` : ""; }
+    return "";
+  }
+  function pintarCaras(c, rz) {
+    rz.querySelectorAll(":scope > .fcard[data-rz]").forEach(el => {
+      const v = el.querySelector(":scope > .rz-cara"); if (v) v.remove(); if (!el.classList.contains("pleg")) return;
+      let h = ""; try { h = caraDe(el.dataset.rz, c); } catch (e) { console.error(e); } if (h) el.insertAdjacentHTML("beforeend", `<div class="rz-cara">${h}</div>`);
     });
   }
   function pintarTendencias(c, tend) {
@@ -197,11 +234,37 @@
     else tdh.insertAdjacentHTML("afterend", `<p class="rz-tvac">Ninguna activa.</p>`);
   }
 
-  /* una columna sin bloques a la vista no deja hueco */
-  function una(rz) {
-    const C = colsDe(rz); const v = C.map(col => !visiblesDe(col).length);
-    C.forEach((col, i) => col.classList.toggle("rz-vacia", v[i])); rz.classList.toggle("rz-una", v[0] !== v[1]);
+  /* ---------- colocación: sin huecos, con las alturas reales ---------- */
+  const bloques = rz => [...rz.children].filter(x => x.dataset.rz && x.dataset.rz !== "prox" && !x.classList.contains("rz-off"));
+  const ANCHOS = ["plan", "mes"]; // siempre 4 columnas
+  function colocar(rz) {
+    if (!rz || rz.classList.contains("fx-off") || !rz.offsetWidth) return;
+    const prox = rz.querySelector(':scope > [data-rz="prox"]'), L = bloques(rz), G = 16;
+    const pon = (el, col, fila) => { el.style.gridColumn = col; el.style.gridRow = fila || ""; };
+    if (innerWidth < 720) { [prox, ...L].forEach(el => el && pon(el, "")); return; }
+    if (innerWidth < 1024) {
+      if (prox) pon(prox, "1/-1"); let par = 0;
+      L.forEach((el, i) => { if (ANCHOS.includes(el.dataset.rz)) { pon(el, "1/-1"); par = 0; return; } const sig = L[i + 1]; const solo = !par && (!sig || ANCHOS.includes(sig.dataset.rz)); pon(el, solo ? "1/-1" : "span 1"); par = solo ? 0 : 1 - par; });
+      return;
+    }
+    // medir a su ancho natural (4 columnas los grandes, 2 los demás)
+    rz.classList.add("rz-mide"); L.forEach(el => pon(el, ANCHOS.includes(el.dataset.rz) ? "span 4" : "span 2"));
+    const alto = new Map(L.map(el => [el, el.offsetHeight])); const grandes = new Set(L.filter(el => ANCHOS.includes(el.dataset.rz) || alto.get(el) > 560));
+    grandes.forEach(el => { if (!ANCHOS.includes(el.dataset.rz)) pon(el, "span 4"); }); grandes.forEach(el => alto.set(el, el.offsetHeight));
+    rz.classList.remove("rz-mide");
+    let fila = 1; const Q = L.slice();
+    if (prox) { const i = Q.findIndex(el => !grandes.has(el)); const lado = i >= 0 ? Q.splice(i, 1)[0] : null; pon(prox, lado ? "1/span 4" : "1/-1", 1); if (lado) pon(lado, "5/span 2", 1); fila = 2; }
+    let cola = [];
+    const filas = () => { while (cola.length) { const k = cola.length; const nf = k === 1 ? 1 : k === 2 || k === 4 ? 2 : 3; const w = 6 / nf; cola.splice(0, nf).forEach((el, j) => pon(el, `${j * w + 1}/span ${w}`, fila)); fila++; } };
+    while (Q.length) {
+      const el = Q.shift(); if (!grandes.has(el)) { cola.push(el); continue; }
+      filas(); const lado = []; let h = 0;
+      for (;;) { const i = Q.findIndex(x => !grandes.has(x)); if (i < 0 || (lado.length && h + G + alto.get(Q[i]) / 2 > alto.get(el))) break; h += alto.get(Q[i]) + (lado.length ? G : 0); lado.push(Q.splice(i, 1)[0]); } // los pequeños que siguen, aunque haya otro grande en medio
+      const m = Math.max(1, lado.length); pon(el, lado.length ? "1/span 4" : "1/-1", `${fila}/span ${m}`); lado.forEach((x, j) => pon(x, "5/span 2", fila + j)); fila += m;
+    }
+    filas();
   }
+  let rT = 0; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (!D) colocar(document.querySelector("#main > .rz")); }, 80); });
 
   function montar() {
     const m = document.getElementById("main"); if (!m) return;
@@ -218,28 +281,20 @@
     const piezas = {};
     const now = m.querySelector(":scope > .card.now");
     if (now) { now.dataset.rz = "prox"; piezas.aten = atencion(now); piezas.prox = now; }
-    const plan = m.querySelector(":scope > .card.pmv"); if (plan) { plan.dataset.rz = "plan"; piezas.plan = plan; }
+    for (const k of ["plan", "mes"]) { const x = m.querySelector(`:scope > .card.pmv-${k}`); if (x) { x.dataset.rz = k; piezas[k] = x; } }
     const tend = m.querySelector(":scope > .tendc"); if (tend) { tend.dataset.rz = "tend"; piezas.tend = tend; }
     g.querySelectorAll(".fcard[data-card]").forEach(cd => { const k = cd.dataset.card; if (OTRAS.includes(k)) return; cd.dataset.rz = k; piezas[k] = cd; });
-    rz.querySelectorAll(".rz-col > [data-rz]").forEach(x => { if (!piezas[x.dataset.rz]) piezas[x.dataset.rz] = x; });
-    // «Próxima sesión», arriba y a todo el ancho: no se arrastra
-    let top = rz.querySelector(":scope > .rz-top");
-    if (!top) { top = document.createElement("div"); top.className = "rz-top"; rz.prepend(top); }
+    rz.querySelectorAll(":scope > [data-rz]").forEach(x => { if (!piezas[x.dataset.rz]) piezas[x.dataset.rz] = x; });
+    // «Próxima sesión», siempre la primera: no se arrastra
     if (piezas.prox) {
       const fase = piezas.prox.querySelector(":scope > .nfase"), ult = piezas.prox.querySelector(".nmain > .nlast"); if (fase && ult) fase.prepend(ult);
-      piezas.prox.classList.remove("fx-off"); top.replaceChildren(piezas.prox); delete piezas.prox;
+      piezas.prox.classList.remove("fx-off"); const v = rz.querySelector(':scope > [data-rz="prox"]'); if (v && v !== piezas.prox) v.remove(); rz.prepend(piezas.prox); delete piezas.prox;
     }
-    // columnas
-    let cols = [...rz.querySelectorAll(":scope > .rz-col")];
-    if (cols.length !== 2) { rz.querySelectorAll(":scope > .rz-col").forEach(x => x.remove()); cols = [0, 1].map(i => { const d = document.createElement("div"); d.className = "rz-col"; d.dataset.col = i; rz.appendChild(d); return d; }); }
-    // orden: el del entrenador; lo nuevo, en su columna de serie
-    const mio = orden() || { c0: DEF0, c1: DEF1 };
-    const usados = new Set();
-    const lista = [mio.c0.filter(k => piezas[k]), mio.c1.filter(k => piezas[k])];
-    lista.flat().forEach(k => usados.add(k));
-    Object.keys(piezas).forEach(k => { if (usados.has(k)) return; (DEF0.includes(k) ? lista[0] : lista[1]).push(k); });
-    lista.forEach((L, ci) => L.forEach(k => {
-      const el = piezas[k]; cols[ci].appendChild(el);
+    // orden: el del entrenador; lo nuevo, detrás de lo que le precede de serie
+    const L = (orden() || DEF).filter(k => piezas[k]);
+    Object.keys(piezas).forEach(k => { if (L.includes(k)) return; const antes = DEF.slice(0, Math.max(0, DEF.indexOf(k))).reverse().find(x => L.includes(x)); L.splice(antes ? L.indexOf(antes) + 1 : L.length, 0, k); });
+    L.forEach(k => {
+      const el = piezas[k]; rz.appendChild(el);
       el.classList.remove("fx-off");
       el.classList.toggle("rz-off", el.classList.contains("fcard") ? !visibleCard(c, k) : false);
       if (!el.querySelector(":scope .rz-grip")) {
@@ -247,8 +302,8 @@
         if (fh) { const fold = fh.querySelector(".fold"); const a = asa(k, (FCARDS[k] || {}).t || k, false); fold ? fold.before(a) : fh.appendChild(a); }
         else el.appendChild(asa(k, NOMBRE[k] || k, true));
       }
-    }));
-    una(rz); pintarResumenes(c, rz); pintarTendencias(c, piezas.tend);
+    });
+    pintarResumenes(c, rz); pintarCaras(c, rz); pintarTendencias(c, piezas.tend);
     // pie con la explicación y volver al orden de serie
     let pie = rz.querySelector(":scope > .rz-pie");
     if (!pie) { pie = document.createElement("div"); pie.className = "rz-pie"; }
@@ -257,93 +312,64 @@
     rz.classList.toggle("fx-off", !enRes);
     // si todo el Resumen está en la cuadrícula, no es «pestaña vacía»
     if (enRes) {
-      const vac = m.querySelector(":scope > .fx-vacio"); const visibles = [...rz.querySelectorAll(".rz-col > [data-rz], .rz-top > [data-rz]")].some(x => !x.classList.contains("rz-off"));
+      const vac = m.querySelector(":scope > .fx-vacio"); const visibles = [...rz.querySelectorAll(":scope > [data-rz]")].some(x => !x.classList.contains("rz-off"));
       if (vac && visibles) vac.remove();
       const quedan = [...g.querySelectorAll(".fcard")].some(x => !x.classList.contains("fx-off"));
       g.classList.toggle("fx-off", !quedan);
     }
+    colocar(rz);
   }
 
-  /* ---------- arrastrar: el bloque sigue al dedo y un hueco marca dónde caerá ---------- */
+  /* ---------- arrastrar: el bloque sigue al dedo y ocupa el sitio del que queda marcado ---------- */
   let D = null;
-  const colsDe = rz => [...rz.querySelectorAll(":scope > .rz-col")];
-  const visiblesDe = col => [...col.children].filter(x => x.dataset.rz && !x.classList.contains("rz-off") && (!D || x !== D.el));
-  const idsCol = col => [...col.children].filter(x => x.dataset.rz).map(x => x.dataset.rz);
-  // «prox» se sigue guardando la primera: si se quita este cambio, vuelve a su sitio
-  const ordenDe = rz => { const C = colsDe(rz); return { c0: ["prox", ...idsCol(C[0])], c1: idsCol(C[1]) }; };
-  const mismo = (a, b) => a.c0.join() === b.c0.join() && a.c1.join() === b.c1.join();
-  function destino(x, y) {
-    const C = colsDe(D.rz); const r0 = C[0].getBoundingClientRect(), r1 = C[1].getBoundingClientRect();
-    const lado = Math.abs(r0.left - r1.left) > 20; // dos columnas una al lado de otra
-    const phH = D.ph.getBoundingClientRect().height + 14;
-    // posición «como si el hueco no estuviera», para que no baile
-    const mid = t => { const r = t.getBoundingClientRect(); let top = r.top; if (D.ph.parentElement === t.parentElement && (D.ph.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)) top -= phH; return top + r.height / 2; };
-    let col;
-    if (lado) col = x < (r0.right + r1.left) / 2 ? C[0] : C[1];
-    else { // apiladas (móvil): una sola lista
-      const todos = [...visiblesDe(C[0]), ...visiblesDe(C[1])];
-      const t = todos.find(t => y < mid(t)); return t ? { col: t.parentElement, antes: t } : { col: C[1], antes: null };
-    }
-    const t = visiblesDe(col).find(t => y < mid(t));
-    return { col, antes: t || null };
-  }
+  const ids = rz => [...rz.children].filter(x => x.dataset.rz && x.dataset.rz !== "prox").map(x => x.dataset.rz);
+  const guardaLista = rz => guardarOrden({ ...(propio() || {}), b: ids(rz) });
+  const deshace = antes => () => { guardarOrden(antes); render(); };
   document.addEventListener("pointerdown", ev => {
     const h = ev.target.closest && ev.target.closest(".rz-grip"); if (!h) return;
-    const el = h.closest(".rz-col > [data-rz]"); if (!el) return;
+    const el = h.closest(".rz > [data-rz]"); if (!el) return;
     ev.preventDefault(); try { h.setPointerCapture(ev.pointerId); } catch (e) {}
-    D = { el, rz: el.closest(".rz"), antes: ordenDe(el.closest(".rz")), x: ev.clientX, y: ev.clientY, mov: false };
+    D = { el, rz: el.closest(".rz"), x: ev.clientX, y: ev.clientY, mov: false, meta: null };
   });
   document.addEventListener("pointermove", ev => {
     if (!D) return;
     if (!D.mov) {
       if (Math.hypot(ev.clientX - D.x, ev.clientY - D.y) < 6) return;
-      D.mov = true; const r = D.el.getBoundingClientRect();
-      D.dx = ev.clientX - r.left; D.dy = ev.clientY - r.top;
-      D.ph = document.createElement("div"); D.ph.className = "rz-ph"; D.ph.style.height = Math.min(r.height, innerHeight * 0.7) + "px";
-      D.el.before(D.ph);
-      document.body.classList.add("rz-dragging"); // antes de medir: si había una sola columna a la vista, vuelven las dos
-      const w = Math.min(r.width, D.ph.parentElement.getBoundingClientRect().width); D.dx = Math.min(D.dx, w - 24);
-      D.el.classList.add("rz-drag"); D.el.style.width = w + "px";
+      D.mov = true; const r = D.el.getBoundingClientRect(); D.dx = ev.clientX - r.left; D.dy = ev.clientY - r.top;
+      D.ph = document.createElement("div"); D.ph.className = "rz-ph"; D.ph.style.cssText = `height:${r.height}px;grid-column:${D.el.style.gridColumn || "auto"};grid-row:${D.el.style.gridRow || "auto"}`;
+      D.el.before(D.ph); document.body.classList.add("rz-dragging"); D.el.classList.add("rz-drag"); D.el.style.width = r.width + "px";
     }
     D.el.style.left = (ev.clientX - D.dx) + "px"; D.el.style.top = (ev.clientY - Math.min(D.dy, 40)) + "px";
-    const d = destino(ev.clientX, ev.clientY);
-    if (d.antes) { if (D.ph.nextElementSibling !== d.antes || D.ph.parentElement !== d.col) d.antes.before(D.ph); }
-    else if (D.ph.parentElement !== d.col || d.col.lastElementChild !== D.ph) {
-      // al final de la columna (pero antes de los ocultos y del bloque arrastrado)
-      d.col.appendChild(D.ph);
-    }
+    // la cuadrícula no se mueve mientras se arrastra: solo se marca el bloque cuyo sitio va a ocupar
+    const t = bloques(D.rz).find(x => { if (x === D.el) return false; const r = x.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }) || null;
+    if (t !== D.meta) { if (D.meta) D.meta.classList.remove("rz-meta"); if (t) t.classList.add("rz-meta"); D.meta = t; }
     if (ev.clientY < 80) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 80) window.scrollBy(0, 14);
   }, { passive: true });
-  function soltar() {
+  function soltar(ev) {
     if (!D) return; const d = D; D = null;
-    document.body.classList.remove("rz-dragging");
-    if (!d.mov) return;
+    document.body.classList.remove("rz-dragging"); if (!d.mov) return;
     d.ph.replaceWith(d.el); d.el.classList.remove("rz-drag"); d.el.style.width = d.el.style.left = d.el.style.top = "";
-    una(d.rz); const ahora = ordenDe(d.rz);
-    if (mismo(ahora, d.antes)) return;
-    guardarOrden(ahora);
-    toastUndo("Orden guardado para todos tus clientes", () => { guardarOrden(d.antes); render(); });
+    if (d.meta) d.meta.classList.remove("rz-meta");
+    if (d.meta && ev.type === "pointerup") {
+      const antes = copia(propio()); const baja = d.el.compareDocumentPosition(d.meta) & Node.DOCUMENT_POSITION_FOLLOWING; baja ? d.meta.after(d.el) : d.meta.before(d.el);
+      guardaLista(d.rz); toastUndo("Orden guardado para todos tus clientes", deshace(antes));
+    }
+    colocar(d.rz); const pie = d.rz.querySelector(":scope > .rz-pie"); if (pie) d.rz.appendChild(pie);
   }
   document.addEventListener("pointerup", soltar); document.addEventListener("pointercancel", soltar);
-  // teclado: ↑/↓ dentro de su columna, ←/→ a la otra columna
+  // teclado: ↑ o ← un puesto antes; ↓ o → un puesto después
   document.addEventListener("keydown", ev => {
     const h = ev.target.closest && ev.target.closest(".rz-grip"); if (!h) return;
     const k = ev.key; if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) return;
     ev.preventDefault();
-    const el = h.closest(".rz-col > [data-rz]"); const rz = el.closest(".rz"); const C = colsDe(rz); const col = el.parentElement;
-    if (k === "ArrowUp" || k === "ArrowDown") {
-      const L = visiblesDe(col); const i = L.indexOf(el); const j = k === "ArrowUp" ? i - 1 : i + 1; if (j < 0 || j >= L.length) return;
-      if (j < i) L[j].before(el); else L[j].after(el);
-    } else {
-      const otra = C[k === "ArrowLeft" ? 0 : 1]; if (otra === col) return;
-      const i = visiblesDe(col).indexOf(el); const L = visiblesDe(otra); if (L[i]) L[i].before(el); else otra.appendChild(el);
-    }
-    una(rz); h.focus(); guardarOrden(ordenDe(rz));
+    const el = h.closest(".rz > [data-rz]"), rz = el.closest(".rz"), L = bloques(rz), i = L.indexOf(el), t = L[k === "ArrowUp" || k === "ArrowLeft" ? i - 1 : i + 1]; if (!t) return;
+    L.indexOf(t) < i ? t.before(el) : t.after(el);
+    colocar(rz); h.focus(); guardaLista(rz);
   });
-  A["rz-reset"] = () => { const antes = orden(); guardarOrden(null); render(); toastUndo("Vuelve el orden de serie", () => { guardarOrden(antes); render(); }); };
+  A["rz-reset"] = () => { const antes = copia(propio()); guardarOrden(null); render(); toastUndo("Vuelve el orden de serie", deshace(antes)); };
 
   /* ---------- enganches ---------- */
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { montar(); } catch (e) { console.error(e); } return r; }; })(render);
   if (A["fx-tab"]) A["fx-tab"] = (function (prev) { return function (el) { const r = prev(el); try { montar(); } catch (e) { console.error(e); } return r; }; })(A["fx-tab"]);
-  window.DMresumen = { montar, orden };
+  window.DMresumen = { montar, orden, colocar };
 })();

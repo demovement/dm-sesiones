@@ -136,7 +136,14 @@
   body.vis-fic #main .pmv-goal :is(small,span,b,p,div,h3,label){color:inherit}
   body.vis-fic #main .pmv-goal :is(.pmv-gi,svg){color:var(--ok)!important}
   body.vis-fic #main .pmv-goal button{color:var(--ok)!important;background:transparent!important;border-color:color-mix(in srgb,var(--ok) 35%,transparent)!important}
-  body.vis-fic #main .pmv-ses{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:16px 0 0!important;margin-top:16px}
+  body.vis-fic #main .pmv-ses{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0}
+  /* en el PC, los bloques del Resumen tienen algo de relieve (lo pidió David, dic. 2026); en móvil y tablet, planos */
+  @media (min-width:1024px){
+    body.vis-fic #main .rz > [data-rz]{box-shadow:0 1px 2px var(--vf-re1),0 10px 28px var(--vf-re2),inset 0 1px 0 var(--vf-re3)!important}
+    body.vis-fic #main .rz{--vf-re1:rgba(29,29,27,.12);--vf-re2:rgba(29,29,27,.16);--vf-re3:rgba(255,255,255,.9)}
+    ${[':root[data-theme="dark"] body.vis-fic #main .rz{', '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.vis-fic #main .rz{'].map((p, i) => p + '--vf-re1:rgba(0,0,0,.5);--vf-re2:rgba(0,0,0,.6);--vf-re3:rgba(255,255,255,.12)}' + (i ? '}' : '')).join('')}
+    body.vis-fic #main .rz > .pmv-plan{--vf-re3:rgba(255,255,255,.3)}
+  }
 
   /* ---------- Sesiones: lista limpia ---------- */
   body.vis-fic #main .srowx{border-bottom:1px solid var(--line)}
@@ -149,7 +156,7 @@
   body.vis-fic #main .srow .dot{width:8px!important;height:8px!important}
 
   /* ---------- Aire: más entre bloques (16) que dentro (8), sin cajas dentro de cajas ---------- */
-  body.vis-fic #main :is(.rz,.rz-col,.fgrid,.fgrid > .fcol){gap:16px}
+  body.vis-fic #main :is(.rz,.fgrid,.fgrid > .fcol){gap:16px}
   body.vis-fic #main .fgrid.fx-one > .fcol:not(:has(> :not(.fx-off))){display:none!important}
   body.vis-fic #main .pmv-obj{gap:16px}
   /* Evolución: la pestaña ya lo dice; sus tarjetas van sueltas, sin otra que las envuelva */
