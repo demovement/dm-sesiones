@@ -162,3 +162,16 @@ alter default privileges in schema public revoke all on tables from anon;
 alter default privileges in schema public revoke all on sequences from anon;
 alter default privileges in schema public revoke execute on functions from public, anon;
 alter default privileges in schema public grant execute on functions to authenticated;
+
+-- 8) Mensajes programados: todo el equipo los lee, solo los admins los crean, cambian o borran (dic. 2026)
+-- Reglas restrictivas: se suman a las de 7b. Se puede ejecutar más de una vez. Para quitarlas: las tres líneas «drop policy».
+drop policy if exists "programados: crea admin" on public.docs;
+create policy "programados: crea admin" on public.docs as restrictive for insert to authenticated
+  with check (collection <> 'programados' or privado.mi_rol() = 'admin');
+drop policy if exists "programados: edita admin" on public.docs;
+create policy "programados: edita admin" on public.docs as restrictive for update to authenticated
+  using (collection <> 'programados' or privado.mi_rol() = 'admin')
+  with check (collection <> 'programados' or privado.mi_rol() = 'admin');
+drop policy if exists "programados: borra admin" on public.docs;
+create policy "programados: borra admin" on public.docs as restrictive for delete to authenticated
+  using (collection <> 'programados' or privado.mi_rol() = 'admin');

@@ -365,7 +365,7 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - «Si cae en fin de semana, el viernes antes» (marcado de serie en los mensuales). La hoja enseña los próximos días antes de guardar.
 - Al equipo le llega como un comunicado más: ventana al abrir, tarjeta en Hoy y «Marcar como leído». Cada envío se lee aparte (`comleido`, id del envío = `id__fecha`). Si no se lee, desaparece a la semana o sigue hasta el siguiente envío.
 - **No es una notificación del móvil:** cada dispositivo calcula al abrir la app si toca. Quien no la abra no lo ve. Al crear, cambiar los días o reanudar se cuenta desde hoy: nunca salen envíos atrasados.
-- Datos: colección `programados` (tabla `docs`). En la app solo lo ven los admins; la protección en la base de datos está preparada en `propuesta-ux/mensajes-inactivos/solo-admins-programan.sql` (sin aplicar).
+- Datos: colección `programados` (tabla `docs`). Solo los admins los crean, cambian o borran, también en la base de datos (`supabase-schema.sql`, sección 8); el equipo solo los lee.
 - Para volver atrás: quitar su línea de `index.html`.
 
 ## Clientes sin venir (`inactivos.js`)
