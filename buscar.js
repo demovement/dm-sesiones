@@ -40,6 +40,7 @@
     ["Notas y comunicados", "Menú de cuenta", "mensajes equipo avisos recibidos enviados", "chat", act("cm-lista")],
     ["Mensajes programados", "Centro", "recurrentes automaticos aviso equipo recordatorio creditos timp abono fin de mes", "calendar", act("pg-lista"), adm],
     ["Clientes sin venir", "Centro", "inactivos ausentes sin actividad dias motivo", "calendar", () => A["ina-centro"](), adm],
+    ["Mensualidades", "Centro", "pendientes de pago pagar pagado cobro cuota mes", "calendar", () => A["mp-centro"](), adm],
     ["Incidencias", "Hoy", "notion pendiente", "alert", () => { S.ce = false; DMdh.abrir("incid"); }],
     ["Enlace de incidencias", "Menú de cuenta", "notion mes tabla cambiar", "link", act("inc-enlace"), adm],
     ["Personas y copias", "Menú de cuenta", "copia seguridad exportar importar equipo permisos cuentas aprobar", "save", act("bk-team"), adm],

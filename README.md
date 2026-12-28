@@ -238,6 +238,12 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-disenar.js` de `index.html`.
 
+## Mensualidades: «Pendiente de pago» (`pagos.js`)
+
+- **Para todos:** Centro › «Mensualidades», solo admins. Un interruptor por mes deja pendientes a todos los clientes activos (no a antiguos, canjeos ni fichas de sustitución). Desde el día 20 propone el mes siguiente.
+- **Uno a uno:** en la ficha, el interruptor lo apaga cualquiera del equipo cuando el cliente ha pagado (con Deshacer). Un error antiguo lo corrige un admin en «Han pagado» › «No ha pagado».
+- **Datos:** `pagos` (un mes, solo la escriben admins: `supabase-schema.sql`, sección 10) y `pagados` (quién lo marcó y cuándo). Las fichas no se tocan; quitar `pagos.js` de `index.html` lo revierte.
+
 ## Ficha del cliente con la nueva línea visual (`visual-ficha.js`)
 
 - **Cabecera en dos mitades (28 dic. 2026):** el nombre va en una franja sin caja y, debajo, desde 1024 px, dos mitades (`.vf-med`): a la izquierda condición, etiquetas y notas (`.cx`); a la derecha (`.vf-der`) incidencias, «Para no olvidar» (a 20 px) y los logros en una fila que se abre con «Ver logros». Sin avisos, la tarjeta ocupa todo el ancho. Con más de 4 notas o recordatorios se ven 3 y «Ver N más». Objetivo: llegar antes a las pestañas.

@@ -73,6 +73,7 @@
       { t: "«Plan mes a mes»: arriba su meta a largo plazo (se marca «✓ Conseguida» al lograrla). Debajo, cada mes con su objetivo principal en grande (✎ para cambiarlo), los secundarios y sus sesiones: hechas, la siguiente y las que faltan.", v: row(chip("🏁 Completar 10K", "var(--accent)"), pill("🎯 Correr 5 km sin dolor", "var(--ok)"), chip("Dic 3/8", "var(--accent)")) },
       { t: "Al final del plan, «Cómo siguen sus sesiones»: «Progresar con sus cargas» (al registrar, sus kg pasan solos a la siguiente con la misma plantilla) o «Las cargas las pongo yo».", v: row(pill("🔁 Progresar con sus cargas", "var(--accent)"), chip("✋ Las cargas las pongo yo")) },
       { t: "¿Cambiáis de plantilla o de bloque? «Empezar un entrenamiento nuevo»: eliges la plantilla y la fecha, te dice qué va a pasar y abre la sesión para diseñarla.", v: row(btn("🆕 Empezar un entrenamiento nuevo", 1)) },
+      { t: "Si sale «Pendiente de pago», apaga el interruptor solo cuando haya abonado la mensualidad. En Clientes, el filtro «Pendientes de pago» los junta a todos.", v: row(pill("Pendiente de pago · enero", "var(--bad)")) },
       { t: "Cada 3 meses te avisa con sus logros y un mensaje para enviarle.", v: row(pill("🎉 Para celebrar", "var(--ok)")) },
       { t: "«Sesiones» es una lista: fecha, plantilla, estado con su punto de color y EVA/RPE. «Ficha» va en una sola columna con campos grandes, fáciles de rellenar.", v: row(chip("26 nov · Hecha", "var(--ok)"), chip("EVA 0→0 · RPE 5")) },
       { t: "En «Ficha» › Contexto marca todos los deportes que practica. Si falta alguno, «+ Otro».", v: row(chip("Running", "var(--accent)"), chip("Pádel", "var(--accent)"), chip("Ciclismo"), chip("+ Otro")) },
@@ -222,6 +223,7 @@
       { t: "Si registras la sesión de otra persona, constará que la has dado tú. Mejor que la registre quien la dio.", v: alerta("var(--warn)", "Sesiones sin registrar", "de Ana · hace 6 días") },
       { t: "«El equipo»: clientes de cada entrenador, a quién cubre y sus vacaciones. «Ver clientes» los enseña sin cambiar tu «Mi día».", v: row(chip("Ana"), btn("Ver clientes")) },
       { t: "«Clientes sin venir»: todos los que llevan más de 10 días sin sesiones, por motivos. «Sin motivo todavía» son los que su entrenador aún no ha contestado; también puedes ponerlo tú.", v: row(chip("Sin motivo todavía: 2"), btn("Ver")) },
+      { t: "«Mensualidades»: un interruptor marca a todos los clientes como «Pendiente de pago» en el mes que elijas. Abajo ves quién falta y quién ha pagado. Si lo apagas, desaparece para todos, pero se guarda quién había pagado.", v: row(chip("Pendientes de pago · enero"), btn("Ha pagado")) },
       { t: "«Mensajes programados»: avisos al equipo que salen solos, un día concreto, cada semana, un día del mes o unos días antes de fin de mes. Antes de guardar ves los próximos días en que saltará, y después, quién lo ha leído. Puedes pausarlos.", v: row(chip("Una semana antes de fin de mes"), btn("Programar", 1)) }
     ] },
     { id: "equipo", g: "Equipo", ic: "users", c: "var(--bad)", t: "Personas y copias", s: "Solo admins", admin: true, p: [
