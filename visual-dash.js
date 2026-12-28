@@ -6,7 +6,7 @@
    dato clave (el aviso más importante o la última sesión); los compartidos llevan una marca discreta. Columnas de fase con
    título y número. La cabecera y los filtros, comunes con Lista, están en index.html (clVista, clFiltros).
    Hoy (fase 1 de UX, dic. 2026): arriba la tarjeta «Siguiente» (.vh-sig: cliente, qué tener en cuenta, última vez y un
-   solo botón lleno, `vh-reg`); debajo «Después» (.vh-des) con el resto; «Ordenar» (`vh-ord`, S.vhOrd) enseña la lista entera
+   solo botón lleno, `vh-reg`); al lado o debajo, «Después» (.vh-des) con el resto; «Ordenar» (`vh-ord`, S.vhOrd) enseña la lista entera
    con las asas. Lo que puede esperar va plegado en «Cuando tengas un momento» (.vh-mom, `vh-mom`, S.vhMom): sesiones pasadas
    sin registrar (.hsec-pend, movida dentro), avisos, celebraciones, incidencias y viernes (DMdh.lineas; el detalle se abre
    debajo, `li.vh-x`) y sustituciones (DMcubrir.lineas). El aviso urgente va siempre a la vista: urgente() = .vh-urg. La semana se pliega con
@@ -137,6 +137,15 @@
   body.vis-hoy .hsec-hoy:has(> .vh-sig){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
   @media (min-width:900px){ body.vis-hoy .hsec-hoy.vh-dos{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)} .vh-pl2.dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
   body.vis-hoy #main > .stack{gap:16px}
+  /* «Siguiente» mide lo que ocupa; con un día largo, «Cuando tengas un momento» sube a su lado de «Después» (reparte) */
+  body.vis-hoy .hsec-hoy.vh-dos:is(.vh-mide,.vh-corta){align-items:start}
+  .vh-mide .vh-mom .bt-d,.vh-mom.vh-mide .bt-d{display:none}
+  @media (min-width:900px){
+    body.vis-hoy .hsec-hoy.vh-alta{grid-template-rows:auto 1fr} .vh-alta > .vh-des{grid-column:2;grid-row:1/3} .vh-alta > .vh-mom{grid-column:1;grid-row:2;display:flex;flex-direction:column} .vh-alta > .vh-mom > .bt{flex:1}
+    .vh-alta.vh-corta > .vh-mom > .bt{flex:none}
+  }
+  @media (min-width:1024px){ .vh-mom.vh-a2 .bt-t{grid-column:span 6} .vh-mom.vh-a2 .bt-u{grid-column:1/-1} }
+  @media (max-width:1024px),(pointer:coarse){ html body.vis-hoy .vh-des .hdone{min-height:44px} }
   /* tarjetas con un dato (.bt): las usan «Cuando tengas un momento» y Centro. En el ordenador, 12 columnas y cada fila llena (\`anchos\`); si no, de dos en dos */
   .bt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-auto-flow:dense}
   .bt-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px;overflow-wrap:anywhere}
@@ -276,6 +285,29 @@
     if (pen) { if (S.vhMom) d.querySelector(".vh-x").append(pen); else pen.remove(); }
     sec.after(d);
   }
+  // que ninguna tarjeta quede vacía para igualar a la de al lado: mide y elige dónde va «Cuando tengas un momento»
+  const pc = matchMedia("(min-width:900px)");
+  function reparte() {
+    const sec = document.querySelector("#main .hsec-hoy.vh-dos"); if (S.view !== "hoy" || !sec || !sec.offsetParent) return;
+    const sig = sec.querySelector(":scope > .vh-sig"), des = sec.querySelector(":scope > .vh-des"), mom = document.querySelector("#main .vh-mom"); if (!sig || !des) return;
+    let alta = false, a2 = false, corta = false;
+    if (pc.matches) {
+      const alto = el => el.getBoundingClientRect().height, era = sec.className, eraM = mom && mom.className; sec.classList.remove("vh-corta"); sec.classList.add("vh-mide");
+      const W = sig.getBoundingClientRect().width, hs = alto(sig), hd = alto(des); let falta = hd - hs;
+      if (falta > 40 && mom) {
+        mom.style.width = W + "px"; mom.classList.add("vh-mide"); const con = dos => { mom.classList.toggle("vh-a2", dos); return hd - hs - 16 - alto(mom); }, uno = W >= 760 ? con(false) : Infinity, par = con(true);
+        a2 = Math.abs(par) < Math.abs(uno); const r = a2 ? par : uno; if (Math.abs(r) < falta) { alta = true; falta = r; }
+        mom.style.width = "";
+      }
+      sec.className = era; if (mom) mom.className = eraM;
+      corta = alta ? Math.abs(falta) > 120 || !!mom.querySelector(".bt-d") : falta > 40;
+    }
+    sec.classList.toggle("vh-alta", alta); sec.classList.toggle("vh-corta", corta);
+    if (!mom) return; mom.classList.toggle("vh-a2", alta && a2);
+    if (alta !== (mom.parentNode === sec)) { const f = mom.contains(document.activeElement) && document.activeElement; if (alta) sec.append(mom); else sec.after(mom); if (f) f.focus({ preventScroll: true }); }
+  }
+  const mira = window.ResizeObserver ? new ResizeObserver(reparte) : null; // letra, ancho de la ventana, volver de Centro…
+  function repartir() { reparte(); if (!mira) return; mira.disconnect(); document.querySelectorAll("#main .hsec-hoy, #main .vh-des").forEach(x => mira.observe(x)); }
   // avisos urgentes de los clientes: a la vista, justo debajo de «Siguiente»
   function urgente(m) {
     const sec = m.querySelector(".hsec-hoy"), U = window.DMavisos ? DMavisos.datos().urg : []; if (!sec || !U.length || m.querySelector(".vh-urg")) return;
@@ -338,10 +370,10 @@
     B.classList.toggle("vis-dash", S.view === "panel");
     B.classList.toggle("vis-hoy", S.view === "hoy");
     if (S.view === "panel") dash();
-    else if (S.view === "hoy") hoy();
+    else if (S.view === "hoy") { hoy(); repartir(); }
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-dash.js", e); } return r; }; })(render);
   if (typeof renderBoard === "function") renderBoard = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (S.view === "panel") tarjetas(); } catch (e) { console.error("visual-dash.js", e); } return r; }; })(renderBoard);
-  window.DMvisDash = { aplicar, trasHoy, anchos };
+  window.DMvisDash = { aplicar, trasHoy, anchos, reparte };
 })();

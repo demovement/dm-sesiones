@@ -424,6 +424,7 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - La app no guarda la hora de las sesiones: por eso dice «Siguiente» y no «Ahora».
 - **«Después»:** el resto del día. Cada fila dice lo que hace («Registrar» o «Diseñar»). **«Ordenar»** enseña la lista entera con las asas; ahí se arrastra.
 - **En tarjetas (28 dic. 2026):** «Siguiente» lleva la misma malla que «Plan mes a mes» (`--dm-malla`), con las iniciales, el avance del día (una raya por sesión) y los bloques de la sesión (en el móvil, solo el total, para que el botón quede a mano). «Después» va al lado y lo demás, debajo, en una cuadrícula sin huecos (`anchos()` en `visual-dash.js`, clases `.bt`, compartidas con Centro).
+- **Días largos:** «Siguiente» mide siempre lo que ocupa. Si «Después» es más alta, `reparte()` (`visual-dash.js`) sube «Cuando tengas un momento» al hueco de la izquierda, en una fila o de dos en dos, lo que mejor encaje. Desde 900 px.
 - **«Cuando tengas un momento»:** una tarjeta con su número por cada cosa; se abre debajo, a todo el ancho: sesiones pasadas sin registrar, clientes sin sustituto, los que cubres, novedades de tus sustituciones e incidencias por pasar a Notion.
 - **«Esta semana»** enseña solo de lunes a viernes; una sesión puesta en sábado o domingo no sale ahí ni cuenta en sus números (sí en la ficha y en «Mes»).
 - **«Semana y mes»:** plegado en móvil e iPad, abierto en el ordenador; se recuerda en cada dispositivo.
