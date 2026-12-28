@@ -69,7 +69,8 @@ Todas las cuentas nuevas quedan **pendientes**. En una instalación nueva, la pr
 - Botón **«⚠ Incidencia»** en Registrar (debajo de la cabecera) y en la ficha del cliente: cliente y fecha ya puestos, una línea opcional de qué ha pasado.
 - Queda **pendiente de pasar a Notion**: línea en «Cuando tengas un momento» de Hoy, aviso en la ficha y número en la pestaña Hoy.
 - **Copiar y abrir Notion** copia el texto con los campos de la base del mes (Cliente, Fecha de apertura, Servicio, Apertura incidencia, Encargado, Estado) y la abre; **Hecho · ya en Notion** cierra el aviso.
-- Los viernes recuerda actualizar las incidencias abiertas. Los admins ven las del equipo y pueden cambiar el enlace del mes.
+- Los viernes recuerda actualizar las incidencias abiertas. Los admins ven las del equipo.
+- **Enlace de cada mes (admins):** `config.notionMeses` = {"AAAA-MM": url}. Aviso `.inc-mes` en Hoy desde el último viernes del mes hasta que se guarda el del mes siguiente (y si empieza un mes sin enlace). La hoja `inc-enlace` da los pasos, permite probarlo y no acepta la página del año ni la tabla de otro mes. También en el menú de cuenta y en la lupa. Sin enlace se abre la página INCIDENCIAS del año. Pruebas: `datos-privados/_enl.js` (`__enl()`, `__enlEnt()`).
 
 ## Comunidad › App: mejoras y errores
 - Segundo espacio dentro de Comunidad para **ideas de mejora** y **errores** de DE MOVEMENT book.

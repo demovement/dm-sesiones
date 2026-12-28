@@ -9,12 +9,14 @@
    - Enlace con el cierre de la sesión (Registrar → Finalizar sesión): casilla «Esto es una incidencia» junto a las
      notas (la app la sugiere si el texto suena a incidencia) y botón «Abrir incidencia» en el aviso «Última sesión»
      que sale arriba en las siguientes sesiones (Diseñar y Registrar).
-   Datos: colección «incidencias» de la tabla docs (una fila por incidencia). Enlace del mes: config.notionIncidencias. */
+   Datos: colección «incidencias» de la tabla docs (una fila por incidencia). Enlace de cada mes: config.notionMeses.
+   - Admins: aviso en Hoy desde el último viernes de cada mes para poner el enlace del mes siguiente. */
 (function () {
   "use strict";
   const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");
-  const NOTION_ANIO = "https://www.notion.so/443d86a95382803b81edddf1f6ae4738"; // INCIDENCIAS 2027 (todas las bases del año)
-  const NOTION_DEF = { mes: "2026-12", url: "https://www.notion.so/426d86a9538280a397c2e600b0690ccf" }; // DICIEMBRE 2026
+  const NOTION_TODAS = "https://app.notion.com/p/2a0d86a9538280e594eff7287daa0cb4"; // INCIDENCIAS (todos los años)
+  const NOTION_ANIO = { 2026: "https://app.notion.com/p/2e2d86a9538280628368e0aa021b3475", 2027: "https://www.notion.so/443d86a95382803b81edddf1f6ae4738" }; // INCIDENCIAS 2026 y 2027 (las tablas de cada año)
+  const NOTION_DEF = { "2026-12": "https://www.notion.so/426d86a9538280a397c2e600b0690ccf", "2027-01": "https://app.notion.com/p/443d86a9538280e484d7d784d6f65185" }; // ya puestos: DICIEMBRE 2026 y ENERO 2027
   const I = {}; let db = null, listo = false;
   S.inc = S.inc || { todo: false };
 
@@ -29,9 +31,11 @@
   const pendientes = (todo) => lista().filter(x => !x.notion && (todo || mio(x)));
   const delCliente = cid => pendientes(true).filter(x => x.clientId === cid);
   function enlace() {
-    const c = (S.config && S.config.notionIncidencias) || NOTION_DEF; const mes = today().slice(0, 7);
-    return c && c.mes === mes && c.url ? { url: c.url, mes: true } : { url: NOTION_ANIO, mes: false };
+    const mes = today().slice(0, 7), u = urlMes(mes);
+    return u ? { url: u, mes: true } : { url: NOTION_ANIO[mes.slice(0, 4)] || NOTION_TODAS, mes: false };
   }
+  const meses = () => (S.config && S.config.notionMeses) || {};
+  function urlMes(mes) { const v = S.config && S.config.notionIncidencias; return meses()[mes] || (v && v.mes === mes && v.url) || NOTION_DEF[mes] || ""; }
 
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
@@ -66,6 +70,10 @@
   .inc-foot .lnk{font-size:13px}
   .inc-new .inc-ctx{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
   .inc-new .inc-ctx span{background:var(--surface-2);border-radius:999px;padding:4px 8px;font-size:13px;font-weight:650}
+  .inc-enl .inc-seg{margin:12px 0 4px} .inc-enl .inc-seg button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 16px}
+  .inc-enl ol{margin:12px 0;padding-left:20px;font-size:15px;line-height:1.45} .inc-enl li + li{margin-top:8px}
+  .inc-enl .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .inc-enl > .btn{width:100%;justify-content:center;min-height:44px} .inc-enl label.f{display:block;margin-top:16px} .inc-enl #inc-url{display:block;width:100%;min-height:44px;margin-top:4px;box-sizing:border-box} .inc-enl .inc-pie{margin-top:16px}
   .inc-new textarea{width:100%;min-height:90px}
   .inc-fin{margin:8px 0 4px;border:1px dashed color-mix(in srgb,var(--bad) 45%,var(--line));border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--bad) 5%,var(--surface))}
   .inc-fin.sug{border-style:solid;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
@@ -118,7 +126,7 @@
         ${esAdmin() ? `<span class="inc-seg" role="group" aria-label="Ver"><button type="button" data-act="inc-ver" data-v="mias" aria-pressed="${!todo}">Mías</button><button type="button" data-act="inc-ver" data-v="todo" aria-pressed="${todo}">Equipo${eq ? ` · ${eq}` : ""}</button></span>` : ""}
         <p>Regístralas hoy en Notion, como pide el procedimiento: copia el texto, pégalo en una entrada nueva y márcala aquí.</p></div>
         ${L.length ? `<ul class="inc-l">${L.map(x => filaHtml(x, todo)).join("")}</ul>` : `<p class="small muted" style="margin:8px 0 0">No tienes ninguna pendiente.</p>`}
-        <div class="inc-foot"><span>Se abre ${E.mes ? "la base de incidencias de este mes" : "INCIDENCIAS 2027 (elige el mes)"}.</span>${esAdmin() ? `<button type="button" class="lnk linkbtn" data-act="inc-enlace">Cambiar enlace del mes</button>` : ""}</div></section>`;
+        <div class="inc-foot"><span>Se abre ${E.mes ? "la base de incidencias de este mes" : "la página INCIDENCIAS (elige el mes)"}.</span>${esAdmin() ? `<button type="button" class="lnk linkbtn" data-act="inc-enlace">Cambiar enlace del mes</button>` : ""}</div></section>`;
     }
     return h;
   }
@@ -203,19 +211,65 @@
   };
   A["inc-ver"] = el => { S.inc.todo = el.dataset.v === "todo"; render(); };
   A["inc-viernes"] = () => { try { localStorage.setItem(KV, today()); } catch (e) {} render(); };
-  A["inc-enlace"] = () => {
-    const E = enlace(); const c = (S.config && S.config.notionIncidencias) || NOTION_DEF;
-    modal(`<h2>Enlace de incidencias de este mes</h2>
-      <p class="small muted">Cada mes tenéis una base de datos nueva en Notion. Abre la de este mes, copia su enlace (Compartir → Copiar enlace) y pégalo aquí. Si no lo cambias, se abrirá «INCIDENCIAS 2027» y el entrenador elegirá el mes.</p>
-      <label class="f">Enlace de la base de ${esc(new Date().toLocaleDateString("es-ES", { month: "long", year: "numeric" }))}<input id="inc-url" type="url" placeholder="https://www.notion.so/…" value="${E.mes ? esc(c.url) : ""}"></label>
-      <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="inc-enlace-ok">Guardar</button></div>`);
+  /* ---------- enlace de Notion de cada mes (solo admins) ----------
+     `config.notionMeses` = {"AAAA-MM": url}: se puede dejar puesto el del mes que viene sin tocar el de este. `config.notionIncidencias`
+     es el formato antiguo (un solo mes) y se sigue leyendo. Aviso en Hoy desde el último viernes de cada mes hasta que se guarda el
+     enlace del mes siguiente, y también si empieza un mes sin enlace. «Recordármelo mañana» solo cuenta en este dispositivo. */
+  const LUEGO = "dm-inc-luego", luego = () => { try { return localStorage.getItem(LUEGO) || ""; } catch (e) { return ""; } };
+  const ponLuego = v => { try { v ? localStorage.setItem(LUEGO, v) : localStorage.removeItem(LUEGO); } catch (e) {} };
+  const ultimoDia = mes => { const [a, m] = mes.split("-").map(Number); return `${mes}-${String(new Date(a, m, 0, 12).getDate()).padStart(2, "0")}`; };
+  const sigMes = mes => addDays(ultimoDia(mes), 1).slice(0, 7);
+  const ultimoViernes = mes => { const f = ultimoDia(mes), d = new Date(f + "T12:00:00").getDay(); return addDays(f, -((d + 2) % 7)); };
+  const nomMes = (mes, anio) => new Date(mes + "-15T12:00:00").toLocaleDateString("es-ES", anio ? { month: "long", year: "numeric" } : { month: "long" });
+  function faltaMes() { // el mes que hay que poner, o "" si no toca
+    if (!esAdmin() || !S.config) return ""; const h = today(), m = h.slice(0, 7), n = sigMes(m);
+    if (h >= ultimoViernes(m) && !urlMes(n)) return n; return urlMes(m) ? "" : m;
+  }
+  function avisoMes() {
+    const m = $("#main"); if (!m) return; m.querySelectorAll(".inc-mes").forEach(x => x.remove());
+    if (S.view !== "hoy" || !S.db || S.err || S.noDb || !window.DMvisDash) return; const f = faltaMes(); if (!f || luego() > today()) return;
+    const ya = f === today().slice(0, 7), el = document.createElement("section"); el.className = "avi inc-mes" + aviNuevo("notion:" + f + (ya ? ":ya" : "")); el.setAttribute("aria-label", "Enlace de incidencias del mes"); // lo coloca centro.js al final, encima del de la copia
+    el.innerHTML = `${aviT("link", ya ? `Falta el enlace de incidencias de ${esc(nomMes(f))}` : `Prepara las incidencias de ${esc(nomMes(f))}`)}<p class="avi-d">${ya ? "Hasta que lo pongas, «Copiar y abrir Notion» no abre la tabla del mes: cada entrenador tiene que buscarla." : `Crea la tabla en Notion y pega aquí su enlace. La app empezará a usarla el día 1; hasta entonces sigue con la de ${esc(nomMes(today().slice(0, 7)))}.`}</p>
+      <div class="avi-b"><button type="button" class="btn primary" data-act="inc-enlace" data-m="${f}">Poner el enlace</button><button type="button" class="avi-e" data-act="inc-luego">Recordármelo mañana</button></div>`;
+    DMvisDash.trasHoy(el);
+  }
+  A["inc-luego"] = async el => { ponLuego(addDays(today(), 1)); await aviFuera(el.closest(".avi")); render(); toastUndo("Te lo recordaré mañana", () => { ponLuego(""); render(); }); };
+  A["inc-enlace"] = el => {
+    if (!esAdmin()) return; const p = document.getElementById("mnupop"); if (p) p.hidden = true;
+    const h = today().slice(0, 7), n = sigMes(h), mes = (el && el.dataset && el.dataset.m) || faltaMes() || (today() >= ultimoViernes(h) ? n : h), u = urlMes(mes), N = nomMes(mes, true).replace(" de ", " ").toUpperCase(), A4 = mes.slice(0, 4);
+    S.inc.mes = mes;
+    modal(`<div class="inc-enl"><h2>Enlace de incidencias</h2>
+      <div class="inc-seg" role="group" aria-label="Mes">${[h, n].map(x => `<button type="button" data-act="inc-enlace" data-m="${x}" aria-pressed="${x === mes}">${esc(capi(nomMes(x)))}${urlMes(x) ? ` ${ic("check", 14)}<span class="sr">con enlace</span>` : ""}</button>`).join("")}</div>
+      <ol><li>Abre Notion y entra en <b>INCIDENCIAS ${A4}</b>.</li><li>Crea la tabla <b>${esc(N)}</b>, o duplica la del mes anterior, cámbiale el nombre y vacía sus filas.</li><li>Abre esa tabla a pantalla completa y copia su enlace: <b>Compartir › Copiar enlace</b>.</li><li>Pégalo aquí, pulsa <b>Probar</b> para ver que se abre ${esc(nomMes(mes))}, y guarda.</li></ol>
+      <button type="button" class="btn" data-act="inc-anio">${ic("link", 16)} Abrir INCIDENCIAS en Notion</button>
+      <label class="f">Enlace de ${esc(nomMes(mes, true))}<input id="inc-url" type="url" inputmode="url" autocomplete="off" placeholder="https://app.notion.com/…" value="${esc(u)}"></label>
+      <div class="row inc-pie"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn" data-act="inc-probar">Probar</button><button type="button" class="btn primary" data-act="inc-enlace-ok">Guardar</button></div></div>`);
   };
+  const idNotion = u => { const m = String(u || "").split(/[?#]/)[0].replace(/-/g, "").match(/[0-9a-f]{32}(?=\/?$)/i); return m ? m[0].toLowerCase() : ""; };
+  // devuelve el enlace escrito si vale; si no, dice por qué debajo del campo
+  function leeUrl() {
+    const v = (($("#inc-url") || {}).value || "").trim(), mes = S.inc.mes, id = idNotion(v); const mal = t => { falla("#inc-url", t); return null; };
+    if (!v) return mal("Pega el enlace de la tabla.");
+    if (!/^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)\//i.test(v) || !id) return mal("No parece un enlace de Notion. En la tabla: Compartir › Copiar enlace.");
+    if ([NOTION_TODAS, ...Object.values(NOTION_ANIO)].some(x => idNotion(x) === id)) return mal("Es el enlace de la página del año. Entra en la tabla del mes y copia el suyo.");
+    const h = today().slice(0, 7), otro = [addDays(mes + "-01", -1).slice(0, 7), h, sigMes(h)].find(x => x !== mes && idNotion(urlMes(x)) === id);
+    if (otro) return mal(`Es el enlace de ${nomMes(otro)}. Copia el de la tabla de ${nomMes(mes)}.`);
+    return v;
+  }
+  A["inc-anio"] = () => { window.open(NOTION_ANIO[(S.inc.mes || today()).slice(0, 4)] || NOTION_TODAS, "_blank", "noopener"); };
+  A["inc-probar"] = () => { const v = leeUrl(); if (v) window.open(v, "_blank", "noopener"); };
   A["inc-enlace-ok"] = async () => {
-    const v = (($("#inc-url") || {}).value || "").trim();
-    if (v && !/^https:\/\/([a-z0-9-]+\.)?notion\.(so|site|com)\//i.test(v)) { toast("Pega un enlace de Notion (https://www.notion.so/…)"); return; }
-    const ok = await saveConfig({ notionIncidencias: v ? { mes: today().slice(0, 7), url: v } : null });
-    if (ok) { closeModal(); render(); toast(v ? "Enlace del mes guardado para todo el equipo" : "Se abrirá la página del año"); }
+    if (!esAdmin()) return; const v = leeUrl(), mes = S.inc.mes; if (!v) return; const antes = meses()[mes];
+    const pon = x => { const M = { ...meses() }; if (x) M[mes] = x; else delete M[mes]; return saveConfig({ notionMeses: M }); };
+    const libre = ocupa(document.querySelector('[data-act="inc-enlace-ok"]'), "Guardando…");
+    if (!await pon(v)) { libre(); toast("No se ha podido guardar. Revisa la conexión."); return; }
+    ponLuego(""); closeModal(); render(); toastUndo(mes === today().slice(0, 7) ? `Enlace de ${nomMes(mes)} guardado para todo el equipo` : `Guardado: desde el 1 de ${nomMes(mes)} se abrirá esa tabla`, async () => { await pon(antes); render(); });
   };
+  function menuMes() {
+    const pop = document.getElementById("mnupop"); if (!pop || !esAdmin() || pop.querySelector('[data-act="inc-enlace"]')) return;
+    const ref = pop.querySelector('[data-g="ayuda"]'), otro = pop.querySelector("button"); if (!ref || !otro) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = otro.className; b.dataset.act = "inc-enlace"; b.setAttribute("role", otro.getAttribute("role") || "menuitem"); b.innerHTML = `${ic("link", 18)}Enlace de incidencias`; ref.before(b);
+  }
 
   /* ---------- enlace con el cierre de la sesión y con el aviso «Última sesión» ---------- */
   // palabras que suelen indicar una incidencia según el procedimiento (continuidad, salud, situación personal)
@@ -298,6 +352,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", amarillo); else setTimeout(amarillo, 0);
 
   /* ---------- enganche ---------- */
-  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); botonAviso(); } catch (e) { console.error(e); } return r; }; })(render);
-  window.DMinc = { I, crear, pendientes, tarjeta: tarjetaDashboard, viernes: tarjetaViernes, textoNotion, get listo() { return listo; } };
+  render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { pintar(); botonAviso(); menuMes(); } catch (e) { console.error(e); } return r; }; })(render);
+  window.DMinc = { I, crear, avisoMes, faltaMes, enlace, ultimoViernes, pendientes, tarjeta: tarjetaDashboard, viernes: tarjetaViernes, textoNotion, get listo() { return listo; } };
 })();

@@ -215,7 +215,7 @@
   window.addEventListener("dm-copia", () => { if (guia()) { ponGuia(today()); const b = document.getElementById("dmx-exp"); if (b) pintaGuia(b); if (S.view === "hoy") render(); } write("config/copia", { fecha: today(), por: yo() }).catch(() => {}); });
   const oyeCopia = setInterval(() => { if (!S.db) return; clearInterval(oyeCopia); S.db.doc("config/copia").onSnapshot(d => { CO = d.exists ? d.data() : null; if (S.view === "hoy") render(); }, () => {}); }, 300);
 
-  render = (prev => function (...a) { const r = prev.apply(this, a); try { aplicar(); copia(); } catch (e) { console.error("centro.js", e); } return r; })(render);
+  render = (prev => function (...a) { const r = prev.apply(this, a); try { aplicar(); if (window.DMinc && DMinc.avisoMes) DMinc.avisoMes(); copia(); } catch (e) { console.error("centro.js", e); } return r; })(render);
   window.DMcentro = { actua, atras, equipo, dudas };
   if (S.view === "hoy" && S.db) render();
 })();

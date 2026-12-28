@@ -201,6 +201,7 @@
       { t: "Al finalizar la sesión, marca «Esto es una incidencia» en «Añadir más». Si la nota suena a incidencia (operación, baja, viaje…), la app te lo sugiere.", v: row(check("Esto es una incidencia"), chip("Notas para las próximas sesiones")) },
       { t: "Si se te pasó, en la siguiente sesión el aviso «Última sesión» te deja abrirla con la nota ya escrita.", v: row(chip("📌 Se va de viaje 3 semanas"), btn("Abrir incidencia")) },
       { t: "Si un cliente tuyo lleva más de 10 días sin sesiones, la app te pregunta el motivo al abrirla. Ahí mismo puedes abrir la incidencia: copia el texto y te lleva a Notion. Si dices cuándo vuelve, no te lo pregunta hasta entonces.", v: row(alerta("var(--warn)", "Laura", "14 días sin venir"), btn("Decir el motivo", 1)) },
+      { t: "Administradores: el último viernes de cada mes, Hoy te pide el enlace de la tabla de Notion del mes siguiente. «Poner el enlace» te lleva paso a paso; se usa desde el día 1. También está en tu menú de cuenta, «Enlace de incidencias».", v: row(alerta("var(--accent)", "Prepara las incidencias de febrero", "Pega el enlace de la tabla"), btn("Poner el enlace", 1)) },
       { t: "Los viernes te recuerda actualizar tus incidencias abiertas.", v: row(pill("Viernes", "var(--warn)"), chip("Actualizaciones")) }
     ] },
     { id: "comunidad", g: "Equipo", ic: "chat", c: "var(--pain)", t: "Comunidad", s: "Pregunta y aprende del equipo", go: "comunidad", cta: "Ir a Comunidad", p: [
