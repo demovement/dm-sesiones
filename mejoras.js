@@ -44,17 +44,17 @@
   /* ---------- 1 · Conversaciones ---------- */
   const activas = c => ((c && c.conversaciones) || []).filter(x => !x.hecho);
   const meta = x => [x.fecha ? fmt(x.fecha) : "", x.autor ? `anotado por ${x.autor}` : ""].filter(Boolean).join(" · ");
-  function cajaHtml(c) {
-    const L = activas(c); if (!L.length) return "";
-    return `<section class="info cv-box" role="note" aria-label="Conversaciones pendientes"><div class="cv-h">${ic("chat", 18)}<b>Para no olvidar con ${esc(capi(nom1(c)))}</b><small>· ${L.length} pendiente${L.length > 1 ? "s" : ""}</small></div>
-      <ul>${L.map(x => `<li><div><p>${esc(x.txt)}</p><small>${esc(meta(x))}</small></div><button type="button" class="btn sm" data-act="cv-hecho" data-c="${esc(c.id)}" data-id="${esc(x.id)}">${ic("check", 15)} Hecho</button></li>`).join("")}</ul></section>`;
+  function cajaHtml(c, ficha) { // en la ficha se ven 3 y el resto con «Ver N más» (S.cvTodas = id del cliente, no se guarda)
+    const L = activas(c); if (!L.length) return ""; const corta = ficha && L.length > 4 && S.cvTodas !== c.id, V = corta ? L.slice(0, 3) : L;
+    return `<section class="info cv-box" role="note" aria-label="Conversaciones pendientes"><div class="cv-h">${ic("chat", 18)}<b>Para no olvidar${ficha ? "" : ` con ${esc(capi(nom1(c)))}`}</b><small>${ficha ? "" : "· "}${L.length} pendiente${L.length > 1 ? "s" : ""}</small></div>
+      <ul>${V.map(x => `<li><div><p>${esc(x.txt)}</p><small>${esc(meta(x))}</small></div><button type="button" class="btn sm" data-act="cv-hecho" data-c="${esc(c.id)}" data-id="${esc(x.id)}">${ic("check", 15)} Hecho</button></li>`).join("")}</ul>${ficha && L.length > 4 ? `<button type="button" class="cx-lnk cv-mas" data-act="cv-mas" data-c="${esc(c.id)}" aria-expanded="${!corta}">${corta ? `Ver ${L.length - 3} más` : "Ver menos"}</button>` : ""}</section>`;
   }
   function pintarCaja() {
     const m = $("#main"); if (!m) return; m.querySelectorAll(":scope > .cv-box").forEach(x => x.remove());
     let c = null;
     if (S.view === "cliente" && S.draft && S.draft.scope === "client") c = S.draft.data;
     else if (S.view === "sesion" && S.draft && S.draft.scope === "session") c = S.clients[S.draft.data.clientId];
-    if (!c) return; const h = cajaHtml(c); if (!h) return;
+    if (!c) return; const h = cajaHtml(c, S.view === "cliente"); if (!h) return;
     const head = m.querySelector(":scope > .head"); if (head) head.insertAdjacentHTML("afterend", h); else m.insertAdjacentHTML("afterbegin", h);
   }
   // Dashboard: aviso «Atención» (en la propia ficha ya está el recuadro, así que ahí no se repite)
@@ -91,6 +91,7 @@
       toast(`Guardado. Te lo recordará en la ficha de ${capi(nom1(c))} y en sus próximas sesiones`);
     };
   })(A["qb-save"]);
+  A["cv-mas"] = el => { S.cvTodas = S.cvTodas === el.dataset.c ? null : el.dataset.c; render(); const b = document.querySelector(".cv-mas"); if (b) b.focus({ preventScroll: true }); };
   A["cv-hecho"] = async el => {
     const cid = el.dataset.c, id = el.dataset.id;
     const enFicha = S.draft && S.draft.scope === "client" && S.draft.data && S.draft.data.id === cid;

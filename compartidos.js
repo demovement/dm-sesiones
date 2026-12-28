@@ -266,7 +266,7 @@
     const old = head.querySelector(":scope > .cc-band"); if (!compartido(c)) { if (old) old.remove(); return; }
     const T = document.createElement("template"); T.innerHTML = banda(c, `Chat con ${conQuien(c)}`); const nv = T.content.firstElementChild;
     if (old) { if (old.outerHTML !== nv.outerHTML) old.replaceWith(nv); return; }
-    const cx = head.querySelector(":scope > .cx"); if (cx) cx.before(nv); else head.appendChild(nv);
+    const cx = head.querySelector(":scope > .vf-med,:scope > .cx"); if (cx) cx.before(nv); else head.appendChild(nv);
   }
   /* Comunidad: todos los chats de mis clientes compartidos */
   function listaChats() {

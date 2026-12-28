@@ -239,6 +239,8 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - Para volver atrás, quitar `visual-disenar.js` de `index.html`.
 
 ## Ficha del cliente con la nueva línea visual (`visual-ficha.js`)
+
+- **Cabecera en dos mitades (28 dic. 2026):** el nombre va en una franja sin caja y, debajo, desde 1024 px, dos mitades (`.vf-med`): a la izquierda condición, etiquetas y notas (`.cx`); a la derecha (`.vf-der`) incidencias, «Para no olvidar» (a 20 px) y los logros en una fila que se abre con «Ver logros». Sin avisos, la tarjeta ocupa todo el ancho. Con más de 4 notas o recordatorios se ven 3 y «Ver N más». Objetivo: llegar antes a las pestañas.
 - Se carga justo después de `visual-disenar.js` y usa la misma base de `visual.js`.
 - **Cabecera:** iniciales en círculo, nombre, etiquetas (READ/AFS, fase, entrenador, condiciones y «Compartido con…») y una fila de cifras en grande: meses con nosotros, entrenos (o «en la app» si no tiene todas sus sesiones) y el objetivo principal del mes en verde. «Desde plantilla» es el botón principal; en el móvil los botones van debajo.
 - **Pestañas** sin cajas, la activa subrayada en índigo.

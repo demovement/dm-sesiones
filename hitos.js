@@ -85,11 +85,20 @@
   /* ---------- piezas ---------- */
   function tarjetaCliente(c, h) {
     const L = logros(c);
-    return `<section class="info hi-card" aria-label="Logro de ${esc(nombre1(c))}"><div class="hi-h"><span class="em" aria-hidden="true">${ic("party", 22)}</span><h2>${esc(nombre1(c))} cumple ${tiempo(h.meses)} entrenando</h2><p>Aprovecha la próxima sesión para recordárselo: motiva mucho ver lo conseguido.</p></div>
+    return `<section class="info hi-card" aria-label="Logro de ${esc(nombre1(c))}"><div class="hi-h"><span class="em" aria-hidden="true">${ic("party", 22)}</span><h2>${esc(nombre1(c))} cumple ${tiempo(h.meses)} entrenando</h2><p>Aprovecha la próxima sesión para recordárselo: motiva mucho ver lo conseguido.</p></div>${cuerpo(c, h, L)}</section>`;
+  }
+  function cuerpo(c, h, L) {
+    return `
       <ul class="hi-l">${L.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul>
       <div class="hi-msg" id="hi-msg-${esc(c.id)}">${typeof waFmt === "function" ? waFmt(mensaje(c, h)) : esc(mensaje(c, h))}</div>
-      <div class="hi-ac"><button type="button" class="btn sm primary" data-act="hi-copiar" data-c="${esc(c.id)}">${ic("clipboard", 15)} Copiar mensaje</button><button type="button" class="btn sm" data-act="hi-wa" data-c="${esc(c.id)}">${ic("send", 15)} WhatsApp</button><button type="button" class="btn sm ghost" data-act="hi-hecho" data-c="${esc(c.id)}" data-m="${h.meses}">${ic("check", 15)} Hecho</button></div></section>`;
+      <div class="hi-ac"><button type="button" class="btn sm primary" data-act="hi-copiar" data-c="${esc(c.id)}">${ic("clipboard", 15)} Copiar mensaje</button><button type="button" class="btn sm" data-act="hi-wa" data-c="${esc(c.id)}">${ic("send", 15)} WhatsApp</button><button type="button" class="btn sm ghost" data-act="hi-hecho" data-c="${esc(c.id)}" data-m="${h.meses}">${ic("check", 15)} Hecho</button></div>`;
   }
+  /* en la ficha: una fila con el resumen; «Ver logros» despliega la lista y el mensaje (S.hiAb = id del cliente, no se guarda) */
+  function tarjetaFicha(c, h) {
+    const L = logros(c), n = L.length - 1, ab = S.hiAb === c.id;
+    return `<section class="info hi-card hi-fic" aria-label="Logros de ${esc(nombre1(c))}"><div class="hi-h"><span class="em" aria-hidden="true">${ic("party", 22)}</span><div class="hi-t"><h2>${esc(nombre1(c))} cumple ${tiempo(h.meses)} entrenando</h2><small>${esc(L[0] || "")}${n > 0 ? ` y ${n} logro${n > 1 ? "s" : ""} más` : ""}</small></div><button type="button" class="btn sm" data-act="hi-tog" data-c="${esc(c.id)}" aria-expanded="${ab}">${ab ? "Ocultar" : "Ver logros"}</button></div>${ab ? cuerpo(c, h, L) : ""}</section>`;
+  }
+  A["hi-tog"] = el => { S.hiAb = S.hiAb === el.dataset.c ? null : el.dataset.c; render(); const b = document.querySelector('[data-act="hi-tog"]'); if (b) b.focus({ preventScroll: true }); };
   function tarjetaDashboard() {
     const L = Object.values(S.clients).filter(c => c.activo !== false).map(c => ({ c, h: hito(c) })).filter(x => x.h);
     if (!L.length) return "";
@@ -104,7 +113,7 @@
       const meta = m.querySelector(".head.fx-id .fx-meta"); const C = contador(c);
       if (meta && C.a && !meta.querySelector(".hi-chip")) meta.insertAdjacentHTML("beforeend", `<span class="hi-chip" title="Alta: ${esc(fmt(C.a))}${C.completo ? "" : ` · entrenos registrados en la app desde el ${esc(fmt(C.desde))}`}">${ic("calendar", 13)}${C.meses ? `${C.meses} mes${C.meses === 1 ? "" : "es"}` : "Este mes"} · ${C.entrenos} ${C.completo ? `entreno${C.entrenos === 1 ? "" : "s"}` : "en la app"}</span>`);
     }
-    const h = hito(c); if (!h) return; const head = m.querySelector(":scope > .head"); if (head) head.insertAdjacentHTML("afterend", tarjetaCliente(c, h));
+    const h = hito(c); if (!h) return; const head = m.querySelector(":scope > .head"); if (head) head.insertAdjacentHTML("afterend", S.view === "cliente" ? tarjetaFicha(c, h) : tarjetaCliente(c, h));
   }
 
   /* ---------- acciones ---------- */

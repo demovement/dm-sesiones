@@ -155,7 +155,7 @@
 
   function pintar() {
     insignia(); const m = $("#main"); if (!m) return;
-    m.querySelectorAll(":scope > .inc-card,.inc-row").forEach(x => x.remove());
+    m.querySelectorAll(":scope > .inc-card,.vf-der > .inc-card,.inc-row").forEach(x => x.remove());
     if (S.view === "sesion" && S.mode === "registrar" && S.draft && S.draft.scope === "session") {
       const s = S.draft.data; const n = delCliente(s.clientId).length; const head = m.querySelector(":scope > .head");
       const row = `<div class="inc-row"><button type="button" class="inc-btn" data-act="inc-nueva" data-c="${esc(s.clientId)}">${ic("alert", 18)} Incidencia</button>${n ? `<span class="inc-p"><b>${n}</b> pendiente${n > 1 ? "s" : ""} de pasar a Notion</span>` : `<span class="inc-p">¿Te ha contado algo que afecte a su continuidad? Apúntalo con un toque.</span>`}</div>`;
@@ -164,7 +164,7 @@
       const c = S.draft.data; const head = m.querySelector(":scope > .head");
       const fila = head && head.querySelector(":scope > .row:last-child");
       if (fila && !fila.querySelector(".inc-btn")) fila.insertAdjacentHTML("afterbegin", `<button type="button" class="inc-btn" data-act="inc-nueva" data-c="${esc(c.id)}" title="Registrar una incidencia de este cliente">${ic("alert", 17)} Incidencia</button>`);
-      const caja = cajaCliente(c.id); if (caja && head) head.insertAdjacentHTML("afterend", caja);
+      const caja = cajaCliente(c.id); if (caja && head) head.insertAdjacentHTML("afterend", caja); if (window.DMvisFic) DMvisFic.derecha();
     }
   }
   function refrescar() { if (S.db && !S.rendering) { try { if (S.view === "hoy") scheduleRender(); else pintar(); botonAviso(); } catch (e) { console.error(e); } } }
@@ -334,8 +334,8 @@
   html body .inc-btn,html body.vis-fic .head.fx-id > .row .inc-btn{color:var(--inc-y)!important;border-color:var(--inc-yb)!important;background:var(--inc-ys)!important}
   html body .inc-btn svg{color:var(--inc-y)!important}
   html body .inc-row .inc-p b{color:var(--inc-y)!important}
-  html body .inc-card:not(.vie),html body.vis-fic #main > .inc-card:not(.vie){border-color:var(--inc-yb)!important;border-left-color:var(--inc-y)!important;background:var(--inc-ys)!important}
-  html body .inc-card:not(.vie) .inc-h h2,html body.vis-fic #main > .inc-card:not(.vie) .inc-h h2,html body .inc-card:not(.vie) .inc-h h2 .bki{color:var(--inc-y)!important}
+  html body .inc-card:not(.vie),html body.vis-fic .vf-der > .inc-card:not(.vie){border-color:var(--inc-yb)!important;border-left-color:var(--inc-y)!important;background:var(--inc-ys)!important}
+  html body .inc-card:not(.vie) .inc-h h2,html body.vis-fic .vf-der > .inc-card:not(.vie) .inc-h h2,html body .inc-card:not(.vie) .inc-h h2 .bki{color:var(--inc-y)!important}
   html body .inc-card .inc-l .t b{color:var(--inc-y)!important}
   html body #tabs button[data-v="hoy"] .inc-badge{background:var(--inc-y)!important;color:var(--inc-ys)!important}
   html body .dh-c button[data-k="incid"],html body.vis-dash .dh-c button[data-k="incid"]{color:var(--inc-y)!important;border-color:var(--inc-yb)!important;background:var(--inc-ys)!important}

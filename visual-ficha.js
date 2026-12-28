@@ -2,8 +2,8 @@
    Solo cambia el aspecto y la colocación: no toca datos, campos ni base de datos.
    Quitar su <script> de index.html deja la ficha como estaba (con la base de visual.js).
 
-   Cabecera: iniciales en círculo, nombre, etiquetas (READ/AFS, fase, entrenador, compartido) y una fila de cifras
-   en grande (meses con nosotros, entrenos, objetivo principal del mes); botones a la derecha (debajo en móvil).
+   Cabecera: una franja con iniciales, nombre, etiquetas, meses, entrenos, objetivo del mes y botones; debajo, dos mitades
+   desde 1024 px (.vf-med): condición, etiquetas y notas | incidencias, «Para no olvidar» y logros (.vf-der, `derecha()`).
    Pestañas limpias (la activa subrayada). Resumen con menos bordes, «A tener en cuenta» en ámbar suave y el
    objetivo del mes en verde. Sesiones como lista. Evolución con índigo y gris. Ficha en una columna tranquila con
    campos de 16 px. Avisos con los tres colores (rojo actuar, ámbar atención, verde bueno), sin cajas dentro de cajas. */
@@ -139,7 +139,7 @@
   body.vis-fic #main .pmv-ses{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0}
   /* en el PC, las tarjetas de las cuatro pestañas tienen algo de relieve (lo pidió David, dic. 2026); en móvil y tablet, planos */
   @media (min-width:1024px){
-    body.vis-fic #main :is(.rz > [data-rz],.ev > .ev-c,.ev-k,.fi > .fi-c,.fgrid > .eh-cli,.fgrid > .fcol > .fcard:not([data-card="evolucion"])){box-shadow:0 1px 2px var(--vf-re1),0 10px 28px var(--vf-re2),inset 0 1px 0 var(--vf-re3)!important}
+    body.vis-fic #main :is(.vf-med > .cx,.vf-der > .info,.rz > [data-rz],.ev > .ev-c,.ev-k,.fi > .fi-c,.fgrid > .eh-cli,.fgrid > .fcol > .fcard:not([data-card="evolucion"])){box-shadow:0 1px 2px var(--vf-re1),0 10px 28px var(--vf-re2),inset 0 1px 0 var(--vf-re3)!important}
     body.vis-fic #main{--vf-re1:rgba(29,29,27,.12);--vf-re2:rgba(29,29,27,.16);--vf-re3:rgba(255,255,255,.9)}
     ${[':root[data-theme="dark"] body.vis-fic #main{', '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.vis-fic #main{'].map((p, i) => p + '--vf-re1:rgba(0,0,0,.5);--vf-re2:rgba(0,0,0,.6);--vf-re3:rgba(255,255,255,.12)}' + (i ? '}' : '')).join('')}
     body.vis-fic #main .rz > .pmv-plan{--vf-re3:rgba(255,255,255,.3)}
@@ -269,15 +269,43 @@
   }
 
   /* ---------- avisos de la ficha: verde bueno, ámbar atención, rojo actuar ---------- */
-  body.vis-fic #main > .info{border:0!important;border-radius:12px!important;box-shadow:none!important}
-  body.vis-fic #main > .hi-card{background:var(--ok-soft)!important;color:var(--ink)!important}
-  body.vis-fic #main > .hi-card :is(h2,.hi-h h2){color:var(--ink)!important}
-  body.vis-fic #main > .hi-card .hi-msg{background:var(--surface)!important;border:0!important;box-shadow:none!important}
-  body.vis-fic #main > .cv-box{background:var(--warn-soft)!important}
-  body.vis-fic #main > .cv-box .cv-h svg{color:var(--warn)!important}
-  body.vis-fic #main > .inc-card{background:var(--vf-bad-soft)!important}
-  body.vis-fic #main > .inc-card .inc-h h2{color:var(--vf-bad)!important}
-  body.vis-fic #main > :is(.cv-box,.inc-card,.hi-card) :is(li,.cv-i,.inc-row){background:transparent!important;border:0!important;box-shadow:none!important}
+  /* van en la mitad derecha (.vf-der) de la cabecera; a la izquierda, condición, etiquetas y notas (.cx) */
+  body.vis-fic .vf-med{grid-column:1/-1;display:grid;gap:12px;min-width:0;margin-top:4px}
+  body.vis-fic .vf-med > *{min-width:0}
+  body.vis-fic .vf-med > .cx{margin:0;align-content:start}
+  .vf-der{display:flex;flex-direction:column;gap:12px} .vf-der:empty{display:none}
+  body.vis-fic .vf-der > .info{margin:0!important;border:0!important;border-radius:12px!important;box-shadow:none;padding:16px!important;color:var(--ink)}
+  body.vis-fic .vf-der > .info :is(li,.cv-i,.inc-row){background:transparent!important;border:0!important;box-shadow:none!important}
+  /* «Para no olvidar»: lo que más pesa de esa mitad */
+  body.vis-fic .vf-der > .cv-box{flex:1 0 auto;background:var(--warn-soft)!important;border:1px solid var(--warn)!important}
+  body.vis-fic .vf-der .cv-h{gap:8px} body.vis-fic .vf-der .cv-h b{font-size:20px;line-height:1.2} body.vis-fic .vf-der .cv-h svg{color:var(--warn)!important;width:22px;height:22px}
+  body.vis-fic .vf-der .cv-box ul{gap:0;margin-top:4px}
+  body.vis-fic .vf-der .cv-box li{padding:8px 0!important;border-radius:0} body.vis-fic .vf-der .cv-box li + li{border-top:1px solid color-mix(in srgb,var(--warn) 30%,transparent)!important}
+  body.vis-fic .vf-der .cv-box li p{font-size:17px}
+  /* logros: una fila; se despliegan con «Ver logros» */
+  body.vis-fic .vf-der > .hi-card{background:var(--ok-soft)!important;padding:12px 16px!important}
+  .hi-fic .hi-h{flex-wrap:nowrap} .hi-fic .hi-t{flex:1;min-width:0} .hi-fic .hi-t h2{font-size:15px} .hi-fic .hi-t small{display:block;margin-top:4px;font-size:13px;color:var(--muted)} .hi-fic .hi-h .btn{flex:none}
+  body.vis-fic .vf-der .hi-msg{background:var(--surface)!important;border:0!important;box-shadow:none!important}
+  @media (max-width:760px){body.vis-fic .vf-med > .cx{border-top:1px solid var(--line);padding-top:4px;gap:0}}
+  @media (min-width:761px){
+    /* el nombre va en una franja sin caja; debajo, las tarjetas */
+    body.vis-fic #main > .head.fx-id{background:none!important;border:0!important;padding:0!important;gap:4px 16px;margin-bottom:16px}
+    body.vis-fic .head.fx-id .vf-id{display:flex;flex-wrap:wrap;align-items:center;gap:4px} body.vis-fic .head.fx-id .vf-id > h1{flex:1 0 100%} body.vis-fic .head.fx-id .vf-id > .row{margin:0!important}
+    body.vis-fic .vf-med{margin-top:8px}
+    body.vis-fic .vf-med > .cx{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+    .vf-kpis{grid-column:1/-1;border:0;padding:0;margin:4px 0 0;gap:4px 24px}
+    .vf-k{flex-direction:row;align-items:baseline} .vf-k .v{font-size:15px} .vf-k.obj{flex:0 1 auto;flex-direction:row-reverse;max-width:none;gap:8px} .vf-k.obj .l{flex:none} .vf-k.obj .v{-webkit-line-clamp:1}
+  }
+  @media (min-width:1024px){
+    body.vis-fic .head.fx-id > .vf-id{grid-row:1/3} body.vis-fic .head.fx-id > .fx-avatar{grid-row:1/3}
+    .vf-kpis{grid-column:3;grid-row:2;justify-content:flex-end;flex-wrap:nowrap;align-self:center;max-width:620px} .vf-k{white-space:nowrap} .vf-k.obj .v{white-space:normal}
+    body.vis-fic .vf-med:has(> .vf-der:not(:empty)){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    /* sin nada a la derecha, la tarjeta ocupa todo el ancho y las notas pasan a su mitad derecha */
+    body.vis-fic .vf-med:not(:has(> .vf-der:not(:empty))) > .cx{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;grid-template-rows:auto 1fr} body.vis-fic .vf-med:not(:has(> .vf-der:not(:empty))) > .cx > :not(.cx-nt){grid-column:1;align-self:start} body.vis-fic .vf-med:not(:has(> .vf-der:not(:empty))) > .cx > .cx-nt{grid-column:2;grid-row:1/3}
+    body.vis-fic .vf-med:has(.hi-l) > .cx{align-self:start} /* logros abiertos: la izquierda no se estira en vacío */
+    /* cada nota, en una línea */
+    body.vis-fic .cx .nt-i{flex-direction:row;align-items:center;gap:12px} body.vis-fic .cx .nt-i p{flex:1;min-width:0} body.vis-fic .cx .nt-i .nt-m{flex:none;max-width:45%;justify-content:flex-end}
+  }
   `;
   const st = document.createElement("style"); st.id = "vis-fic-css"; st.textContent = css; document.head.appendChild(st);
 
@@ -301,13 +329,20 @@
     const h1 = head.querySelector("h1"), id = h1 && h1.parentElement;
     if (id && id !== head) { id.classList.add("vf-id"); h1.insertAdjacentHTML("afterend", `<div class="vf-lin">${[c.entrenador ? esc(c.entrenador) : "Sin entrenador", C && C.a ? `${C.meses || "<1"} ${C.meses === 1 ? "mes" : "meses"} con nosotros` : "", C ? `${C.entrenos} ${C.entrenos === 1 ? "entreno" : "entrenos"}${C.completo ? "" : " en la app"}` : ""].filter(Boolean).join(" · ").replace(/<1/g, "&lt;1")}</div>`); }
     if (!head.querySelector(".vf-kpis")) head.insertAdjacentHTML("beforeend", `<div class="vf-kpis">${k.join("")}</div>`);
+    // debajo del nombre, dos mitades: condición, etiquetas y notas (etiquetas.js y notas.js) | incidencias, «Para no olvidar» y logros
+    if (!head.querySelector(".vf-med")) head.insertAdjacentHTML("beforeend", `<div class="vf-med"><div class="vf-der"></div></div>`);
+  }
+  // recoge los avisos que otros archivos ponen tras la cabecera (el orden: actuar, recordar, celebrar)
+  function derecha() {
+    const m = document.getElementById("main"), der = m && m.querySelector(":scope > .head .vf-der"); if (!der) return;
+    for (const k of [".inc-card", ".cv-box", ".hi-card"]) { const nv = m.querySelector(":scope > " + k), vj = der.querySelector(":scope > " + k); if (nv) { if (vj) vj.remove(); der.appendChild(nv); } else if (vj) der.appendChild(vj); }
   }
 
   function aplicar() {
     const B = document.body;
     if (!on()) { B.classList.remove("vis-fic"); delete B.dataset.vft; return; }
     B.classList.add("vis-fic"); B.dataset.vft = S.fxTab || "res";
-    cabecera(S.draft.data);
+    cabecera(S.draft.data); derecha();
     // campos de 16 px en la pestaña Ficha (estilo.js reescribe los px de las hojas de estilo, así que va en línea)
     document.querySelectorAll('#main .fcard:is([data-card="contexto"],[data-card="niveles"],[data-card="drive"]) :is(input:not([type=checkbox]):not([type=radio]),select,textarea),#main .fi :is(input:not([type=checkbox]),select,textarea)')
       .forEach(x => { if (x.closest(".fi-obj")) { x.style.setProperty("font-size", "20px", "important"); return; } if (x.style.fontSize !== "17px") x.style.setProperty("font-size", "17px", "important"); });
@@ -317,5 +352,5 @@
   if (tabPrev) A["fx-tab"] = function (el) { const r = tabPrev.apply(this, arguments); try { document.body.dataset.vft = S.fxTab || "res"; } catch (e) {} return r; };
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-ficha.js", e); } return r; }; })(render);
-  window.DMvisFic = { aplicar };
+  window.DMvisFic = { aplicar, derecha };
 })();

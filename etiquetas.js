@@ -198,7 +198,7 @@
       <div class="cx-r cx-et"><span class="cx-l">${IC_TAG}Etiquetas</span>${L.map(t => chip(t)).join("")}<button type="button" class="cx-lnk" data-act="et-open">${L.length ? "Cambiar" : "+ Etiqueta"}</button></div>`;
     let box = head.querySelector(".cx");
     if (!box) { box = document.createElement("div"); box.className = "cx"; box.setAttribute("aria-label", "Condición y etiquetas"); }
-    const kp = head.querySelector(":scope > .vf-kpis"); if (kp) { if (kp.previousElementSibling !== box) kp.before(box); } else if (box.parentElement !== head) head.appendChild(box);
+    const kp = head.querySelector(":scope > .vf-kpis"), med = head.querySelector(":scope > .vf-med"); if (med) { if (box.parentElement !== med) med.prepend(box); } else if (kp) { if (kp.previousElementSibling !== box) kp.before(box); } else if (box.parentElement !== head) head.appendChild(box);
     if (box.innerHTML !== html) box.innerHTML = html;
     if (meta) meta.querySelectorAll(":scope > .cond").forEach(x => { x.classList.add("cx-hide"); const n = x.nextElementSibling; if (n && /^\+\d+$/.test(n.textContent.trim())) n.classList.add("cx-hide"); });
   }

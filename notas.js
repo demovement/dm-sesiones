@@ -93,13 +93,15 @@
     return null;
   };
 
+  A["nt-todas"] = el => { S.ntTodas = S.ntTodas === el.dataset.c ? null : el.dataset.c; filaFicha(); const b = document.querySelector('[data-act="nt-todas"]'); if (b) b.focus({ preventScroll: true }); };
   /* ---------- fila «Notas» en la tarjeta del cliente ---------- */
   function filaFicha() {
     if (S.view !== "cliente") return; const m = document.getElementById("main"); if (!m) return;
     const c = S.draft && S.draft.scope === "client" && S.draft.data; if (!c) return;
     const box = m.querySelector(":scope > .head .cx"); if (!box) return;
     const L = notas(c).sort((a, b) => (a.donde === "ses") - (b.donde === "ses") || (!!a.hasta) - (!!b.hasta) || String(b.fecha || "").localeCompare(String(a.fecha || "")));
-    const html = `<span class="cx-l">${IC_NT}Notas</span><div class="nt-l">${L.map(x => `<button type="button" class="nt-i ${x.donde === "ses" ? "s" : x.hasta ? "h" : "f"}" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Editar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><span class="nt-m">${etiqueta(x)}<span>${esc(quien(x))}</span></span></button>`).join("")}${window.DMcom ? DMcom.fichaHtml(c) : ""}<span class="nt-adds"><button type="button" class="cx-lnk nt-add" data-act="nt-new">+ Nota</button>${window.DMcom ? `<button type="button" class="cx-lnk nt-add" data-act="cm-new" data-cid="${esc(c.id)}">+ Para varios clientes</button>` : ""}</span></div>`;
+    const corta = L.length > 4 && S.ntTodas !== c.id; // en la ficha se ven 3; el resto, con «Ver N más» (no se guarda)
+    const html = `<span class="cx-l">${IC_NT}Notas</span><div class="nt-l">${(corta ? L.slice(0, 3) : L).map(x => `<button type="button" class="nt-i ${x.donde === "ses" ? "s" : x.hasta ? "h" : "f"}" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Editar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><span class="nt-m">${etiqueta(x)}<span>${esc(quien(x))}</span></span></button>`).join("")}${window.DMcom ? DMcom.fichaHtml(c) : ""}<span class="nt-adds">${L.length > 4 ? `<button type="button" class="cx-lnk" data-act="nt-todas" data-c="${esc(c.id)}" aria-expanded="${!corta}">${corta ? `Ver ${L.length - 3} más` : "Ver menos"}</button>` : ""}<button type="button" class="cx-lnk nt-add" data-act="nt-new">+ Nota</button>${window.DMcom ? `<button type="button" class="cx-lnk nt-add" data-act="cm-new" data-cid="${esc(c.id)}">+ Para varios clientes</button>` : ""}</span></div>`;
     let fila = box.querySelector(":scope > .cx-nt");
     if (!fila) { fila = document.createElement("div"); fila.className = "cx-r cx-nt"; box.appendChild(fila); }
     if (fila.innerHTML !== html) fila.innerHTML = html;
