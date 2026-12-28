@@ -115,6 +115,7 @@
     const esf = caja(m, hr, "cr-esf"), est = caja(m, he, "cr-est"), dol = caja(m, hv, "cr-dol"), zon = caja(m, hz, "cr-zon");
     hr.innerHTML = `Esfuerzo <small>${ob}1 suave, 10 máximo</small>`; hv.innerHTML = `Dolor al final <small>${ob}0 es sin dolor</small>`;
     esf.insertAdjacentHTML("beforeend", `<p class="errm cr-err" role="alert" hidden>${icAviso(15)}Elige del 1 al 10 cuánto le ha costado.</p>`); dol.insertAdjacentHTML("beforeend", `<p class="errm cr-err" role="alert" hidden>${icAviso(15)}<span>Elige del 0 al 10. Si no le duele nada, marca 0.</span></p>`);
+    S.fin.cli = n((s.registro || {}).rpeCliente); batCaja();
     /* lo que ha quedado sin marcar, en una línea */
     const L = m.querySelector(".finlist"); const p = L && L.previousElementSibling; let ref = m.querySelector(".duo-fh") || m.querySelector("h2");
     if (!m.querySelector(".cr-quien")) { ref.insertAdjacentHTML("afterend", `<p class="cr-quien">${esc(c.nombre || "")}</p>`); ref = ref.nextElementSibling; }
@@ -152,11 +153,54 @@
   document.addEventListener("input", ev => { if (ev.target && /^fin-(nota|fb|tn)$/.test(ev.target.id || "")) setTimeout(incidencia, 0); });
   function errores(ver) { const F = faltan(); [["esf", "cr-esf"], ["dol", "cr-dol"]].forEach(([k, id]) => { const x = document.getElementById(id); if (!x) return; const mal = F.includes(k), e = x.querySelector(".cr-err"); if (!mal || ver) { x.classList.toggle("mal", mal); if (e) e.hidden = !mal; } }); return F; }
   A["fin-ses"] = (function (prev) { return function (...a) { S.crZ = false; const r = prev.apply(this, a); try { monta(); } catch (e) { console.error("cierre.js", e); } return r; }; })(A["fin-ses"]);
-  A["fin-set"] = (function (prev) { return function (...a) { const r = prev.apply(this, a); if (M()) { errores(false); zonas(); } return r; }; })(A["fin-set"]);
+  A["fin-set"] = (function (prev) { return function (...a) { const r = prev.apply(this, a); if (M()) { errores(false); zonas(); batCaja(); } return r; }; })(A["fin-set"]);
   A["fz-tog"] = (function (prev) { return function (el, ev) { const r = prev(el, ev); if (M()) { el.classList.add("cr-si"); if (!S.fz.size) S.crZ = true; } return r; }; })(A["fz-tog"]);
   A["fin-go"] = (function (prev) { return function (...a) {
     const s = ses(), m = M(); if (s && m && s.estado !== "hecha") { const F = errores(true); if (F.length) { const x = document.getElementById(F[0] === "esf" ? "cr-esf" : "cr-dol"); x.scrollIntoView({ block: "center" }); const b = x.querySelector("button"); if (b) b.focus({ preventScroll: true }); return; } }
+    if (s && m && S.fin) { const r = (s.registro ||= {}); if (n(S.fin.cli) !== null) r.rpeCliente = S.fin.cli; else delete r.rpeCliente; }
     return prev.apply(this, a); }; })(A["fin-go"]);
+
+  /* ================= 2b · la batería: el esfuerzo lo dice el cliente =================
+     Pantalla completa para pasarle el móvil. Nunca enseña números, ni lo que puso otra vez, ni datos de nadie más; un solo color, para que ninguna
+     respuesta parezca buena o mala. Al acabar pide devolver el móvil y el entrenador ve el número ya puesto. Guarda `registro.rpe` como siempre y
+     `registro.rpeCliente` = lo que marcó el cliente (se conserva aunque el entrenador cambie después el número). */
+  const FR = ["Casi no la he notado", "Muy suave", "Suave, la repetiría ahora mismo", "Cómoda, pero he trabajado", "Me ha costado un poco", "Me ha costado", "Dura, pero me quedaba algo", "Muy dura, me quedaba poco", "Casi no podía más", "No podía más"];
+  const BAT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="12" height="17" rx="3"/><path d="M10 2h4M9 18h6M9 14h6"/></svg>`;
+  let BA = null; // { gasto: 0–1, tocada, nombre }
+  const rpeDe = g => Math.min(10, Math.max(1, Math.ceil(Math.round(g * 1000) / 100)));
+  function batCaja() {
+    const x = document.getElementById("cr-esf"), s = ses(), F = S.fin; if (!x || !s || !F) return; const c = S.clients[s.clientId] || {}, hay = n(F.cli) !== null; let b = x.querySelector(".ba-caja");
+    if (!b) { b = document.createElement("div"); b.className = "ba-caja"; x.querySelector("h3").after(b); }
+    b.innerHTML = hay ? `<p role="status"><b>${pila(c)} ha marcado ${F.cli}</b>${F.rpe !== null && F.rpe !== undefined && F.rpe !== F.cli ? ` · lo has cambiado a ${F.rpe}` : ""}<small>«${FR[F.cli - 1]}»</small></p><button type="button" class="cr-lk" data-act="ba-abre">Repetir</button>` : `<button type="button" class="btn" data-act="ba-abre">${BAT}Que responda ${pila(c) || "el cliente"}</button><p class="ba-o">o márcalo tú</p>`;
+  }
+  function batPinta(d) {
+    const p = d.querySelector(".ba-pila"), r = rpeDe(BA.gasto); p.style.setProperty("--ba", 1 - BA.gasto); const f = BA.tocada ? FR[r - 1] : "Desliza hacia abajo la energía que has gastado";
+    const t = d.querySelector(".ba-fr"); if (t.textContent !== f) t.textContent = f; d.classList.toggle("ba-ya", BA.tocada); p.setAttribute("aria-valuenow", BA.tocada ? r : 0); p.setAttribute("aria-valuetext", BA.tocada ? f : "Sin responder"); d.querySelector('[data-ba="ok"]').disabled = !BA.tocada;
+    d.querySelector('[data-ba="menos"]').disabled = BA.tocada && r <= 1; d.querySelector('[data-ba="mas"]').disabled = BA.tocada && r >= 10;
+  }
+  function batPaso(d, v) { const r = BA.tocada ? rpeDe(BA.gasto) : v > 0 ? 0 : 2; BA.gasto = Math.min(10, Math.max(1, r + v)) / 10; BA.tocada = true; batPinta(d); }
+  A["ba-abre"] = () => {
+    const s = ses(); if (!s || !S.fin || document.getElementById("ba")) return; const c = S.clients[s.clientId] || {}; BA = { gasto: 0, tocada: false, F: S.fin, nombre: String(c.nombre || "").trim().split(/\s+/)[0] || "" };
+    const d = document.createElement("dialog"); d.id = "ba"; d.className = "noswipe"; d.setAttribute("aria-labelledby", "ba-t");
+    d.innerHTML = `<div class="ba-in"><header><span>${esc(BA.nombre)}</span><button type="button" data-ba="x">Salir</button></header><h2 id="ba-t">¿Cuánta energía te ha pedido la sesión de hoy?</h2>
+      <div class="ba-pila" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Energía gastada" aria-valuemin="0" aria-valuemax="10"><i></i></div>
+      <p class="ba-fr" aria-live="polite"></p><div class="ba-pm"><button type="button" data-ba="menos">Menos dura</button><button type="button" data-ba="mas">Más dura</button></div>
+      <button type="button" class="ba-ok" data-ba="ok">Ya está</button></div>`;
+    document.body.append(d); d.addEventListener("close", () => { d.remove(); BA = null; const b = document.querySelector('#cr-esf [data-act="ba-abre"]'); if (b) b.focus({ preventScroll: true }); });
+    const p = d.querySelector(".ba-pila"); let dedo = null;
+    const mueve = ev => { const r = p.getBoundingClientRect(), m = 8; BA.gasto = Math.min(1, Math.max(0, (ev.clientY - r.top - m) / (r.height - 2 * m))); BA.tocada = true; batPinta(d); };
+    p.addEventListener("pointerdown", ev => { if (dedo !== null || ev.button > 0) return; ev.preventDefault(); dedo = ev.pointerId; try { p.setPointerCapture(dedo); } catch (e) {} p.classList.add("ba-dedo"); p.focus({ preventScroll: true }); mueve(ev); });
+    p.addEventListener("pointermove", ev => { if (ev.pointerId === dedo) mueve(ev); });
+    ["pointerup", "pointercancel"].forEach(k => p.addEventListener(k, ev => { if (ev.pointerId === dedo) { dedo = null; p.classList.remove("ba-dedo"); } }));
+    p.addEventListener("keydown", ev => { const v = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key]; if (v) { ev.preventDefault(); batPaso(d, v); } });
+    d.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-ba]"); if (!b) return; const k = b.dataset.ba; if (k === "x") return d.close(); if (k === "mas" || k === "menos") return batPaso(d, k === "mas" ? 1 : -1);
+      if (k === "ok" && BA.tocada) { BA.r = rpeDe(BA.gasto); d.querySelector(".ba-in").innerHTML = `<div class="ba-fin"><h2 id="ba-t" tabindex="-1">Gracias${BA.nombre ? `, ${esc(BA.nombre)}` : ""}</h2><p>Devuélvele el móvil a tu entrenador.</p></div><button type="button" class="ba-ok" data-ba="fin">Soy el entrenador, seguir</button><button type="button" class="ba-lk" data-ba="otra">Cambiar mi respuesta</button>`; d.querySelector("h2").focus(); return; }
+      if (k === "otra") { const g = BA.gasto; d.close(); setTimeout(() => { A["ba-abre"](); const e = document.getElementById("ba"); if (e) { BA.gasto = g; BA.tocada = true; batPinta(e); } }, 0); return; }
+      if (k === "fin") { const r = BA.r, F = BA.F; d.close(); if (S.fin !== F || !M()) return; F.cli = r; F.rpe = r; document.querySelectorAll('#cr-esf .finsc [data-k="rpe"]').forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === r))); errores(false); batCaja(); }
+    });
+    d.showModal(); batPinta(d); p.focus({ preventScroll: true });
+  };
 
   /* ================= 3 · después de cerrar ================= */
   let FIN = null; // { id, estado: "espera"|"ok", txt, t } mientras se ve la pantalla de después
@@ -232,6 +276,27 @@
   .cr-t{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 0;display:grid;gap:8px}.cr-t p,.cr-t h3{margin:0}.cr-t h3{font-size:20px;line-height:1.25}.cr-t h3::first-letter{text-transform:uppercase}
   .cr-t:empty{display:none}
   .cr-t .cr-sub{font-size:15px;color:var(--muted)}.cr-t .cr-ok{font-size:15px;font-weight:650;color:var(--ok)}.cr-t .cr-no{font-size:15px;color:var(--warn)}.cr-t .btn{min-height:46px}
+  .ba-caja{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}.ba-caja .btn{width:100%;gap:8px}.ba-caja p{flex:1;margin:0;font-size:15px;line-height:1.35}.ba-caja p small{display:block;font-size:13px;color:var(--muted)}.ba-caja .ba-o{font-size:13px;color:var(--muted)}
+  #ba{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#4341EC;color:#fff;overflow:auto;overscroll-behavior:contain}
+  #ba .ba-in{box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  #ba header{align-self:stretch;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:650}
+  #ba h2{margin:0;font-size:26px;font-weight:700;line-height:1.25;color:#fff;text-wrap:balance;outline:0}
+  #ba button{min-height:48px;border:1px solid #fff;border-radius:12px;background:none;color:#fff;font:inherit;font-size:15px;font-weight:650;cursor:pointer}
+  #ba :is([data-ba="x"],.ba-lk){border:0;padding:0 8px;margin-right:-8px}#ba .ba-lk{margin:0}
+  #ba .ba-ok{width:100%;min-height:56px;background:#fff;color:#4341EC;font-size:17px}
+  #ba button:disabled{opacity:1;border-color:rgba(255,255,255,.5);color:rgba(255,255,255,.8);background:none;cursor:default}
+  #ba .ba-pila{position:relative;flex:1 1 140px;min-height:140px;max-height:420px;width:min(200px,56vw);margin-top:12px;border:4px solid #fff;border-radius:24px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  #ba .ba-pila::before{content:"";position:absolute;left:50%;top:-16px;width:64px;height:12px;margin-left:-32px;border-radius:8px 8px 0 0;background:#fff}
+  #ba .ba-pila i{position:absolute;left:8px;right:8px;bottom:8px;height:calc((100% - 16px) * var(--ba,1));border-radius:12px;background:#fff;transition:height .16s ease-out}
+  #ba .ba-dedo{cursor:grabbing}#ba .ba-dedo i{transition:none}
+  #ba .ba-fr{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;font-size:20px;font-weight:650;line-height:1.35}
+  #ba .ba-pm{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #ba .ba-fin{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}#ba .ba-fin p{margin:0;font-size:20px;line-height:1.35}
+  #ba h2:focus-visible{outline:0}#ba :not(h2):focus-visible{outline:3px solid #fff;outline-offset:4px}
+  @media (max-height:620px){#ba .ba-in{gap:8px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}#ba h2{font-size:20px}}
+  @media (max-height:480px) and (orientation:landscape){#ba .ba-in:has(.ba-pila){max-width:760px;display:grid;grid-template:auto auto 1fr auto auto / minmax(0,2fr) minmax(0,3fr);column-gap:32px;align-items:center}#ba .ba-in:has(.ba-pila) header{grid-column:1 / -1}#ba .ba-in:has(.ba-pila) > :not(header,.ba-pila){grid-column:2}
+    #ba .ba-pila{grid-column:1;grid-row:2 / 6;align-self:stretch;justify-self:center;width:160px;min-height:0}}
+  @media (prefers-reduced-motion:reduce){#ba .ba-pila i{transition:none}}
   .cr-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cr-fin > .cr-lk{width:100%;text-align:center;margin-top:8px}
   `;
   document.head.appendChild(st);
