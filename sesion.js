@@ -262,28 +262,27 @@
   A["cf-anular"] = () => { closeModal(); setTimeout(() => A["anu-open"](), 30); };
   document.addEventListener("change", e => { if (e.target && e.target.id === "cf-otro" && S.cf && e.target.value) { S.cf.dia = e.target.value; S.cf.base = lunes(e.target.value); pintarFecha(); } });
   document.addEventListener("input", e => { if (e.target && e.target.id === "cf-nota") leerNota(); });
+  /* pasa una sesión a otro día (y la del compañero, si es DUO). Cambia al momento; `listo` avisa cuando está guardada y, si falla, lo deja como estaba.
+     La usan «Cambiar fecha» y el arrastre de «Esta semana» (calendario.js) */
+  function mueve(sid, nueva, { mot = "", nota = "" } = {}) {
+    const s = sesDe(sid), antes = s.fecha, pj = pareja(s), ids = [sid, ...(pj && pj.fecha === antes ? [pj.id] : [])], orden = {};
+    const reg = { de: antes, a: nueva, motivo: mot, motivoTxt: (MOT.find(m => m[0] === mot) || [, ""])[1], nota: nota.trim(), por: yo(), cuando: new Date().toISOString() };
+    const cambia = async (id, f) => {
+      if (S.draft && S.draft.scope === "session" && S.draft.data && S.draft.data.id === id) { f(S.draft.data); S.sessions[id] = S.draft.data; queueSave(); return flush(); }
+      const x = clone(S.sessions[id]); f(x); S.sessions[id] = x; return write("sessions/" + id, x);
+    };
+    const atras = () => Promise.all(ids.filter(id => S.sessions[id] && S.sessions[id].fecha === nueva).map(id => cambia(id, x => { x.fecha = antes; x.movida = (x.movida || []).slice(0, -1); if (orden[id] != null) x.orden = orden[id]; else delete x.orden; })));
+    const listo = Promise.all(ids.map(id => cambia(id, x => { orden[id] = x.orden; x.movida = [...(x.movida || []), reg]; x.fecha = nueva; delete x.orden; if (x.estado !== "hecha") x.estado = "plan"; })))
+      .catch(e => { console.error(e); atras().catch(() => {}); toast("No se ha podido mover. Prueba otra vez."); throw e; });
+    return { ids, listo, deshacer: atras };
+  }
   A["cf-go"] = async () => {
     leerNota(); const C = S.cf; if (!C) return; const s = sesDe(C.sid); if (!s) return;
     if (!C.dia || C.dia === s.fecha) { toast("Elige el día nuevo"); return; }
-    const antes = s.fecha, nueva = C.dia; const lab = (MOT.find(m => m[0] === C.mot) || [, ""])[1];
-    const reg = { de: antes, a: nueva, motivo: C.mot || "", motivoTxt: lab, nota: (C.nota || "").trim(), por: yo(), cuando: new Date().toISOString() };
-    const mover = async (x, esDraft) => {
-      x.movida = [...(x.movida || []), reg]; x.fecha = nueva; if (x.estado !== "hecha") x.estado = "plan";
-      if (esDraft) { queueSave(); flush(); } else { await write("sessions/" + x.id, x); S.sessions[x.id] = x; }
-    };
-    const esDraft = !!(S.draft && S.draft.data && S.draft.data.id === s.id);
-    try {
-      if (esDraft) await mover(s, true); else await mover(clone(s), false);
-      const pj = pareja(s); let pjId = null;
-      if (pj && pj.fecha === antes) { pjId = pj.id; await mover(clone(pj), false); }
-      closeModal(); render();
-      toastUndo(`Sesión pasada al ${fmtLong(nueva)}`, async () => {
-        const back = async (x, d) => { x.fecha = antes; x.movida = (x.movida || []).slice(0, -1); if (d) { queueSave(); flush(); } else { await write("sessions/" + x.id, x); S.sessions[x.id] = x; } };
-        if (esDraft && S.draft && S.draft.data.id === s.id) await back(S.draft.data, true); else if (S.sessions[s.id]) await back(clone(S.sessions[s.id]), false);
-        if (pjId && S.sessions[pjId]) await back(clone(S.sessions[pjId]), false);
-        render();
-      });
-    } catch (e) { console.error(e); toast("No se ha podido mover. Prueba otra vez."); }
+    const nueva = C.dia, M = mueve(s.id, nueva, { mot: C.mot, nota: C.nota });
+    try { await M.listo; } catch (e) { render(); return; }
+    closeModal(); render();
+    toastUndo(`Sesión pasada al ${fmtLong(nueva)}`, async () => { await M.deshacer(); render(); });
   };
 
   /* ================= 5 · Registrar más sencillo ================= */
@@ -359,5 +358,5 @@
       return r;
     };
   })(render);
-  window.DMses = { cambiarModo, modoDe, franja };
+  window.DMses = { cambiarModo, modoDe, franja, mueve };
 })();

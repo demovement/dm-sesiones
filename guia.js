@@ -133,6 +133,7 @@
       { t: "El círculo de la izquierda dice cómo va: ✓ verde hecha, vacío pendiente, ámbar sin registrar. El número (1º, 2º…) es tu orden del día.", v: row(pill("✓ Hecha", "var(--ok)"), pill("○ Pendiente", "var(--muted)"), pill("! Sin registrar", "var(--warn)")) },
       { t: "Cada fila dice lo que hace al tocarla: «Registrar» en el móvil y el iPad, «Diseñar» en el ordenador. Si hoy no hay ninguna, «Ir a mis clientes» te lleva a planificarlas desde la ficha.", v: btn("Ir a mis clientes") },
       { t: "«Semana y mes» se abre y se cierra con un toque, y se queda como lo dejes en ese dispositivo.", v: btn("Semana y mes") },
+      { t: "En «Esta semana», arrastra a un cliente dentro de su día para ordenarlo, o a otro día para cambiarle la fecha. En el móvil, mantén pulsado y arrastra. Si te equivocas, «Deshacer».", v: row(chip("Alejo · lun"), `<span class="gx-arrow">→</span>`, chip("Alejo · mié")) },
       { t: "En Clientes, en el móvil, el botón azul abre la siguiente.", v: `<span class="gx-fab"><small>Registrar</small><b>Alejo</b> →</span>` }
     ] },
     { id: "etiquetas", g: "Seguimiento", ic: "user", c: "#7A3BB8", t: "Etiquetas", s: "Agrupa y encuentra clientes", go: "clientes", cta: "Ir a Clientes", p: [
@@ -173,6 +174,8 @@
       { t: "Toca una figura para elegir la posición inicial. Debajo, filtra por tipo, patrón, región, músculo o material.", v: row(chip("Kneel"), chip("Fuerza")) },
       { t: "La app los clasifica por su nombre y su uso. Si algo no encaja, ábrelo y toca «Editar»: ahí también puedes explicar cómo se hace y pegar un vídeo.", v: btn("Editar", 1) },
       { t: "En «Por lesión», elige una lesión o patología y toca «Añadir ejercicios». Primero salen los que ya habéis usado con clientes que la tienen; vosotros decidís cuáles se quedan.", v: segs("Por lesión", "Por posición", "Por lesión") },
+      { t: "En «Repetidos», la app propone los que parecen el mismo ejercicio. Toca «Unificar» y elige con qué nombre os quedáis: cambia en sesiones, plantillas y marcas, y el histórico queda junto. Si no lo son, «Son distintos».", v: segs("Repetidos", "Por posición", "Por lesión", "Repetidos") },
+      { t: "¿Sabes que dos son el mismo y no salen ahí? «Unificar otros ejercicios», o «Unificar» en la ficha de uno de ellos. Borrar ejercicios solo puede hacerlo un admin.", v: btn("Unificar") },
       { t: "Si falta un material, un tipo u otra categoría, toca «Añadir otro» al editar un ejercicio.", v: chip("Añadir otro") },
       { t: "Escribe la posición entre paréntesis al principio del nombre y se colocará sola.", v: chip("(kneel) PRESS landmine") }
     ] },

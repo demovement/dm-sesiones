@@ -175,3 +175,33 @@ create policy "programados: edita admin" on public.docs as restrictive for updat
 drop policy if exists "programados: borra admin" on public.docs;
 create policy "programados: borra admin" on public.docs as restrictive for delete to authenticated
   using (collection <> 'programados' or privado.mi_rol() = 'admin');
+
+-- 9) Biblioteca de ejercicios: solo los admins borran ejercicios (dic. 2026)
+-- Unificar o corregir nombres lo puede hacer todo el equipo: no borra nada, deja la ficha antigua apuntando a la nueva.
+-- Se puede ejecutar más de una vez. Para quitarlo: la línea «drop policy» y las dos «drop» del final de esta sección.
+-- 9a) Las fichas de ejercicio solo las borra un admin
+drop policy if exists "ejercicios: borra admin" on public.docs;
+create policy "ejercicios: borra admin" on public.docs as restrictive for delete to authenticated
+  using (collection <> 'ejercicios' or privado.mi_rol() = 'admin');
+-- 9b) La lista de ejercicios borrados va dentro de los ajustes del equipo (config/app › ejOcultos). Si quien guarda no es admin,
+--     los ajustes se guardan igual, pero no puede añadir ejercicios a esa lista
+create or replace function privado.ejercicios_borra_admin() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare antes jsonb; ahora jsonb;
+begin
+  if auth.uid() is null or privado.mi_rol() = 'admin' then return new; end if;
+  antes := case when jsonb_typeof(old.data->'ejOcultos') = 'array' then old.data->'ejOcultos' else '[]'::jsonb end;
+  ahora := case when jsonb_typeof(new.data->'ejOcultos') = 'array' then new.data->'ejOcultos' else '[]'::jsonb end;
+  if not (ahora <@ antes) then
+    new.data := jsonb_set(new.data, '{ejOcultos}',
+      (select coalesce(jsonb_agg(x), '[]'::jsonb) from jsonb_array_elements(ahora) x where antes @> jsonb_build_array(x)));
+  end if;
+  return new;
+end $$;
+revoke execute on function privado.ejercicios_borra_admin() from public, anon, authenticated;
+drop trigger if exists docs_ejercicios_admin on public.docs;
+create trigger docs_ejercicios_admin before update on public.docs
+  for each row when (new.collection = 'config' and new.id = 'app')
+  execute function privado.ejercicios_borra_admin();
+-- drop trigger if exists docs_ejercicios_admin on public.docs;
+-- drop function if exists privado.ejercicios_borra_admin();

@@ -5,7 +5,8 @@
       y flechas para saltar al trimestre anterior. Tocar un día saca la lista y desde ahí se abre la sesión.
    2. Ficha › Sesiones: tarjeta `.eh-cli` con lo mismo de ese cliente (los 3 meses juntos en pantalla ancha, uno en el móvil).
       Tocar un día abre directamente la sesión registrada; si ese día hay varias, sale la lista.
-   Solo lee: cuenta sesiones con estado «hecha» por su `fecha`. No guarda nada. Sábado y domingo solo salen si hay algún entreno.
+   3. «Esta semana»: las sesiones sin hacer se arrastran para ordenar el día (`orden`) o cambiarlas de fecha (`coloca`, `DMses.mueve`).
+   Los calendarios solo leen: cuentan sesiones con estado «hecha» por su `fecha`. Sábado y domingo solo salen si hay algún entreno.
    Estado en `S.eh` = {eq, cli}: {tri (0 = los últimos 3 meses, -1 = los 3 anteriores…), mes "AAAA-MM", dia}. Quitarlo de index.html lo revierte. */
 (function () {
   "use strict";
@@ -93,6 +94,82 @@
     E.dia = E.dia === f ? "" : f; repinta(k, `[data-f="${f}"]`);
     const l = E.dia && document.querySelector(`#main .eh[data-k="${k}"] .eh-l`); if (l && l.getBoundingClientRect().top > innerHeight - 160) l.scrollIntoView({ block: "center", behavior: "smooth" }); };
 
+  /* ---------- Esta semana: arrastrar a los clientes para ordenar el día o cambiarlos de fecha ----------
+     Con ratón, arrastrar; con el dedo, mantener pulsado y arrastrar; con teclado, Alt + flechas. Solo sesiones sin hacer.
+     El orden es el mismo campo `orden` de «Sesiones de hoy»; el cambio de día lo hace `DMses.mueve` (sesion.js), que arrastra la pareja DUO. */
+  const PL = ".hsec-week .wses.plan"; let G = null;
+  const col = f => document.querySelector(`.hsec-week .wday[data-dia="${f}"]`);
+  const cajas = c => [...c.querySelectorAll(".wses.plan")].map(b => b.closest(".swrap") || b);
+  const idDe = e => e.dataset.id;
+  async function coloca(id, f, antesDe, foco) { // antesDe = id de la sesión que queda justo detrás; "" = al final del día
+    const s = S.sessions[id], c = col(f); if (!s || !c || !window.DMses || !DMses.mueve) return;
+    const f0 = s.fecha, cambiaDia = f !== f0, hoy = today(); if (cambiaDia && f < hoy) { toast("Ese día ya ha pasado: elige hoy o un día siguiente"); return; }
+    const antes = cajas(c).map(idDe), M = cambiaDia ? DMses.mueve(id, f) : null, mueven = M ? M.ids : [id];
+    const L = antes.filter(x => !mueven.includes(x)), i = antesDe ? L.indexOf(antesDe) : -1; L.splice(i < 0 ? L.length : i, 0, ...mueven);
+    if (!cambiaDia && L.join() === antes.join()) return;
+    const viejo = new Map(), guarda = L2 => Promise.all(L2.map(z => write("sessions/" + z.id, z))), W = []; // solo se guardan las que cambian de puesto. Se guarda la copia, no lo que haya en S.sessions: los avisos en directo la pueden pisar a medias
+    L.forEach((x, k) => { const y = S.sessions[x]; if (!y || y.orden === k) return; viejo.set(x, y.orden); const z = clone(y); z.orden = k; S.sessions[x] = z; W.push(z); });
+    const vuelve = () => { const V = []; viejo.forEach((o, x) => { if (mueven.includes(x) && M) return; const y = S.sessions[x]; if (!y) return; const z = clone(y); if (o == null) delete z.orden; else z.orden = o; S.sessions[x] = z; V.push(z); }); return V; };
+    const pinta = () => { const y = scrollY; render(); scrollTo(0, y); if (foco) { const b = document.querySelector(`${PL}[data-id="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: false }); } };
+    pinta();
+    try { await Promise.all([M && M.listo, guarda(W)]); }
+    catch (e) { vuelve(); pinta(); return; }
+    if (foco) setTimeout(() => { if (document.activeElement === document.body && S.view === "hoy") { const b = document.querySelector(`${PL}[data-id="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }); } }, 80); // el aviso en directo repinta y se lleva el foco
+    const des = async () => { const p = [M && M.deshacer(), guarda(vuelve())]; pinta(); try { await Promise.all(p); } catch (e) {} pinta(); };
+    if (!cambiaDia) return toastUndo("Orden del día guardado", des);
+    const n = nombre(s), x = S.sessions[id], otra = Object.values(S.sessions).some(o => o.id !== id && o.clientId === s.clientId && o.fecha === f && o.estado !== "cancelada"), ve = !window.DMcomp2 || DMcomp2.visible(x, window.dmVer ? dmVer() : "");
+    toastUndo(`${n} pasa al ${fmtLong(f)}${mueven.length > 1 ? ", con su pareja de DUO" : ""}.${otra ? " Ese día ya tenía otra sesión." : ""}${ve ? "" : ` Ese día entrena con ${DMcomp2.quienEntrena(x).n || "otra persona"}: no sale en tu semana.`}`, des, 8000);
+  }
+  function destino(x, y) { // día y puesto que hay bajo el puntero
+    const c = [...document.querySelectorAll(".hsec-week .wday[data-dia]")].find(d => { const r = d.getBoundingClientRect(); return x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 2 && y <= r.bottom + 2; }); if (!c) return null;
+    const sig = cajas(c).filter(e => idDe(e) !== G.id).find(e => { const r = e.getBoundingClientRect(); return y < r.top + r.height / 2; }); return { c, f: c.dataset.dia, sig };
+  }
+  function marca() {
+    if (!G || !G.on) return; G.gh.style.transform = `translate(${G.x - G.ox}px, ${G.y - G.oy}px)`;
+    document.querySelectorAll(".sem-mk").forEach(e => e.remove()); document.querySelectorAll(".wday.sem-on").forEach(e => e.classList.remove("sem-on"));
+    const t = document.getElementById("trashzone"); let sobre = false; if (G.raton && t) { const r = t.getBoundingClientRect(); sobre = G.x >= r.left - 20 && G.x <= r.right + 20 && G.y >= r.top - 30 && G.y <= r.bottom + 20; t.classList.toggle("over", sobre); }
+    G.borra = sobre; G.d = sobre ? null : destino(G.x, G.y); if (!G.d) return; const pasado = G.d.f < today() && G.d.f !== G.f; if (pasado) return;
+    G.d.c.classList.add("sem-on"); const m = document.createElement("i"); m.className = "sem-mk"; m.setAttribute("aria-hidden", "true"); if (G.d.sig) G.d.sig.before(m); else G.d.c.append(m);
+  }
+  function corre() { // acerca la página al borde mientras se arrastra
+    if (!G || !G.on) return; const v = G.y < 96 ? -8 : G.y > innerHeight - 112 && !G.borra ? 8 : 0; if (v) { const a = scrollY; scrollBy(0, v); if (scrollY !== a) marca(); } G.raf = requestAnimationFrame(corre);
+  }
+  function empieza() {
+    if (!G || G.on) return; clearTimeout(G.t); if (!G.el.isConnected) { G = null; return; } G.on = true; S.sw = null; const r = G.el.getBoundingClientRect(); G.ox = G.x0 - r.left; G.oy = G.y0 - r.top;
+    G.gh = G.el.cloneNode(true); G.gh.removeAttribute("data-act"); G.gh.classList.add("dragghost", "sem-gh"); G.gh.style.width = r.width + "px"; document.body.append(G.gh);
+    G.el.classList.add("dragsrc"); document.body.classList.add("sesdragging"); document.querySelectorAll(".hsec-week .wday").forEach(d => d.classList.toggle("sem-no", d.dataset.dia < today() && d.dataset.dia !== G.f));
+    if (G.raton && window.DMpapelera) DMpapelera.abre(); else try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+    marca(); G.raf = requestAnimationFrame(corre);
+  }
+  function acaba(vale) {
+    if (!G) return; const g = G; clearTimeout(g.t); cancelAnimationFrame(g.raf); G = null; if (!g.on) return; S._dragClick = Date.now();
+    g.gh.remove(); g.el.classList.remove("dragsrc"); document.body.classList.remove("sesdragging"); document.querySelectorAll(".sem-mk").forEach(e => e.remove()); document.querySelectorAll(".sem-on,.sem-no").forEach(e => e.classList.remove("sem-on", "sem-no")); if (window.DMpapelera) DMpapelera.cierra();
+    if (g.pinta) render(); if (!vale) return; if (g.borra) return A["ses-del-def"]({ dataset: { id: g.id } });
+    if (g.d) coloca(g.id, g.d.f, g.d.sig ? idDe(g.d.sig) : "");
+  }
+  document.addEventListener("pointerdown", ev => {
+    if (G) { if (G.on) acaba(false); else { clearTimeout(G.t); G = null; } } if (S.view !== "hoy" || ev.button > 0 || ev.isPrimary === false) return; const el = ev.target.closest && ev.target.closest(PL); if (!el) return;
+    const s = S.sessions[el.dataset.id]; if (!s || s.estado !== "plan") return; const raton = ev.pointerType === "mouse";
+    G = { el, id: s.id, f: s.fecha, raton, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, on: false }; if (!raton) G.t = setTimeout(empieza, 350);
+  });
+  document.addEventListener("pointermove", ev => {
+    if (!G) return; G.x = ev.clientX; G.y = ev.clientY; if (G.on) { ev.preventDefault(); marca(); return; }
+    if (Math.hypot(G.x - G.x0, G.y - G.y0) > (G.raton ? 8 : 10)) { if (G.raton) { empieza(); } else { clearTimeout(G.t); G = null; } }
+  }, { passive: false });
+  document.addEventListener("pointerup", () => acaba(true)); document.addEventListener("pointercancel", () => acaba(false));
+  document.addEventListener("touchmove", ev => { if (G && G.on) ev.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", ev => { if (G && !G.raton) ev.preventDefault(); });
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && G && G.on) { ev.preventDefault(); return acaba(false); }
+    const el = ev.altKey && /^Arrow/.test(ev.key) && ev.target.closest && ev.target.closest(PL); if (!el) return; ev.preventDefault(); const s = S.sessions[el.dataset.id]; if (!s) return;
+    const L = cajas(col(s.fecha)).map(idDe), i = L.indexOf(s.id);
+    if (ev.key === "ArrowUp") { if (i > 0) coloca(s.id, s.fecha, L[i - 1], true); } else if (ev.key === "ArrowDown") { if (i < L.length - 1) coloca(s.id, s.fecha, L[i + 2] || "", true); }
+    else { const f = addDays(s.fecha, ev.key === "ArrowLeft" ? -1 : 1); if (col(f)) coloca(s.id, f, "", true); else toast("Para otra semana, abre la sesión y usa «Cambiar fecha»"); }
+  });
+  render = (prev => function (...a) { if (G && G.on) { G.pinta = true; return; } return prev.apply(this, a); })(render); // mientras se arrastra no se repinta
+  const ayuda = h => { const n = (h.match(/class="wses plan/g) || []).length; if (!n) return h; const t = matchMedia("(pointer:coarse)").matches;
+    return h.replace(/class="wses plan/g, 'aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" $&').replace('<div class="week">', `<p class="sem-h">${t ? "Mantén pulsado a un cliente y arrástralo" : "Arrastra a un cliente"} para ordenar el día o cambiarlo de fecha.</p><div class="week">`); };
+
   /* ---------- dónde sale ---------- */
   if (typeof viewHoy === "function") viewHoy = (function (prev) {
     return function (...a) {
@@ -100,7 +177,7 @@
       try {
         const i = h.indexOf('<section class="card hsec hsec-week'); if (i < 0) return h;
         if (vista() === "mes") { const f = h.indexOf("</section>", i) + 10; return h.slice(0, i) + html("eq") + h.slice(f); }
-        const j = h.indexOf(">", i) + 1; return h.slice(0, j) + cambio() + h.slice(j);
+        const j = h.indexOf(">", i) + 1; const f = h.indexOf("</section>", i); return h.slice(0, j) + cambio() + ayuda(h.slice(j, f)) + h.slice(f);
       } catch (e) { console.error("calendario.js", e); return h; }
     };
   })(viewHoy);
@@ -118,6 +195,11 @@
   /* ---------- estilos ---------- */
   const st = document.createElement("style"); st.id = "eh-css";
   st.textContent = `
+  .sem-h{margin:0 0 12px;font-size:13px;color:var(--muted)}
+  .hsec-week .wses.plan{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .hsec-week .wday.sem-on{background:var(--accent-soft)!important} .hsec-week .wday.sem-no{opacity:.45}
+  .sem-mk{flex:1 0 100%;height:3px;min-height:3px;max-height:3px;border-radius:3px;background:var(--accent)} .wday:has(.sem-mk) .wempty{display:none}
+  .dragghost.wses.sem-gh{background:var(--surface);box-shadow:none;border:1px solid var(--accent);opacity:1}
   .eh{margin-top:12px} .eh-cli{margin-bottom:16px;padding:12px 16px} .stack > .eh{margin-top:0}
   .eh-sw{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
   .eh-sw button{min-height:44px;min-width:92px;padding:4px 16px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}

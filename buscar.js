@@ -33,6 +33,7 @@
     ["Grupos", "Smart Groups", "clases smart sala", "dumbbell", nav("grupos"), () => !!(window.DMgrupos && DMgrupos.puede())],
     ["Biblioteca de ejercicios", "Menú de cuenta", "catalogo hub posicion patron musculo region movilidad activacion plyo", "figura", nav("ejercicios")],
     ["Ejercicios por lesión o patología", "Ejercicios", "condicion rehabilitacion rodilla hombro lumbar readaptacion", "figura", () => DMejer.porLesion()],
+    ["Ejercicios repetidos", "Ejercicios", "unificar juntar duplicados fusionar mismo nombre", "figura", () => DMejer.repetidos()],
     ["Plantillas", "Menú de cuenta", "sesiones tipo modelo", "clipboard", nav("plantillas")],
     ["Histórico", "Menú de cuenta", "sesiones pasadas hechas marcas", "history", nav("historico")],
     ["Calculadora de RM", "Menú de cuenta", "1rm marca repeticion maxima fuerza kilos", "trend", act("mc-open")],

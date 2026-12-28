@@ -5,6 +5,9 @@
    material, patrón, región, músculo y lesión (esta nunca es automática: la decide el equipo). Lo que corrige una persona se guarda en la colección `ejercicios`
    = {id, nombre, f: {pos, tipo, mat, pat, reg, mus, les}, nota, video, por, actualizada}: en `f` solo van los apartados corregidos, el resto
    sigue siendo automático. No toca las sesiones ni las plantillas.
+   Unificar (cualquiera del equipo): `cambia(viejos, nuevo)` pone el nombre elegido en sesiones, plantillas y marcas, y deja en la ficha del
+   nombre viejo `unido` = nombre nuevo (alias: `fin()`), así no vuelve a salir aunque esté en Smart Groups. «Repetidos» los propone (`grupos()`:
+   mismas palabras o abreviaturas, `SIN`, o una errata); «Son distintos» va a `config.ejNoDup`. Borrar: solo admins (`ej-del`; base de datos, sección 9).
    Opciones que añade el equipo: `config.ejOpciones` = {tipo: [nombres], …, les: [{n, z}]}. «Por lesión» usa las condiciones y el criterio de
    index.html (`ZONA_COND`, `COND_GUIA`) y propone ejercicios ya hechos por clientes con esa condición. De Smart Groups solo lee los nombres.
    Estado `S.ejh` (no se guarda). Se carga tras buscar.js. Quitarlo de index.html quita la pantalla; los datos guardados se quedan.
@@ -13,7 +16,7 @@
   "use strict";
   if (typeof S === "undefined" || typeof A === "undefined" || typeof ejKey !== "function") return;
   const X = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
-  const F = {}, SG = {}; let oyendo = false, L = null, E = null; // F = fichas guardadas por clave; L = lista ya clasificada; E = lo que se está editando
+  const F = {}, SG = {}; let oyendo = false, L = null, E = null, DUP = null, U = null; // F = fichas guardadas por clave; L = lista ya clasificada; E = lo que se está editando
   const nuevoEstado = () => ({ m: "pos", l: "", q: "", d: "tipo", f: { pos: [], tipo: [], mat: [], pat: [], reg: [], mus: [], les: [] }, ab: {} }); // m = por posición | por lesión; l = lesión abierta
   S.ejh = nuevoEstado();
 
@@ -89,20 +92,94 @@
   }
   const METS = new Set(METODOS.map(m => ejKey(m[0])));
   function lista() {
-    if (L) return L; const M = new Map(), fuera = new Set((conf().ejOcultos || []).map(ejKey));
-    const pon = (n, it, b, s, t, g) => { n = String(n || "").trim(); const k = ejKey(n); if (!k || !/[a-zñ]{3}/.test(k) || n.length > 90 || METS.has(k) || fuera.has(k)) return; let e = M.get(k); if (!e) M.set(k, e = { k, nombre: n, gr: {}, pat: new Set(), ses: [], tpl: [], sg: [], plyo: false });
+    if (L) return L; DUP = null; const M = new Map(), fuera = new Set((conf().ejOcultos || []).map(ejKey));
+    const pon = (n, it, b, s, t, g) => { n = fin(String(n || "").trim()); const k = ejKey(n); if (!k || !/[a-zñ]{3}/.test(k) || n.length > 90 || METS.has(k) || fuera.has(k)) return; let e = M.get(k); if (!e) M.set(k, e = { k, nombre: n, gr: {}, pat: new Set(), ses: [], tpl: [], sg: [], plyo: false });
       if (b && b.grupo) e.gr[b.grupo] = (e.gr[b.grupo] || 0) + 1; if (it && it.patron) e.pat.add(it.patron); if (it && isPlyo(it)) e.plyo = true; if (s && !e.ses.includes(s)) e.ses.push(s); if (t && !e.tpl.includes(t)) e.tpl.push(t); if (g) e.sg.push(g); };
     const cada = (o, f) => (o.bloques || []).forEach(b => (b.items || []).forEach(it => f(it, b)));
     Object.values(S.sessions).forEach(s => cada(s, (it, b) => { pon(it.ejercicio, it, b, !it.alt && !it.noHecho && s.estado === "hecha" ? s : null); if (it.alt) pon(it.alt, null, b, s.estado === "hecha" && !it.noHecho ? s : null); }));
     Object.values(S.templates || {}).forEach(t => cada(t, (it, b) => pon(it.ejercicio, it, b, null, t)));
     const BG = window.DMsgMotor ? DMsgMotor.LIBRARY : {}; Object.keys(BG).forEach(k => BG[k].forEach(n => pon(n, null, null, null, null, k))); Object.values(SG).forEach(x => pon(x.name, null, null, null, null, x.key || "Fuerza"));
-    (conf().catalogo || []).forEach(n => { pon(n); const e = M.get(ejKey(n)); if (e) e.nombre = String(n).trim(); });
-    Object.values(F).forEach(d => pon(d.nombre));
+    (conf().catalogo || []).forEach(n => { pon(n); const e = M.get(ejKey(n)); if (e && !unida(n)) e.nombre = String(n).trim(); });
+    Object.values(F).forEach(d => { if (!d.unido) pon(d.nombre); });
     L = [...M.values()].map(e => { const d = F[idDe(e.k)] || null, p = propuesta(e); return { ...e, d, p, f: { ...p, ...(d && d.f || {}) } }; }).sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }));
     L.forEach(e => { e.txt = ejKey([e.nombre, ...DIM.flatMap(([k]) => e.f[k].map(v => k === "pos" ? (PS().find(p => p[0] === v) || []).slice(1, 3).join(" ") : v)), e.d && e.d.nota || ""].join(" ")); });
     return L;
   }
   const idDe = k => k.replace(/ /g, "-").replace(/ñ/g, "n~").slice(0, 100);
+  const unida = n => { const d = F[idDe(ejKey(n))]; return d && d.unido || ""; };
+  const fin = n => { for (let i = 0, u; i < 9 && (u = unida(n)); i++) n = u; return n; }; // nombre con el que ha quedado
+
+  /* ---------- repetidos ---------- */
+  // formas distintas de escribir lo mismo: [expresión sobre el nombre ya sin tildes ni signos, palabra común]
+  const SIN = [[/\b(half kneel(ing)?|caballero|media rodilla)\b/g, "caballero"], [/\b(kneeling|de rodillas|arrodillad[oa])\b/g, "kneel"], [/\b(boca arriba|supine)\b/g, "supino"], [/\b(boca abajo|prone)\b/g, "prono"], [/\b(side lying|decubito lateral|de lado)\b/g, "delado"], [/\b(de pie|standing|bipedestacion)\b/g, "stand"], [/\b(sentad[oa]|seated|sedestacion)\b/g, "sit"], [/\b(cuadrupedia|cuadrup|quadruped)\b/g, "cuadrupedia"],
+    [/\b(dmbls?|dumbbells?|db|mancuernas?)\b/g, "dmbl"], [/\b(barbell|barra)\b/g, "barra"], [/\b(kettlebells?|kettle|kb|pesa rusa)\b/g, "kb"], [/\b(polea|cable)\b/g, "polea"], [/\b(bandas?|bands?|gomas?|gb)\b/g, "banda"], [/\b(med ball|balon medicinal)\b/g, "medball"], [/\b(trap bar|barra hexagonal|hexagonal)\b/g, "hexagonal"],
+    [/\b(single leg|(a )?(una|1) pierna|monopodal|unipodal|sl)\b/g, "sl"], [/\b(single arm|one arm|(a )?(un|1) brazo|sa)\b/g, "sa"], [/\b(bilateral|bilat)\b/g, "bilat"], [/\b(horizontal)\b/g, "h"], [/\b(vertical)\b/g, "v"], [/\b(overhead)\b/g, "oh"],
+    [/\b(bench press|press (de )?banca)\b/g, "pressbanca"], [/\b(push ups?|flexion(es)?( de brazos)?)\b/g, "pushup"], [/\b(pull ups?|dominadas?)\b/g, "dominada"], [/\b(bulgarian split squat|(sentadilla|zancada) bulgara|bulgara|bulgarian)\b/g, "bulgara"], [/\b(sentadillas?|squats?|sq)\b/g, "squat"],
+    [/\b(peso muerto rumano|romanian deadlift|rdl)\b/g, "rdl"], [/\b(peso muerto|deadlift|dl)\b/g, "dl"], [/\b(side plank|plancha lateral)\b/g, "sideplank"], [/\b(planks?|planchas?)\b/g, "plank"], [/\b(remos?|rows?)\b/g, "remo"], [/\b(zancadas?|lunges?)\b/g, "lunge"], [/\b(puente (de )?gluteos?|glute bridge)\b/g, "glutebridge"], [/\b(saltos?|jumps?)\b/g, "salto"], [/\b(isometric[oa]s?|isometria|isom?)\b/g, "iso"], [/\b(asistid[oa]s?|assisted)\b/g, "asistida"], [/\bups\b/g, "up"]];
+  const VACIAS = new Set("con de del en el la los las al y para por un una the with to and".split(" ")), PAL = new Map();
+  const palabras = n => { let P = PAL.get(n); if (!P) { let t = ejKey(n); SIN.forEach(([a, b]) => { t = t.replace(a, b); }); P = [...new Set(t.split(" ").filter(w => w && !VACIAS.has(w)).map(w => w.length > 4 ? w.replace(/s$/, "") : w))].sort(); PAL.set(n, P); } return P; };
+  const CONTR = [[/^abd/, /^ad/], [/^inv/, /^ev/], [/^int/, /^ext/], [/^supi/, /^prona/], [/^flex/, /^ext/], [/^ante/, /^post/]]; // se escriben parecido y son lo contrario
+  const errata = (a, b) => { const m = Math.min(a.length, b.length); if (m < 5 || /\d/.test(a + b) || a === "a" + b || b === "a" + a || CONTR.some(([x, y]) => x.test(a) && y.test(b) || x.test(b) && y.test(a))) return false; const t = m >= 8 ? 2 : 1; return lev(a, b, t) <= t; };
+  const parte = L2 => L2.map(e => e.k).sort();
+  function grupos() { // [[ejercicios que parecen el mismo]], sin los que el equipo ha dicho que son distintos
+    const T = lista(); if (DUP) return DUP; const no = new Set(conf().ejNoDup || []), pa = new Map(T.map(e => [e.k, e.k])), raiz = k => { while (pa.get(k) !== k) k = pa.get(k); return k; };
+    const une = (a, b) => { if (!no.has(parte([a, b]).join("|"))) pa.set(raiz(a.k), raiz(b.k)); }, mete = (M, k, v) => { if (!M.has(k)) M.set(k, []); M.get(k).push(v); };
+    const I = new Map(), J = new Map(), H = new Map();
+    T.forEach(e => { const P = palabras(e.nombre); if (!P.length) return; mete(I, P.join(" "), e); mete(J, e.k.replace(/ /g, ""), e); P.forEach((w, i) => { if (w.length > 4) mete(H, P.length + "|" + P.filter((_, j) => j !== i).join(" "), [e, w]); }); });
+    const todos = (M, f) => M.forEach(V => { for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) f(V[i], V[j]); });
+    todos(I, une); todos(J, une); todos(H, ([a, x], [b, y]) => { if (a !== b && x !== y && errata(x, y)) une(a, b); });
+    const G = new Map(); T.forEach(e => mete(G, raiz(e.k), e));
+    return DUP = [...G.values()].filter(V => V.length > 1).map(V => V.sort((a, b) => peso(b) - peso(a))).sort((a, b) => b.reduce((n, e) => n + peso(e), 0) - a.reduce((n, e) => n + peso(e), 0));
+  }
+  const peso = e => e.ses.length + e.tpl.length;
+  const usos = e => [e.ses.length && `hecho ${veces(e)}`, e.tpl.length && `en ${e.tpl.length} ${e.tpl.length === 1 ? "plantilla" : "plantillas"}`, e.sg.length && "en Smart Groups"].filter(Boolean).join(", ").replace(/^./, c => c.toUpperCase()) || "Sin usar";
+  function repes() {
+    const G = grupos(), n = S.ejh.nd || 12;
+    return `<div class="ejh-n"><p role="status">${G.length ? "Se escriben casi igual. Decide si son el mismo ejercicio." : ""}</p><button type="button" class="ejh-l" data-act="ejh-un">Unificar otros ejercicios</button></div>${G.slice(0, n).map((V, i) => `<section class="ejh-u" aria-label="${esc(V[0].nombre)}"><ul>${V.map(e => `<li><b>${esc(e.nombre)}</b><small>${esc(usos(e))}</small></li>`).join("")}</ul><div><button type="button" class="btn" data-act="ejh-un" data-i="${i}">Unificar</button><button type="button" class="ejh-l" data-act="ejh-nou" data-i="${i}">Son distintos</button></div></section>`).join("") || vacio("No hay ejercicios que parezcan repetidos.")}${G.length > n ? `<button type="button" class="ejh-l" data-act="ejh-umas">Ver los ${G.length}</button>` : ""}`;
+  }
+  // hoja de unificar: U = {sel: claves, keep: clave que se queda, q}
+  const cuantos = K => { const s = new Set(K), f = o => (o.bloques || []).some(b => (b.items || []).some(it => it.ejercicio && s.has(ejKey(it.ejercicio)) || it.alt && s.has(ejKey(it.alt)))); return [Object.values(S.sessions).filter(f).length, Object.values(S.templates || {}).filter(f).length, Object.values(S.metrics || {}).filter(m => m && m.ejercicio && s.has(ejKey(m.ejercicio))).length]; };
+  const frase = N => { const P = [[N[0], "sesión", "sesiones"], [N[1], "plantilla", "plantillas"], [N[2], "marca", "marcas"]].filter(x => x[0]).map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`); return P.length > 1 ? P.slice(0, -1).join(", ") + " y " + P[P.length - 1] : P[0] || ""; };
+  function cuerpoU() {
+    const V = U.sel.map(de).filter(Boolean), W = ejKey(U.q).split(" ").filter(Boolean), R = W.length ? lista().filter(e => !U.sel.includes(e.k) && W.every(w => e.txt.includes(w))).slice(0, 8) : [];
+    const k = de(U.keep), otros = V.filter(e => e.k !== U.keep), N = otros.length ? frase(cuantos(otros.map(e => e.k))) : "";
+    $("#ejh-uv").innerHTML = V.length ? `<fieldset><legend>¿Con qué nombre os quedáis?</legend>${V.map(e => `<div class="ejh-uf"><label class="ejh-ck"><input type="radio" name="ejh-k" value="${esc(e.k)}" ${e.k === U.keep ? "checked" : ""}><span><b>${esc(e.nombre)}</b><small>${esc(usos(e))}</small></span></label><button type="button" class="ejh-x" data-act="ejh-uq" data-v="${esc(e.k)}" aria-label="Quitar ${esc(e.nombre)} de la lista">${X}</button></div>`).join("")}</fieldset>` : "";
+    $("#ejh-ur").innerHTML = R.map(e => `<button type="button" class="ejh-i" data-act="ejh-ua" data-v="${esc(e.k)}"><b>${esc(e.nombre)}</b><small>${esc(usos(e))}</small></button>`).join("") || (W.length ? `<p class="ejh-m">Ningún otro ejercicio coincide.</p>` : "");
+    $("#ejh-ut").innerHTML = k && otros.length ? `${otros.map(e => `«${esc(e.nombre)}»`).join(", ")} ${otros.length === 1 ? "pasa" : "pasan"} a llamarse <b>${esc(k.nombre)}</b>${N ? ` en ${N}, y su histórico queda junto` : ""}.${otros.some(e => e.sg.length) ? " En la pestaña Grupos no cambia nada." : ""}` : "Elige al menos dos ejercicios.";
+    $("#modal [data-act=ejh-uok]").disabled = !(k && otros.length);
+  }
+  function abreU(sel) {
+    U = { sel: sel.slice(), keep: sel[0] || "", q: "" };
+    modal(`<div class="ejh-e"><h2>Unificar ejercicios</h2><div id="ejh-uv"></div><label class="f">${sel.length > 1 ? "Añadir otro" : "Busca los que son el mismo"}<input type="search" id="ejh-uqs" placeholder="Buscar ejercicio" autocomplete="off"></label><div id="ejh-ur"></div><p class="ejh-m" id="ejh-ut" role="status"></p>
+      <div class="row ejh-pie"><button type="button" class="btn" data-act="modal-close">Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="ejh-uok">Unificar</button></div></div>`);
+    cuerpoU(); if (matchMedia("(pointer:coarse)").matches && document.activeElement) document.activeElement.blur();
+  }
+  /* Cambia `viejos` por `nuevo` en sesiones, plantillas, marcas y catálogo. Devuelve {n: [sesiones, plantillas, marcas], mal, deshacer} */
+  async function cambia(viejos, nuevo) {
+    nuevo = String(nuevo || "").trim().replace(/\s+/g, " "); const kn = ejKey(nuevo), K = new Set(viejos.map(ejKey)), estaba = !!de(kn); if (!kn || !K.size) return null; const C = [], n = [0, 0, 0]; let mal = 0;
+    const doc = (t, i) => (t === "sessions" ? S.sessions : t === "templates" ? S.templates : S.metrics)[i];
+    const mira = (t, i, o, c, sitio) => { if (o[c] && K.has(ejKey(o[c])) && o[c] !== nuevo) { C.push({ t, i, c, sitio, v: o[c] }); o[c] = nuevo; return true; } return false; };
+    const enBloques = (t, o) => { let si = false; (o.bloques || []).forEach((b, bi) => (b.items || []).forEach((it, ii) => { if (mira(t, o.id, it, "ejercicio", [bi, ii])) si = true; if (mira(t, o.id, it, "alt", [bi, ii])) si = true; })); return si; };
+    const P = []; Object.values(S.sessions).forEach(s => { if (enBloques("sessions", s)) { s.actualizada = new Date().toISOString(); n[0]++; P.push(["sessions", s]); } });
+    Object.values(S.templates || {}).forEach(t => { if (enBloques("templates", t)) { n[1]++; P.push(["templates", t]); } }); Object.values(S.metrics || {}).forEach(m => { if (m && mira("metrics", m.id, m, "ejercicio")) { n[2]++; P.push(["metrics", m]); } });
+    /* se guarda el objeto, no se vuelve a buscar: los avisos en directo pueden traer la versión anterior a medias */ const guarda = async Q => { let f = 0; for (let i = 0; i < Q.length; i += 6) await Promise.all(Q.slice(i, i + 6).map(([t, o]) => write(t + "/" + o.id, o).catch(() => { f++; }))); return f; };
+    mal = await guarda(P);
+    // fichas: la del nombre viejo se queda como estaba, con `unido`; la nueva hereda lo que no tenía
+    const fichas = {}, ids = [...K].filter(k => k !== kn).map(k => [k, idDe(k)]), idn = idDe(kn), ahora = { por: yo(), actualizada: new Date().toISOString() }; [...ids.map(x => x[1]), idn].forEach(i => { fichas[i] = F[i] || null; });
+    const V = ids.map(x => F[x[1]]).filter(d => d && !d.unido), des = F[idn] || {}, f = Object.assign({}, ...V.map(d => d.f || {}), des.f || {}), les = [...new Set([...V, des].flatMap(d => d.f && d.f.les || []))]; if (les.length) f.les = les;
+    const pon = async (i, d) => { try { if (d) { await write("ejercicios/" + i, d); F[i] = d; } else if (F[i]) { const x = { ...F[i], ...ahora }; delete x.unido; await write("ejercicios/" + i, x); F[i] = x; } } catch (e) { mal++; } };
+    if (V.length || des.unido) { const d = { nota: "", video: "", ...des, ...ahora, id: idn, nombre: nuevo, f }; delete d.unido; V.forEach(v => { d.nota = d.nota || v.nota || ""; d.video = d.video || v.video || ""; }); await pon(idn, d); }
+    const nombres = new Map(viejos.map(v => [ejKey(v), String(v).trim()])); for (const [k, i] of ids) await pon(i, { f: {}, nota: "", video: "", ...(F[i] || {}), ...ahora, id: i, nombre: F[i] && F[i].nombre || nombres.get(k), unido: nuevo });
+    const O = conf(), cat = O.catalogo || [], oc = O.ejOcultos || [], pr = O.marcasEjercicios || [], hay2 = pr.some(p => p && ejKey(p.nombre) === kn);
+    if (S.config) await saveConfig({ catalogo: [nuevo, ...cat.filter(x => !K.has(ejKey(x)) && ejKey(x) !== kn)], ejOcultos: oc.filter(x => ejKey(x) !== kn), ...(pr.some(p => p && K.has(ejKey(p.nombre))) ? { marcasEjercicios: pr.map(p => !p || !K.has(ejKey(p.nombre)) ? p : hay2 && ejKey(p.nombre) !== kn ? { ...p, archivado: true } : { ...p, nombre: nuevo }) } : {}) });
+    const fuera = cat.filter(x => K.has(ejKey(x))), eraNuevo = !cat.some(x => ejKey(x) === kn), repinta = () => { L = null; render(); fillDatalists(); };
+    repinta();
+    return { n, mal, deshacer: async () => {
+      const Q = new Map(); C.forEach(({ t, i, c, sitio, v }) => { const o = doc(t, i), it = o && (sitio ? ((o.bloques || [])[sitio[0]] || { items: [] }).items[sitio[1]] : o); if (it && it[c] === nuevo) { it[c] = v; Q.set(t + i, [t, o]); } }); // si alguien lo ha cambiado mientras tanto, no se toca
+      await guarda([...Q.values()]); for (const i in fichas) await pon(i, fichas[i] || (i === idn && !estaba && F[i] ? { ...F[i], unido: String(viejos[0]).trim() } : null)); // un nombre recién inventado no se queda en la lista
+      if (S.config) { const a = (conf().catalogo || []).filter(x => !fuera.some(y => ejKey(y) === ejKey(x)) && !(eraNuevo && ejKey(x) === kn)); await saveConfig({ catalogo: [...fuera, ...a], ejOcultos: [...(conf().ejOcultos || []), ...oc.filter(x => ejKey(x) === kn)], marcasEjercicios: pr }); } repinta();
+    } };
+  }
 
   /* ---------- filtros: dentro de un apartado suman; entre apartados se cruzan ---------- */
   const base = () => S.ejh.l ? lista().filter(e => e.f.les.includes(S.ejh.l)) : lista();
@@ -166,9 +243,10 @@
   function partes() { // repinta sin perder el sitio de las filas que se deslizan ni el foco
     const a = document.activeElement, q = a && a.dataset && a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.k ? `[data-k="${a.dataset.k}"]` : ""}${a.dataset.v ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ""}` : "";
     const Z = [".ejh-t", ".ejh-c"].map(s => { const e = $(s); return [s, e ? e.scrollLeft : 0, e && e.getAttribute("aria-label")]; }), sl = $("#ejh-s").scrollLeft; $("#ejh-s").style.setProperty("--n", PS().length);
-    const les = S.ejh.m === "les", ix = les && !S.ejh.l, nada = ix || (S.ejh.l && !base().length);
+    const dup = S.ejh.m === "dup", les = S.ejh.m === "les", ix = les && !S.ejh.l, nada = dup || ix || (S.ejh.l && !base().length);
     document.querySelectorAll(".ejh-sg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.ejh.m))); $(".ejh-h .btn").classList.toggle("primary", !S.ejh.l);
-    $("#ejh-0").innerHTML = ix ? indice() : les ? cabLes() : ""; ["#ejh-0", "#ejh-q", "#ejh-s", "#ejh-f", "#ejh-l"].forEach(i => { $(i).hidden = i === "#ejh-0" ? !les : i === "#ejh-q" ? nada && !ix : nada; });
+    { const n = grupos().length, b = $("#ejh-nd"); if (b) b.textContent = n ? ` ${n}` : ""; }
+    $("#ejh-0").innerHTML = dup ? repes() : ix ? indice() : les ? cabLes() : ""; ["#ejh-0", "#ejh-q", "#ejh-s", "#ejh-f", "#ejh-l"].forEach(i => { $(i).hidden = i === "#ejh-0" ? !les && !dup : i === "#ejh-q" ? nada && !ix : nada; });
     const cq = $("#ejh-q"), ct = ix ? "Buscar lesión o patología" : "Buscar por nombre, posición, músculo…"; if (cq.placeholder !== ct) { cq.placeholder = ct; cq.setAttribute("aria-label", ix ? ct : "Buscar ejercicio"); }
     $(".ejh").classList.toggle("ejh-ix", ix);
     if (nada) { ["#ejh-s", "#ejh-f", "#ejh-l"].forEach(i => { $(i).innerHTML = ""; }); return; }
@@ -179,7 +257,7 @@
   function pintar() {
     const m = $("#main"); if (cargando()) { m.innerHTML = esqueleto("Cargando los ejercicios…", 5, "", "<h1>Ejercicios</h1>"); return; }
     if (!$("#main .ejh")) m.innerHTML = `<div class="ejh"><div class="ejh-h"><h1>Ejercicios</h1><button type="button" class="btn primary" data-act="ejh-new">Nuevo ejercicio</button></div>
-      <div class="ejh-sg" role="group" aria-label="Organizar"><button type="button" data-act="ejh-m" data-v="pos">Por posición</button><button type="button" data-act="ejh-m" data-v="les">Por lesión</button></div><div id="ejh-0"></div>
+      <div class="ejh-sg" role="group" aria-label="Organizar"><button type="button" data-act="ejh-m" data-v="pos">Por posición</button><button type="button" data-act="ejh-m" data-v="les">Por lesión</button><button type="button" data-act="ejh-m" data-v="dup">Repetidos<span id="ejh-nd" class="num"></span></button></div><div id="ejh-0"></div>
       <input type="search" id="ejh-q" value="${esc(S.ejh.q)}" placeholder="Buscar por nombre, posición, músculo…" aria-label="Buscar ejercicio" autocomplete="off" autocorrect="off" spellcheck="false">
       <div class="ejh-s" id="ejh-s" role="group" aria-label="Posición inicial" style="--n:${PS().length}"></div><div id="ejh-f"></div><div id="ejh-l"></div></div>`;
     partes();
@@ -195,9 +273,10 @@
       ${d.nota ? `<p class="ejh-nota">${esc(d.nota)}</p>` : ""}${v ? `<p><a class="ejh-l" href="${esc(v)}" target="_blank" rel="noopener noreferrer">Ver el vídeo</a></p>` : ""}
       <dl>${DIM.map(([c]) => `<div><dt>${LARGO[c]}</dt><dd>${e.f[c].length ? e.f[c].map(x => esc(nom(c, x))).join(", ") : `<span class="ejh-m">Sin poner</span>`}</dd></div>`).join("")}</dl>
       ${e.d && e.d.f && Object.keys(e.d.f).length ? "" : `<p class="ejh-m">Clasificado por la app a partir del nombre y de cómo lo habéis usado. Si algo no encaja, corrígelo en «Editar».</p>`}
+      ${(A2 => A2.length ? `<h3>También se llamaba</h3>${A2.map(x => `<p class="ejh-en"><span>${esc(x.nombre)}</span><button type="button" class="ejh-l" data-act="ejh-sep" data-v="${esc(x.id)}">Separar</button></p>`).join("")}` : "")(Object.values(F).filter(x => x.unido && ejKey(fin(x.nombre)) === e.k))}
       ${Se.length ? `<h3>Últimas sesiones</h3>${Se.slice(0, 3).map(s => lin((S.clients[s.clientId] || {}).nombre || "Cliente", fmt(s.fecha), "ejh-ses", s.id)).join("")}` : ""}
       ${e.tpl.length ? `<h3>Plantillas</h3>${e.tpl.slice(0, 3).map(t => lin(t.nombre || "Plantilla", "", "ejh-tpl", t.id)).join("")}${e.tpl.length > 3 ? `<p class="ejh-m">Y en ${e.tpl.length - 3} más.</p>` : ""}` : ""}
-      <div class="row ejh-pie"><button type="button" class="btn" data-act="modal-close">Cerrar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="ejh-ed" data-v="${esc(e.k)}">Editar</button></div></div>`);
+      <div class="row ejh-pie"><button type="button" class="btn" data-act="modal-close">Cerrar</button><span class="spacer"></span><button type="button" class="btn" data-act="ejh-un" data-v="${esc(e.k)}">Unificar</button><button type="button" class="btn primary" data-act="ejh-ed" data-v="${esc(e.k)}">Editar</button></div></div>`);
   }
   // opciones de un apartado; «Añadir otro» deja crear las que falten y quitar las creadas
   function chipsLes() {
@@ -226,7 +305,7 @@
       ${DIM.map(([k2]) => `<fieldset><legend>${LARGO[k2]}</legend>${ch(k2)}</fieldset>`).join("")}
       <label class="f">Cómo se hace<textarea id="ejh-no" rows="3" maxlength="1200">${esc(d.nota || "")}</textarea></label>
       <label class="f">Enlace a un vídeo<input type="url" id="ejh-vi" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(d.video || "")}"></label>
-      ${e ? `<p class="ejh-en">${e.d && e.d.f && Object.keys(e.d.f).length ? `<button type="button" class="ejh-l" data-act="ejh-auto">Volver a la clasificación automática</button>` : ""}<button type="button" class="ejh-l ejh-q" data-act="ejh-quita" data-v="${esc(e.nombre)}">Quitar de la biblioteca</button></p>` : ""}
+      ${e ? `<p class="ejh-en">${e.d && e.d.f && Object.keys(e.d.f).length ? `<button type="button" class="ejh-l" data-act="ejh-auto">Volver a la clasificación automática</button>` : ""}${dmAdmin() ? `<button type="button" class="ejh-l ejh-q" data-act="ejh-quita" data-v="${esc(e.nombre)}">Borrar ejercicio</button>` : ""}</p>` : ""}
       <div class="row ejh-pie"><button type="button" class="btn" ${e ? `data-act="ejh-ver" data-v="${esc(e.k)}"` : `data-act="modal-close"`}>Cancelar</button><span class="spacer"></span><button type="button" class="btn primary" data-act="ejh-ok">${e ? "Guardar" : "Crear ejercicio"}</button></div></div>`);
     if (e && document.activeElement) document.activeElement.blur(); // que el teclado no tape las opciones
   }
@@ -240,6 +319,19 @@
     "ejh-0": () => { S.ejh.f = nuevoEstado().f; S.ejh.ab = {}; partes(); },
     "ejh-mas": el => { S.ejh.ab[el.dataset.v] = true; partes(); },
     "ejh-ver": el => ver(el.dataset.v),
+    "ejh-un": el => { const { i, v } = el.dataset; abreU(i ? (grupos()[+i] || []).map(e => e.k) : v ? [v] : []); },
+    "ejh-ua": el => { U.sel.push(el.dataset.v); if (!U.keep) U.keep = el.dataset.v; U.q = ""; const q = $("#ejh-uqs"); q.value = ""; cuerpoU(); if (!matchMedia("(pointer:coarse)").matches) q.focus(); },
+    "ejh-uq": el => { U.sel = U.sel.filter(k => k !== el.dataset.v); if (U.keep === el.dataset.v) U.keep = U.sel[0] || ""; cuerpoU(); $("#ejh-uqs").focus({ preventScroll: true }); },
+    "ejh-uok": async el => {
+      if (!U) return; const k = de(U.keep), V = U.sel.filter(x => x !== U.keep).map(de).filter(Boolean); if (!k || !V.length) return; const libre = ocupa(el, "Unificando…"); let R = null; try { R = await cambia(V.map(e => e.nombre), k.nombre); } catch (e) { console.error(e); errLog("unificar", e); }
+      if (!R) { libre(); toast("No se ha podido unificar. Prueba otra vez."); return; } U = null; closeModal(); if (R.mal) return toast(`Unificado, pero ${R.mal} ${R.mal === 1 ? "cambio no se ha guardado" : "cambios no se han guardado"}. Revisa la conexión y vuelve a unificarlos`);
+      toastUndo(`Unificado en «${k.nombre}»`, R.deshacer, 10000);
+    },
+    "ejh-nou": async el => { const V = parte(grupos()[+el.dataset.i] || []), antes = conf().ejNoDup || [], P = []; V.forEach((a, i) => V.slice(i + 1).forEach(b => P.push([a, b].join("|")))); if (!P.length || !await saveConfig({ ejNoDup: [...new Set([...antes, ...P])] })) return; const pinta = () => { L = null; if (enVista()) partes(); }; pinta();
+      toastUndo("Apuntado: son distintos", async () => { await saveConfig({ ejNoDup: (conf().ejNoDup || []).filter(x => antes.includes(x) || !P.includes(x)) }); pinta(); }); },
+    "ejh-umas": () => { S.ejh.nd = 999; partes(); },
+    "ejh-sep": async el => { const d = F[el.dataset.v]; if (!d) return; const x = { ...d, por: yo(), actualizada: new Date().toISOString() }, a = d.unido; delete x.unido; try { await write("ejercicios/" + d.id, x); } catch (e) { return; } F[d.id] = x; L = null; const k = parte([{ k: ejKey(d.nombre) }, { k: ejKey(fin(a)) }]).join("|"); // para que no lo vuelva a proponer
+      if (S.config) await saveConfig({ catalogo: [d.nombre, ...(conf().catalogo || []).filter(c => ejKey(c) !== ejKey(d.nombre))], ejNoDup: [...new Set([...(conf().ejNoDup || []), k])] }); closeModal(); if (enVista()) partes(); fillDatalists(); toast(`«${d.nombre}» vuelve a la lista. Lo ya registrado sigue en «${a}»`); },
     "ejh-new": () => editar(""),
     "ejh-ed": el => editar(el.dataset.v),
     "ejh-ses": el => { closeModal(); A["open-session"]({ dataset: { id: el.dataset.id }, textContent: "" }); },
@@ -268,22 +360,27 @@
       if (nuevo && de(k)) { falla("#ejh-n", "Ya existe un ejercicio con ese nombre"); return; }
       if (video && !enlace(video)) { falla("#ejh-vi", "Pega el enlace completo, empezando por https://"); return; }
       const id = idDe(k), f = {}; E.toca.forEach(x => { f[x] = [...orden(x, E.f[x]), ...E.f[x].filter(v => !ops(x).includes(v))]; }); if (nuevo) Object.keys(f).forEach(x => { if (!f[x].length) delete f[x]; }); // lo que se deja vacío al crear lo propone la app
-      const doc = { ...(F[id] || {}), id, nombre, f, nota, video, por: yo(), actualizada: new Date().toISOString() }, libre = ocupa(el);
+      const doc = { ...(F[id] || {}), id, nombre, f, nota, video, por: yo(), actualizada: new Date().toISOString() }, libre = ocupa(el); delete doc.unido;
       try { await write("ejercicios/" + id, doc); } catch (x) { libre(); return; }
       F[id] = doc; L = null;
       if (nuevo && S.config) await saveConfig({ catalogo: [nombre, ...(conf().catalogo || []).filter(x => ejKey(x) !== k)], ejOcultos: (conf().ejOcultos || []).filter(x => ejKey(x) !== k) }); // así sale también al escribir en Diseñar
       E = null; closeModal(); if (enVista()) partes(); if (nuevo) fillDatalists(); toast(nuevo ? "Ejercicio creado" : "Ejercicio guardado");
     }
   });
-  document.addEventListener("input", ev => { if (ev.target.id === "ejh-q") { S.ejh.q = ev.target.value; S.ejh.ab = {}; partes(); } else if (ev.target.id === "ejh-hq" && H) { H.q = ev.target.value; $("#ejh-hl").innerHTML = filasH(); } });
-  document.addEventListener("change", ev => { if (ev.target.id === "ejh-ls" && E && ev.target.value) { E.f.les.push(ev.target.value); E.toca.add("les"); $("#ejh-o-les").innerHTML = chips("les"); $("#ejh-ls").focus(); return; } const k = ev.target.dataset && ev.target.dataset.ejh; if (k && H) { if (ev.target.checked) H.sel.add(k); else H.sel.delete(k); } });
+  document.addEventListener("input", ev => { if (ev.target.id === "ejh-uqs" && U) { U.q = ev.target.value; cuerpoU(); } else if (ev.target.id === "ejh-q") { S.ejh.q = ev.target.value; S.ejh.ab = {}; partes(); } else if (ev.target.id === "ejh-hq" && H) { H.q = ev.target.value; $("#ejh-hl").innerHTML = filasH(); } });
+  document.addEventListener("change", ev => { if (ev.target.name === "ejh-k" && U) { U.keep = ev.target.value; cuerpoU(); const b = $("#ejh-uv input:checked"); if (b) b.focus({ preventScroll: true }); return; } if (ev.target.id === "ejh-ls" && E && ev.target.value) { E.f.les.push(ev.target.value); E.toca.add("les"); $("#ejh-o-les").innerHTML = chips("les"); $("#ejh-ls").focus(); return; } const k = ev.target.dataset && ev.target.dataset.ejh; if (k && H) { if (ev.target.checked) H.sel.add(k); else H.sel.delete(k); } });
   document.addEventListener("keydown", ev => { const i = ev.target.id || ""; if (ev.key !== "Enter" || !/^ejh-(a-|ln$)/.test(i)) return; ev.preventDefault(); const b = document.querySelector(i === "ejh-ln" ? "[data-act=ejh-lok]" : `[data-act=ejh-opok][data-k="${i.slice(6)}"]`); if (b) b.click(); });
 
-  // al corregir un nombre, su ficha se va con él
-  renameEj = (prev => async function (from, to) {
-    const a = idDe(ejKey(from)), nom2 = String(to || "").trim().replace(/\s+/g, " "), b = idDe(ejKey(nom2)), d = F[a]; await prev.apply(this, arguments); L = null;
-    if (d && nom2) { const n = { ...d, ...(a !== b && F[b] || {}), id: b, nombre: nom2 }, les = [...new Set([d, F[b]].flatMap(x => x && x.f && x.f.les || []))]; if (les.length) n.f = { ...n.f, les }; try { await write("ejercicios/" + b, n); F[b] = n; if (a !== b) { await remove("ejercicios/" + a); delete F[a]; } } catch (e) {} L = null; if (enVista()) partes(); }
-  })(renameEj);
+  // corregir un nombre es lo mismo que unificar uno solo
+  renameEj = async function (from, to) {
+    const nom2 = String(to || "").trim().replace(/\s+/g, " "); if (!ejKey(nom2) || nom2 === String(from).trim()) return; const R = await cambia([from], nom2); if (!R) return; const t = frase(R.n);
+    if (R.mal) toast(`${R.mal} sin guardar. Revisa la conexión y vuelve a probar`); else toastUndo(`«${from}» pasa a «${nom2}»${t ? ` en ${t}` : ""}`, R.deshacer, 8000);
+  };
+  // al escribir un nombre que ya se unificó, se pone el bueno
+  rememberEj = (prev => function (name, el) {
+    const a = fin(String(name || "").trim()), p = el && el.dataset.f; if (!p || !S.draft || !unida(String(name || "").trim())) return prev.apply(this, arguments);
+    setPath(S.draft.data, p, a); el.value = a; el.dataset.prevEj = a; queueSave(); toast(`«${String(name).trim()}» está unificado con «${a}»`);
+  })(rememberEj);
 
   /* ---------- enganche ---------- */
   function datos() {
@@ -300,7 +397,7 @@
   render = (prev => function (...a) {
     const r = prev.apply(this, a); try { L = null; if (window.DM && DM.me) { datos(); pestana(); } if (S.view === "ejercicios" && !S.noDb && !S.err && S.db) pintar(); } catch (e) { console.error(e); errLog("ejercicios", e); } return r;
   })(render);
-  window.DMejer = { usados, porLesion: () => { S.ejh = { ...nuevoEstado(), m: "les" }; go("ejercicios"); }, lista, propuesta, ver, posDe };
+  window.DMejer = { grupos, cambia, palabras, usados, porLesion: () => { S.ejh = { ...nuevoEstado(), m: "les" }; go("ejercicios"); }, repetidos: () => { S.ejh = { ...nuevoEstado(), m: "dup" }; go("ejercicios"); }, lista, propuesta, ver, posDe };
 
   const st = document.createElement("style"); st.id = "ejh-css";
   st.textContent = `
@@ -320,8 +417,10 @@
   .ejh-p b{margin-top:12px;font-size:13px;font-weight:600;line-height:20px;white-space:nowrap} .ejh-p span{font-size:13px;line-height:16px;color:var(--muted)}
   .ejh-p:hover .ejh-fig{color:var(--accent)} .ejh-p:disabled{color:var(--muted);cursor:default} .ejh-p:disabled .ejh-fig{color:var(--grey)}
   .ejh-p[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)} .ejh-p[aria-pressed="true"]::before{height:4px;bottom:49px;background:var(--accent)} .ejh-p[aria-pressed="true"] span{color:inherit}
-  .ejh-sg{display:grid;grid-template-columns:1fr 1fr;width:min(100%,360px);border:1px solid var(--grey);border-radius:12px;overflow:hidden}
+  .ejh-sg{display:grid;grid-template-columns:repeat(3,auto);width:min(100%,440px);border:1px solid var(--grey);border-radius:12px;overflow:hidden}
   .ejh-sg button{min-height:44px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer} .ejh-sg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)} .ejh-sg button:focus-visible{outline-offset:-2px}
+  .ejh-u{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;max-width:880px;padding:16px 0;border-top:1px solid var(--line)} .ejh-u ul{flex:1 1 280px;min-width:0;display:grid;gap:8px;list-style:none;margin:0;padding:0} .ejh-u li b{display:block;font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere} .ejh-u small{font-size:13px;color:var(--muted)} .ejh-u>div{display:flex;align-items:center;gap:16px}
+  .ejh-uf{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line)} .ejh-uf .ejh-ck{flex:1;min-width:0} .ejh-uf .ejh-x{flex:none;min-width:44px;justify-content:center} .ejh-e #ejh-uqs{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border:1px solid var(--grey);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none} .ejh-e #ejh-ut{margin-top:16px} .ejh-e #ejh-ut b{color:var(--ink)}
   .ejh-lh{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:16px} .ejh-lh h2{margin:0;font-size:20px}
   .ejh-cr{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 24px} .ejh-cr h3,.ejh-e h3{margin:0 0 4px;font-size:15px} .ejh-cr ul,.ejh-ev ul{margin:0;padding-left:20px} .ejh-cr li,.ejh-cr p,.ejh-ev li{font-size:15px;line-height:1.5} .ejh-cr p{margin:0 0 4px} .ejh-cr li .ejh-m{font-size:13px}
   .ejh-ev{display:flex;gap:12px;margin-bottom:16px;padding:12px;border-radius:12px;background:var(--warn-soft)} .ejh-ev svg{flex:none;margin-top:2px;color:var(--warn)} .ejh-ev b{font-size:15px}

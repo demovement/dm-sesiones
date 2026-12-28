@@ -2386,7 +2386,7 @@ function weekHtml(all){
       ${evas.length?`<span>EVA final media <b class="num">${(evas.reduce((a,b)=>a+b,0)/evas.length).toFixed(1).replace(".",",")}</b></span>`:""}
       ${dolor?`<span style="color:var(--pain);font-weight:700">${dolor} con dolor 24/48 h</span>`:""}
     </div>
-    <div class="week">${days.map(d=>{ const ds=inWeek.filter(x=>x.fecha===d).sort((a,b)=>(a.estado===b.estado?0:a.estado==="hecha"?-1:1) || (S.clients[a.clientId].nombre||"").localeCompare(S.clients[b.clientId].nombre||"")); return `<div class="wday ${d===t?"today":""}">
+    <div class="week">${days.map(d=>{ const ds=inWeek.filter(x=>x.fecha===d).sort((a,b)=>(a.estado===b.estado?0:a.estado==="hecha"?-1:1) || ordKey(a)-ordKey(b) || (S.clients[a.clientId].nombre||"").localeCompare(S.clients[b.clientId].nombre||"")); return `<div class="wday ${d===t?"today":""}" data-dia="${d}">
       <div class="wh"><span>${esc(new Date(d+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short"}))}</span><b class="num">${esc(String(Number(d.slice(8))))}</b>${ds.length?`<span class="wn num">${ds.filter(x=>x.estado==="hecha").length}/${ds.length}</span>`:""}</div>
       ${ds.map(card).join("") || `<span class="wempty">—</span>`}
     </div>`; }).join("")}</div>
@@ -3791,11 +3791,11 @@ function catalogoHtml(){
   const q = ejKey(S.catQ||""); const all = ejUses().sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const list = all.filter(e=>!q || e.k.includes(q)); const dups = S.catOpen ? ejDuplicados() : [];
   return `<details class="card catalogo" id="cat-box" ${S.catOpen?"open":""}><summary><h2>Catálogo de ejercicios</h2><span class="small muted">${all.length} ejercicios</span></summary>
-    ${S.catOpen?`<p class="small muted" style="margin:4px 0 8px">Corrige erratas, unifica nombres parecidos o quítalos del autocompletado. Al corregir, el nombre cambia también en las sesiones y plantillas que lo usan, así el histórico de cargas queda unido.</p>
+    ${S.catOpen?`<p class="small muted" style="margin:4px 0 8px">Corrige erratas${dmAdmin()?", unifica nombres parecidos o borra los que sobren":" y unifica nombres parecidos. Borrar ejercicios solo puede hacerlo un admin"}. Al corregir, el nombre cambia también en las sesiones y plantillas que lo usan, así el histórico de cargas queda unido.</p>
     ${dups.length?`<div class="dups"><h3>Posibles erratas o duplicados</h3>${dups.map((x,i)=>`<div class="duprow"><span><s>${esc(x.drop.nombre)}</s> → <b>${esc(x.keep.nombre)}</b> <span class="muted small">(${x.drop.ses+x.drop.tpl} uso${x.drop.ses+x.drop.tpl===1?"":"s"})</span></span><span class="row" style="gap:4px"><button class="btn sm primary" data-act="ej-merge" data-from="${esc(x.drop.nombre)}" data-to="${esc(x.keep.nombre)}">Unificar</button><button class="btn sm ghost" data-act="ej-swap" data-from="${esc(x.keep.nombre)}" data-to="${esc(x.drop.nombre)}" title="Quedarse con el otro nombre">Al revés</button><button class="btn sm ghost" data-act="ej-notdup" data-a="${esc(x.keep.k)}" data-b="${esc(x.drop.k)}">Son distintos</button></span></div>`).join("")}</div>`:""}
     <input type="search" id="cat-q" placeholder="Buscar ejercicio" value="${esc(S.catQ||"")}" aria-label="Buscar en el catálogo" style="margin:8px 0 4px">
     <div class="catlist">${list.slice(0,80).map(e=>`<div class="catrow"><span class="cn">${esc(e.nombre)}</span><span class="small muted num">${e.ses?`${e.ses} en sesiones`:""}${e.ses&&e.tpl?" · ":""}${e.tpl?`${e.tpl} en plantillas`:""}</span>
-      <span class="row" style="gap:4px"><button class="iconbtn" data-act="ej-edit" data-v="${esc(e.nombre)}" aria-label="Corregir ${esc(e.nombre)}" title="Corregir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="iconbtn trash" data-act="ej-del" data-v="${esc(e.nombre)}" aria-label="Quitar ${esc(e.nombre)} del catálogo" title="Quitar del catálogo">${TRASH_SVG}</button></span></div>`).join("") || `<p class="small muted">Ningún ejercicio coincide.</p>`}
+      <span class="row" style="gap:4px"><button class="iconbtn" data-act="ej-edit" data-v="${esc(e.nombre)}" aria-label="Corregir ${esc(e.nombre)}" title="Corregir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>${dmAdmin()?`<button class="iconbtn trash" data-act="ej-del" data-v="${esc(e.nombre)}" aria-label="Borrar ${esc(e.nombre)}" title="Borrar">${TRASH_SVG}</button>`:""}</span></div>`).join("") || `<p class="small muted">Ningún ejercicio coincide.</p>`}
       ${list.length>80?`<p class="small muted">Mostrando 80 de ${list.length}. Busca para afinar.</p>`:""}</div>`:""}
   </details>`;
 }
@@ -3827,10 +3827,10 @@ Object.assign(A, {
       ${u.ses||u.tpl?`<p class="small muted">Se cambiará también en ${u.ses} sesi${u.ses===1?"ón":"ones"} y ${u.tpl} plantilla${u.tpl===1?"":"s"}. Si escribes un nombre que ya existe, se unifican y el histórico de cargas queda junto.</p>`:""}
       <div class="row"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="ej-edit-go" data-v="${esc(v)}">Guardar</button></div>`); },
   "ej-edit-go": el => { const to=$("#ej-new").value; closeModal(); if(to.trim() && to.trim()!==el.dataset.v) renameEj(el.dataset.v, to); },
-  "ej-del": async el => { const v=el.dataset.v; const k=ejKey(v); const u=ejUses().find(e=>e.k===k)||{ses:0,tpl:0};
+  "ej-del": async el => { if(!dmAdmin()){ toast("Solo un admin puede borrar ejercicios"); return; } const v=el.dataset.v; const k=ejKey(v); const u=ejUses().find(e=>e.k===k)||{ses:0,tpl:0};
     const prevCat=(conf().catalogo||[]).slice(), prevOc=(conf().ejOcultos||[]).slice();
     if(await saveConfig({catalogo:prevCat.filter(x=>ejKey(x)!==k), ejOcultos:[...prevOc.filter(x=>ejKey(x)!==k), v]})){ render(); fillDatalists();
-      toastUndo(`«${v}» quitado del catálogo${u.ses||u.tpl?". Las sesiones que lo usan no cambian":""}`, async ()=>{ await saveConfig({catalogo:prevCat, ejOcultos:prevOc}); render(); fillDatalists(); }); } }
+      toastUndo(`«${v}» borrado${u.ses||u.tpl?". Las sesiones que lo usan no cambian":""}`, async ()=>{ await saveConfig({catalogo:prevCat, ejOcultos:prevOc}); render(); fillDatalists(); }); } }
 });
 document.addEventListener("input", ev=>{ if(ev.target.id==="cat-q"){ S.catQ=ev.target.value; render(); } });
 document.addEventListener("toggle", ev=>{ if(ev.target.id==="cat-box"){ if(S.catOpen!==ev.target.open){ S.catOpen=ev.target.open; render(); } } }, true);
@@ -6792,9 +6792,10 @@ viewHoy = (function(prev){ return function(){ let h = prev(); const plan = id =>
   }
   return h; }; })(viewHoy);
 (function(){ let G = null, trash = null;
-  const SEL = '.hsec-hoy .hrow[data-act="open-session"], .hsec-week .wses[data-act="open-session"], .hsec-pend .hrow[data-act="open-session"]';
+  const SEL = '.hsec-hoy .hrow[data-act="open-session"], .hsec-pend .hrow[data-act="open-session"]'; // la semana se arrastra desde calendario.js, con esta misma papelera
   const showTrash = () => { trash = document.getElementById("trashzone"); if(!trash){ trash = document.createElement("div"); trash.id = "trashzone"; trash.innerHTML = `<span class="tzic">${TRASH_SVG}</span><span><b>Suelta aquí para eliminar</b><small>Te pedirá confirmación</small></span>`; document.body.appendChild(trash); } requestAnimationFrame(()=>trash.classList.add("on")); };
   const hideTrash = () => { if(trash){ trash.classList.remove("on","over"); } };
+  window.DMpapelera = {abre: showTrash, cierra: hideTrash};
   document.addEventListener("pointerdown", ev => { if(ev.pointerType!=="mouse" || ev.button!==0 || S.view!=="hoy") return; const el = ev.target.closest && ev.target.closest(SEL); if(!el || ev.target.closest(".hgrip")) return;
     const s = S.sessions[el.dataset.id]; if(!s || s.estado!=="plan") return; const r = el.getBoundingClientRect(); G = {el, id:el.dataset.id, x0:ev.clientX, y0:ev.clientY, ox:ev.clientX-r.left, oy:ev.clientY-r.top, w:r.width, on:false}; });
   document.addEventListener("pointermove", ev => { if(!G) return; const dx = ev.clientX-G.x0, dy = ev.clientY-G.y0;

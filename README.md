@@ -303,6 +303,7 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - **Deslizar (móvil/tablet):** a la izquierda → Registrar; a la derecha → Diseñar. No salta si deslizas dentro de un campo, una fila con scroll horizontal, un asa de arrastre o desde el borde de la pantalla.
 - **Cambiar fecha:** hoja propia con calendario de 3 semanas (L–V), días con sesión marcados, «Otro día» para cualquier fecha y motivo opcional (se guarda en `movida`). En un DUO se mueve también la del compañero. Con «Deshacer». Está en el pie de Diseñar («Fecha») y en «⋯» de Registrar. «Anular sesión» queda para eliminar (con enlace a Cambiar fecha).
 - **Registrar:** «Cómo llega hoy» en una línea (se abre por sesión), botón grande «Ejercicio hecho», el resto de la sesión plegado, y Incidencia, Cambiar fecha, Improvisar, + Test, escala y Anular en el botón «⋯» del pie.
+- `DMses.mueve(id, fecha)`: cambia de día una sesión y su pareja DUO. La usan «Cambiar fecha» y el arrastre de «Esta semana» (`calendario.js`, `coloca`): ratón, mantener pulsado con el dedo o Alt + flechas; el orden es el campo `orden` de siempre; no deja pasar a días anteriores. Pruebas: `datos-privados/_uni.js` (`__sem()`, `__sem("touch")`).
 - Para volver atrás: quitar `sesion.js` de `index.html` (el pie de Diseñar y la hoja de Anular vuelven solos a como estaban).
 
 ## Etiquetas de clientes (`etiquetas.js`)
@@ -348,6 +349,9 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - Opciones añadidas por el equipo: `config.ejOpciones` = {tipo: [nombres], mat: [nombres]…, les: [{n, z}]}.
 - De Smart Groups toma los nombres de `DMsgMotor.LIBRARY` y de `sgejercicios` (solo lee); los ven todos los entrenadores.
 - Corregir un nombre (`renameEj`) arrastra su ficha. Quitar un ejercicio usa `ej-del`, con Deshacer.
+- «Repetidos» (`S.ejh.m` = dup): `grupos()` propone los que parecen el mismo (mismas palabras tras `SIN`, los mismos sin espacios, o una errata en una palabra; `CONTR` evita juntar contrarios). «Son distintos» → `config.ejNoDup`. Unificar lo hace cualquiera del equipo: `cambia(viejos, nuevo)` cambia el nombre en sesiones (también alternativos), plantillas, marcas y ejercicios propios de la calculadora; la ficha vieja queda con `unido` = nombre nuevo, y con eso la lista lee las dos como una. «Separar» en la ficha quita ese enlace (lo ya registrado no vuelve). `renameEj` usa lo mismo.
+- Borrar ejercicios: solo admins (`ej-del`). En la base de datos, `supabase-schema.sql`, sección 9.
+- Pruebas: `datos-privados/_uni.js` (`__uni()` en los dos roles).
 - Quitar `ejercicios.js` de index.html quita la pantalla; las fichas guardadas se conservan.
 
 ## Buscador de toda la app (`buscar.js`)
