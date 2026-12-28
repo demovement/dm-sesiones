@@ -474,3 +474,8 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - **Dar la clase** tiene dos pasos (`S.smg.cp`): «Lista» y «Marcas» (`grupos-marcas.js`). Ejercicios de serie: el pesado y el capacitativo (en el generador, la columna `ASISTIDO/ANALÍTICO`: bloque multiarticular = pesado + coordinativo + capacitativo); se puede añadir otro de la sesión (`mas` en la clase) y elegir cómo se mide (`mide`).
 - Los datos de cada persona van en `sgreg` (`kg`, `reps`, `e` para el pesado; `mk` = `{hueco: {x, t, kg, reps, e, et, v}}` para los demás). Cada marca completa se copia sola a `metrics` con id `m_<fila>_<hueco>` y `sgr` = id de la fila (`X.sinc`): corregir la fila la corrige y quitar a la persona la quita. Sin ficha de cliente, la marca se queda en el pasaporte.
 - El 1RM sale de `DMmarcas.calcB` (la fórmula de siempre). En `marcas.js` hay un tipo nuevo de «otra marca», `kg` (solo kilos, sin 1RM).
+
+## Versión nueva (`version.js`, 28 de diciembre de 2026)
+- El navegador puede guardar los archivos antiguos 10 minutos. La app compara la fecha de lo que tiene cargado con la de lo publicado (GitHub Pages pone la misma a todos los archivos en cada publicación).
+- Al abrir con una versión vieja se actualiza sola, si nadie ha tocado nada. Si la app ya estaba abierta, sale «Hay una versión nueva» con «Actualizar» y «Más tarde» (1 hora). No interrumpe un registro.
+- Al publicar no hay que hacer nada especial. En localhost no actúa.
