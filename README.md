@@ -238,15 +238,6 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 - Solo cambia el aspecto y la colocación: los datos y la base de datos se guardan igual.
 - Para volver atrás, quitar `visual-disenar.js` de `index.html`.
 
-## Mensualidades: «Pendiente de pago» (`pagos.js`)
-
-- **Para todos:** Centro › «Mensualidades», solo admins. Un interruptor por mes deja pendientes a todos los clientes activos (no a antiguos, canjeos ni fichas de sustitución). Desde el día 20 propone el mes siguiente.
-- **Marcar pagos (28 dic. 2026):** la tarjeta de Centro enseña cuántos faltan y el avance de cada entrenador y de Grupos; al tocarla se abre la hoja con todos. Un toque marca, otro desmarca, y nadie cambia de sitio. Hay buscador, filtro por entrenador o Grupos y «Han pagado los N» para un grupo entero (con Deshacer). Grupos = fase SMART y personas de Smart Groups sin ficha; los híbridos van con su entrenador.
-- **Entrenadores:** la misma hoja desde Hoy › «Cuando tengas un momento». Solo pueden desmarcar lo que acaban de marcar; un error antiguo lo corrige un admin.
-- **Altas con el mes ya encendido:** la hoja las enseña abajo y un admin las añade.
-- **En la ficha:** el interruptor lo apaga cualquiera del equipo cuando el cliente ha pagado (con Deshacer).
-- **Datos:** `pagos` (un mes, solo la escriben admins: `supabase-schema.sql`, sección 10) y `pagados` (quién lo marcó y cuándo). Las fichas no se tocan; quitar `pagos.js` de `index.html` lo revierte.
-
 ## Ficha del cliente con la nueva línea visual (`visual-ficha.js`)
 
 - **Cabecera en dos mitades (28 dic. 2026):** el nombre va en una franja sin caja y, debajo, desde 1024 px, dos mitades (`.vf-med`): a la izquierda condición, etiquetas y notas (`.cx`); a la derecha (`.vf-der`) incidencias, «Para no olvidar» (a 20 px) y los logros en una fila que se abre con «Ver logros». Sin avisos, la tarjeta ocupa todo el ancho. Con más de 4 notas o recordatorios se ven 3 y «Ver N más». Objetivo: llegar antes a las pestañas.
@@ -445,7 +436,7 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 ## Centro (fase 3 de UX, `centro.js`)
 - En Hoy, solo para admins: **«Mi día | Centro»**. La app abre siempre en «Mi día»; el número de «Centro» son las cosas que necesitan actuar hoy. Cuenta a todo el equipo.
 - **Actúa hoy:** sustituciones sin cubrir (enteras o en parte) que empiezan en 2 días o menos o ya han empezado, incidencias sin pasar a Notion y cuentas por aprobar.
-- **En tarjetas (28 dic. 2026):** «Actúa hoy» ocupa 4 de 6 columnas con Mensualidades al lado; debajo, un dato por tarjeta (al abrirla, su lista ocupa toda la fila) y el equipo. En el móvil, de dos en dos.
+- **En tarjetas (28 dic. 2026):** «Actúa hoy» ocupa todo el ancho; debajo, un dato por tarjeta (al abrirla, su lista ocupa toda la fila) y el equipo. En el móvil, de dos en dos.
 - **Se está quedando atrás:** sustituciones más adelante o sin fechas, sesiones sin registrar, clientes sin próxima sesión, clientes que aún no han empezado y fichas incompletas. Las fases SMART no cuentan como «sin próxima sesión».
 - **El equipo:** por orden alfabético y sin ranking: clientes, a cuántos cubre, vacaciones y si le queda alguien sin cubrir. «Ver clientes» no cambia «Mi día».
 - **Lo que la app no sabe:** si una incidencia ya está resuelta (solo si se pasó a Notion) y las vacaciones que nadie ha apuntado.

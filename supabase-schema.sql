@@ -206,7 +206,8 @@ create trigger docs_ejercicios_admin before update on public.docs
 -- drop trigger if exists docs_ejercicios_admin on public.docs;
 -- drop function if exists privado.ejercicios_borra_admin();
 
--- 10) Mensualidades: todo el equipo las lee, solo los admins encienden o apagan un mes para todos (dic. 2026)
+-- 10) RETIRADA de la app el 28 dic. 2026 (pagos.js); la regla se deja puesta porque protege los datos que quedaron guardados.
+-- Mensualidades: todo el equipo las lee, solo los admins encienden o apagan un mes para todos (dic. 2026)
 -- Marcar que un cliente ha pagado va en «pagados» y lo puede hacer todo el equipo: sigue las reglas generales de 7b.
 -- Reglas restrictivas: se suman a las de 7b. Se puede ejecutar más de una vez. Para quitarlas: las tres líneas «drop policy».
 drop policy if exists "pagos: crea admin" on public.docs;

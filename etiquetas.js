@@ -215,10 +215,8 @@
   /* ---------- Clientes: filtro y etiquetas en cada fila ---------- */
   // S.etN = solo clientes con notas pendientes (sin «Solucionado» ni «Hecho»). Se suma a las etiquetas marcadas.
   const pend = c => (window.DMnotas && DMnotas.pendientes ? DMnotas.pendientes(c) : []);
-  // S.etP = solo pendientes de pago (pagos.js); el filtro sale cuando hay alguna mensualidad encendida
-  const debe = c => !!window.DMpagos && DMpagos.debe(c).length > 0;
-  const filtra = () => S.etF.length || S.etN || S.etP;
-  const tiene = c => S.etF.every(id => (c.etiquetas || []).includes(id)) && (!S.etN || pend(c).length > 0) && (!S.etP || debe(c));
+  const filtra = () => S.etF.length || S.etN;
+  const tiene = c => S.etF.every(id => (c.etiquetas || []).includes(id)) && (!S.etN || pend(c).length > 0);
   const enVista = fn => (window.DMscope ? DMscope(fn)() : fn()); // los números cuentan los clientes que se están viendo
   if (typeof cliMatch === "function") cliMatch = (function (prev) { return function (c, q) { if (prev(c, q)) return true; if (!q) return true; const h = norm(deCliente(c).map(t => t.nombre).join(" ")); return norm(q).split(" ").every(w => h.includes(w)); }; })(cliMatch);
   if (typeof cliRow === "function") cliRow = (function (prev) {
@@ -228,7 +226,7 @@
     const act = Object.values(S.clients || {}).filter(c => c.activo !== false), N = act.filter(c => pend(c).length).length;
     const on = id => S.etF.includes(id), num = id => act.filter(c => (c.etiquetas || []).includes(id)).length;
     const L = lista().slice().sort((a, b) => on(b.id) - on(a.id) || num(b.id) - num(a.id) || a.nombre.localeCompare(b.nombre)); // marcadas, y luego las más usadas
-    return `<div class="et-filt" role="group" aria-label="Filtrar por notas pendientes y etiquetas"><button class="et-f et-fn" data-act="et-notas" aria-pressed="${!!S.etN}" style="--etc:#4341EC">Notas pendientes <small>${N}</small></button>${window.DMpagos && DMpagos.hay || S.etP ? `<button class="et-f et-fn" data-act="et-pago" aria-pressed="${!!S.etP}" style="--etc:#4341EC">Pendientes de pago <small>${act.filter(debe).length}</small></button>` : ""}${L.map(t => `<button class="et-f" data-act="et-fil" data-id="${esc(t.id)}" aria-pressed="${on(t.id)}" style="--etc:${colHex(t.color)}">${esc(t.nombre)} <small>${num(t.id)}</small></button>`).join("")}
+    return `<div class="et-filt" role="group" aria-label="Filtrar por notas pendientes y etiquetas"><button class="et-f et-fn" data-act="et-notas" aria-pressed="${!!S.etN}" style="--etc:#4341EC">Notas pendientes <small>${N}</small></button>${L.map(t => `<button class="et-f" data-act="et-fil" data-id="${esc(t.id)}" aria-pressed="${on(t.id)}" style="--etc:${colHex(t.color)}">${esc(t.nombre)} <small>${num(t.id)}</small></button>`).join("")}
       <button class="et-lnk" data-act="et-gestor">${L.length ? "Gestionar etiquetas" : "+ Crear etiquetas"}</button></div>`;
   }
   if (typeof cliList === "function") cliList = (function (prev) { return function (q, f) { const L = prev(q, f); return S.view === "clientes" && filtra() && !document.getElementById("gq") ? L.filter(tiene) : L; }; })(cliList);
@@ -236,17 +234,16 @@
   cliRow = (function (prev) { return function (c, act) { const h = prev(c, act); if (!S.etN || S.view !== "clientes") return h; const P = pend(c); return P.length ? h.replace(/(<small>)/, `<span class="et-nt">${esc(P[0])}${P.length > 1 ? ` <b>y ${P.length - 1} más</b>` : ""}</span>$1`) : h; }; })(cliRow);
   const conFiltro = prev => function () {
     S.etF = S.etF.filter(porId); const h = prev();
-    const res = filtra() ? `<p class="et-res" id="et-res">Con ${[...S.etF.map(id => `<b>${esc(porId(id).nombre)}</b>`), ...(S.etN ? ["<b>notas pendientes</b>"] : []), ...(S.etP ? ["<b>pago pendiente</b>"] : [])].join(" y ")} <button class="et-lnk" data-act="et-fil-x">Quitar filtro</button></p>` : "";
+    const res = filtra() ? `<p class="et-res" id="et-res">Con ${[...S.etF.map(id => `<b>${esc(porId(id).nombre)}</b>`), ...(S.etN ? ["<b>notas pendientes</b>"] : [])].join(" y ")} <button class="et-lnk" data-act="et-fil-x">Quitar filtro</button></p>` : "";
     return h.replace("<!--et-->", () => enVista(filtroHtml)).replace(/(<p class="small muted" id="(?:clcount|count)">)/, m => res + m);
   };
   viewClientes = conFiltro(viewClientes); viewPanel = conFiltro(viewPanel);
-  vacioCli = (prev => function (q, f, a) { return !(q || "").trim() && filtra() ? vacio(S.etP && !S.etN && !S.etF.length ? "Ningún cliente tiene pagos pendientes." : S.etN && !S.etP && !S.etF.length ? "Ningún cliente tiene notas pendientes." : "Ningún cliente cumple estos filtros.", "et-fil-x", "Quitar filtro") : prev(q, f, a); })(vacioCli);
+  vacioCli = (prev => function (q, f, a) { return !(q || "").trim() && filtra() ? vacio(S.etN && !S.etF.length ? "Ningún cliente tiene notas pendientes." : "Ningún cliente cumple estos filtros.", "et-fil-x", "Quitar filtro") : prev(q, f, a); })(vacioCli);
   filteredClients = (prev => function () { const L = prev(); return S.view === "panel" && filtra() ? L.filter(tiene) : L; })(filteredClients);
   const pulsa = sel => { if (filtra() && S.cf === "antiguos") S.cf = "todos"; render(); const b = document.querySelector(sel); if (b) b.focus({ preventScroll: true }); };
   A["et-fil"] = el => { const id = el.dataset.id; S.etF = S.etF.includes(id) ? S.etF.filter(x => x !== id) : [...S.etF, id]; pulsa(`.et-filt [data-id="${id}"]`); };
   A["et-notas"] = () => { S.etN = !S.etN; pulsa('.et-filt [data-act="et-notas"]'); };
-  A["et-pago"] = () => { S.etP = !S.etP; pulsa('.et-filt [data-act="et-pago"]'); };
-  A["et-fil-x"] = () => { S.etF = []; S.etN = false; S.etP = false; pulsa('.et-filt [data-act="et-notas"]'); };
+  A["et-fil-x"] = () => { S.etF = []; S.etN = false; pulsa('.et-filt [data-act="et-notas"]'); };
 
   /* ---------- Parkinson (multidominio) → PK (una vez, admin) ---------- */
   const PK_RE = /parkinson\s*\(\s*multidominio\s*\)/gi, PARK_RE = /parkinson/gi;

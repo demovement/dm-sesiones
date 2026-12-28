@@ -34,7 +34,7 @@
   .ce #ce-1{font-size:26px;font-weight:700;line-height:1.2}
   .ce h1 + p{margin-top:0}
   .ce p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.45}
-  /* cuadrícula: «Actúa hoy» manda (4 de 6 columnas) con Mensualidades al lado; debajo, un dato por tarjeta (.bt, visual-dash.js) y el equipo */
+  /* cuadrícula: «Actúa hoy» a todo el ancho; debajo, un dato por tarjeta (.bt, visual-dash.js) y el equipo */
   .ce-b{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
   .ce-c{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
   .ce-c.ya{border:2px solid var(--accent)}
@@ -50,7 +50,7 @@
   .ce-eq > li > *{height:100%;align-items:flex-start;padding:12px 8px;border-radius:8px}
   .ce-av{flex:none;align-self:flex-start;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:700}
   .ce-pie{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 16px} .ce-pie .btn{min-height:44px}
-  @media (min-width:1024px){ .ce-b{grid-template-columns:repeat(6,minmax(0,1fr))} .ce-todo{grid-column:1/-1} .ce-act{grid-column:span 4} .ce-act:only-of-type{grid-column:1/-1} .ce-pag{grid-column:span 2} }
+  @media (min-width:1024px){ .ce-b{grid-template-columns:repeat(6,minmax(0,1fr))} .ce-todo{grid-column:1/-1} .ce-act{grid-column:1/-1} }
   .ce-e{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:650}
   .ce-e.ro{color:var(--ce-ro)}.ce-e.am{color:var(--ce-am)}.ce-e.ve{color:var(--ce-ve)}
   body{--ce-ro:#A82828;--ce-am:#7A4A05;--ce-ve:#17653F}
@@ -146,7 +146,6 @@
       <div class="ce-b"><section class="ce-c ce-act${n ? " ya" : ""}" aria-labelledby="ce-1"><header><h2 id="ce-1">Actúa hoy</h2>${n ? tag("ro", OJO, `${n} por resolver`) : D.length ? "" : tag("ve", OK, "Al día")}</header>
         ${n ? `<ul class="ce-l">${L.map((x, i) => it(x, !i)).join("")}</ul>` : D.length ? "" : `<p>Aquí saldrán los clientes sin sustituto, las incidencias y las cuentas por aprobar.</p>`}
         ${esp.length ? `<p role="status">Comprobando ${esp.join(" y ")}…</p>` : ""}${mal.length ? `<p role="alert">${tag("ro", OJO, `No se han podido comprobar ${mal.join(" ni ")}.`)}</p><button type="button" class="btn" style="margin:8px 16px 16px" data-act="ce-otra">Volver a cargar</button>` : ""}</section>
-      ${window.DMpagos ? `<section class="ce-c ce-pag" aria-labelledby="ce-mp"><header><h2 id="ce-mp">Mensualidades</h2>${DMpagos.listo && DMpagos.hay && !DMpagos.pendientes() ? tag("ve", OK, "Al día") : ""}</header>${DMpagos.centro()}</section>` : ""}
       <section class="ce-todo" aria-labelledby="ce-2"><h2 id="ce-2">Se está quedando atrás</h2><ul class="bt">${K.map(dato).join("")}</ul></section>
       <section class="ce-c ce-todo" aria-labelledby="ce-3"><header><h2 id="ce-3">El equipo</h2></header><ul class="ce-eq">${E.map(e => { const x = `<span class="ce-av" aria-hidden="true">${esc(ini(e.q))}</span><span class="ce-t"><b>${esc(e.q)}</b><small>${esc(e.tx)}</small><small>${esc(e.va)}</small>${e.cb ? `<small>${e.mal ? tag("am", REL, e.cb) : esc(e.cb)}</small>` : ""}</span>`; return `<li>${e.n ? `<button type="button" class="ce-f" data-act="ce-cli" data-q="${esc(e.q)}" aria-label="Ver los clientes de ${esc(e.q)}">${x}<i>Ver</i></button>` : `<div class="ce-i">${x}</div>`}</li>`; }).join("")}</ul>
         <div class="ce-pie"><button type="button" class="btn" data-act="ce-eq">Vacaciones y reparto</button>${window.DMprog ? `<button type="button" class="btn" data-act="pg-lista" title="${esc(DMprog.resumen())}">Mensajes programados</button>` : ""}</div></section></div>`;

@@ -277,7 +277,6 @@
     const pen = st.querySelector(".hsec-pend"), nP = pen ? pen.querySelectorAll(".srow.hrow").length : 0;
     const bd = m.querySelector(":scope > .bdays"); if (bd) bd.remove(); // próximos cumpleaños: dentro del recuadro, con los logros
     const L = [...(window.DMina ? DMina.lineas() : []), ...(window.DMdh ? DMdh.lineas(bd) : []), ...(window.DMcubrir && DMcubrir.lineas ? DMcubrir.lineas() : [])];
-    if (window.DMpagos) L.push(...DMpagos.lineas());
     if (nP) L.unshift({ t: `${pl(nP, "sesión pasada", "sesiones pasadas")} sin registrar`, s: "", b: `<button type="button" class="btn" data-act="vh-mom" aria-expanded="${!!S.vhMom}" aria-label="${S.vhMom ? "Cerrar" : "Ver"}: sesiones pasadas sin registrar">${S.vhMom ? "Cerrar" : "Ver"}</button>`, x: S.vhMom ? pen : "" });
     if (!L.length) { if (pen) pen.remove(); return; }
     const d = document.createElement("section"), W = anchos(L.length), num = t => { const x = /^(\d+) (.+)$/.exec(t); return x ? `<span class="n">${x[1]}</span><b>${esc(x[2].charAt(0).toUpperCase() + x[2].slice(1))}</b>` : `<b>${esc(t)}</b>`; }; d.className = "vh-mom"; d.setAttribute("aria-label", "Cuando tengas un momento");

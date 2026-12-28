@@ -335,7 +335,7 @@
   // recoge los avisos que otros archivos ponen tras la cabecera (el orden: actuar, recordar, celebrar)
   function derecha() {
     const m = document.getElementById("main"), der = m && m.querySelector(":scope > .head .vf-der"); if (!der) return;
-    for (const k of [".inc-card", ".mp-card", ".cv-box", ".hi-card"]) { const nv = m.querySelector(":scope > " + k), vj = der.querySelector(":scope > " + k); if (nv) { if (vj) vj.remove(); der.appendChild(nv); } else if (vj) der.appendChild(vj); }
+    for (const k of [".inc-card", ".cv-box", ".hi-card"]) { const nv = m.querySelector(":scope > " + k), vj = der.querySelector(":scope > " + k); if (nv) { if (vj) vj.remove(); der.appendChild(nv); } else if (vj) der.appendChild(vj); }
   }
 
   function aplicar() {
