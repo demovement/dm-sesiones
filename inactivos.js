@@ -59,7 +59,7 @@
       <div class="avi-b">${n ? `<button type="button" class="btn primary" data-act="ina-ir">Decir el motivo</button>` : `<button type="button" class="btn primary" data-act="ina-centro">Ver en Centro</button>`}<button type="button" class="avi-e" data-act="modal-close">Ahora no</button></div></div>`);
   }
   setInterval(saltar, 2500);
-  A["ina-centro"] = () => { closeModal(); S.ce = true; if (S.view !== "hoy") go("hoy"); else render(); const h = document.getElementById("ce-ina"); if (h) scrollTo(0, Math.max(0, h.getBoundingClientRect().top + scrollY - 90)); };
+  A["ina-centro"] = () => { closeModal(); S.ce = true; if (S.ceAb) S.ceAb.ina = true; if (S.view !== "hoy") go("hoy"); else render(); const h = document.querySelector('.ce [data-k="ina"]'); if (h) scrollTo(0, Math.max(0, h.getBoundingClientRect().top + scrollY - 90)); };
 
   /* ---------- hoja del motivo ---------- */
   const st = document.createElement("style"); st.id = "ina-css";

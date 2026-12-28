@@ -39,7 +39,7 @@
   }
   const boton = k => document.querySelector(`[data-act="dh-tog"][data-k="${k}"]`);
   A["dh-tog"] = el => { const k = el.dataset.k; S.dh.open = S.dh.open === k ? "" : k; render(); const b = boton(k); if (b) b.focus({ preventScroll: true }); };
-  function abrir(k) { S.ce = false; S.vhMom = true; S.dh.open = k; go("hoy"); const b = boton(k); if (!b) return; b.focus({ preventScroll: true }); scrollTo(0, Math.max(0, b.closest("li").getBoundingClientRect().top + scrollY - 90)); }
+  function abrir(k) { S.ce = false; S.dh.open = k; go("hoy"); const b = boton(k); if (!b) return; b.focus({ preventScroll: true }); scrollTo(0, Math.max(0, b.closest("li").getBoundingClientRect().top + scrollY - 90)); }
 
   // botón flotante: sitio debajo de las listas y se encoge al bajar
   let ultY = 0;

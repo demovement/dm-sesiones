@@ -335,7 +335,7 @@ body.is-dragging{cursor:grabbing;user-select:none}
 .tcard .nm{font-weight:700}
 .tcard .meta{font-size:13px;color:var(--muted)}
 
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .wday{background:var(--surface-2);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;min-height:120px;min-width:0}
 .wday.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .wh{display:flex;align-items:baseline;gap:4px;font-size:13px;color:var(--muted);text-transform:capitalize}
@@ -2363,13 +2363,13 @@ function viewHoy(){
 function weekStart(iso){ const d=new Date(iso+"T12:00:00"); const wd=(d.getDay()+6)%7; d.setDate(d.getDate()-wd); return toIso(d); }
 function weekHtml(all){
   const t = today(); const off = S.weekOff||0;
-  const mon = addDays(weekStart(t), off*7); const sun = addDays(mon,6);
+  const mon = addDays(weekStart(t), off*7); const sun = addDays(mon,4); // de lunes a viernes: el fin de semana no se enseña
   const inWeek = all.filter(x=>x.fecha>=mon && x.fecha<=sun && x.estado!=="cancelada");
   const hechas = inWeek.filter(x=>x.estado==="hecha");
   const evas = hechas.map(x=>n(x.registro&&x.registro.evaFin)).filter(v=>v!==null);
   const dolor = hechas.filter(x=>x.registro&&x.registro.semaforo==="dolor").length;
   const label = off===0 ? "Esta semana" : off===-1 ? "Semana pasada" : off===1 ? "Semana que viene" : `Semana del ${fmt(mon)}`;
-  const days = Array.from({length:7},(_,i)=>addDays(mon,i));
+  const days = Array.from({length:5},(_,i)=>addDays(mon,i));
   const card = x => { const r=x.registro||{}; const done=x.estado==="hecha"; return `<button class="wses ${done?"done":"plan"}" style="--sc:${done?(SEMC[r.semaforo]||"var(--grey)"):"var(--line)"}" data-act="open-session" data-id="${esc(x.id)}" data-mode="${done?"disenar":"registrar"}">
       <b>${esc(S.clients[x.clientId].nombre)}</b>
       <span>${esc(sesTitle(x))}</span>

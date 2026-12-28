@@ -33,17 +33,29 @@
   .ce h2{font-size:15px;font-weight:650;margin:0}
   .ce #ce-1{font-size:26px;font-weight:700;line-height:1.2}
   .ce h1 + p{margin-top:0}
-  .ce-l.ya{border:2px solid var(--accent)}
   .ce p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.45}
-  .ce-s{margin-top:32px}
-  .ce-s > header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}
+  /* cuadrícula: «Actúa hoy» manda (4 de 6 columnas) con Mensualidades al lado; debajo, un dato por tarjeta (.bt, visual-dash.js) y el equipo */
+  .ce-b{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+  .ce-c{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+  .ce-c.ya{border:2px solid var(--accent)}
+  .ce-c > header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 16px 8px}
+  .ce-c > p{padding:0 16px 16px}
+  .ce-todo > h2{margin:0 0 8px}
+  .ce-l{list-style:none;margin:0;padding:0 4px 4px}
+  .ce-l > li + li,.ce-ld > li + li{border-top:1px solid var(--line)}
+  .bt-d .ce-ld,.bt-d ul{list-style:none;margin:0;padding:0}
+  .bt-d li + li{border-top:1px solid var(--line)}
+  .bt-d > p{padding:8px 12px;margin:0}
+  .ce-eq{list-style:none;margin:0;padding:0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 8px}
+  .ce-eq > li > *{height:100%;align-items:flex-start;padding:12px 8px;border-radius:8px}
+  .ce-av{flex:none;align-self:flex-start;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:700}
+  .ce-pie{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 16px} .ce-pie .btn{min-height:44px}
+  @media (min-width:1024px){ .ce-b{grid-template-columns:repeat(6,minmax(0,1fr))} .ce-todo{grid-column:1/-1} .ce-act{grid-column:span 4} .ce-act:only-of-type{grid-column:1/-1} .ce-pag{grid-column:span 2} }
   .ce-e{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:650}
   .ce-e.ro{color:var(--ce-ro)}.ce-e.am{color:var(--ce-am)}.ce-e.ve{color:var(--ce-ve)}
   body{--ce-ro:#A82828;--ce-am:#7A4A05;--ce-ve:#17653F}
   :root[data-theme="dark"] body{--ce-ro:#FF9B9B;--ce-am:#F0C070;--ce-ve:#6FD3A4}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{--ce-ro:#FF9B9B;--ce-am:#F0C070;--ce-ve:#6FD3A4}}
-  .ce-l{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-  .ce-l > li + li{border-top:1px solid var(--line)}
   .ce-i{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px}
   .ce-t{flex:1;min-width:0;overflow-wrap:anywhere}
   .ce-t b{display:block;font-size:15px;font-weight:650;color:var(--ink);line-height:1.3}
@@ -53,14 +65,12 @@
   .ce-f .n{flex:none;min-width:24px;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
   .ce-f i{flex:none;font-style:normal;font-size:15px;font-weight:650;color:var(--accent)}
   .ce-d{border-top:1px solid var(--line);background:var(--surface-2)}
-  .ce-d ul{list-style:none;margin:0;padding:0}
   .ce-d > p{padding:8px 12px;margin:0}
-  .ce-d .ce-f{min-height:48px;justify-content:center;color:var(--accent);font-size:15px;font-weight:650}
+  .ce-d > .ce-f,.bt-d > .ce-f{min-height:48px;justify-content:center;color:var(--accent);font-size:15px;font-weight:650}
   .co-av ol{margin:8px 0;padding-left:20px;font-size:15px;line-height:1.45}
   .co-av li + li,.co-g li + li{margin-top:4px}
   .co-g{margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:15px}
-  .co-g ol{margin:8px 0;padding-left:20px;line-height:1.45}
-  @media (min-width:900px){.ce-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}`;
+  .co-g ol{margin:8px 0;padding-left:20px;line-height:1.45}`;
   document.head.appendChild(st);
 
   /* ---------- datos ---------- */
@@ -120,20 +130,26 @@
   const tag = (k, i, t) => `<span class="ce-e ${k}">${i}${t}</span>`;
   function html() {
     if (!listo()) return esqueleto("Cargando los datos del equipo…", 3, "", "<h1>Centro</h1>");
-    const L = actua(), D = dudas(), R = atras(), E = equipo(), V = window.DMina ? DMina.grupos() : [], nV = V.reduce((a, g) => a + g.v.length, 0), n = L.length, hay = R.some(r => r.v.length), mal = D.filter(d => d[1]).map(d => d[0]), esp = D.filter(d => !d[1]).map(d => d[0]);
-    const grupo = r => { const m = r.v.length, ab = !!S.ceAb[r.k] && m, todo = S.ceAb[r.k] === "todo" || m <= MAX + 1, V = todo ? r.v : r.v.slice(0, MAX);
+    const L = actua(), D = dudas(), R = atras(), E = equipo(), V = window.DMina ? DMina.grupos() : [], nV = V.reduce((a, g) => a + g.v.length, 0), n = L.length, mal = D.filter(d => d[1]).map(d => d[0]), esp = D.filter(d => !d[1]).map(d => d[0]);
+    const lista = r => { const m = r.v.length, todo = S.ceAb[r.k] === "todo" || m <= MAX + 1; return `${r.nota ? `<p>${r.nota}</p>` : ""}<ul>${(todo ? r.v : r.v.slice(0, MAX)).map(x => it(x)).join("")}</ul>${todo ? "" : `<button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" data-v="todo">Ver los ${m - MAX} restantes</button>`}`; };
+    const grupo = r => { const m = r.v.length, ab = !!S.ceAb[r.k] && m; // los motivos de «Clientes sin venir»
       if (!m) return `<li class="ce-i"><span class="ce-t"><b>${r.t}</b></span>${tag("ve", OK, "Al día")}</li>`;
-      return `<li><button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" aria-expanded="${!!ab}"><span class="n">${m}</span><span class="ce-t"><b>${r.t}</b>${r.s ? `<small>${esc(r.s)}</small>` : ""}</span><i>${ab ? "Cerrar" : "Ver"}</i></button>${ab ? `<div class="ce-d">${r.nota ? `<p>${r.nota}</p>` : ""}<ul>${V.map(x => it(x)).join("")}</ul>${todo ? "" : `<button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" data-v="todo">Ver los ${m - MAX} restantes</button>`}</div>` : ""}</li>`; };
+      return `<li><button type="button" class="ce-f" data-act="ce-ab" data-k="${r.k}" aria-expanded="${!!ab}"><span class="n">${m}</span><span class="ce-t"><b>${r.t}</b>${r.s ? `<small>${esc(r.s)}</small>` : ""}</span><i>${ab ? "Cerrar" : "Ver"}</i></button>${ab ? `<div class="ce-d">${lista(r)}</div>` : ""}</li>`; };
+    // un dato por tarjeta; al abrirla, su lista ocupa toda la fila de debajo
+    const K = [...(window.DMina ? [{ k: "ina", t: "Clientes sin venir", s: `Más de ${DMina.LIM} días sin sesiones`, m: nV, esp: !DMina.listo, d: () => `<ul class="ce-ld">${V.map(grupo).join("")}</ul>` }] : []), ...R.map(r => ({ ...r, m: r.v.length, d: () => lista(r) }))], W = DMvisDash.anchos(K.length);
+    const dato = (x, i) => { const ab = !!S.ceAb[x.k] && x.m, cl = `bt-t bt-w${W[i]}${i === K.length - 1 && K.length % 2 ? " bt-u" : ""}`;
+      if (x.esp) return `<li class="${cl}"><b>${x.t}</b><small role="status">Comprobando las sesiones…</small></li>`;
+      if (!x.m) return `<li class="${cl}"><b>${x.t}</b>${tag("ve", OK, "Al día")}</li>`;
+      return `<li class="${cl}${ab ? " on" : ""}"><button type="button" data-act="ce-ab" data-k="${x.k}" aria-expanded="${!!ab}"><span class="n">${x.m}</span><b>${x.t}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}<i>${ab ? "Cerrar" : "Ver"}</i></button></li>${ab ? `<li class="bt-d" data-d="${x.k}">${x.d()}</li>` : ""}`; };
+    const ini = q => String(q).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
     return `<h1>Centro</h1><p>${n ? `${n === 1 ? "1 cosa necesita" : `${n} cosas necesitan`} que actúes hoy.` : D.length ? "Todavía no está todo comprobado." : "Hoy no hay nada que te necesite."} Cuenta a todo el equipo.</p>
-      <section class="ce-s" aria-labelledby="ce-1"><header><h2 id="ce-1">Actúa hoy</h2>${n ? tag("ro", OJO, `${n} por resolver`) : D.length ? "" : tag("ve", OK, "Al día")}</header>
-        ${n ? `<ul class="ce-l ya">${L.map((x, i) => it(x, !i)).join("")}</ul>` : D.length ? "" : `<p>Aquí saldrán los clientes sin sustituto, las incidencias y las cuentas por aprobar.</p>`}
-        ${esp.length ? `<p role="status">Comprobando ${esp.join(" y ")}…</p>` : ""}${mal.length ? `<p role="alert">${tag("ro", OJO, `No se han podido comprobar ${mal.join(" ni ")}.`)}</p><button type="button" class="btn" style="margin-top:8px" data-act="ce-otra">Volver a cargar</button>` : ""}</section>
-      ${window.DMina ? `<section class="ce-s" aria-labelledby="ce-ina"><header><h2 id="ce-ina">Clientes sin venir</h2>${!DMina.listo ? "" : nV ? tag("am", REL, `${nV} con más de ${DMina.LIM} días`) : tag("ve", OK, "Al día")}</header>${!DMina.listo ? `<p role="status">Comprobando las sesiones…</p>` : nV ? `<ul class="ce-l">${V.map(grupo).join("")}</ul>` : `<p>Aquí saldrán, por motivos, los clientes que lleven más de ${DMina.LIM} días sin sesiones.</p>`}</section>` : ""}
-      ${window.DMpagos ? `<section class="ce-s" aria-labelledby="ce-mp"><header><h2 id="ce-mp">Mensualidades</h2>${DMpagos.listo && DMpagos.hay ? DMpagos.pendientes() ? tag("am", REL, `${DMpagos.pendientes()} sin pagar`) : tag("ve", OK, "Al día") : ""}</header>${DMpagos.centro(grupo)}</section>` : ""}
-      <div class="ce-dos"><section class="ce-s" aria-labelledby="ce-2"><header><h2 id="ce-2">Se está quedando atrás</h2>${hay ? tag("am", REL, "Atención") : tag("ve", OK, "Al día")}</header><ul class="ce-l">${R.map(grupo).join("")}</ul></section>
-      <section class="ce-s" aria-labelledby="ce-3"><header><h2 id="ce-3">El equipo</h2></header><ul class="ce-l">${E.map(e => { const x = `<span class="ce-t"><b>${esc(e.q)}</b><small>${esc(e.tx)}</small><small>${esc(e.va)}</small>${e.cb ? `<small>${e.mal ? tag("am", REL, e.cb) : esc(e.cb)}</small>` : ""}</span>`; return `<li>${e.n ? `<button type="button" class="ce-f" data-act="ce-cli" data-q="${esc(e.q)}" aria-label="Ver los clientes de ${esc(e.q)}">${x}<i>Ver clientes</i></button>` : `<div class="ce-i">${x}</div>`}</li>`; }).join("")}
-        <li><button type="button" class="ce-f" data-act="ce-eq"><span class="ce-t"><b>Vacaciones y reparto</b><small>En Sustituciones › Equipo</small></span><i>Abrir</i></button></li>
-        ${window.DMprog ? `<li><button type="button" class="ce-f" data-act="pg-lista"><span class="ce-t"><b>Mensajes programados</b><small>${esc(DMprog.resumen())}</small></span><i>Abrir</i></button></li>` : ""}</ul></section></div>`;
+      <div class="ce-b"><section class="ce-c ce-act${n ? " ya" : ""}" aria-labelledby="ce-1"><header><h2 id="ce-1">Actúa hoy</h2>${n ? tag("ro", OJO, `${n} por resolver`) : D.length ? "" : tag("ve", OK, "Al día")}</header>
+        ${n ? `<ul class="ce-l">${L.map((x, i) => it(x, !i)).join("")}</ul>` : D.length ? "" : `<p>Aquí saldrán los clientes sin sustituto, las incidencias y las cuentas por aprobar.</p>`}
+        ${esp.length ? `<p role="status">Comprobando ${esp.join(" y ")}…</p>` : ""}${mal.length ? `<p role="alert">${tag("ro", OJO, `No se han podido comprobar ${mal.join(" ni ")}.`)}</p><button type="button" class="btn" style="margin:8px 16px 16px" data-act="ce-otra">Volver a cargar</button>` : ""}</section>
+      ${window.DMpagos ? `<section class="ce-c ce-pag" aria-labelledby="ce-mp"><header><h2 id="ce-mp">Mensualidades</h2>${DMpagos.listo && DMpagos.hay && !DMpagos.pendientes() ? tag("ve", OK, "Al día") : ""}</header>${DMpagos.centro()}</section>` : ""}
+      <section class="ce-todo" aria-labelledby="ce-2"><h2 id="ce-2">Se está quedando atrás</h2><ul class="bt">${K.map(dato).join("")}</ul></section>
+      <section class="ce-c ce-todo" aria-labelledby="ce-3"><header><h2 id="ce-3">El equipo</h2></header><ul class="ce-eq">${E.map(e => { const x = `<span class="ce-av" aria-hidden="true">${esc(ini(e.q))}</span><span class="ce-t"><b>${esc(e.q)}</b><small>${esc(e.tx)}</small><small>${esc(e.va)}</small>${e.cb ? `<small>${e.mal ? tag("am", REL, e.cb) : esc(e.cb)}</small>` : ""}</span>`; return `<li>${e.n ? `<button type="button" class="ce-f" data-act="ce-cli" data-q="${esc(e.q)}" aria-label="Ver los clientes de ${esc(e.q)}">${x}<i>Ver</i></button>` : `<div class="ce-i">${x}</div>`}</li>`; }).join("")}</ul>
+        <div class="ce-pie"><button type="button" class="btn" data-act="ce-eq">Vacaciones y reparto</button>${window.DMprog ? `<button type="button" class="btn" data-act="pg-lista" title="${esc(DMprog.resumen())}">Mensajes programados</button>` : ""}</div></section></div>`;
   }
   let H = "", N = "";
   const cuenta = () => { const n = listo() ? actua().length : 0; return `Centro${n ? ` · ${n}` : ""}`; };

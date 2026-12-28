@@ -241,7 +241,10 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
 ## Mensualidades: «Pendiente de pago» (`pagos.js`)
 
 - **Para todos:** Centro › «Mensualidades», solo admins. Un interruptor por mes deja pendientes a todos los clientes activos (no a antiguos, canjeos ni fichas de sustitución). Desde el día 20 propone el mes siguiente.
-- **Uno a uno:** en la ficha, el interruptor lo apaga cualquiera del equipo cuando el cliente ha pagado (con Deshacer). Un error antiguo lo corrige un admin en «Han pagado» › «No ha pagado».
+- **Marcar pagos (28 dic. 2026):** la tarjeta de Centro enseña cuántos faltan y el avance de cada entrenador y de Grupos; al tocarla se abre la hoja con todos. Un toque marca, otro desmarca, y nadie cambia de sitio. Hay buscador, filtro por entrenador o Grupos y «Han pagado los N» para un grupo entero (con Deshacer). Grupos = fase SMART y personas de Smart Groups sin ficha; los híbridos van con su entrenador.
+- **Entrenadores:** la misma hoja desde Hoy › «Cuando tengas un momento». Solo pueden desmarcar lo que acaban de marcar; un error antiguo lo corrige un admin.
+- **Altas con el mes ya encendido:** la hoja las enseña abajo y un admin las añade.
+- **En la ficha:** el interruptor lo apaga cualquiera del equipo cuando el cliente ha pagado (con Deshacer).
 - **Datos:** `pagos` (un mes, solo la escriben admins: `supabase-schema.sql`, sección 10) y `pagados` (quién lo marcó y cuándo). Las fichas no se tocan; quitar `pagos.js` de `index.html` lo revierte.
 
 ## Ficha del cliente con la nueva línea visual (`visual-ficha.js`)
@@ -420,7 +423,9 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - **«Siguiente»:** la primera sesión sin hacer del orden del día, con zonas afectadas, notas de la ficha (con «Solucionado»), lo apuntado para hoy, la última vez (RPE, EVA final y nota) y un solo botón principal, «Registrar a…». En el ordenador, además, «Diseñar». Si no tiene ejercicios, el botón es «Diseñar la sesión».
 - La app no guarda la hora de las sesiones: por eso dice «Siguiente» y no «Ahora».
 - **«Después»:** el resto del día. Cada fila dice lo que hace («Registrar» o «Diseñar»). **«Ordenar»** enseña la lista entera con las asas; ahí se arrastra.
-- **«Cuando tengas un momento»:** plegado, con el resumen a la vista: sesiones pasadas sin registrar, clientes sin sustituto, los que cubres, novedades de tus sustituciones e incidencias por pasar a Notion.
+- **En tarjetas (28 dic. 2026):** «Siguiente» lleva la misma malla que «Plan mes a mes» (`--dm-malla`), con las iniciales, el avance del día (una raya por sesión) y los bloques de la sesión (en el móvil, solo el total, para que el botón quede a mano). «Después» va al lado y lo demás, debajo, en una cuadrícula sin huecos (`anchos()` en `visual-dash.js`, clases `.bt`, compartidas con Centro).
+- **«Cuando tengas un momento»:** una tarjeta con su número por cada cosa; se abre debajo, a todo el ancho: sesiones pasadas sin registrar, clientes sin sustituto, los que cubres, novedades de tus sustituciones e incidencias por pasar a Notion.
+- **«Esta semana»** enseña solo de lunes a viernes; una sesión puesta en sábado o domingo no sale ahí ni cuenta en sus números (sí en la ficha y en «Mes»).
 - **«Semana y mes»:** plegado en móvil e iPad, abierto en el ordenador; se recuerda en cada dispositivo.
 - **Sin ventanas ni botón flotante en Hoy.** Siguen saltando los comunicados del equipo (necesitan «Hecho»), los cumpleaños y la nota del cliente si se entra desde otro sitio que no sea la tarjeta «Siguiente».
 - «Clientes de» baja al final para los entrenadores que miran a los suyos; los administradores lo tienen arriba.
@@ -439,6 +444,7 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 ## Centro (fase 3 de UX, `centro.js`)
 - En Hoy, solo para admins: **«Mi día | Centro»**. La app abre siempre en «Mi día»; el número de «Centro» son las cosas que necesitan actuar hoy. Cuenta a todo el equipo.
 - **Actúa hoy:** sustituciones sin cubrir (enteras o en parte) que empiezan en 2 días o menos o ya han empezado, incidencias sin pasar a Notion y cuentas por aprobar.
+- **En tarjetas (28 dic. 2026):** «Actúa hoy» ocupa 4 de 6 columnas con Mensualidades al lado; debajo, un dato por tarjeta (al abrirla, su lista ocupa toda la fila) y el equipo. En el móvil, de dos en dos.
 - **Se está quedando atrás:** sustituciones más adelante o sin fechas, sesiones sin registrar, clientes sin próxima sesión, clientes que aún no han empezado y fichas incompletas. Las fases SMART no cuentan como «sin próxima sesión».
 - **El equipo:** por orden alfabético y sin ranking: clientes, a cuántos cubre, vacaciones y si le queda alguien sin cubrir. «Ver clientes» no cambia «Mi día».
 - **Lo que la app no sabe:** si una incidencia ya está resuelta (solo si se pasó a Notion) y las vacaciones que nadie ha apuntado.

@@ -71,7 +71,7 @@
 
   /* ================= HOY ================= */
   /* un solo texto grande: el nombre del siguiente cliente (26 px); títulos y nombres, 15 en negrita; el resto, 15 o 13 */
-  body.vis-hoy #main > :is(.row:first-child,.esq-hoy) h1{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+  body.vis-hoy #main > :is(.row:first-child,.ce-seg + .row,.esq-hoy) h1{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
   body.vis-hoy .bkver{white-space:nowrap}
   body.vis-hoy .bkver select{white-space:normal}
   body.vis-hoy .hsec{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
@@ -101,53 +101,69 @@
   body.vis-hoy .hallok{font-size:15px}
   html body.vis-hoy .hv2 .srow.hrow .hv-go.tx{color:var(--accent)!important;font-size:15px;font-weight:650;white-space:nowrap}
   /* siguiente */
-  .vh-sig{border:2px solid var(--accent);border-radius:12px;background:var(--surface);padding:16px}
-  .vh-cab{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;color:var(--accent)}
-  .vh-cab span + span{color:var(--muted);font-weight:500}
-  .vh-sig h2{margin:4px 0 4px!important;font-size:26px!important;font-weight:700!important;line-height:1.2;overflow-wrap:anywhere}
+  /* la misma malla que «Plan mes a mes» (--dm-malla, plan.js): lo único con fondo de color de la pantalla */
+  .vh-sig{display:flex;flex-direction:column;border-radius:12px;background:var(--dm-malla,#4341EC);color:#fff;padding:16px}
+  .vh-cab{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:650}
+  .vh-cab span + span{font-weight:500}
+  .vh-tira{display:flex;gap:4px;margin:8px 0 16px} .vh-tira i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.28)} .vh-tira .h{background:#fff} .vh-tira .a{background:#C9C8FF}
+  .vh-qn{display:flex;align-items:center;gap:16px} .vh-qn > div{min-width:0;flex:1}
+  .vh-ini{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#3432C8;font-size:20px;font-weight:700}
+  .vh-pl2{display:grid;gap:12px 32px;margin-top:16px}
+  .vh-res{margin:0;font-size:15px} @media (min-width:900px){.vh-res{display:none}} @media (max-width:899px){.vh-ses{display:none}}
+  .vh-ses h3{margin:0 0 4px;font-size:13px;font-weight:650} .vh-ses ol{list-style:none;margin:0;padding:0} .vh-ses li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:15px;border-top:1px solid rgba(255,255,255,.28)} .vh-ses li span:first-child{min-width:0;overflow-wrap:anywhere} .vh-ses li span + span{flex:none;font-size:13px;line-height:20px}
+  .vh-sig h2{color:#fff!important;margin:0 0 4px!important;font-size:26px!important;font-weight:700!important;line-height:1.2;overflow-wrap:anywhere}
   .vh-sub{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}
-  html body.vis-hoy .vh-sub .hv-ses{font-size:15px;color:var(--ink);flex:0 1 auto!important;margin:0!important;padding:0;text-align:left;white-space:normal;overflow:visible;max-width:100%}
-  .vh-ojo{margin:12px 0;padding:8px 12px;border-radius:12px;background:var(--warn-soft);color:var(--ink);font-size:15px}
+  html body.vis-hoy .vh-sub .hv-ses{font-size:15px;color:#fff;flex:0 1 auto!important;margin:0!important;padding:0;text-align:left;white-space:normal;overflow:visible;max-width:100%}
+  html body.vis-hoy .vh-sub .hv-pf{background:#fff;color:#3432C8} html body.vis-hoy .vh-sub .hv-ph{color:#fff}
+  .vh-ojo{padding:12px;border-radius:12px;background:var(--surface);color:var(--ink);font-size:15px}
   .vh-ojo > b{display:flex;gap:4px;align-items:center;color:var(--warn);font-size:15px}
   .vh-ojo ul{list-style:none;margin:0;padding:0}
   .vh-ojo li{display:flex;align-items:center;gap:8px;margin-top:4px;overflow-wrap:anywhere}
   .vh-ojo li > span{flex:1;min-width:0;white-space:pre-line}
   .vh-ojo li .btn{flex:none}
-  .vh-ult{margin:8px 0;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
-  .vh-bt{display:flex;gap:8px;margin-top:12px}
+  .vh-ult{margin:0;font-size:15px;overflow-wrap:anywhere}
+  .vh-bt{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+  html body.vis-hoy .vh-bt .btn{background:transparent!important;border:1px solid #fff!important;color:#fff!important} html body.vis-hoy .vh-bt .btn.primary{background:#fff!important;color:#3432C8!important}
+  .vh-sig :focus-visible{outline:2px solid #fff!important;outline-offset:2px!important} .vh-ojo :focus-visible{outline-color:var(--accent)!important}
   .vh-bt .btn{flex:1;min-height:48px;justify-content:center;text-align:center}
   .vh-bt .btn.primary{flex:3}
-  .vh-des > .vh-h{display:flex;align-items:center;gap:8px;margin:16px 0 8px}
+  .vh-des{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 8px 8px} .vh-des:not(:has(> :not([hidden]))){display:none}
+  .vh-des > :is(p,.hdone){margin:8px 0 0}
+  html body.vis-hoy .vh-des :is(.hlist,.hvlist){border:0;border-radius:0;background:none}
+  .vh-des > .vh-h{display:flex;align-items:center;gap:8px;margin:4px 0 0;padding:0 8px}
   .vh-des > .vh-h h2{margin:0;flex:1}
   .vh-lk{border:0;background:none;font:inherit;font-size:15px;font-weight:650;color:var(--accent);min-height:44px;min-width:44px;padding:0 4px;cursor:pointer}
   body.vis-hoy .hsec-hoy:not(.vh-ordena) :is(.hgrip,.hv-hint,.hwrap.vh-es){display:none!important}
-  @media (min-width:900px){
-    body.vis-hoy .hsec-hoy.vh-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-    .vh-dos > .vh-des > .vh-h{margin-top:0}
-  }
+  body.vis-hoy .hsec-hoy:has(> .vh-sig){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  @media (min-width:900px){ body.vis-hoy .hsec-hoy.vh-dos{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)} .vh-pl2.dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  body.vis-hoy #main > .stack{gap:16px}
+  /* tarjetas con un dato (.bt): las usan «Cuando tengas un momento» y Centro. En el ordenador, 12 columnas y cada fila llena (\`anchos\`); si no, de dos en dos */
+  .bt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-auto-flow:dense}
+  .bt-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px;overflow-wrap:anywhere}
+  .bt-t.on{border-color:var(--accent)} .bt-u,.bt-d{grid-column:1/-1}
+  .bt-t:has(> button:only-child){padding:0} .bt-t > button:only-child{flex:1;width:100%;display:flex;flex-direction:column;align-items:flex-start;padding:12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .bt-t .n{font-family:var(--f-num);font-size:26px;font-weight:700;line-height:1.2} .bt-t b{font-size:15px;font-weight:650;line-height:1.3} .bt-t small{margin-top:4px;font-size:13px;line-height:1.4;color:var(--muted)} .bt-t small b{font-size:inherit}
+  .bt-t i,.bt-t .ce-e,.bt-t > .btn{margin-top:auto} .bt-t i{padding-top:8px;font-style:normal;font-size:15px;font-weight:650;color:var(--accent)} .bt-t .ce-e{padding-top:8px}
+  .bt-t > .btn{min-height:44px;width:100%;justify-content:center} .bt-t > small + .btn,.bt-t > b + .btn{margin-top:auto} .bt-t > :nth-last-child(2):not(.n){margin-bottom:12px}
+  .bt-d{min-width:0;border:1px solid var(--accent);border-radius:12px;background:var(--surface);padding:4px;overflow:hidden}
+  @media (min-width:1024px){ .bt{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px} .bt-u{grid-column:auto} .bt-t{padding:16px} .bt-t > button:only-child{padding:16px} .bt-w3{grid-column:span 3} .bt-w4{grid-column:span 4} .bt-w6{grid-column:span 6} .bt-w12{grid-column:span 12} }
+  .vh-mom > h2{margin:0 0 8px;font-size:15px;font-weight:650}
+  .vh-mom .bt-d{padding:0;border:0;background:none;overflow:visible} .vh-mom .bt-d .hsec-pend > h2{display:none}
+  .vh-sc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px} .vh-sc:has([aria-expanded="true"]){padding-bottom:12px}
+  html body.vis-hoy .vh-sc .vh-sem{border:0;min-height:52px} html body.vis-hoy .vh-sc > :is(.hsec-week,.eh-eq){margin:0!important;border:0!important;padding:0!important;background:none!important}
   /* lo que puede esperar y la semana */
   .vh-pl{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .vh-pl > span:first-child{flex:1;min-width:0}
   .vh-pl b{display:block;font-size:15px;font-weight:650}
   .vh-pl small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
   .vh-pl i{font-style:normal;font-weight:650;color:var(--accent);flex:none}
-  .vh-in{padding:12px 0 0}
-  .vh-in > ul{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-  .vh-in > ul > li{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:64px}
-  .vh-in > ul > li + li{border-top:1px solid var(--line)}
-  .vh-in > ul > li > span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .vh-in > ul > li > span b{display:block;font-size:15px}
-  .vh-in > ul > li > span small{display:block;font-size:13px;color:var(--muted)}
-  .vh-in > ul > li > span small b{display:inline!important;font-size:inherit!important}
-  .vh-in > ul > li > .btn{flex:none;min-height:44px}
-  .vh-in > ul > li.vh-x{display:block;border-top:0;padding:0 12px 12px}
   .vh-x > *,.vh-x .fx-av{margin:0!important} .vh-x > * + *{margin-top:12px!important}
   .vh-urg{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 12px;border:1px solid var(--bad);border-radius:12px;background:var(--surface)}
   .vh-urg > span{flex:1;min-width:0;overflow-wrap:anywhere}
   .vh-urg b{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:650;color:var(--bad)}
   .vh-urg small{display:block;font-size:15px;color:var(--ink)}
   .vh-urg .btn{flex:none;min-height:44px}
-  @media (min-width:900px){.vh-dos > .vh-des > .vh-urg{margin-top:0} .vh-dos > .vh-des > .vh-urg + .vh-h{margin-top:16px}}
+  .vh-des > .vh-urg{margin:8px 0 0}
   .vh-sem[aria-expanded="false"] + :is(.hsec-week,.eh-eq){display:none!important}
   body.vis-hoy .vh-ver{margin-top:4px}
   /* sin sesiones hoy */
@@ -157,6 +173,9 @@
   body.vis-hoy .hsec-week .wday{background:var(--surface);box-shadow:none}
   body.vis-hoy .hsec-week .wday.today{background:var(--accent-soft)}
   body.vis-hoy .bdays{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none}
+  body.vis-hoy .vh-des .srow.hrow{padding:8px!important;gap:8px!important}
+  body.vis-hoy .vh-des .hv-l2{flex-wrap:wrap}
+  body.vis-hoy .vh-des .hv-l2 > .hv-ses{flex-basis:100%;margin-left:0;padding-left:0;text-align:left}
   @media (max-width:760px){
     body.vis-hoy .hv2 .srow.hrow{padding:8px 12px!important;gap:8px!important}
     body.vis-hoy .hv-l2{flex-wrap:wrap}
@@ -205,7 +224,11 @@
     const c = S.clients[s.clientId] || {}; btn.setAttribute("aria-label", `${t} a ${c.nombre || ""}${s.fecha !== today() ? ", " + fmtLong(s.fecha) : ""}`);
   }
   const notasDe = c => window.DMnotas ? DMnotas.notas(c).filter(x => x.donde !== "ses") : [];
-  function tarjetaSig(s, fila, quedan) {
+  const ini = c => String((c && c.nombre) || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+  // cuántas de 12 columnas ocupa cada tarjeta para que todas las filas queden llenas
+  function anchos(n) { if (n < 5) return Array(n).fill(12 / (n || 1)); if (n === 5) return [4, 4, 4, 6, 6]; let b = 0; while ((n - 3 * b) % 4) b++; return [...Array(n - 3 * b).fill(3), ...Array(3 * b).fill(4)]; }
+  const bloquesDe = s => (s.bloques || []).filter(b => b.activo !== false && (b.items || []).some(i => i.ejercicio || i.ejemplos || i.cat)).map(b => [b.nombre || "Bloque", b.items.filter(i => i.ejercicio || i.ejemplos || i.cat).length]);
+  function tarjetaSig(s, fila, quedan, hechas) {
     const c = S.clients[s.clientId] || {}, u = lastNoteFor(c.id, s.fecha, s.id), r = (u && u.s.registro) || {}, vacia = modo(s) === "disenar" && !fino();
     const conEj = (s.bloques || []).some(b => b.activo !== false && (b.items || []).length), reg = conEj && !vacia;
     const T = [...zAct(c).map(z => `<li><span>Zona afectada: ${esc(z.zona)}</span></li>`),
@@ -215,9 +238,11 @@
     const ult = u ? [n(r.rpe) !== null ? `RPE ${r.rpe}` : "", n(r.evaFin) !== null ? `EVA final ${r.evaFin}` : "", u.nota && u.nota !== u.prox ? u.nota : ""].filter(Boolean).join(" · ") : "";
     const sub = [...fila.querySelectorAll(".hv-pf,.hv-ph,.hv-ses")].map(x => x.outerHTML).join("");
     const el = document.createElement("section"); el.className = "vh-sig"; el.setAttribute("aria-label", "Siguiente sesión");
-    el.innerHTML = `<div class="vh-cab"><span>Siguiente</span><span>${quedan === 1 ? "La última de hoy" : `Quedan ${quedan}`}</span></div><h2>${esc(c.nombre || "")}</h2><div class="vh-sub">${sub}</div>
-      ${T.length ? `<div class="vh-ojo"><b>${OJO}Ten en cuenta</b><ul>${T.join("")}</ul></div>` : ""}
-      ${u ? `<p class="vh-ult">La última vez (${esc(fmt(u.s.fecha))})${ult ? `: ${esc(ult.length > 180 ? ult.slice(0, 179) + "…" : ult)}` : ""}</p>` : ""}${reg ? "" : `<p class="vh-ult">Esta sesión todavía no tiene ejercicios.</p>`}
+    const B = bloquesDe(s), tot = quedan + hechas, izq = `${T.length ? `<div class="vh-ojo"><b>${OJO}Ten en cuenta</b><ul>${T.join("")}</ul></div>` : ""}${u ? `<p class="vh-ult"${T.length ? ' style="margin-top:12px"' : ""}>La última vez (${esc(fmt(u.s.fecha))})${ult ? `: ${esc(ult.length > 180 ? ult.slice(0, 179) + "…" : ult)}` : ""}</p>` : ""}${reg ? "" : `<p class="vh-ult">Esta sesión todavía no tiene ejercicios.</p>`}`;
+    const der = B.length ? `<p class="vh-res">${pl(B.length, "bloque", "bloques")} · ${pl(B.reduce((a, x) => a + x[1], 0), "ejercicio", "ejercicios")}</p><div class="vh-ses"><h3>La sesión</h3><ol>${B.map(([n, k]) => `<li><span>${esc(n)}</span><span>${pl(k, "ejercicio", "ejercicios")}</span></li>`).join("")}</ol></div>` : "";
+    el.innerHTML = `<div class="vh-cab"><span>Siguiente</span><span>${quedan === 1 ? "La última de hoy" : `Quedan ${quedan}`}</span></div>${tot > 1 ? `<div class="vh-tira" role="img" aria-label="${pl(hechas, "sesión hecha", "sesiones hechas")} de ${tot}">${Array.from({ length: Math.min(tot, 16) }, (_, i) => `<i${i < hechas ? ' class="h"' : i === hechas ? ' class="a"' : ""}></i>`).join("")}</div>` : ""}
+      <div class="vh-qn"><span class="vh-ini" aria-hidden="true">${esc(ini(c))}</span><div><h2>${esc(c.nombre || "")}</h2><div class="vh-sub">${sub}</div></div></div>
+      ${izq || der ? `<div class="vh-pl2${der && (T.length || ult) ? " dos" : ""}">${izq ? `<div>${izq}</div>` : ""}${der}</div>` : ""}
       <div class="vh-bt">${reg ? `<button type="button" class="btn primary" data-act="vh-reg" data-id="${esc(s.id)}">Registrar a ${esc(nom1(c))}</button>${fino() ? `<button type="button" class="btn" data-act="vh-dis" data-id="${esc(s.id)}">Diseñar</button>` : ""}` : `<button type="button" class="btn primary" data-act="vh-dis" data-id="${esc(s.id)}">Diseñar la sesión</button>`}</div>`;
     return el;
   }
@@ -235,18 +260,20 @@
     if (P.length > 1) des.insertAdjacentHTML("afterbegin", `<div class="vh-h"><h2>${S.vhOrd ? "Orden de hoy" : "Después"}</h2><button type="button" class="vh-lk" data-act="vh-ord">${S.vhOrd ? "Hecho" : "Ordenar"}</button></div>`);
     else if (F.length === 1) des.querySelectorAll(".hlist").forEach(x => { x.hidden = true; });
     sec.classList.toggle("vh-ordena", !!S.vhOrd); sec.classList.toggle("vh-dos", P.length > 1 || F.length > 1 || !!des.querySelector(".hdone"));
-    sec.append(tarjetaSig(S.sessions[P[0].dataset.id], P[0], P.length), des);
+    const hd = des.querySelector(".hdone"), nd = hd ? +((hd.textContent.match(/\d+/) || [0])[0]) : F.filter(b => (S.sessions[b.dataset.id] || {}).estado === "hecha").length;
+    sec.append(tarjetaSig(S.sessions[P[0].dataset.id], P[0], P.length, nd), des);
   }
   function momento(m) {
     const st = m.querySelector(":scope > .stack"), sec = m.querySelector(".hsec-hoy"); if (!st || !sec || st.querySelector(".vh-mom")) return;
     const pen = st.querySelector(".hsec-pend"), nP = pen ? pen.querySelectorAll(".srow.hrow").length : 0;
     const bd = m.querySelector(":scope > .bdays"); if (bd) bd.remove(); // próximos cumpleaños: dentro del recuadro, con los logros
     const L = [...(window.DMina ? DMina.lineas() : []), ...(window.DMdh ? DMdh.lineas(bd) : []), ...(window.DMcubrir && DMcubrir.lineas ? DMcubrir.lineas() : [])];
-    if (!nP && !L.length) return;
-    const R = [nP ? `${pl(nP, "sesión pasada", "sesiones pasadas")} sin registrar` : "", ...L.map(x => x.r)].filter(Boolean), ab = !!S.vhMom;
-    const d = document.createElement("section"); d.className = "vh-mom";
-    d.innerHTML = `<button type="button" class="vh-pl" data-act="vh-mom" aria-expanded="${ab}"><span><b>Cuando tengas un momento</b><small>${esc(R.join(" · "))}</small></span><i>${ab ? "Cerrar" : "Ver"}</i></button><div class="vh-in"${ab ? "" : " hidden"}>${L.length ? `<ul>${L.map(x => `<li><span><b>${esc(x.t)}</b>${x.s ? `<small>${x.s}</small>` : ""}</span>${x.b}</li>${x.x ? `<li class="vh-x">${x.x}</li>` : ""}`).join("")}</ul>` : ""}</div>`;
-    if (pen) d.querySelector(".vh-in").append(pen);
+    if (window.DMpagos) L.push(...DMpagos.lineas());
+    if (nP) L.unshift({ t: `${pl(nP, "sesión pasada", "sesiones pasadas")} sin registrar`, s: "", b: `<button type="button" class="btn" data-act="vh-mom" aria-expanded="${!!S.vhMom}" aria-label="${S.vhMom ? "Cerrar" : "Ver"}: sesiones pasadas sin registrar">${S.vhMom ? "Cerrar" : "Ver"}</button>`, x: S.vhMom ? pen : "" });
+    if (!L.length) { if (pen) pen.remove(); return; }
+    const d = document.createElement("section"), W = anchos(L.length), num = t => { const x = /^(\d+) (.+)$/.exec(t); return x ? `<span class="n">${x[1]}</span><b>${esc(x[2].charAt(0).toUpperCase() + x[2].slice(1))}</b>` : `<b>${esc(t)}</b>`; }; d.className = "vh-mom"; d.setAttribute("aria-label", "Cuando tengas un momento");
+    d.innerHTML = `<h2>Cuando tengas un momento</h2><ul class="bt">${L.map((x, i) => `<li class="bt-t bt-w${W[i]}${i === L.length - 1 && L.length % 2 ? " bt-u" : ""}${x.x ? " on" : ""}">${num(x.t)}${x.s ? `<small>${x.s}</small>` : ""}${x.b}</li>${x.x ? `<li class="bt-d vh-x">${typeof x.x === "string" ? x.x : ""}</li>` : ""}`).join("")}</ul>`;
+    if (pen) { if (S.vhMom) d.querySelector(".vh-x").append(pen); else pen.remove(); }
     sec.after(d);
   }
   // avisos urgentes de los clientes: a la vista, justo debajo de «Siguiente»
@@ -261,6 +288,7 @@
   const semAb = () => { let v = null; try { v = localStorage.getItem(LSEM); } catch (e) {} return v ? v === "1" : ancho.matches && fino(); };
   function semana(m) {
     const w = m.querySelector(".hsec-week, .stack > .eh-eq"); if (!w || m.querySelector(".vh-sem")) return; const ab = semAb();
+    const sc = document.createElement("section"); sc.className = "vh-sc"; w.before(sc); sc.append(w);
     w.insertAdjacentHTML("beforebegin", `<button type="button" class="vh-pl vh-sem" data-act="vh-sem" aria-expanded="${ab}"><span><b>Semana y mes</b></span><i>${ab ? "Cerrar" : "Ver"}</i></button>`);
   }
   // avisos de otros archivos en Hoy: siempre detrás de las sesiones
@@ -315,5 +343,5 @@
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-dash.js", e); } return r; }; })(render);
   if (typeof renderBoard === "function") renderBoard = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (S.view === "panel") tarjetas(); } catch (e) { console.error("visual-dash.js", e); } return r; }; })(renderBoard);
-  window.DMvisDash = { aplicar, trasHoy };
+  window.DMvisDash = { aplicar, trasHoy, anchos };
 })();
