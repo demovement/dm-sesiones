@@ -7,7 +7,7 @@
      `sgajustes/ciclo` = {inicio: lunes de la semana 1 del ciclo de 9}. No guarda datos de clientes.
    - Lo importado de la herramienta del encargado conserva sus campos (allí `date` es el día en que se guardó, no el de la clase:
      `fechaDe` calcula el de la clase con día de la semana, semana, mes y año).
-   - La ven los admins, o las personas de `config.sgVer` = [nombres] si existe.
+   - La ve todo el equipo (admins y entrenadores). El horario (grupos-horario.js) solo lo cambian los admins.
    - El borrador sin guardar se queda en este dispositivo (localStorage dm-smg-borrador). Quitarlo de index.html lo revierte. */
 (function () {
   "use strict";
@@ -15,7 +15,7 @@
   const ic = (n, s) => (window.DMicon ? DMicon(n, s) : "");
   const nrm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
   const yo = () => (window.dmYo ? dmYo() : "") || "";
-  const puede = () => { const L = S.config && S.config.sgVer; return Array.isArray(L) && L.length ? L.some(x => nrm(x) === nrm(yo())) : dmAdmin(); };
+  const puede = () => !!(window.DM && DM.me && ["admin", "entrenador"].includes(DM.me.rol)); // abierto a todo el equipo; el horario, solo admins
   const SES = {}, EJ = {}; let ciclo = null, suscrito = false, importando = false; const listo = { s: false, e: false };
   S.smg = { ap: "inicio", sem: 0, sel: { tipo: "A1", or: { Empuje: "H", "Tracción": "H" } }, ab: {}, hist: 20, hq: "", hab: null, bq: "" };
   const X = {}, VISTAS = {}; // enganches de grupos-clase.js: X.inicio() (tarjeta en Inicio), X.datos() (colecciones) y pantallas propias
@@ -178,13 +178,13 @@
   function viewInicio() {
     const t = today(), s = delDia(t), n = semCiclo(t), L = addDays(lunes(t), S.smg.sem * 7), nL = semCiclo(L);
     return `<div class="smg-h"><div><h1>${esc(larga(t))}</h1><p class="smg-m">${n ? `Semana ${n} del ciclo · ${finTx(n)}` : "Smart Groups"}</p></div></div>
+    ${X.inicio ? X.inicio() : ""}
     <div class="smg-2"><section class="card"><div class="smg-b"><h2>Sesión de hoy</h2>${s ? `<span class="smg-t ac">Tipo ${esc(s.tipo)}</span>` : ""}</div>
       ${s ? `<p><b>${esc(pesadoDe(s))}</b></p><p class="smg-m">Pesado: ${esc(min((G.TIPOS[s.tipo] || {}).pesado || ""))}. Potencia: ${esc(min((G.TIPOS[s.tipo] || {}).potencia || ""))}.</p>` : `<p class="smg-m">Todavía no está diseñada.</p>`}
       <div class="smg-bt"><button class="btn ${s ? "" : "primary"}" data-act="smg-dia" data-v="${t}">${s ? "Ver la sesión" : "Diseñar la de hoy"}</button>${s ? `<button class="btn" data-act="smg-copiar" data-id="${esc(s.id)}">Copiar</button><button class="btn" data-act="smg-tv" data-v="${t}">Pantalla de la sala</button>` : ""}</div></section>
     <section class="card"><h2>Ciclo de 9 semanas</h2><div class="smg-c9">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<span class="${i === n ? "on" : ""}">${i}</span>`).join("")}</div>
       <p class="smg-m" style="margin-top:8px">${ciclo && ciclo.inicio ? (n ? "La 5 lleva el finisher más largo y la 9 es la de los tests." : daysBetween(t, ciclo.inicio) > 0 ? `Empieza el ${esc(min(larga(ciclo.inicio)))}.` : "Este ciclo ya ha terminado. Pon la fecha del siguiente.") : "Pon la fecha de inicio para saber en qué semana estamos."}</p>
       <label class="smg-l" for="smg-ini">Primer día de la semana 1</label><input type="date" id="smg-ini" value="${esc((ciclo && ciclo.inicio) || "")}">${X.test ? X.test(t) : ""}</section></div>
-    ${X.inicio ? X.inicio() : ""}
     <section class="card"><div class="smg-b"><h2>${S.smg.sem === 0 ? "Esta semana" : `Semana del ${esc(fmt(L))}`}</h2><div class="row" style="gap:4px"><button class="btn" data-act="smg-sem" data-v="-1" aria-label="Semana anterior">‹</button><button class="btn" data-act="smg-sem" data-v="1" aria-label="Semana siguiente">›</button></div></div>
       ${nL ? `<p class="smg-m">Semana ${nL} del ciclo · ${finTx(nL)}</p>` : ""}
       <div class="smg-dd">${[0, 1, 2, 3, 4].map(i => { const f = addDays(L, i), x = delDia(f); return `<button data-act="smg-dia" data-v="${f}" class="${f === t ? "hoy" : ""} ${x ? "" : "vac"}" aria-label="${esc(larga(f))}: ${x ? "tipo " + esc(x.tipo) : "sin diseñar"}"><span class="smg-m">${"LMXJV"[i]} ${+f.slice(8)}</span><b>${x ? esc(x.tipo) : "+"}</b></button>`; }).join("")}</div>
@@ -264,11 +264,11 @@
   const PADRE = {}; // pantallas sin pestaña propia → la que se marca
   function pintar(arriba) {
     const m = $("#main"); if (!m || S.view !== "grupos") return;
-    if (!puede()) { m.innerHTML = `<div class="banner"><h2>Grupos aún no está abierto</h2><p class="muted">De momento solo lo ve quien lo está preparando.</p></div>`; return; }
+    if (!puede()) { m.innerHTML = `<div class="banner"><h2>Grupos es para el equipo</h2><p class="muted">Pide a un administrador que active tu cuenta.</p></div>`; return; }
     if (!listo.s || !listo.e) { m.innerHTML = `<p class="muted">Cargando…</p>`; return; }
     const ae = document.activeElement, dentro = ae && m.contains(ae); let foco = "", sel = null;
     if (dentro) { foco = ae.id ? "#" + CSS.escape(ae.id) : ae.dataset.act ? Object.entries(ae.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join("") : ""; try { sel = ae.selectionStart; } catch (e) {} }
-    m.innerHTML = `<div class="smg"><nav class="smg-ap" aria-label="Apartados de Grupos">${APS.map(([v, l]) => `<button data-act="smg-ap" data-v="${v}" ${(PADRE[S.smg.ap] || S.smg.ap) === v ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>${{ inicio: viewInicio, dis: viewDis, hist: viewHist, bib: viewBib, ...VISTAS }[S.smg.ap]()}</div>`;
+    m.innerHTML = `<div class="smg"><nav class="smg-ap" aria-label="Apartados de Grupos">${APS.filter(a => !a[2] || a[2]()).map(([v, l]) => `<button data-act="smg-ap" data-v="${v}" ${(PADRE[S.smg.ap] || S.smg.ap) === v ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>${{ inicio: viewInicio, dis: viewDis, hist: viewHist, bib: viewBib, ...VISTAS }[S.smg.ap]()}</div>`;
     document.querySelectorAll("#tabs button").forEach(b => { if (b.dataset.v === "grupos") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     { const nv = m.querySelector(".smg-ap"), ac = nv && nv.querySelector("[aria-current]"); if (ac) nv.scrollLeft = ac.offsetLeft - nv.offsetLeft - (nv.clientWidth - ac.offsetWidth) / 2; } // la pestaña actual, siempre a la vista
     if (arriba) window.scrollTo(0, 0); else if (foco) { const e = m.querySelector(foco); if (e) { e.focus({ preventScroll: true }); try { if (sel != null) e.setSelectionRange(sel, sel); } catch (x) {} } }

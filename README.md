@@ -455,7 +455,7 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - No cambia la base de datos ni los campos guardados. Para volver atrás: deshacer el commit de esta fase (`cierre.js`, `sala.js`, `sesion.js` y una línea de `index.html`).
 
 ## Pestañas y «⋯» (fase 5 de UX)
-- **Pestañas:** Hoy, Clientes, Sustituciones («Relevos» en móvil y iPad vertical) y Comunidad; los admins, además, Grupos. Todas llevan siempre su nombre.
+- **Pestañas:** Hoy, Clientes, Sustituciones («Relevos» en móvil y iPad vertical), Comunidad y Grupos (todo el equipo desde el 28 de diciembre de 2026). Todas llevan siempre su nombre.
 - **Clientes** tiene dos vistas, «Lista» y «Fases», con el mismo título, buscador y filtros. Cada dispositivo recuerda la última (`dm-cli-vista`; de serie, Fases). Canjeos y Antiguos están en «Filtros»; «Notas pendientes» y las etiquetas, siempre a la vista en `.et-filt` (se suman: salen los que cumplen todo). La búsqueda y READ/AFS pasan de una vista a otra.
 - **Avisos en Hoy:** el urgente sale solo, en rojo, debajo de «Siguiente»; lo demás, en «Cuando tengas un momento». Fases ya no enseña avisos.
 - **Diseñar:** pie con «⋯», «Vista previa» y «Listo para sala». «⋯» agrupa: Esta sesión (cambiar fecha, DUO, incidencia), Usarla otra vez (duplicar, copiar a otro cliente, modelo o plantilla), Enviar (WhatsApp, copiar texto) y, aparte, Anular.
@@ -467,3 +467,10 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 | Ver un aviso urgente | 2 toques | 0 |
 | Abrir Fases o Lista | 1 | 1 (2 si la última vista era la otra) |
 | WhatsApp o cambiar fecha en Diseñar | 1 | 2 |
+
+## Smart Groups: horario, lista y marcas (28 de diciembre de 2026)
+- La pestaña **Grupos** la ve todo el equipo. `config.sgVer` ya no se usa.
+- **Horario** (`grupos-horario.js`, solo admins; también en el menú de cuenta › Equipo): días y horas de lunes a viernes, en `sgajustes/horario` = `{h: {"1".."5": ["09:30"]}}`. Con horario puesto, Grupos › Inicio enseña esas horas para pasar lista. El límite a admins es solo en pantalla.
+- **Dar la clase** tiene dos pasos (`S.smg.cp`): «Lista» y «Marcas» (`grupos-marcas.js`). Ejercicios de serie: el pesado y el capacitativo (en el generador, la columna `ASISTIDO/ANALÍTICO`: bloque multiarticular = pesado + coordinativo + capacitativo); se puede añadir otro de la sesión (`mas` en la clase) y elegir cómo se mide (`mide`).
+- Los datos de cada persona van en `sgreg` (`kg`, `reps`, `e` para el pesado; `mk` = `{hueco: {x, t, kg, reps, e, et, v}}` para los demás). Cada marca completa se copia sola a `metrics` con id `m_<fila>_<hueco>` y `sgr` = id de la fila (`X.sinc`): corregir la fila la corrige y quitar a la persona la quita. Sin ficha de cliente, la marca se queda en el pasaporte.
+- El 1RM sale de `DMmarcas.calcB` (la fórmula de siempre). En `marcas.js` hay un tipo nuevo de «otra marca», `kg` (solo kilos, sin 1RM).

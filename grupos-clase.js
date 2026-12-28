@@ -54,7 +54,7 @@
     const b = F.find(r => r.patron === patron) || F.find(r => baseDe(r.patron) && baseDe(r.patron) === baseDe(patron)); return b ? { r: b } : null;
   }
   function guardaFila(r, ya, col = "sgreg", O = REG) { // se teclea seguido: se junta y se guarda a los 0,6 s
-    O[r.id] = r; clearTimeout((pend[r.id] || {}).t); const va = () => { const p = pend[r.id]; if (!p) return; delete pend[r.id]; write(col + "/" + r.id, clone(p.r)).catch(() => {}); };
+    O[r.id] = r; clearTimeout((pend[r.id] || {}).t); const va = () => { const p = pend[r.id]; if (!p) return; delete pend[r.id]; write(col + "/" + r.id, clone(p.r)).catch(() => {}); if (O === REG && REG[r.id]) X.sinc(p.r); };
     pend[r.id] = { r, O, va, t: setTimeout(va, 600) }; if (ya) { clearTimeout(pend[r.id].t); va(); }
   }
   const suelta = () => Object.values(pend).forEach(p => { clearTimeout(p.t); p.va(); });
@@ -104,12 +104,12 @@
   S.smg.cd = today();
   X.inicio = () => {
     const f = S.smg.cd, t = today(), C = Object.values(CLA).filter(c => c.fecha === f).sort((a, b) => a.hora.localeCompare(b.hora)), hay = new Set(C.map(c => c.hora)), H = new Set();
-    for (let i = 1; i <= 4; i++) Object.values(CLA).forEach(c => { if (c.fecha === addDays(f, -7 * i) && !hay.has(c.hora)) H.add(c.hora); }); // las horas habituales de ese día
-    const L = [...C, ...[...H].map(h => ({ hora: h }))].sort((a, b) => a.hora.localeCompare(b.hora));
+    const fijo = X.horas ? X.horas(f) : null; if (fijo) fijo.forEach(h => { if (!hay.has(h)) H.add(h); }); else for (let i = 1; i <= 4; i++) Object.values(CLA).forEach(c => { if (c.fecha === addDays(f, -7 * i) && !hay.has(c.hora)) H.add(c.hora); }); // las horas habituales de ese día
+    const mi = h => +h.slice(0, 2) * 60 + +h.slice(3), nw = new Date(), ahora = nw.getHours() * 60 + nw.getMinutes(), pron = h => f === t && ahora >= mi(h) - 20 && ahora < mi(h) + 60; const L = [...C, ...[...H].map(h => ({ hora: h }))].sort((a, b) => a.hora.localeCompare(b.hora));
     return `<section class="card"><div class="smg-b"><h2>${f === t ? "Clases de hoy" : `Clases del ${esc(min(larga(f)))}`}</h2><div class="row" style="gap:4px"><button class="btn" data-act="smg-cd" data-v="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="smg-cd" data-v="1" aria-label="Día siguiente">›</button></div></div>
-      <div>${L.map(c => { if (!c.id) return `<div class="smg-cf"><span class="smg-hr">${esc(c.hora)}</span><div><span class="smg-m">Hora habitual</span></div><button class="btn" data-act="smg-cnueva" data-h="${esc(c.hora)}">Dar la clase</button></div>`;
-        const n = deClase(c.id).length; return `<div class="smg-cf"><span class="smg-hr">${esc(c.hora)}</span><div>${esc(c.entrenador || "")}<div class="smg-m">${n ? `${n} ${n === 1 ? "persona" : "personas"}` : "Sin marcar asistencia"}</div></div>${c.estado === "hecha" ? `<span class="smg-t ok">Hecha</span>` : ""}<button class="btn ${c.estado === "hecha" ? "" : "smg-fin"}" data-act="smg-cabrir" data-id="${esc(c.id)}">${c.estado === "hecha" ? "Ver" : "Seguir"}</button></div>`; }).join("") || `<p class="smg-m">Aún no hay clases este día.</p>`}</div>
-      <label class="smg-l" for="smg-ch">Otra hora</label><div class="smg-ti"><input type="time" id="smg-ch" step="300" value="${String(new Date().getHours()).padStart(2, "0")}:00"><button class="btn" data-act="smg-cnueva">Dar una clase</button></div></section>`;
+      <div>${L.map(c => { if (!c.id) return `<div class="smg-cf ${pron(c.hora) ? "ya" : ""}"><span class="smg-hr">${esc(c.hora)}</span><div>${pron(c.hora) ? "<b>Ahora</b>" : `<span class="smg-m">${!fijo ? "Hora habitual" : f < t || (f === t && ahora > mi(c.hora) + 60) ? "Sin pasar lista" : ""}</span>`}</div><button class="btn ${pron(c.hora) ? "smg-fin" : ""}" data-act="smg-cnueva" data-h="${esc(c.hora)}">Pasar lista</button></div>`;
+        const n = deClase(c.id).length; return `<div class="smg-cf"><span class="smg-hr">${esc(c.hora)}</span><div>${esc(c.entrenador || "")}<div class="smg-m">${n ? `${n} ${n === 1 ? "persona" : "personas"}` : "Sin marcar asistencia"}</div></div>${c.estado === "hecha" ? `<span class="smg-t ok">Hecha</span>` : ""}<button class="btn ${c.estado === "hecha" ? "" : "smg-fin"}" data-act="smg-cabrir" data-id="${esc(c.id)}">${c.estado === "hecha" ? "Ver" : "Seguir"}</button></div>`; }).join("") || `<p class="smg-m">${fijo ? "No hay grupos este día." : "Aún no hay clases este día."}</p>`}</div>${!fijo && dmAdmin() ? `<p class="smg-m">Pon el horario de la semana y las clases saldrán aquí solas. <button class="linkbtn" data-act="smg-ap" data-v="hor">Poner el horario</button></p>` : ""}
+      <label class="smg-l" for="smg-ch">Una clase a otra hora</label><div class="smg-ti"><input type="time" id="smg-ch" step="300" value="${String(new Date().getHours()).padStart(2, "0")}:00"><button class="btn" data-act="smg-cnueva">Pasar lista</button></div></section>`;
   };
   A["smg-cd"] = el => { S.smg.cd = addDays(S.smg.cd, +el.dataset.v); pintar(); };
   A["smg-cnueva"] = async el => {
@@ -118,60 +118,46 @@
     const id = "sgc" + rid(), o = { id, fecha: S.smg.cd, hora: h, entrenador: yo(), sid: "", estado: "abierta", creado: new Date().toISOString(), autor: yo() };
     CLA[id] = o; abre(id); try { await write("sgclases/" + id, o); } catch (e) { delete CLA[id]; S.smg.ap = "inicio"; pintar(); }
   };
-  function abre(id) { S.smg.cl = id; S.smg.cq = ""; S.smg.ap = "clase"; pintar(true); }
+  function abre(id) { S.smg.cl = id; S.smg.cq = ""; S.smg.ek = ""; S.smg.em = false; S.smg.cp = deClase(id).length ? "marcas" : "lista"; S.smg.ap = "clase"; pintar(true); }
   A["smg-cabrir"] = el => abre(el.dataset.id);
 
   /* ---------- Dar la clase ---------- */
   PADRE.clase = "inicio"; PADRE.pas = "per";
   function chips(cl) {
     const F = deClase(cl.id), ya = new Set(F.map(r => r.pid)), q = (S.smg.cq || "").trim();
-    const b = (pid, extra) => `<button data-act="smg-vino" data-pid="${esc(pid)}" aria-pressed="${ya.has(pid)}">${ya.has(pid) ? "✓ " : ""}${esc(nombreDe(pid))}${extra ? ` <small>${esc(extra)}</small>` : ""}</button>`;
-    if (!q) { const H = habituales(cl).filter(p => !ya.has(p)); return `<div class="smg-ch">${F.map(r => b(r.pid)).join("")}${H.map(p => b(p)).join("")}</div>${F.length || H.length ? "" : `<p class="smg-m">Busca a la primera persona por su nombre. A partir de la siguiente clase saldrán aquí quienes suelen venir a esta hora.</p>`}`; }
-    const L = buscar(q); return `<div class="smg-ch">${L.map(x => b(x.pid, x.e)).join("")}${L.some(x => nrm(x.n) === nrm(q)) ? "" : `<button data-act="smg-pnueva">+ Añadir a «${esc(q)}»</button>`}</div>${L.length ? "" : `<p class="smg-m">Nadie con ese nombre. Si lo añades, tendrá pasaporte de grupos, pero no ficha de 1:1.</p>`}`;
-  }
-  function tarjeta(r, cl, p) {
-    const P = per(r.pid), base = p ? (p.base || baseDe(p.patron)) : "", nv = (P.niv || {})[base], ej = p && (r.rg && p.reg ? p.reg : p.x), u = p && anterior(r.pid, cl, ej, p.patron), n = nombreDe(r.pid), nota = filas(r.pid).find(x => x.clase !== cl.id && x.fecha <= cl.fecha);
-    return `<section class="card smg-p ${r.kg != null ? "ok" : ""}"><header><button data-act="smg-pas" data-pid="${esc(r.pid)}" aria-label="Pasaporte de ${esc(n)}">${esc(n)}</button>${p ? `<span class="smg-t ${nv ? "ac" : ""}">${nv ? `Nivel ${nv}` : "Sin nivel"}</span>` : ""}</header>
-      ${P.evitar ? `<div class="smg-ev">Evitar: ${esc(min(P.evitar))}</div>` : ""}${nota && nota.nota ? `<div class="smg-m">Nota del ${esc(fmt(nota.fecha))}: ${esc(nota.nota)}</div>` : ""}
-      ${p ? `<div class="smg-m">${!u ? "Sin kilos todavía en este patrón" : u.mismo ? `Última vez: <b style="color:var(--ink)">${kgT(u.r.kg)} kg</b>${u.r.e != null ? ` · ${u.r.et === "rir" ? "RIR" : "RPE"} ${u.r.e}` : ""} (${esc(fmt(u.r.fecha))})` : `Último en ${esc(min(corto(baseDe(u.r.patron))))}: <b style="color:var(--ink)">${kgT(u.r.kg)} kg</b> con ${esc(ejDe(u.r))}`}</div>
-      <div class="smg-kg"><button data-act="smg-kg" data-pid="${esc(r.pid)}" data-v="-1" aria-label="Bajar kilos de ${esc(n)}">−</button><input id="smg-kg-${esc(r.pid)}" data-smr="kg" data-pid="${esc(r.pid)}" inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="Kilos de ${esc(n)}" value="${r.kg != null ? kgT(r.kg) : ""}"><button data-act="smg-kg" data-pid="${esc(r.pid)}" data-v="1" aria-label="Subir kilos de ${esc(n)}">+</button></div>
-      ${p.reg ? `<button class="smg-rg" data-act="smg-rg" data-pid="${esc(r.pid)}" aria-pressed="${!!r.rg}">${r.rg ? "✓ " : ""}Ha hecho la regresión: ${esc(p.reg)}</button>` : ""}
-      <div><span class="smg-m">${P.exp ? "RIR · repeticiones que le quedaban" : "Esfuerzo (RPE)"}</span><div class="smg-es" role="group" aria-label="${P.exp ? "RIR" : "RPE"} de ${esc(n)}">${(P.exp ? [0, 1, 2, 3, 4, 5] : [5, 6, 7, 8, 9, 10]).map(e => `<button data-act="smg-e" data-pid="${esc(r.pid)}" data-v="${e}" aria-pressed="${r.e === e && r.et === (P.exp ? "rir" : "rpe")}">${e}</button>`).join("")}</div></div>` : ""}
-      <input id="smg-nt-${esc(r.pid)}" data-smr="nota" data-pid="${esc(r.pid)}" maxlength="300" placeholder="Molestia o nota" aria-label="Molestia o nota de ${esc(n)}" value="${esc(r.nota || "")}"></section>`;
+    const b = (pid, extra) => { const ev = extra || (per(pid).evitar ? `Evitar: ${min(per(pid).evitar)}` : ""); return `<button data-act="smg-vino" data-pid="${esc(pid)}" aria-pressed="${ya.has(pid)}"><i aria-hidden="true">${ya.has(pid) ? "✓" : ""}</i><span>${esc(nombreDe(pid))}${ev ? `<small>${esc(ev)}</small>` : ""}</span></button>`; };
+    if (!q) { const H = habituales(cl).filter(p => !ya.has(p)); return `<div class="smg-ls">${F.map(r => b(r.pid)).join("")}${H.map(p => b(p)).join("")}</div>${F.length || H.length ? "" : `<p class="smg-m">Busca a la primera persona por su nombre. A partir de la siguiente clase saldrán aquí quienes suelen venir a esta hora.</p>`}`; }
+    const L = buscar(q); return `<div class="smg-ls">${L.map(x => b(x.pid, x.e)).join("")}${L.some(x => nrm(x.n) === nrm(q)) ? "" : `<button data-act="smg-pnueva"><i aria-hidden="true">+</i><span>Añadir a «${esc(q)}»</span></button>`}</div>${L.length ? "" : `<p class="smg-m">Nadie con ese nombre. Si lo añades, tendrá pasaporte de grupos, pero no ficha de 1:1.</p>`}`;
   }
   VISTAS.clase = () => {
     const cl = CLA[S.smg.cl]; if (!cl) { S.smg.ap = "inicio"; return `<p class="smg-m">Esa clase ya no existe.</p><div class="smg-bt"><button class="btn" data-act="smg-ap" data-v="inicio">Volver</button></div>`; }
-    const F = deClase(cl.id), p = pesDe(cl), s = delDia(cl.fecha), n = semCiclo(cl.fecha), E = [...new Set([cl.entrenador, yo(), ...(typeof ENTRENADORES !== "undefined" ? ENTRENADORES : [])].filter(Boolean))], ap = F.filter(r => r.kg != null).length;
-    return `<div class="smg-h"><div><h1>Clase de las ${esc(cl.hora)}</h1><p class="smg-m">${esc(larga(cl.fecha))}${p && p.tipo ? ` · Tipo ${esc(p.tipo)}` : ""}${n ? ` · Semana ${n} del ciclo` : ""}</p></div>${cl.estado === "hecha" ? `<span class="smg-t ok">Hecha</span>` : ""}</div>
-    <section class="card"><div class="smg-b"><h2>¿Quién ha venido?</h2><span class="smg-t ${F.length > TOPE ? "no" : ""}">${F.length} de ${TOPE}</span></div><input type="search" id="smg-cq" value="${esc(S.smg.cq || "")}" placeholder="Buscar a otra persona" aria-label="Buscar a otra persona" autocomplete="off" style="margin-top:8px"><div id="smg-cx">${chips(cl)}</div></section>
-    ${p ? `<section class="card"><span class="smg-m">Ejercicio pesado · ${esc(min(patronTx(p.patron)))}</span><div class="smg-b" style="margin:4px 0 0"><h2>${esc(p.x)}</h2>${p.pauta ? `<b>${esc(p.pauta)}</b>` : ""}</div>${p.reg ? `<p class="smg-m">Regresión: ${esc(p.reg)}</p>` : ""}${s ? `<div class="smg-bt"><button class="btn" data-act="smg-csv" aria-expanded="${!!S.smg.csv}">${S.smg.csv ? "Ocultar la sesión" : "Ver toda la sesión"}</button><button class="btn" data-act="smg-tv" data-v="${cl.fecha}">Pantalla de la sala</button></div>${S.smg.csv ? `<div class="smg-de">${D.lineas(s).map(([t, L]) => `<h3>${esc(t)}</h3>${L.map(x => `<p>${esc(x)}</p>`).join("")}`).join("")}</div>` : ""}` : ""}</section>`
-      : X.testDe && X.testDe(cl.fecha) ? "" : `<div class="smg-av">Aún no hay sesión diseñada para este día. Puedes marcar quién viene; los kilos se apuntan cuando esté guardada.<div class="smg-bt"><button class="btn" data-act="smg-dia" data-v="${cl.fecha}">Diseñar la sesión</button></div></div>`}
-    ${X.test ? X.test(cl.fecha) : ""}
-    ${F.length ? `<div class="smg-g">${F.map(r => tarjeta(r, cl, p)).join("")}</div>` : ""}
-    <section class="card"><span class="smg-l">Hora y entrenador</span><div class="smg-ti" style="margin-top:0"><input type="time" id="smg-chh" value="${esc(cl.hora)}" aria-label="Hora de la clase"><select id="smg-cen" aria-label="Entrenador">${E.map(x => `<option ${nrm(x) === nrm(cl.entrenador) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div><div class="smg-bt"><button class="btn" data-act="smg-cborrar">Borrar la clase</button></div></section>
-    <div class="smg-pie"><span class="smg-m">${p ? `${ap} de ${F.length} con kilos` : ""}</span>${cl.estado === "hecha" ? `<button class="btn" data-act="smg-ap" data-v="inicio">Volver</button>` : `<button class="btn smg-fin" data-act="smg-cfin">Terminar clase</button>`}</div>`;
+    const F = deClase(cl.id), p = pesDe(cl), s = delDia(cl.fecha), n = semCiclo(cl.fecha), E = [...new Set([cl.entrenador, yo(), ...(typeof ENTRENADORES !== "undefined" ? ENTRENADORES : [])].filter(Boolean))], hay = !!(p || X.marcas(cl, F)), lista = S.smg.cp !== "marcas", [ap, de] = X.hechas(cl, F), fin = cl.estado === "hecha";
+    const sesion = s ? `<section class="card"><div class="smg-bt" style="margin:0"><button class="btn" data-act="smg-csv" aria-expanded="${!!S.smg.csv}">${S.smg.csv ? "Ocultar la sesión" : "Ver toda la sesión"}</button><button class="btn" data-act="smg-tv" data-v="${cl.fecha}">Pantalla de la sala</button></div>${S.smg.csv ? `<div class="smg-de" style="margin-top:12px">${D.lineas(s).map(([t, L]) => `<h3>${esc(t)}</h3>${L.map(x => `<p>${esc(x)}</p>`).join("")}`).join("")}</div>` : ""}</section>` : "";
+    return `<div class="smg-h"><div><h1>Clase de las ${esc(cl.hora)}</h1><p class="smg-m">${esc(larga(cl.fecha))}${p && p.tipo ? ` · Tipo ${esc(p.tipo)}` : ""}${n ? ` · Semana ${n} del ciclo` : ""}</p></div>${fin ? `<span class="smg-t ok">Hecha</span>` : ""}</div>${X.pasos(cl)}
+    ${lista ? `<section class="card"><div class="smg-b"><h2>¿Quién ha venido?</h2><span class="smg-t ${F.length > TOPE ? "no" : ""}">${F.length} de ${TOPE}</span></div><input type="search" id="smg-cq" value="${esc(S.smg.cq || "")}" placeholder="Buscar a otra persona" aria-label="Buscar a otra persona" autocomplete="off" style="margin-top:8px"><div id="smg-cx">${chips(cl)}</div></section>`
+      : hay ? X.marcas(cl, F) : X.testDe && X.testDe(cl.fecha) ? "" : `<div class="smg-av">Aún no hay sesión diseñada para este día. Las marcas se apuntan cuando esté guardada; la lista ya la puedes pasar.<div class="smg-bt"><button class="btn" data-act="smg-dia" data-v="${cl.fecha}">Diseñar la sesión</button></div></div>`}
+    ${X.test ? X.test(cl.fecha) : ""}${sesion}
+    ${lista ? `<section class="card"><span class="smg-l">Hora y entrenador</span><div class="smg-ti" style="margin-top:0"><input type="time" id="smg-chh" value="${esc(cl.hora)}" aria-label="Hora de la clase"><select id="smg-cen" aria-label="Entrenador">${E.map(x => `<option ${nrm(x) === nrm(cl.entrenador) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div><div class="smg-bt"><button class="btn" data-act="smg-cborrar">Borrar la clase</button></div></section>` : ""}
+    <div class="smg-pie"><span class="smg-m">${lista ? `${F.length} ${F.length === 1 ? "persona" : "personas"}` : hay && de ? `${ap} de ${de} marcas` : ""}</span>${lista && F.length && hay ? `<button class="btn ${fin ? "" : "smg-fin"}" data-act="smg-cp" data-v="marcas">Apuntar marcas</button>` : fin ? `<button class="btn" data-act="smg-ap" data-v="inicio">Volver</button>` : `<button class="btn smg-fin" data-act="smg-cfin">Terminar clase</button>`}</div>`;
   };
   A["smg-csv"] = () => { S.smg.csv = !S.smg.csv; pintar(); };
   A["smg-vino"] = async el => {
     const cl = CLA[S.smg.cl], pid = el.dataset.pid; if (!cl) return; const id = cl.id + "__" + pid, r = REG[id];
     if (r) { // quitar: si ya tenía algo apuntado, se puede deshacer
-      if (pend[id]) { clearTimeout(pend[id].t); delete pend[id]; } delete REG[id]; pintar(); try { await remove("sgreg/" + id); } catch (e) { REG[id] = r; pintar(); return; }
-      if (r.kg != null || r.e != null || r.nota) toastUndo(`${nombreDe(pid)} ya no está en la clase`, async () => { guardaFila(r, true); pintar(); }); return;
+      if (pend[id]) { clearTimeout(pend[id].t); delete pend[id]; } delete REG[id]; pintar(); try { await remove("sgreg/" + id); await X.sinc(r, true); } catch (e) { REG[id] = r; pintar(); return; }
+      if (r.kg != null || r.e != null || r.nota || Object.keys(r.mk || {}).length) toastUndo(`${nombreDe(pid)} ya no está en la clase`, async () => { guardaFila(r, true); pintar(); }); return;
     }
     guardaFila(conPes({ id, clase: cl.id, pid, nombre: nombreDe(pid), fecha: cl.fecha, x: "", patron: "", kg: null, e: null, nota: "", por: yo(), creado: new Date().toISOString() }, cl), true);
     const n = deClase(cl.id).length; if (n > TOPE) toast(`Ya son ${n} en la clase: el objetivo es ${TOPE}`); S.smg.cq = ""; if (document.activeElement && document.activeElement.id === "smg-cq") document.activeElement.blur(); pintar();
   };
   A["smg-pnueva"] = async () => { const n = (S.smg.cq || "").trim(); if (!n) return; const pid = "sgp" + rid(); await guardaPer(pid, o => { o.nombre = n; }); if (S.smg.ap === "clase") A["smg-vino"]({ dataset: { pid } }); else { S.smg.pid = pid; S.smg.cq = ""; S.smg.ap = "pas"; pintar(true); } };
-  A["smg-kg"] = el => { const pid = el.dataset.pid, d = +el.dataset.v, cl = CLA[S.smg.cl], p = pesDe(cl); if (!p) return;
-    edita(pid, r => { if (r.kg == null) { const u = anterior(pid, cl, ejDe(r), p.patron), m = u && u.mismo; if (!m && d < 0) return; r.kg = m ? u.r.kg : 1; } else r.kg = Math.min(500, Math.max(0, Math.round((r.kg + d * (r.kg > 30 || (r.kg === 30 && d > 0) ? 2.5 : 1)) * 100) / 100)); }); pintar(); };
-  A["smg-rg"] = el => { edita(el.dataset.pid, r => { r.rg = !r.rg; }); pintar(); };
-  A["smg-e"] = el => { const v = +el.dataset.v, et = per(el.dataset.pid).exp ? "rir" : "rpe"; edita(el.dataset.pid, r => { r.e = r.e === v && r.et === et ? null : v; }); pintar(); };
   async function claseSet(cl, o) { const n = { ...cl, ...o }; CLA[cl.id] = n; try { await write("sgclases/" + cl.id, n); return true; } catch (e) { CLA[cl.id] = cl; pintar(); return false; } }
+  X.claseSet = claseSet; X.edita = edita;
   A["smg-cfin"] = async () => { const cl = CLA[S.smg.cl]; if (!cl) return; const F = deClase(cl.id); if (!F.length) { toast("Marca quién ha venido antes de terminar"); return; } suelta();
-    const p = pesDe(cl), s = delDia(cl.fecha); if (await claseSet(cl, { estado: "hecha", pes: p, sid: s ? s.id : "", fin: new Date().toISOString() })) { S.smg.ap = "inicio"; pintar(true); toastUndo(`Clase terminada: ${F.length} ${F.length === 1 ? "persona" : "personas"}`, async () => { await claseSet(CLA[cl.id], { estado: "abierta", pes: null }); abre(cl.id); }); } };
+    const p = pesDe(cl), s = delDia(cl.fecha); if (await claseSet(cl, { ...X.alTerminar(cl), estado: "hecha", pes: p, sid: s ? s.id : "", fin: new Date().toISOString() })) { S.smg.ap = "inicio"; pintar(true); const md = X.aMedias(F); toastUndo(`Clase terminada: ${F.length} ${F.length === 1 ? "persona" : "personas"}${md ? `. ${md === 1 ? "Falta el esfuerzo o las reps en 1 marca" : `Falta el esfuerzo o las reps en ${md} marcas`}: no ${md === 1 ? "pasa" : "pasan"} a la evolución` : ""}`, async () => { await claseSet(CLA[cl.id], { estado: "abierta", pes: null, ejs: null }); abre(cl.id); }); } };
   A["smg-cborrar"] = async () => { const cl = CLA[S.smg.cl]; if (!cl) return; const F = deClase(cl.id); F.forEach(r => { if (pend[r.id]) { clearTimeout(pend[r.id].t); delete pend[r.id]; } });
-    try { await remove("sgclases/" + cl.id); for (const r of F) await remove("sgreg/" + r.id); } catch (e) { return; } delete CLA[cl.id]; F.forEach(r => delete REG[r.id]); S.smg.ap = "inicio"; pintar(true);
-    toastUndo("Clase borrada", async () => { try { await write("sgclases/" + cl.id, cl); for (const r of F) await write("sgreg/" + r.id, r); } catch (e) { return; } CLA[cl.id] = cl; F.forEach(r => { REG[r.id] = r; }); abre(cl.id); }); };
+    try { await remove("sgclases/" + cl.id); for (const r of F) { await remove("sgreg/" + r.id); await X.sinc(r, true); } } catch (e) { return; } delete CLA[cl.id]; F.forEach(r => delete REG[r.id]); S.smg.ap = "inicio"; pintar(true);
+    toastUndo("Clase borrada", async () => { try { await write("sgclases/" + cl.id, cl); for (const r of F) await write("sgreg/" + r.id, r); } catch (e) { return; } CLA[cl.id] = cl; F.forEach(r => { REG[r.id] = r; X.sinc(r); }); abre(cl.id); }); };
 
   /* ---------- pasaporte (en Grupos y en la ficha) ---------- */
   function pasHtml(pid) {
@@ -207,7 +193,7 @@
     return `<div class="smg-h"><div><h1>${esc(nombreDe(pid))}</h1><p class="smg-m">${c ? "Pasaporte de grupos" : "Solo viene a grupos, sin ficha de 1:1"}</p></div><div class="smg-bt" style="margin:0"><button class="btn" data-act="smg-pvol">Volver</button>${c ? `<button class="btn" data-act="smg-fcli" data-pid="${esc(pid)}">Abrir su ficha</button>` : ""}</div></div>
     <section class="card">${c ? "" : `<label class="smg-l" for="smg-pn">Nombre</label><input id="smg-pn" data-smp="nombre" data-pid="${esc(pid)}" maxlength="60" value="${esc(P.nombre || "")}">`}${pasHtml(pid)}
       <span class="smg-l">Viene a grupos</span><div class="smg-seg" role="group" aria-label="Viene a grupos" style="max-width:240px">${[["true", "Sí"], ["false", "Ya no"]].map(([v, t]) => `<button data-act="smg-pact" data-pid="${esc(pid)}" data-v="${v}" aria-pressed="${String(P.activo !== false) === v}">${t}</button>`).join("")}</div></section>
-    ${F.length ? `<section class="card"><h2>Sus clases</h2><ul class="smg-up">${F.slice(0, 20).map(r => `<li><span>${esc(larga(r.fecha))}${horaDe(r) ? `, ${esc(horaDe(r))}` : ""}<br><span class="smg-m">${esc([ejDe(r), r.e != null ? `${r.et === "rir" ? "RIR" : "RPE"} ${r.e}` : "", r.nota].filter(Boolean).join(" · "))}</span></span><b>${r.kg != null ? kgT(r.kg) + " kg" : ""}</b></li>`).join("")}</ul></section>` : ""}`; };
+    ${F.length ? `<section class="card"><h2>Sus clases</h2><ul class="smg-up">${F.slice(0, 20).map(r => `<li><span>${esc(larga(r.fecha))}${horaDe(r) ? `, ${esc(horaDe(r))}` : ""}<br><span class="smg-m">${esc([ejDe(r), r.e != null ? `${r.et === "rir" ? "RIR" : "RPE"} ${r.e}` : "", ...(X.datoTx ? X.datoTx(r) : []), r.nota].filter(Boolean).join(" · "))}</span></span><b>${r.kg != null ? kgT(r.kg) + " kg" : ""}</b></li>`).join("")}</ul></section>` : ""}`; };
   A["smg-pas"] = el => { S.smg.pv = S.smg.ap === "clase" ? "clase" : "per"; S.smg.pid = el.dataset.pid; S.smg.cq = ""; S.smg.ap = "pas"; pintar(true); };
   A["smg-pvol"] = () => { S.smg.ap = S.smg.pv || "per"; pintar(true); };
   A["smg-fcli"] = el => go("cliente", { id: el.dataset.pid });
@@ -234,7 +220,7 @@
   document.addEventListener("change", async ev => { const e = ev.target, d = e.dataset || {};
     if (d.smp) { const v = e.value.trim(); if (d.smp === "nombre" && !v) return; guardaPer(d.pid, o => { o[d.smp] = v; }); }
     else if (d.smr === "kg") { const v = Number(e.value.trim().replace(",", ".")); if (!isFinite(v) || v < 0 || v > 500) toast("Revisa los kilos: tiene que ser un número entre 0 y 500"); setTimeout(() => cuandoPueda(() => { const a = document.activeElement; if (S.view === "grupos" && S.smg.ap === "clase" && !(a && a.dataset && a.dataset.smr)) pintar(); }), 30); }
-    else if (e.id === "smg-chh" && /^\d\d:\d\d$/.test(e.value)) { const cl = CLA[S.smg.cl]; if (Object.values(CLA).some(c => c.id !== cl.id && c.fecha === cl.fecha && c.hora === e.value)) { toast("Ya hay otra clase a esa hora"); e.value = cl.hora; } else { await claseSet(cl, { hora: e.value }); pintar(); } }
+    else if (e.id === "smg-chh" && /^\d\d:\d\d$/.test(e.value)) { const cl = CLA[S.smg.cl]; if (Object.values(CLA).some(c => c.id !== cl.id && c.fecha === cl.fecha && c.hora === e.value)) { toast("Ya hay otra clase a esa hora"); e.value = cl.hora; } else { await claseSet(cl, { hora: e.value }); deClase(cl.id).forEach(r => X.sinc(r)); pintar(); } }
     else if (e.id === "smg-cen") await claseSet(CLA[S.smg.cl], { entrenador: e.value });
   });
 

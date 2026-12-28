@@ -185,7 +185,7 @@
   const variacion = (L, m) => { const prev = comparables(L, m).filter(x => ordenM(x, m) < 0); const p = prev[prev.length - 1]; if (!p) return null; return { d: m._e - p._e, pc: p._e ? (m._e / p._e - 1) * 100 : 0, p }; };
   const kgTxt = v => `${f1(Math.round(v * 10) / 10)} kg`;
   /* Otras marcas (no son 1RM): testId "MARCA", tipo tiempo | m | cm | reps, valor (el tiempo en segundos), mejor mas | menos */
-  const UNI = { tiempo: { t: "Tiempo", du: " s" }, m: { t: "Distancia", du: " m", lab: "Metros" }, cm: { t: "Salto", du: " cm", lab: "Centímetros" }, reps: { t: "Repeticiones", du: " reps", lab: "Repeticiones" } };
+  const UNI = { tiempo: { t: "Tiempo", du: " s" }, m: { t: "Distancia", du: " m", lab: "Metros" }, cm: { t: "Salto", du: " cm", lab: "Centímetros" }, reps: { t: "Repeticiones", du: " reps", lab: "Repeticiones" }, kg: { t: "Kilos", du: " kg", lab: "Kilos" } }; // kg = solo kilos, sin 1RM (Smart Groups)
   const TIPOS = [["fuerza", "Kilos"], ["tiempo", "Tiempo"], ["m", "Distancia"], ["cm", "Salto"], ["reps", "Reps"]];
   const tTxt = v => { const sg = Math.round(v * 10) / 10; const mi = Math.floor(sg / 60); const r = Math.round((sg - mi * 60) * 10) / 10; return mi ? `${mi}:${String(Math.floor(r)).padStart(2, "0")}${r % 1 ? "," + Math.round(r % 1 * 10) : ""} min` : `${f1(r)} s`; };
   const valTxt = (v, t) => t === "tiempo" ? tTxt(v) : `${f1(Math.round(v * 10) / 10)} ${t === "reps" ? (v === 1 ? "rep" : "reps") : t}`;
@@ -624,7 +624,7 @@
       ${kp ? `<p class="mk-pf">${esc(old.ejercicio)} · <b class="num">${esc(kgTxt(old._e))}</b> · ${esc(MET[old._met].t)} · ${esc(detalleTxt(old))}</p>
         <button type="button" class="btn" data-act="mq-recalc">Recalcular en la calculadora</button>` : `
       <label class="mk-l">Ejercicio</label>${buscador("mq-ej", m.nombre, false)}
-      <label class="mk-l">Qué mides</label><div class="mk-seg mk-tipos" role="radiogroup">${TIPOS.map(([v, l]) => `<label><input type="radio" name="mq-tipo" value="${v}" ${m.tipo === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
+      <label class="mk-l">Qué mides</label><div class="mk-seg mk-tipos" role="radiogroup">${TIPOS.concat(m.tipo === "kg" ? [["kg", "Solo kilos"]] : []).map(([v, l]) => `<label><input type="radio" name="mq-tipo" value="${v}" ${m.tipo === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
       ${ot ? `<div class="mk-row2 mk-otr">${m.tipo === "tiempo" ? `<div class="mk-tt"><label class="mk-l" for="mq-min">Tiempo</label><span class="mk-mmss">${inp("mq-min", m.min, 'inputmode="numeric" aria-label="Minutos" placeholder="0"')}<small>min</small>${inp("mq-seg", m.seg, 'aria-label="Segundos" placeholder="0"')}<small>s</small></span></div>` : `<div><label class="mk-l" for="mq-val">${UNI[m.tipo].lab}</label>${inp("mq-val", m.val)}</div>`}
         <div><label class="mk-l">Es mejor cuanto</label><div class="mk-seg" role="radiogroup">${[["mas", "Más"], ["menos", "Menos"]].map(([v, l]) => `<label><input type="radio" name="mq-mej" value="${v}" ${m.mejor === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div></div>
       <div class="mq-prev" id="mq-prev"></div>` : `
