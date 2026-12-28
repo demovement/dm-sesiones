@@ -485,3 +485,8 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - El navegador puede guardar los archivos antiguos 10 minutos. La app compara la fecha de lo que tiene cargado con la de lo publicado (GitHub Pages pone la misma a todos los archivos en cada publicación).
 - Al abrir con una versión vieja se actualiza sola, si nadie ha tocado nada. Si la app ya estaba abierta, sale «Hay una versión nueva» con «Actualizar» y «Más tarde» (1 hora). No interrumpe un registro.
 - Al publicar no hay que hacer nada especial. En localhost no actúa.
+
+## Smart Groups: ejercicios por patrón (`grupos-ejercicios.js`, 28 de diciembre de 2026)
+- Grupos › Ejercicios es una cuadrícula con una tarjeta por patrón (`GRU`). Cada tarjeta abre dos listas: «En Grupos» (biblioteca del generador + `sgejercicios`) y «De la app» (el resto de la biblioteca general, `DMejer.lista()`, solo lectura).
+- «Añadir» guarda el ejercicio en `sgejercicios` en la parte y el patrón elegidos: desde entonces el generador también lo propone. Las reglas del generador no cambian.
+- En Diseñar › «Elegir» salen además los de la app: se ponen solo en esa sesión, sin entrar en las listas del generador.

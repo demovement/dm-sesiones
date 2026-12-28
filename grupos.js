@@ -1,4 +1,4 @@
-/* DE MOVEMENT book · Smart Groups (pestaña «Grupos») · Generador SG (clases, personas y pasaporte: grupos-clase.js)
+/* DE MOVEMENT book · Smart Groups (pestaña «Grupos») · Generador SG (clases, personas y pasaporte: grupos-clase.js; Ejercicios: grupos-ejercicios.js)
    - Vista `grupos`; estado S.smg = {ap: inicio | dis | hist | bib, …} (no se guarda). Prefijo de acciones `smg-`.
    - Motor en grupos-motor.js (window.DMsgMotor): reglas del Generador SG del encargado; aquí solo hay pantalla y guardado.
    - Colecciones: `sgsesiones` = una sesión por día, para todas las clases {id, fecha, weekday, week, month, year (semana del mes, 1-5),
@@ -247,18 +247,6 @@
     <section class="card"><h2>Copias</h2><p class="smg-m">Trae el archivo del Generador SG o de una copia anterior: solo añade lo que falta, no borra nada. La copia incluye el historial y los ejercicios, sin datos de clientes.</p>
       <div class="smg-bt"><button class="btn" data-act="smg-traer">Traer una copia</button><button class="btn" data-act="smg-sacar">Descargar una copia</button></div><input type="file" id="smg-file" accept=".json,application/json" hidden></section>`;
 
-  /* ---------- Ejercicios ---------- */
-  function biblioLista() {
-    const q = nrm(S.smg.bq), pro = Object.values(EJ).map(e => ({ n: e.name, g: claveTx(e), d: e.desc || "", id: e.id }));
-    const base = []; Object.keys(G.LIBRARY).forEach(k => G.LIBRARY[k].forEach(n => base.push({ n, g: claveTx({ key: k }), d: "" })));
-    const ok = x => !q || nrm(`${x.n} ${x.g} ${x.d}`).includes(q), ord = (a, b) => a.g.localeCompare(b.g, "es") || a.n.localeCompare(b.n, "es");
-    const P = pro.filter(ok).sort(ord), B = base.filter(ok).sort(ord), T = S.smg.bt ? 9999 : 40;
-    const f = x => `<li><div class="smg-r" style="cursor:default"><span><b>${esc(x.n)}</b><span class="smg-m">${esc(x.g)}${x.d ? `. ${esc(x.d)}` : ""}</span></span>${x.id ? `<button class="btn" data-act="smg-ejx" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.n)}">Quitar</button>` : ""}</div></li>`;
-    const sec = (t, L, v) => `<section class="card"><div class="smg-b"><h2>${t}</h2><span class="smg-m">${L.length}</span></div>${L.length ? `<ul class="smg-li">${L.slice(0, T).map(f).join("")}</ul>` : `<p class="smg-m">${v}</p>`}</section>`;
-    return sec("Añadidos por vosotros", P, q ? "Ninguno coincide." : "Los ejercicios nuevos se añaden desde Diseñar, con «Elegir».") + sec("De serie", B, "Ninguno coincide.") + (T < Math.max(P.length, B.length) ? `<button class="btn smg-w" data-act="smg-bt">Ver todos</button>` : "");
-  }
-  const viewBib = () => `<div class="smg-h"><div><h1>Ejercicios</h1><p class="smg-m">De aquí salen las propuestas del generador</p></div></div><div class="card"><input type="search" id="smg-bq" value="${esc(S.smg.bq)}" placeholder="Buscar ejercicio, patrón o zona" aria-label="Buscar ejercicio"></div><div id="smg-bl">${biblioLista()}</div>`;
-
   /* ---------- pintar ---------- */
   const APS = [["inicio", "Inicio"], ["dis", "Diseñar"], ["hist", "Historial"], ["bib", "Ejercicios"]];
   const PADRE = {}; // pantallas sin pestaña propia → la que se marca
@@ -268,7 +256,7 @@
     if (!listo.s || !listo.e) { m.innerHTML = `<p class="muted">Cargando…</p>`; return; }
     const ae = document.activeElement, dentro = ae && m.contains(ae); let foco = "", sel = null;
     if (dentro) { foco = ae.id ? "#" + CSS.escape(ae.id) : ae.dataset.act ? Object.entries(ae.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join("") : ""; try { sel = ae.selectionStart; } catch (e) {} }
-    m.innerHTML = `<div class="smg"><nav class="smg-ap" aria-label="Apartados de Grupos">${APS.filter(a => !a[2] || a[2]()).map(([v, l]) => `<button data-act="smg-ap" data-v="${v}" ${(PADRE[S.smg.ap] || S.smg.ap) === v ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>${{ inicio: viewInicio, dis: viewDis, hist: viewHist, bib: viewBib, ...VISTAS }[S.smg.ap]()}</div>`;
+    m.innerHTML = `<div class="smg"><nav class="smg-ap" aria-label="Apartados de Grupos">${APS.filter(a => !a[2] || a[2]()).map(([v, l]) => `<button data-act="smg-ap" data-v="${v}" ${(PADRE[S.smg.ap] || S.smg.ap) === v ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>${{ inicio: viewInicio, dis: viewDis, hist: viewHist, ...VISTAS }[S.smg.ap]()}</div>`;
     document.querySelectorAll("#tabs button").forEach(b => { if (b.dataset.v === "grupos") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     { const nv = m.querySelector(".smg-ap"), ac = nv && nv.querySelector("[aria-current]"); if (ac) nv.scrollLeft = ac.offsetLeft - nv.offsetLeft - (nv.clientWidth - ac.offsetWidth) / 2; } // la pestaña actual, siempre a la vista
     if (arriba) window.scrollTo(0, 0); else if (foco) { const e = m.querySelector(foco); if (e) { e.focus({ preventScroll: true }); try { if (sel != null) e.setSelectionRange(sel, sel); } catch (x) {} } }
@@ -292,7 +280,7 @@
     const nuevo = E.q.trim() && !s.pool.some(n => nrm(n) === q), sec = M.esSeccion(s.columnKey);
     return `${nuevo ? `<div class="smg-n"><p>«${esc(E.q.trim())}» no está en la lista. Si lo añades, el generador también lo propondrá en: ${esc(sec ? `${PAPEL[s.columnKey]} · ${s.patron}` : claveTx({ key: s.keys[E.k] || s.keys[0] }))}.${sec || !["Potencia", "GLOBAL", "COORDINATIVO", "ASISTIDO/ANALÍTICO"].includes(s.columnKey) ? "" : " Aún no contará para elegir la movilidad y la activación."}</p>
       ${s.keys.length > 1 ? `<div class="smg-seg" style="flex:1 1 200px" role="group" aria-label="Dirección">${["Horizontal", "Vertical"].map((l, k) => `<button data-act="smg-nk" data-v="${k}" aria-pressed="${E.k === k}">${l}</button>`).join("")}</div>` : ""}<button class="btn primary" data-act="smg-nuevo">Añadir y usar</button></div>` : ""}
-      <ul class="smg-li">${L.map(x => `<li><button class="smg-r" data-act="smg-pon" data-v="${esc(x.n)}"><span>${esc(x.n)}</span>${x.n === s.name ? `<span class="smg-t ac">Puesto</span>` : x.u ? `<span class="smg-t">Ya está en la sesión</span>` : x.l ? `<span class="smg-t ok">Libre</span>` : `<span class="smg-t no">Repetido</span>`}</button></li>`).join("")}</ul>${L.length ? "" : `<p class="muted small">Ninguno coincide.</p>`}`;
+      <ul class="smg-li">${L.map(x => `<li><button class="smg-r" data-act="smg-pon" data-v="${esc(x.n)}"><span>${esc(x.n)}</span>${x.n === s.name ? `<span class="smg-t ac">Puesto</span>` : x.u ? `<span class="smg-t">Ya está en la sesión</span>` : x.l ? `<span class="smg-t ok">Libre</span>` : `<span class="smg-t no">Repetido</span>`}</button></li>`).join("")}</ul>${X.deApp ? X.deApp(s, E.q) : ""}`;
   }
   const pinHoja = () => { const e = $("#smg-el"); if (e) e.innerHTML = hojaLista(); };
   A["smg-elegir"] = el => { const i = +el.dataset.i, s = M.slots[i]; if (!s) return; S.sgE = { i, q: "", k: 0 };
@@ -308,7 +296,7 @@
   };
 
   /* ---------- acciones ---------- */
-  A["smg-ap"] = el => { S.smg.ap = el.dataset.v; pintar(true); };
+  A["smg-ap"] = el => { S.smg.ap = el.dataset.v; S.smg.bp = ""; pintar(true); };
   A["smg-si"] = () => { const f = S.sgSi; S.sgSi = null; closeModal(); if (D) D.sucio = false; borrador(); if (f) f(); };
   A["smg-dia"] = el => { const f = el.dataset.v; if (D && D.fecha === f && M.slots.length) { S.smg.ap = "dis"; pintar(true); } else irDia(f); };
   A["smg-sem"] = el => { S.smg.sem += +el.dataset.v; pintar(); };
@@ -352,7 +340,6 @@
   A["smg-borrar"] = async el => { const id = el.dataset.id, s = SES[id]; if (!s) return; try { await remove("sgsesiones/" + id); } catch (e) { return; }
     delete SES[id]; if (D && D.id === id) { D = null; M.vaciar(); borrador(); } alMotor(); pintar();
     toastUndo("Sesión borrada", async () => { try { await write("sgsesiones/" + id, s); } catch (e) { return; } SES[id] = s; alMotor(); pintar(); }); };
-  A["smg-bt"] = () => { S.smg.bt = true; pintar(); };
   A["smg-ejx"] = async el => { const id = el.dataset.id, e = EJ[id]; if (!e) return; try { await remove("sgejercicios/" + id); } catch (x) { return; }
     delete EJ[id]; alMotor(); pintar(); toastUndo("Ejercicio quitado. Las sesiones guardadas no cambian", async () => { try { await write("sgejercicios/" + id, e); } catch (x) { return; } EJ[id] = e; alMotor(); pintar(); }); };
 
@@ -396,7 +383,7 @@
   /* ---------- campos ---------- */
   document.addEventListener("input", ev => {
     const e = ev.target, d = e.dataset || {}; if (S.view !== "grupos") return;
-    if (e.id === "smg-eq") { S.sgE.q = e.value; pinHoja(); } else if (e.id === "smg-hq") { S.smg.hq = e.value; $("#smg-hl").innerHTML = histLista(); } else if (e.id === "smg-bq") { S.smg.bq = e.value; $("#smg-bl").innerHTML = biblioLista(); }
+    if (e.id === "smg-eq") { S.sgE.q = e.value; pinHoja(); } else if (e.id === "smg-hq") { S.smg.hq = e.value; $("#smg-hl").innerHTML = histLista(); } else if (e.id === "smg-bq") { S.smg.bq = e.value; S.smg.bt = false; $("#smg-bl").innerHTML = X.bibLista(); }
     else if (D && d.sgc) { const s = M.slots[+d.i]; if (s) { s[d.sgc] = e.value; tocado(); } } else if (D && d.sgp) { D.plio[d.sgp] = e.value; tocado(); } else if (D && d.sgd) { D[d.sgd] = e.value; tocado(); }
   });
   document.addEventListener("change", async ev => {
@@ -423,5 +410,5 @@
     const n = document.createElement("button"); n.dataset.act = "nav"; n.dataset.v = "grupos"; n.title = "Grupos"; n.setAttribute("aria-label", "Grupos"); n.innerHTML = `${ic("dumbbell", 18)}<span>Grupos</span>`; t.appendChild(n);
   }
   render = (function (prev) { return function (...a) { if (S.view === "grupos" && dedo && $("#main .smg")) { cuandoPueda(() => render()); return; } const r = prev.apply(this, a); try { if (window.DM && DM.me) { pestana(); datos(); } if (S.view === "grupos" && !S.noDb && !S.err && S.db) { pintar(); document.body.classList.add("bk-tb"); } } catch (e) { console.error(e); errLog("grupos", e); } return r; }; })(render);
-  window.DMgrupos = { ciclo: () => ciclo, lunes, BLOQUES, listo, lineas, SES, EJ, M, X, VISTAS, PADRE, APS, puede, pintar, cuandoPueda, delDia, fechaDe, larga, semCiclo, finTx, pesadoDe, patronTx, min, nrm, yo, ic, plan, get D() { return D; } };
+  window.DMgrupos = { ciclo: () => ciclo, lunes, BLOQUES, PAPEL, claveTx, alMotor, listo, lineas, SES, EJ, M, X, VISTAS, PADRE, APS, puede, pintar, cuandoPueda, delDia, fechaDe, larga, semCiclo, finTx, pesadoDe, patronTx, min, nrm, yo, ic, plan, get D() { return D; } };
 })();
