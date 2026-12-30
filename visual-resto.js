@@ -57,7 +57,7 @@
   html.vis .dmx-ov{background:var(--bg)!important}
   html.vis .dmx-box{border-radius:12px;padding:24px 24px;box-shadow:none;gap:12px}
   html.vis .dmx-box .brand{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:17px;margin-bottom:4px}
-  html.vis .dmx-box .brand::before{content:"";width:40px;height:40px;border-radius:12px;background:url(apple-touch-icon.png) center/cover;flex:none}
+  html.vis .dmx-box .brand::before{content:"";width:40px;height:40px;border-radius:12px;background:url(apple-touch-icon.png?v=3) center/cover;flex:none}
   html.vis .dmx-box .brand span{color:var(--accent);font-weight:600}
   html.vis .dmx-tab{background:var(--surface-2);border-radius:12px}
   html.vis .dmx-tab button[aria-pressed=true]{box-shadow:none;border:1px solid var(--line)}
