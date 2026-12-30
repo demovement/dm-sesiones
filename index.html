@@ -1340,6 +1340,9 @@ body:has(#modal .modal-bg:not(.fu)) .toast{bottom:auto!important;top:calc(env(sa
 .ritools .esc.escdiff .esctog{border-color:var(--warn)}
 .regtop .escall{min-width:0}
 .fabnext{display:none}
+.cab{display:flex;align-items:center;gap:12px;min-height:36px;margin:0 0 12px}.cab h2{margin:0;flex:1;min-width:0;font-size:17px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}.cab h2 + :is(small,p){margin:0}
+@media (max-width:480px){.cab-i:not(.pp-i > *){display:none!important}}
+.cab-i{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 @media (max-width:760px){
   .fabnext{display:flex;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:0;background:#4341EC;color:#fff;box-shadow:none;font:inherit;max-width:calc(100vw - 28px)}
   .fabnext small{display:block;font-size:13px;opacity:.85;font-weight:600}
@@ -2388,7 +2391,7 @@ function weekHtml(all){
       <span class="num">${done ? [n(r.evaIni)!==null||n(r.evaFin)!==null?`EVA ${r.evaIni??"?"}→${r.evaFin??"?"}`:"", n(r.rpe)!==null?`RPE ${r.rpe}`:"", r.semaforo?semLabel(r.semaforo):""].filter(Boolean).join(" · ") || "Hecha" : (x.fecha<t?"Sin registrar":"Planificada")}</span>
     </button>`; };
   return `<section class="card">
-    <div class="row"><h2>${esc(label)}</h2><span class="small muted">${esc(fmt(mon))} – ${esc(fmt(sun))}</span><span class="spacer"></span>
+    <div class="row"><span class="cab-i" aria-hidden="true">${window.DMicon ? DMicon("calendar", 20) : ""}</span><h2>${esc(label)}</h2><span class="small muted">${esc(fmt(mon))} – ${esc(fmt(sun))}</span><span class="spacer"></span>
       <button class="btn sm" data-act="week" data-v="-1" aria-label="Semana anterior">←</button>
       ${off!==0?`<button class="btn sm" data-act="week" data-v="0">Hoy</button>`:""}
       <button class="btn sm" data-act="week" data-v="1" aria-label="Semana siguiente">→</button></div>
@@ -2602,7 +2605,10 @@ function fillDatalists(){
 /* ---------- Modal ---------- */
 function modal(html){ $("#modal").innerHTML = `<div class="modal-bg" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; markProv($("#modal")); const f=$("#modal input, #modal select"); if(f) f.focus(); }
 function closeModal(){ const m=$("#modal"), bg=m.querySelector(".modal-bg:has(.avi-v)"); if(!bg || quieto()){ m.innerHTML = ""; return; } if(bg.classList.contains("fu")) return; aviFuera(bg).then(()=>{ if(bg.isConnected) m.innerHTML = ""; }); }
-function confirmBox(text, yesLabel, onYes){ S._onYes = onYes; modal(`<h2>${esc(text)}</h2><p class="muted small">No se puede deshacer.</p><div class="row"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="modal-yes" style="background:var(--bad);border-color:var(--bad);color:#fff">${esc(yesLabel)}</button></div>`); }
+/* cab: cabecera de tarjeta, la misma en toda la app (icono + título + lo que haga falta a la derecha) */
+const cab = (ic, t, extra="", id="") => `<header class="cab"><span class="cab-i" aria-hidden="true">${window.DMicon ? DMicon(ic, 20) : ""}</span><h2${id ? ` id="${id}"` : ""}>${t}</h2>${extra}</header>`;
+const enPapelera = () => window.DMpap ? "Podrás recuperarlo durante 30 días en la Papelera." : "No se puede deshacer.";
+function confirmBox(text, yesLabel, onYes, nota="No se puede deshacer."){ S._onYes = onYes; modal(`<h2>${esc(text)}</h2><p class="muted small">${esc(nota)}</p><div class="row"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="modal-yes" style="background:var(--bad);border-color:var(--bad);color:#fff">${esc(yesLabel)}</button></div>`); }
 
 /* ---------- Creación de sesiones ---------- */
 function suggestedTipo(c){ return conf().sugerencias[c.perfil+"-"+c.fase] || null; }
@@ -2687,14 +2693,14 @@ const A = {
   "do-dup": async () => { const s=S.draft.data; const c=S.clients[s.clientId]; if(!c) return; const ns=sessionFromBlocks(c, s, $("#dup-fecha").value||today(), {plantillaId:s.plantillaId, plantilla:s.plantilla, tipo:s.tipo, dia:s.dia, rpe:s.rpeObjetivo, duracion:s.duracion, reglas:s.reglas, checks:(s.checks||[]).map(x=>x.texto), registroExtra:s.registroExtra}); ns.objetivo=s.objetivo||""; closeModal(); try{ await write("sessions/"+ns.id, ns); S.sessions[ns.id]=ns; go("sesion",{id:ns.id}); toast("Sesión duplicada"); }catch(e){} },
   "save-as-template": () => modal(`<h2>Guardar como plantilla</h2><label class="f">Nombre<input type="text" id="st-nombre" value="${esc((S.draft.data.plantilla||"Plantilla")+" (variante)")}"></label><div class="row"><span class="spacer"></span><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="do-save-tpl">Guardar</button></div>`),
   "do-save-tpl": async () => { const s=S.draft.data; const id="t_"+rid(); const now=new Date().toISOString(); const t={id, nombre:$("#st-nombre").value.trim()||"Plantilla", tipo:s.tipo||"OTRA", dia:s.dia||"", fase:s.fase||"", rpe:s.rpeObjetivo||"", duracion:s.duracion||60, nota:"", reglas:s.reglas||[], checks:(s.checks||[]).map(x=>x.texto), registroExtra:s.registroExtra||[], bloques:clone(s.bloques).map(b=>({nombre:b.nombre,grupo:b.grupo,min:b.min,activo:b.activo,eva:!!b.eva,nota:b.nota||"",descanso:b.descanso||"",...(b.metodo?{metodo:b.metodo}:{}),items:(b.items||[]).map(it=>({cat:it.cat||"",patron:it.patron||"",ejemplos:it.ejemplos||"",ejercicio:it.ejercicio||"",series:it.series||"",reps:it.reps||"",carga:it.carga||"",rpe:it.rpe||"",descanso:it.descanso||"",cue:it.cue||"",...(it.kpower?{kpower:true}:{}),...(it.kdeltas?{kdeltas:true}:{}),...(it.kmet?{kmet:it.kmet}:{})}))})), creada:now, actualizada:now}; closeModal(); try{ await write("templates/"+id, t); toast("Plantilla guardada"); }catch(e){} },
-  "del-session": () => confirmBox("¿Borrar esta sesión?", "Borrar", async ()=>{ const s=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; const cid=s.clientId; try{ await remove("sessions/"+s.id); delete S.sessions[s.id]; setSave("idle"); S.draft=null; if(S.clients[cid]) go("cliente",{id:cid}); else go("panel"); }catch(e){} }),
-  "del-client": () => !dmAdmin() ? toast("Solo un admin puede borrar clientes. Desmarca «Cliente activo» para darlo de baja.") : confirmBox(`¿Borrar a ${S.draft.data.nombre} y sus sesiones?`, "Borrar todo", async ()=>{ const c=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ for(const s of sessionsOf(c.id)) await remove("sessions/"+s.id); for(const m of Object.values(S.metrics).filter(x=>x.clientId===c.id)) await remove("metrics/"+m.id); await remove("clients/"+c.id); delete S.clients[c.id]; setSave("idle"); go("panel"); }catch(e){} }),
+  "del-session": () => confirmBox("¿Borrar esta sesión?", "Borrar", async ()=>{ const s=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; const cid=s.clientId; try{ await remove("sessions/"+s.id); delete S.sessions[s.id]; setSave("idle"); S.draft=null; if(S.clients[cid]) go("cliente",{id:cid}); else go("panel"); }catch(e){} }, enPapelera()),
+  "del-client": () => !dmAdmin() ? toast("Solo un admin puede borrar clientes. Desmarca «Cliente activo» para darlo de baja.") : confirmBox(`¿Borrar a ${S.draft.data.nombre} y sus sesiones?`, "Borrar todo", async ()=>{ const c=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ for(const s of sessionsOf(c.id)) await remove("sessions/"+s.id); for(const m of Object.values(S.metrics).filter(x=>x.clientId===c.id)) await remove("metrics/"+m.id); await remove("clients/"+c.id); delete S.clients[c.id]; setSave("idle"); go("panel"); }catch(e){} }, enPapelera()),
   "add-metric": async () => { const test=$("#m-test").value.trim(), valor=n($("#m-valor").value); if(!test||valor===null){ toast("Pon el test y un valor numérico"); return; } const id="m_"+rid(); const m={id, clientId:S.clientId, fecha:$("#m-fecha").value||today(), test, valor, unidad:$("#m-unidad").value.trim(), creada:new Date().toISOString()}; try{ await write("metrics/"+id, m); S.metrics[id]=m; render(); }catch(e){} },
   "del-metric": async el => { closeModal(); try{ await remove("metrics/"+el.dataset.id); delete S.metrics[el.dataset.id]; render(); toast("Registro eliminado"); }catch(e){} },
   "open-template": el => go("plantilla",{id:el.dataset.id}),
   "new-template": async () => { const id="t_"+rid(); const now=new Date().toISOString(); const t={id, nombre:"Plantilla nueva", tipo:"OTRA", dia:"", fase:"", rpe:"", duracion:60, nota:"", reglas:[], checks:[], registroExtra:[], bloques:[{nombre:"Movilidad",grupo:"movilidad",min:10,activo:true,eva:false,nota:"",items:[{},{},{}]},{nombre:"Activación",grupo:"activacion",min:10,activo:true,eva:false,nota:"",items:[{},{},{}]},{nombre:"Fuerza",grupo:"fuerza",min:30,activo:true,eva:false,nota:"",items:[{},{},{},{}]},{nombre:"Complementario",grupo:"complementario",min:5,activo:false,eva:false,nota:"",items:[{}]},{nombre:"Metabólico",grupo:"metabolico",min:5,activo:false,eva:false,nota:"",items:[{}]}], creada:now, actualizada:now}; try{ await write("templates/"+id, t); S.templates[id]=t; go("plantilla",{id}); }catch(e){} },
   "dup-template": async () => { const p=clone(S.draft.data); const id="t_"+rid(); p.id=id; p.nombre=(p.nombre||"Plantilla")+" (copia)"; p.creada=p.actualizada=new Date().toISOString(); flush(); try{ await write("templates/"+id, p); S.templates[id]=p; go("plantilla",{id}); toast("Plantilla duplicada"); }catch(e){} },
-  "del-template": () => confirmBox(`¿Borrar la plantilla «${S.draft.data.nombre}»?`, "Borrar", async ()=>{ const id=S.draft.data.id; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ await remove("templates/"+id); delete S.templates[id]; setSave("idle"); go("plantillas"); }catch(e){} }),
+  "del-template": () => confirmBox(`¿Borrar la plantilla «${S.draft.data.nombre}»?`, "Borrar", async ()=>{ const id=S.draft.data.id; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ await remove("templates/"+id); delete S.templates[id]; setSave("idle"); go("plantillas"); }catch(e){} }, enPapelera()),
   "backup": async () => { const data={exportado:new Date().toISOString(), config:S.config, clients:S.clients, sessions:S.sessions, templates:S.templates, metrics:S.metrics, valoraciones:S.valoraciones}; try{ await navigator.clipboard.writeText(JSON.stringify(data,null,1)); toast("Copia copiada al portapapeles"); }catch(e){ toast("El navegador no ha permitido copiar"); } },
   "modal-close": () => closeModal(),
   "modal-bg": (el, ev) => { if(ev.target===el && !S.aiBusy) closeModal(); },
@@ -3310,7 +3316,7 @@ Object.assign(A, {
   "vm-add": el => { const g=el.dataset.v; const id=$("#vm-add-"+CSS.escape(g)).value; (S.draft.data.mediciones ||= []).push({testId:id, vals:{}, nota:""}); (S.valOpen ||= {})[g]=true; queueSave(); render(); },
   "vm-add-set": el => { const g=el.dataset.v; const set = g==="Goniometría"?GONIO_SET:DINAMO_SET; const have=new Set((S.draft.data.mediciones||[]).map(m=>m.testId)); set.filter(id=>!have.has(id)).forEach(id=>(S.draft.data.mediciones ||= []).push({testId:id, vals:{}, nota:""})); (S.valOpen ||= {})[g]=true; queueSave(); render(); },
   "vm-del": el => { const d=S.draft, i=+el.dataset.i; const [x]=d.data.mediciones.splice(i,1); queueSave(); render(); toastUndo("Medición quitada", ()=>{ if(S.draft!==d) return; d.data.mediciones.splice(i,0,x); queueSave(); render(); }); },
-  "val-del": () => confirmBox("¿Borrar esta valoración y sus mediciones?", "Borrar", async ()=>{ const v=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ await remove("valoraciones/"+v.id); delete S.valoraciones[v.id]; setSave("idle"); if(S.clients[v.clientId]) go("cliente",{id:v.clientId}); else go("panel"); }catch(e){} }),
+  "val-del": () => confirmBox("¿Borrar esta valoración y sus mediciones?", "Borrar", async ()=>{ const v=S.draft.data; clearTimeout(S.saveTimer); S.saveTimer=null; S.draft=null; try{ await remove("valoraciones/"+v.id); delete S.valoraciones[v.id]; setSave("idle"); if(S.clients[v.clientId]) go("cliente",{id:v.clientId}); else go("panel"); }catch(e){} }, enPapelera()),
   "res-gen": () => genResumen(),
   "res-ver": el => { const rs=(S.draft.data.resumenes||[]); const cur = S.resIdx!==undefined?S.resIdx:rs.length-1; S.resIdx = Math.max(0, Math.min(rs.length-1, cur + Number(el.dataset.v))); render(); }
 });
@@ -6369,9 +6375,9 @@ A["av-tog"] = () => { S.avShow = !S.avShow; render(); };
 /* ---------- patch66: eliminar definitivamente sesiones no registradas ---------- */
 async function delSesDef(list){ let n=0; for(const s of list){ if(s.estado==="hecha") continue; try{ await remove("sessions/"+s.id); delete S.sessions[s.id]; n++; }catch(e){ toast("No se ha podido eliminar la del "+fmt(s.fecha)); } } return n; }
 A["ses-del-def"] = el => { const s = S.sessions[el.dataset.id]; if(!s) return; const c = S.clients[s.clientId]||{};
-  confirmBox(`¿Eliminar definitivamente la sesión de ${c.nombre||""} del ${fmt(s.fecha)}?`, "Eliminar", async ()=>{ const n = await delSesDef([s]); render(); if(n) toast("Sesión eliminada"); }); };
+  confirmBox(`¿Borrar la sesión de ${c.nombre||""} del ${fmt(s.fecha)}?`, "Borrar", async ()=>{ const n = await delSesDef([s]); render(); if(n) toast("Sesión en la papelera"); }, enPapelera()); };
 A["ses-del-all"] = el => { const L = sessionsOf(el.dataset.c).filter(x=>x.estado==="plan" && x.fecha<today()); if(!L.length) return;
-  confirmBox(`¿Eliminar definitivamente ${L.length===1?"la sesión pasada sin registrar":`las ${L.length} sesiones pasadas sin registrar`}?`, `Eliminar ${L.length}`, async ()=>{ const n = await delSesDef(L); render(); toast(`${n} sesi${n===1?"ón":"ones"} eliminada${n===1?"":"s"}`); }); };
+  confirmBox(`¿Borrar ${L.length===1?"la sesión pasada sin registrar":`las ${L.length} sesiones pasadas sin registrar`}?`, `Borrar ${L.length}`, async ()=>{ const n = await delSesDef(L); render(); toast(`${n} sesi${n===1?"ón":"ones"} eliminada${n===1?"":"s"}`); }, enPapelera()); };
 heroHtml = (function(prev){ return function(c, ...x){ let h = prev(c, ...x); const L = sessionsOf(c.id).filter(s=>s.estado==="plan" && s.fecha<today()); if(!L.length) return h;
   const btn = `<button class="btn sm ghost dangertxt" data-act="ses-del-all" data-c="${esc(c.id)}">${L.length===1?"Eliminar":`Eliminar las ${L.length}`}</button>`;
   const m = h.match(/<button[^>]*data-act="ses-omit(-all)?"[^>]*>[^<]*<\/button>/g); if(!m) return h; const last = m[m.length-1]; return h.replace(last, last + btn); }; })(heroHtml);
@@ -6560,7 +6566,7 @@ A["kt-save"] = async () => { if(!S.ktSel.size){ toast("Marca al menos un test");
 testsHtml = (function(prev){ return function(c){ const h = prev(c); const L = Object.values(S.metrics).filter(m=>m.clientId===c.id && m.soloFecha).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")); if(!L.length) return h;
   const box = `<div class="ktdone"><div class="objh">Hechos en Kinvent (resultados en su app)</div>${L.slice(0,12).map(m=>`<div class="ktrow"><span class="num">${esc(fmt(m.fecha))}</span><span>${esc(m.test)}${m.nota?` <small class="muted">· ${esc(m.nota)}</small>`:""}</span><button class="iconbtn sm" data-act="kt-del" data-id="${esc(m.id)}" aria-label="Quitar">✕</button></div>`).join("")}${L.length>12?`<p class="small muted">+${L.length-12} más</p>`:""}</div>`;
   const i = h.lastIndexOf("</div>"); return h.slice(0,i) + box + h.slice(i); }; })(testsHtml);
-A["kt-del"] = el => { const m = S.metrics[el.dataset.id]; if(!m) return; confirmBox(`¿Quitar «${m.test}» del ${fmt(m.fecha)}?`, "Quitar", async ()=>{ try{ await remove("metrics/"+m.id); delete S.metrics[m.id]; render(); }catch(e){} }); };
+A["kt-del"] = el => { const m = S.metrics[el.dataset.id]; if(!m) return; confirmBox(`¿Quitar «${m.test}» del ${fmt(m.fecha)}?`, "Quitar", async ()=>{ try{ await remove("metrics/"+m.id); delete S.metrics[m.id]; render(); }catch(e){} }, enPapelera()); };
 
 /* ---------- patch72: UX simple · burbujas, una fila menos, esfuerzo por sesión, FAB siguiente, fichas compactas, Finalizar único ---------- */
 /* 1 · Bienestar con burbujas 1-5 (color de rojo a verde) */
@@ -7643,6 +7649,9 @@ boot();
 <script src="cierre.js"></script>
 <script src="inactivos.js"></script>
 <script src="ajustes.js"></script>
+<script src="calequipo.js"></script>
+<script src="papelera.js"></script>
+<script src="mas.js"></script>
 <script src="centro.js"></script>
 <script src="version.js"></script>
 <script src="arrastre.js"></script>

@@ -215,10 +215,26 @@
       { t: "¿Algo de la app que mejorarías o que falla? Espacio «App: mejoras y errores», o desde el menú → «Mejora o error de la app».", v: row(pill("Idea de mejora", "var(--ph-SMART)"), pill("Error de la app", "var(--bad)")) },
       { t: "Pulsa «A mí también» en lo que te pase o te interese: así se decide qué hacer primero.", v: row(chip("A mí también · 3"), chip("En marcha")) }
     ] },
+    { id: "calendario", g: "Equipo", ic: "calendar", c: "var(--accent)", t: "Calendario del equipo", s: "Solo admins", admin: true, go: "calendario", cta: "Ir a Calendario", p: [
+      { t: "Está en el menú, en «Trabajo», y en «Esta semana» de Hoy. Enseña de lunes a viernes a quién lleva cada entrenador. Con las flechas cambias de semana.", v: row(chip("Calendario"), btn("Abrir")) },
+      { t: "Toca un nombre para ver solo a esa persona, y un cliente para abrir su sesión.", v: row(chip("Todo el equipo"), chip("Ana")) },
+      { t: "Si alguien cubre a un cliente, la sesión sale en su fila. Si falta sustituto, sale en «Sin cubrir». Las vacaciones se ven en su día.", v: row(chip("Sin cubrir"), chip("Vacaciones")) }
+    ] },
+    { id: "crear", g: "Equipo", ic: "clipboard", c: "var(--accent)", t: "Crear con el botón «+»", s: "Desde cualquier pantalla", p: [
+      { t: "Está arriba, junto a la lupa. Eliges qué quieres crear y se abre lo mismo de siempre.", v: row(btn("+ Nuevo"), chip("Sesión"), chip("Nota")) },
+      { t: "En sesión, nota, marca e incidencia te pregunta para qué cliente. Si ya estás en uno, sale el primero.", v: row(chip("Sesión: ¿para quién?")) }
+    ] },
+    { id: "papelera", g: "Equipo", ic: "trash", c: "var(--accent)", t: "Papelera", s: "Recuperar lo borrado", go: "papelera", cta: "Ir a Papelera", p: [
+      { t: "Clientes, sesiones, plantillas, marcas, valoraciones, incidencias y sesiones de grupo se guardan 30 días después de borrarlos. Está en el menú de tu cuenta.", v: row(chip("quedan 30 días"), btn("Recuperar")) },
+      { t: "Un cliente vuelve con lo que se borró con él. Si una sesión es de un cliente borrado, recupera antes al cliente.", v: row(chip("Cliente, con 40 sesiones")) },
+      { t: "Ves lo que has borrado tú; los admins ven lo de todos y pueden borrarlo para siempre.", v: btn("Borrar para siempre") }
+    ] },
     { id: "centro", g: "Equipo", ic: "today", c: "var(--bad)", t: "Centro", s: "Solo admins", admin: true, go: "hoy", cta: "Ir a Hoy", p: [
       { t: "En «Hoy», arriba, cambias entre «Mi día» y «Centro» con un toque. La app abre siempre en «Mi día»; el número dice cuántas cosas necesitan que actúes hoy.", v: row(btn("Mi día", 1), btn("Centro · 3")) },
       { t: "«Actúa hoy»: clientes sin sustituto que empiezan en 2 días o menos, incidencias sin pasar a Notion y cuentas por aprobar. El botón te lleva a resolverlo.", v: row(chip("Hugo no tiene sustituto"), btn("Asignar", 1)) },
       { t: "«Se está quedando atrás»: sesiones sin registrar, clientes sin próxima sesión y fichas incompletas. Toca «Ver» para abrir cada lista.", v: row(chip("Sesiones sin registrar: 9"), btn("Ver")) },
+      { t: "«Tendencias»: compara las 4 últimas semanas completas con las 4 anteriores. Dice si algo sube o baja, no si es bueno o malo.", v: row(chip("Entrenos: 17 menos que antes")) },
+      { t: "«Elegir bloques»: quita de Centro lo que no quieras ver. Solo cambia para ti, y «Actúa hoy» sale siempre.", v: row(chip("2 ocultos"), btn("Elegir bloques")) },
       { t: "Si registras la sesión de otra persona, constará que la has dado tú. Mejor que la registre quien la dio.", v: alerta("var(--warn)", "Sesiones sin registrar", "de Ana · hace 6 días") },
       { t: "«El equipo»: clientes de cada entrenador, a quién cubre y sus vacaciones. «Ver clientes» los enseña sin cambiar tu «Mi día».", v: row(chip("Ana"), btn("Ver clientes")) },
       { t: "«Clientes sin venir»: todos los que llevan más de 10 días sin sesiones (se cambia en Ajustes), por motivos. «Sin motivo todavía» son los que su entrenador aún no ha contestado; también puedes ponerlo tú.", v: row(chip("Sin motivo todavía: 2"), btn("Ver")) },

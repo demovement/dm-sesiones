@@ -474,6 +474,14 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - **Tabla de Clientes › Lista** (≥1100 px): `cliCols()` añade las columnas `.clx` a la misma fila `.clrow`; por debajo se ocultan y queda la línea de siempre. Orden en `S.clOrd` (no se guarda; sin dato, al final). El punto ámbar «sin venir» sale de `DMina.todos()`: los mismos clientes que avisa Hoy, no los que ya tienen motivo apuntado.
 - Pruebas: `datos-privados/_lado.js` (`__lado()` en los dos roles a 1280 px o más; `__ladoNo()` por debajo de 1120).
 
+## Calendario, botón «+», papelera y tendencias (30 de diciembre de 2026)
+- **Calendario** (`calequipo.js`, prefijo `cq-`, vista `calendario`): solo admins (límite de pantalla). Solo lee. `lleva(s)` dice quién lleva cada sesión (registrada > cubierta > `DMcomp2.quienEntrena`). Tabla desde 900 px; por debajo, un día cada vez. Siempre de lunes a viernes.
+- **Botón «+»** (`mas.js`, prefijo `nw-`): una opción nueva se añade a `G` y abre una acción que ya exista. Por debajo de 1120 px oculta «Personas» de la cabecera (está en Ajustes) y pone un punto rojo en la cuenta.
+- **Papelera** (`papelera.js`, prefijo `pp-`, colección `papelera`): `remove()` guarda antes una copia; si no puede, no borra. Un tipo nuevo se añade a `T`. Quien borre sin `remove()` llama a `DMpap.guarda(ruta)` antes y a `DMpap.vuelta(ruta)` al deshacer. No hay servidor: lo de más de 30 días lo quita la app de un admin, una vez al día. No entra en las copias. Base de datos: `supabase-schema.sql`, sección 12 (solo un admin borra para siempre). `confirmBox` lleva un cuarto dato, `enPapelera()`, cuando lo borrado se puede recuperar.
+- **Centro**: `tendencias()` compara 4 semanas completas con las 4 de antes, sin colores de bueno o malo. `config.centroOcultos[nombre]` = bloques que esa persona no quiere ver; «Actúa hoy» sale siempre.
+- **Cabecera de tarjeta**: `cab(icono, título, extra, id)` en `index.html` (`.cab`, `.cab-i`): caja de 36 px y título a 17. En el móvil estrecho, sin caja.
+- Pruebas: `datos-privados/_cal.js` (`__cal()`, `__mas()`, `__cen2()`, `__pap()`; `__pap2()` con un entrenador).
+
 ## Ajustes (`ajustes.js`, 30 de diciembre de 2026)
 - Vista `ajustes`, solo admins: menú › Equipo (en el lateral sustituye a «Personas y copias», que está dentro) y buscador.
 - Tres números para todo el equipo en `config/ajustes` = {sinVenir, copiaCada, vacaciones, por, fecha}. Se leen con `DMaj.v(clave)`; de serie, 10, 15 y 22. Fuera de sus límites (`N`) no valen y se usa el de serie.

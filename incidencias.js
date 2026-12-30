@@ -97,8 +97,8 @@
     db = d;
     db.collection("incidencias").onSnapshot(s => { for (const k in I) delete I[k]; s.forEach(x => { I[x.id] = x.data(); }); listo = true; refrescar(); }, () => {});
   }).catch(() => {});
-  async function guardar(id, data) { try { await db.doc("incidencias/" + id).set(data); I[id] = data; return true; } catch (e) { toast("No se ha podido guardar. Revisa la conexión."); return false; } }
-  async function borrar(id) { try { await db.doc("incidencias/" + id).delete(); delete I[id]; return true; } catch (e) { toast("No se ha podido borrar."); return false; } }
+  async function guardar(id, data) { try { await db.doc("incidencias/" + id).set(data); const vuelve = !I[id]; I[id] = data; if (vuelve && window.DMpap) DMpap.vuelta("incidencias/" + id); return true; } catch (e) { toast("No se ha podido guardar. Revisa la conexión."); return false; } }
+  async function borrar(id) { try { if (window.DMpap) await DMpap.guarda("incidencias/" + id); await db.doc("incidencias/" + id).delete(); delete I[id]; return true; } catch (e) { toast("No se ha podido borrar."); return false; } }
 
   /* ---------- texto para Notion ---------- */
   function textoNotion(x) {

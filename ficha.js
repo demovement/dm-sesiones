@@ -90,7 +90,7 @@
   .fcard{border-radius:12px;border-top-width:0;box-shadow:none}
   .fcard .fh{padding:12px 12px 12px 8px;gap:8px}
   .fcard:not(.pleg) .fh{border-bottom:1px solid var(--line);margin-bottom:12px}
-  .fcard .ficon{width:36px;height:36px;border-radius:12px;background:var(--cc);color:#fff}
+  .fcard .ficon{width:36px;height:36px;border-radius:8px;background:var(--cc);color:#fff}
   .fcard .ficon svg{width:18px;height:18px}
   .fx-tt{display:flex;flex-direction:column;min-width:0}
   .fx-tt h2{font-size:17px!important;line-height:1.2}

@@ -75,7 +75,7 @@
   body.vis-hoy .bkver{white-space:nowrap}
   body.vis-hoy .bkver select{white-space:normal}
   body.vis-hoy .hsec{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
-  body.vis-hoy .hsec.hv2 h2,body.vis-hoy .hsec-week > .row h2{font-size:15px;font-weight:650}
+  body.vis-hoy .hsec.hv2 h2,body.vis-hoy .hsec-week > .row h2{font-size:17px;font-weight:650}
   body.vis-hoy .hv-cnt{font-family:var(--f-num);font-size:13px;font-weight:600}
   body.vis-hoy .hv-hint{font-size:13px}
   body.vis-hoy .hv2 .hlist,body.vis-hoy .hv2 .hvlist{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none!important}
@@ -130,7 +130,7 @@
   .vh-des{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 8px 8px} .vh-des:not(:has(> :not([hidden]))){display:none}
   .vh-des > :is(p,.hdone){margin:8px 0 0}
   html body.vis-hoy .vh-des :is(.hlist,.hvlist){border:0;border-radius:0;background:none}
-  .vh-des > .vh-h{display:flex;align-items:center;gap:8px;margin:4px 0 0;padding:0 8px}
+  .vh-des > .vh-h{display:flex;align-items:center;gap:12px;margin:8px 0 4px;padding:0 8px}
   .vh-des > .vh-h h2{margin:0;flex:1}
   .vh-lk{border:0;background:none;font:inherit;font-size:15px;font-weight:650;color:var(--accent);min-height:44px;min-width:44px;padding:0 4px;cursor:pointer}
   body.vis-hoy .hsec-hoy:not(.vh-ordena) :is(.hgrip,.hv-hint,.hwrap.vh-es){display:none!important}
@@ -156,7 +156,7 @@
   .bt-t > .btn{min-height:44px;width:100%;justify-content:center} .bt-t > small + .btn,.bt-t > b + .btn{margin-top:auto} .bt-t > :nth-last-child(2):not(.n){margin-bottom:12px}
   .bt-d{min-width:0;border:1px solid var(--accent);border-radius:12px;background:var(--surface);padding:4px;overflow:hidden}
   @media (min-width:1024px){ .bt{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px} .bt-u{grid-column:auto} .bt-t{padding:16px} .bt-t > button:only-child{padding:16px} .bt-w3{grid-column:span 3} .bt-w4{grid-column:span 4} .bt-w6{grid-column:span 6} .bt-w12{grid-column:span 12} }
-  .vh-mom > h2{margin:0 0 8px;font-size:15px;font-weight:650}
+  .vh-mom > .cab .cab-i{background:var(--surface)}
   .vh-mom .bt-d{padding:0;border:0;background:none;overflow:visible} .vh-mom .bt-d .hsec-pend > h2{display:none}
   .vh-sc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px} .vh-sc:has([aria-expanded="true"]){padding-bottom:12px}
   html body.vis-hoy .vh-sc .vh-sem{border:0;min-height:52px} html body.vis-hoy .vh-sc > :is(.hsec-week,.eh-eq){margin:0!important;border:0!important;padding:0!important;background:none!important}
@@ -266,7 +266,7 @@
     if (P.length < 2) S.vhOrd = false;
     const des = document.createElement("div"); des.className = "vh-des"; const h2 = sec.querySelector(":scope > h2"); if (h2) h2.remove(); des.append(...sec.children);
     const hw = P[0].closest(".hwrap"); if (hw) hw.classList.add("vh-es");
-    if (P.length > 1) des.insertAdjacentHTML("afterbegin", `<div class="vh-h"><h2>${S.vhOrd ? "Orden de hoy" : "Después"}</h2><button type="button" class="vh-lk" data-act="vh-ord">${S.vhOrd ? "Hecho" : "Ordenar"}</button></div>`);
+    if (P.length > 1) des.insertAdjacentHTML("afterbegin", `<div class="vh-h"><span class="cab-i" aria-hidden="true">${window.DMicon ? DMicon("users", 20) : ""}</span><h2>${S.vhOrd ? "Orden de hoy" : "Después"}</h2><button type="button" class="vh-lk" data-act="vh-ord">${S.vhOrd ? "Hecho" : "Ordenar"}</button></div>`);
     else if (F.length === 1) des.querySelectorAll(".hlist").forEach(x => { x.hidden = true; });
     sec.classList.toggle("vh-ordena", !!S.vhOrd); sec.classList.toggle("vh-dos", P.length > 1 || F.length > 1 || !!des.querySelector(".hdone"));
     const hd = des.querySelector(".hdone"), nd = hd ? +((hd.textContent.match(/\d+/) || [0])[0]) : F.filter(b => (S.sessions[b.dataset.id] || {}).estado === "hecha").length;
@@ -280,7 +280,7 @@
     if (nP) L.unshift({ t: `${pl(nP, "sesión pasada", "sesiones pasadas")} sin registrar`, s: "", b: `<button type="button" class="btn" data-act="vh-mom" aria-expanded="${!!S.vhMom}" aria-label="${S.vhMom ? "Cerrar" : "Ver"}: sesiones pasadas sin registrar">${S.vhMom ? "Cerrar" : "Ver"}</button>`, x: S.vhMom ? pen : "" });
     if (!L.length) { if (pen) pen.remove(); return; }
     const d = document.createElement("section"), W = anchos(L.length), num = t => { const x = /^(\d+) (.+)$/.exec(t); return x ? `<span class="n">${x[1]}</span><b>${esc(x[2].charAt(0).toUpperCase() + x[2].slice(1))}</b>` : `<b>${esc(t)}</b>`; }; d.className = "vh-mom"; d.setAttribute("aria-label", "Cuando tengas un momento");
-    d.innerHTML = `<h2>Cuando tengas un momento</h2><ul class="bt">${L.map((x, i) => `<li class="bt-t bt-w${W[i]}${i === L.length - 1 && L.length % 2 ? " bt-u" : ""}${x.x ? " on" : ""}">${num(x.t)}${x.s ? `<small>${x.s}</small>` : ""}${x.b}</li>${x.x ? `<li class="bt-d vh-x">${typeof x.x === "string" ? x.x : ""}</li>` : ""}`).join("")}</ul>`;
+    d.innerHTML = `${cab("history", "Cuando tengas un momento")}<ul class="bt">${L.map((x, i) => `<li class="bt-t bt-w${W[i]}${i === L.length - 1 && L.length % 2 ? " bt-u" : ""}${x.x ? " on" : ""}">${num(x.t)}${x.s ? `<small>${x.s}</small>` : ""}${x.b}</li>${x.x ? `<li class="bt-d vh-x">${typeof x.x === "string" ? x.x : ""}</li>` : ""}`).join("")}</ul>`;
     if (pen) { if (S.vhMom) d.querySelector(".vh-x").append(pen); else pen.remove(); }
     sec.after(d);
   }

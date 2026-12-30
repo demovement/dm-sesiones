@@ -68,10 +68,10 @@
   /* A tener en cuenta */
   .rz-aten{padding:12px 52px 12px 16px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-left:6px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--surface));border-radius:12px}
   .rz-aten.ok{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,var(--surface))}
-  .rz-ah{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-  .rz-ah .i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--warn);color:#fff}
+  .rz-ah{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+  .rz-ah .i{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--warn);color:#fff}
   .rz-aten.ok .rz-ah .i{background:var(--ok)}
-  .rz-ah h2{margin:0;font-size:20px;flex:1;min-width:0}
+  .rz-ah h2{margin:0;font-size:17px;flex:1;min-width:0}
   .rz-ah .n{flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:12px;background:var(--warn);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center}
   .rz-ab{display:grid;gap:8px;font-size:15px;line-height:1.4}
   .rz-ab > *{margin:0!important}
@@ -87,7 +87,7 @@
   /* Resto de bloques: misma pinta de «tarjeta» que Próxima / A tener en cuenta / Plan */
   .rz .fcard{border-radius:12px;overflow:hidden}
   .rz .fcard > .fh{padding:12px 12px 12px 16px;min-height:68px;gap:12px;align-items:center}
-  .rz .fcard .ficon{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--cc) 14%,var(--surface));color:var(--cc)}
+  .rz .fcard .ficon{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center}
   .rz .fcard .ficon svg{width:20px;height:20px}
   .rz .fcard .fx-tt{min-width:0;flex:1}
   .rz .fcard .fx-tt h2{font-size:17px;line-height:1.2}
@@ -108,9 +108,9 @@
   .rz .tendc{margin:0;padding:12px 52px 16px 16px;border:1px solid color-mix(in srgb,#4341EC 35%,var(--line));border-left:6px solid #4341EC;border-radius:12px;background:color-mix(in srgb,#4341EC 5%,var(--surface))}
   .rz .tendc .tdh{margin:0 0 8px;gap:8px;flex-wrap:nowrap}
   .rz .tendc .tdh > b,.rz .tendc .tdh > .small{display:none}
-  .rz .tendc .rz-th{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
-  .rz .tendc .rz-th .i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#4341EC;color:#fff}
-  .rz .tendc .rz-th h2{margin:0;font-size:20px;line-height:1.15}
+  .rz .tendc .rz-th{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+  .rz .tendc .rz-th .i{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:#4341EC;color:#fff}
+  .rz .tendc .rz-th h2{margin:0;font-size:17px;line-height:1.15}
   .rz .tendc .rz-th .n{flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:12px;background:#4341EC;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center}
   .rz .tendc .tdh .btn{flex:none}
   .rz .tendc .tdr{background:var(--surface);border:1px solid color-mix(in srgb,#4341EC 22%,var(--line));border-left:4px solid #4341EC;border-radius:12px;padding:8px 12px;margin-top:8px;flex-wrap:wrap}

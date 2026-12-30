@@ -40,13 +40,14 @@
   const num = k => { const [ser, mi, ma, , t, d] = N[k], x = v(k), e = eco(k); return `<li class="aj-n"><div class="aj-t"><label for="aj-${k}">${t}</label><p id="aj-d-${k}">${d}</p>${e ? `<p class="aj-e">${esc(e)}</p>` : ""}</div>
       <div class="aj-c"><div class="aj-st"><button type="button" class="btn" data-act="aj-paso" data-k="${k}" data-d="-1" aria-label="${t}: un día menos"${x <= mi ? " disabled" : ""}>−</button><input id="aj-${k}" data-aj="${k}" type="number" inputmode="numeric" min="${mi}" max="${ma}" value="${x}" aria-describedby="aj-d-${k}"><button type="button" class="btn" data-act="aj-paso" data-k="${k}" data-d="1" aria-label="${t}: un día más"${x >= ma ? " disabled" : ""}>+</button><span>días</span></div>
       ${x !== ser ? `<button type="button" class="aj-l" data-act="aj-serie" data-k="${k}">Volver a ${ser}</button>` : ""}</div></li>`; };
-  const fila = ([t, s, b, a, al]) => `<li><div class="aj-t"><b>${t}</b><p${al ? ` class="aj-al"` : ""}>${esc(s)}</p></div><button type="button" class="btn" data-act="${a}" aria-label="${b}: ${t}">${b}</button></li>`;
+  const fila = ([t, s, b, a, al, v]) => `<li><div class="aj-t"><b>${t}</b><p${al ? ` class="aj-al"` : ""}>${esc(s)}</p></div><button type="button" class="btn" data-act="${a}"${v ? ` data-v="${v}"` : ""} aria-label="${b}: ${t}">${b}</button></li>`;
   function filas() {
     const P = window.DM && DM.porAprobar, c = window.DMcentro && DMcentro.copia, E = (S.config && S.config.etiquetas) || [], M = (S.config && S.config.notionMeses) || {}, h = today().slice(0, 7), sig = addDays(h + "-28", 5).slice(0, 7);
     const mes = m => new Date(m + "-15T12:00:00").toLocaleDateString("es-ES", { month: "long" }), d = c && c.fecha ? daysBetween(c.fecha, today()) : 0, tarde = !!(c === null || c && d >= v("copiaCada"));
     return { a: [
       ["Personas y copias", P && P.length ? `${pl(P.length, "persona espera", "personas esperan")} aprobación` : "Quién entra en la app y qué puede hacer", "Abrir", "bk-team", P && P.length],
-      ["Copia de seguridad", c === undefined ? "Mirando cuándo se hizo la última…" : c && c.fecha ? `Última: ${fmt(c.fecha)}, ${d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`}${c.por ? `. La hizo ${c.por}` : ""}` : "Todavía no hay ninguna apuntada", "Hacer copia", "co-ir", tarde]
+      ["Copia de seguridad", c === undefined ? "Mirando cuándo se hizo la última…" : c && c.fecha ? `Última: ${fmt(c.fecha)}, ${d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`}${c.por ? `. La hizo ${c.por}` : ""}` : "Todavía no hay ninguna apuntada", "Hacer copia", "co-ir", tarde],
+      ...(window.DMpap ? [["Papelera", `Lo borrado se guarda ${DMpap.DIAS} días`, "Abrir", "nav", false, "papelera"]] : [])
     ], b: [
       ["Etiquetas de clientes", E.length ? pl(E.length, "etiqueta", "etiquetas") : "Todavía no hay ninguna", "Gestionar", "et-gestor"],
       ["Enlace de incidencias", `${cap(mes(h))}: ${M[h] ? "puesto" : "falta"}. ${cap(mes(sig))}: ${M[sig] ? "puesto" : "sin poner"}`, "Cambiar", "inc-enlace", !M[h]],
@@ -58,9 +59,9 @@
     if (!adm()) return `<div class="aj"><h1>Ajustes</h1>${vacio("Esta pantalla es solo para admins.", "nav", "Ir a Hoy", "hoy")}</div>`;
     const F = filas();
     return `<div class="aj"><h1>Ajustes</h1><p class="aj-s">Lo que cambies aquí vale para todo el equipo.</p><div class="aj-g">
-      <section class="card aj-pl" aria-labelledby="aj-h1"><h2 id="aj-h1">Avisos y plazos</h2><ul>${Object.keys(N).map(num).join("")}</ul></section>
-      <div class="aj-d"><section class="card" aria-labelledby="aj-h2"><h2 id="aj-h2">Personas y datos</h2><ul>${F.a.map(fila).join("")}</ul></section>
-      <section class="card" aria-labelledby="aj-h3"><h2 id="aj-h3">Organización</h2><ul>${F.b.map(fila).join("")}</ul></section></div></div></div>`;
+      <section class="card aj-pl" aria-labelledby="aj-h1">${cab("today", "Avisos y plazos", "", "aj-h1")}<ul>${Object.keys(N).map(num).join("")}</ul></section>
+      <div class="aj-d"><section class="card" aria-labelledby="aj-h2">${cab("users", "Personas y datos", "", "aj-h2")}<ul>${F.a.map(fila).join("")}</ul></section>
+      <section class="card" aria-labelledby="aj-h3">${cab("sliders", "Organización", "", "aj-h3")}<ul>${F.b.map(fila).join("")}</ul></section></div></div></div>`;
   }
   function pinta() {
     const m = $("#main"); if (!m || S.view !== "ajustes") return; const h = html(), ya = m.querySelector(":scope > .aj"); if (ya && ya._h === h) return;
@@ -81,7 +82,6 @@
   .aj h1{margin:0}.aj-s{margin:4px 0 16px;font-size:15px;color:var(--muted)}
   .aj-g,.aj-d{display:grid;gap:16px;align-items:start}
   @media (min-width:1024px){.aj-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .aj h2{margin:0 0 4px;font-size:15px;font-weight:700}
   .aj ul{list-style:none;margin:0;padding:0}
   .aj li{display:flex;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line)}.aj li:first-child{border-top:0}.aj li:last-child{padding-bottom:0}
   .aj-t{flex:1;min-width:0}.aj-t b,.aj-t label{display:block;font-size:15px;font-weight:650;color:var(--ink)}

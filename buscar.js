@@ -19,6 +19,7 @@
   const SITIOS = [
     ["Hoy", "Sesiones del día", "inicio agenda siguiente", "today", () => { S.ce = false; go("hoy"); }],
     ["Centro", "Hoy", "equipo resumen direccion actua", "grid", () => { S.ce = true; go("hoy"); }, adm],
+    ["Calendario del equipo", "Menú de cuenta", "semana horario entrenadores quien entrena agenda", "calendar", () => A["cq-ir"](), () => !!window.DMcalEq && dmAdmin()],
     ["Clientes: lista", "Clientes", "personas buscar", "users", () => go("clientes")],
     ["Clientes: fases", "Clientes", "tablero columnas ammma dashboard", "grid", () => go("panel")],
     ["Clientes con notas pendientes", "Clientes", "solucionar filtro", "note", () => { S.etN = true; S.etF = []; S.cq = ""; S.cf = "todos"; go("clientes"); }],
@@ -43,6 +44,7 @@
     ["Incidencias", "Hoy", "notion pendiente", "alert", () => { S.ce = false; DMdh.abrir("incid"); }],
     ["Enlace de incidencias", "Menú de cuenta", "notion mes tabla cambiar", "link", act("inc-enlace"), adm],
     ["Ajustes", "Menú de cuenta", "configuracion plazos dias aviso sin venir vacaciones copia opciones", "sliders", nav("ajustes"), () => adm() && !!window.DMaj],
+    ["Papelera", "Menú de cuenta", "recuperar borrado eliminado restaurar deshacer", "trash", nav("papelera"), () => !!window.DMpap],
     ["Personas y copias", "Menú de cuenta", "copia seguridad exportar importar equipo permisos cuentas aprobar", "save", act("bk-team"), adm],
     ["Guía de uso", "Menú de cuenta", "ayuda como funciona instrucciones", "help", nav("guia")],
     ["Guía de la valoración inicial", "Guía", "isa goniometria dinamometria test postura", "help", () => { S.guiaTab = "val"; go("guia"); }],

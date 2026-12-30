@@ -234,3 +234,9 @@ create policy "ajustes: edita admin" on public.docs as restrictive for update to
 drop policy if exists "ajustes: borra admin" on public.docs;
 create policy "ajustes: borra admin" on public.docs as restrictive for delete to authenticated
   using (not (collection = 'config' and id = 'ajustes') or privado.mi_rol() = 'admin');
+
+-- 12) Papelera (colección papelera: copia de lo borrado durante 30 días): todo el equipo guarda, lee y recupera; solo un admin borra para siempre (dic. 2026)
+-- Regla restrictiva: se suma a las de 7b. Se puede ejecutar más de una vez. Para quitarla: la línea «drop policy».
+drop policy if exists "papelera: borra admin" on public.docs;
+create policy "papelera: borra admin" on public.docs as restrictive for delete to authenticated
+  using (collection <> 'papelera' or privado.mi_rol() = 'admin');

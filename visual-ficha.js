@@ -96,16 +96,16 @@
   body.vis-fic #main .tendc .tdh .spacer{flex:0 0 0!important;min-width:0!important}
   body.vis-fic #main .tendc .tdh .rz-th{flex:1 1 auto!important}
   body.vis-fic #main .fcard .fx-tt small{color:var(--muted)!important;font-weight:500!important}
-  body.vis-fic #main .fcard .ficon{background:var(--surface-2)!important;color:var(--muted)!important;box-shadow:none!important}
-  body.vis-fic #main .fcard .ficon svg{color:var(--muted)!important}
+  body.vis-fic #main .fcard .ficon{background:var(--accent-soft)!important;color:var(--accent)!important;box-shadow:none!important}
+  body.vis-fic #main .fcard .ficon svg{color:inherit!important}
   body.vis-fic #main .fcard .fmeta{background:var(--surface-2)!important;color:var(--muted)!important;font-family:var(--f-num)}
   @media (max-width:900px){
-    body.vis-fic #main .fcard .fh .ficon,body.vis-fic #main .tendc .rz-th > span:first-child{display:none!important}
     body.vis-fic #main .fcard .fh{gap:4px!important}
     body.vis-fic #main .fcard .fh > h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
     body.vis-fic #main .fcard .fh .fold,body.vis-fic #main .fcard .fh .rz-grip{flex:none!important}
     body.vis-fic #main .fcard .fh .btn.sm{padding-left:8px!important;padding-right:8px!important}
   }
+  @media (max-width:480px){body.vis-fic #main .fcard .fh .ficon,body.vis-fic #main .tendc .rz-th > span:first-child,body.vis-fic #main .rz-ah .i,.fi-c > header > svg{display:none!important}}
   body.vis-fic #main .rz-grip,body.vis-fic #main .cdrag{opacity:.45;color:var(--muted)!important}
   body.vis-fic #main .rz-grip:hover,body.vis-fic #main .cdrag:hover,body.vis-fic #main .rz-grip:focus-visible{opacity:1}
   /* Próxima sesión */
@@ -116,7 +116,7 @@
   body.vis-fic #main .rz-aten{background:var(--warn-soft)!important;border-color:transparent!important}
   body.vis-fic #main .rz-aten.ok{background:var(--surface)!important;border-color:var(--line)!important}
   body.vis-fic #main .rz-aten.ok .rz-ah .i{color:var(--ok)!important}
-  body.vis-fic #main .rz-aten .rz-ah .i{background:transparent!important;color:var(--warn)!important;box-shadow:none!important}
+  body.vis-fic #main .rz-aten .rz-ah .i{background:color-mix(in srgb,currentColor 12%,transparent)!important;color:var(--warn)!important;box-shadow:none!important}
   body.vis-fic #main .rz-aten .rz-ah .n{background:var(--warn)!important;color:#fff!important;font-family:var(--f-num)}
   body.vis-fic #main .rz-aten .rz-ab > :not(.nk){background:transparent!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--warn) 22%,transparent)!important;
     border-radius:0!important;box-shadow:none!important;padding:12px 0!important;margin:0!important}
@@ -125,7 +125,7 @@
   /* Tendencias articulares: tarjeta normal */
   body.vis-fic #main .tendc{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
   body.vis-fic #main .tendc::before{display:none!important}
-  body.vis-fic #main .tendc .tch-i,body.vis-fic #main .tendc .rz-th > span:first-child{background:var(--surface-2)!important;color:var(--muted)!important}
+  body.vis-fic #main .tendc .tch-i,body.vis-fic #main .tendc .rz-th > span:first-child{background:var(--accent-soft)!important;color:var(--accent)!important}
   /* Plan mes a mes: objetivo del mes en verde */
   body.vis-fic #main .pmv-lp{background:none!important;border:0!important;padding:0!important}
   body.vis-fic #main .pmv-pri{border-left:3px solid var(--ok)!important;background:var(--ok-soft)!important}
@@ -206,8 +206,8 @@
   .fi-orig{display:none!important}
   .fi{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
   body.vis-fic #main .fi-c{margin:0!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:16px}
-  .fi-c > header{display:flex;align-items:center;gap:8px;min-height:24px}
-  .fi-c > header > svg{flex:none;color:var(--accent)}
+  .fi-c > header{display:flex;align-items:center;gap:12px;min-height:36px}
+  .fi-c > header > svg{flex:none;box-sizing:border-box;width:36px;height:36px;padding:8px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
   .fi-c > header h2{margin:0;flex:1;min-width:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
   .fi-d,.fi-n{font-size:13px;font-weight:600;color:var(--muted)} .fi-n{color:var(--bad)}
   .fi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px 12px;align-items:start}

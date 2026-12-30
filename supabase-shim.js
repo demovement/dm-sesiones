@@ -141,7 +141,7 @@
         async get() { await ensure(coll); return docSnap(coll, id); },
         async set(data) {
           const d = clone(data);
-          if (coll === "sessions" && d && me) {
+          if (coll === "sessions" && d && me && !(window.DMpap && DMpap.tal.has("sessions/" + id))) {
             // quién creó y quién registró cada sesión (para el histórico por entrenador y las sustituciones)
             const prev = cache.sessions && cache.sessions.get(id);
             if (!d.creadaPor) d.creadaPor = (prev && prev.creadaPor) || me.nombre;
@@ -292,7 +292,7 @@
         if (error) throw error; if (!data.length) break;
         data.forEach(d => m.set(clave(d), d)); from += data.length; if (avisa) avisa(Math.min(m.size, n), n);
       }
-      if (m.size >= await total()) return [...m.values()].filter(d => clave(d) !== "config/copia"); // si alguien ha guardado algo a la vez, se repite. config/copia = cuándo se hizo la última: ni se exporta ni se compara
+      if (m.size >= await total()) return [...m.values()].filter(d => clave(d) !== "config/copia" && d.collection !== "papelera"); // si alguien ha guardado algo a la vez, se repite. config/copia = cuándo se hizo la última: ni se exporta ni se compara; la papelera (papelera.js) tampoco
     }
     throw new Error("No han llegado todos los datos");
   }

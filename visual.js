@@ -16,11 +16,11 @@
   H.classList.add("vis");
 
   /* ---------- tokens claro / oscuro ---------- */
-  const DARK = `--bg:#0f1014;--surface:#181a20;--surface-2:#20232b;--ink:#ecedf1;--muted:#9a9eab;--line:#2a2d36;--grey:#5c6170;
+  const DARK = `--bg:#0f0f1a;--surface:#181a20;--surface-2:#20232b;--ink:#ecedf1;--muted:#9a9eab;--line:#2a2d36;--grey:#5c6170;
     --accent:#A1A0F5;--accent-ink:#0f1014;--accent-soft:#23264a;--ok:#2fa866;--ok-soft:#13261a;--warn:#e0a84a;--warn-soft:#2b2414;
     --vis-acc-fill:#4341EC;--vis-acc-fill-ink:#fff;--shadow:none;color-scheme:dark;--pain:#F08A55;--bad:#EE6B6B;`;
   const css = `
-  html.vis{--bg:#f6f6f8;--surface:#fff;--surface-2:#f1f1f5;--ink:#14151a;--muted:#5f6370;--line:#e7e8ec;--grey:#c3c5cc;
+  html.vis{--bg:#f3f3fc;--surface:#fff;--surface-2:#f1f1f5;--ink:#14151a;--muted:#5f6370;--line:#e7e8ec;--grey:#c3c5cc;
     --accent:#4341EC;--accent-ink:#fff;--accent-soft:#eef0ff;--ok:#137038;--ok-soft:#ecf8f0;--warn:#a55a0c;--warn-soft:#fdf6e8;--pain:#a94818;--bad:#b42f2f;
     --vis-acc-fill:#4341EC;--vis-acc-fill-ink:#fff;
     --f-num:var(--f-body); /* letra: Roboto, la de la marca para web. Se carga y se define en index.html (--f-body, --f-display) */

@@ -77,7 +77,7 @@
     const cal = k === "eq" ? mesHtml(k, E.mes, porDia, finde, E, max)
       : `<div class="eh-3">${M.map(m => `<div class="eh-uno${m === E.mes ? " sel" : ""}"><h3>${nomMes(m)} <small class="num">${cuenta(m).length}</small></h3>${mesHtml(k, m, porDia, finde, E, max)}</div>`).join("")}</div>`;
     const visto = k === "eq" && E.dia.slice(0, 7) !== E.mes ? "" : listaDia(k, E, porDia);
-    return `<section class="card eh ${k === "eq" ? "eh-eq" : "eh-cli"}" data-k="${k}">${k === "eq" ? cambio() : ""}<h2>Entrenos hechos</h2><p class="eh-s">${res}</p>${pest}${cal}${visto || (enV.length ? `<p class="eh-h">Toca un día marcado para ${k === "eq" ? "ver quién entrenó" : "abrir esa sesión"}.</p>` : `<p class="eh-h">No hay entrenos registrados en estos 3 meses.</p>`)}</section>`;
+    return `<section class="card eh ${k === "eq" ? "eh-eq" : "eh-cli"}" data-k="${k}">${k === "eq" ? cambio() : ""}${cab("today", "Entrenos hechos")}<p class="eh-s">${res}</p>${pest}${cal}${visto || (enV.length ? `<p class="eh-h">Toca un día marcado para ${k === "eq" ? "ver quién entrenó" : "abrir esa sesión"}.</p>` : `<p class="eh-h">No hay entrenos registrados en estos 3 meses.</p>`)}</section>`;
   }
   const html = k => tarjeta(k, k === "eq" ? delEquipo() : hechas().filter(s => s.clientId === S.eh.cid));
 
@@ -206,7 +206,7 @@
   .eh-sw button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 0 0 1px var(--line)}
   .eh-ms .ct{display:none} @media (max-width:480px){ .eh-ms .lg{display:none!important} .eh-ms .ct{display:inline-block} }
   .eh.fx-off{display:none!important}
-  .eh h2{margin:0}
+  .eh .cab{margin:0}
   .eh-s{margin:4px 0 12px;font-size:15px;color:var(--muted)} .eh-s b{color:var(--ink)}
   .eh-p{display:flex;align-items:center;gap:4px;margin:0 0 8px;max-width:560px}
   .eh-m{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
@@ -239,7 +239,7 @@
   @media (max-width:760px){ .eh-d{flex-direction:column;align-items:center;justify-content:center;align-content:center;flex-wrap:nowrap;gap:0} .eh-ms button{flex-direction:column} }
   @media (min-width:761px){
     .eh-eq .eh-d{min-height:112px;padding:4px 8px;align-content:flex-start} .eh-eq .eh-ns{display:block}
-    .eh-cli:not(.fx-off){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px} .eh-cli > *{grid-column:1/-1} .eh-cli > h2,.eh-cli > .eh-s{grid-column:1} .eh-cli > .eh-p{grid-column:2;grid-row:1/3;align-self:center} .eh-cli .eh-ms{display:none}
+    .eh-cli:not(.fx-off){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px} .eh-cli > *{grid-column:1/-1} .eh-cli > .cab,.eh-cli > .eh-s{grid-column:1} .eh-cli > .eh-p{grid-column:2;grid-row:1/3;align-self:center} .eh-cli .eh-ms{display:none}
     .eh-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px} .eh-3 .eh-uno{display:block} .eh-uno h3{display:block;margin:0 0 4px;font-size:15px}
     .eh-cli .eh-d{min-height:44px;flex-direction:column;align-items:center;justify-content:center;flex-wrap:nowrap;gap:0}
   }`;

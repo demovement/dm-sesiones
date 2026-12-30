@@ -121,6 +121,7 @@
   .lado .brand{flex:none;padding:12px 16px 8px;align-items:center}.lado .brand .logo{height:44px}.lado .brand > span{font-size:17px;padding-left:4px}
   .la-sc{flex:1;min-height:0;overflow-y:auto;padding:0 8px;scrollbar-width:thin}
   .la-g{margin:0;padding:12px 12px 4px;font-size:13px;line-height:1.25;font-weight:650;color:var(--muted)}
+  @media (max-height:860px){.la-g{padding:4px 12px 0}}
   html body.con-lado .lado #tabs.tabs{display:flex;flex-direction:column;gap:0;margin:0;padding:0;border:0;border-radius:0;background:none}
   html body.con-lado .lado #tabs.tabs button,html body.con-lado .la-mas button,html body.con-lado .la-pl{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;margin:0;padding:8px 12px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer}
   html body.con-lado .la-mas{display:flex;flex-direction:column;gap:0}
@@ -167,7 +168,7 @@
      No duplica nada: mueve el logo y las pestañas de siempre, y copia de la cuenta las entradas de LADO (allí se ocultan mientras está el lateral).
      Lo que otros archivos añadan a #tabs sale solo. Plegado o no, se recuerda en este dispositivo (dm-lado). */
   const mqL = matchMedia("(min-width:1120px) and (pointer:fine)"), mqA = matchMedia("(min-width:1280px)");
-  const LADO = [["Trabajo", ['[data-v="plantillas"]', '[data-v="historico"]', '[data-act="mc-open-menu"]']], ["Equipo", ['[data-act="cm-lista"]', '[data-v="ajustes"]', '[data-act="bk-team"]']], ["Ayuda", ['[data-v="guia"]']]];
+  const LADO = [["Trabajo", ['[data-v="calendario"]', '[data-v="plantillas"]', '[data-v="historico"]', '[data-act="mc-open-menu"]']], ["Equipo", ['[data-act="cm-lista"]', '[data-v="ajustes"]', '[data-act="bk-team"]']], ["Ayuda", ['[data-v="guia"]']]];
   const CORTO = { "Calculadora de RM": "RM", "Notas y comunicados": "Notas", "Personas y copias": "Personas" }; // con el menú plegado
   const conLado = () => mqL.matches && !!(window.DM && DM.me);
   const plegado = () => !mqA.matches || localStorage.getItem("dm-lado") === "min";
@@ -181,7 +182,7 @@
     const n = document.querySelector("#dmx-team .dmx-badge"), num = n && !n.hidden ? n.textContent.trim() : ""; let h = "";
     LADO.forEach(([t, S_]) => { const aj = pop.querySelector('[data-v="ajustes"]'), B = S_.map(s => pop.querySelector(s)).filter(x => x && !(aj && x.dataset.act === "bk-team")); if (!B.length) return; h += `<p class="la-g">${t}</p>`;
       B.forEach(b => { b.classList.add("en-lado"); const c = b.cloneNode(true); c.classList.remove("en-lado"); c.removeAttribute("aria-current"); c.removeAttribute("role"); c.removeAttribute("tabindex"); const tx = c.textContent.trim(), ic = c.querySelector("svg"); c.innerHTML = `${ic ? ic.outerHTML : ""}<span class="la-l">${esc(tx)}</span><span class="la-c">${esc(CORTO[tx] || tx)}</span>`; if (CORTO[tx]) c.title = tx; const v = c.dataset.v; if (v && (v === S.view || v === "plantillas" && S.view === "plantilla")) c.setAttribute("aria-current", "page"); if ((c.dataset.act === "bk-team" || v === "ajustes") && num) c.insertAdjacentHTML("beforeend", `<span class="la-n" aria-label="${esc(num)} por aprobar">${esc(num)}</span>`); h += c.outerHTML; }); });
-    if (pop.querySelector('[data-v="ajustes"]')) pop.querySelectorAll('[data-act="bk-team"],[data-act="inc-enlace"],[data-act="smg-hir"]').forEach(b => b.classList.add("en-lado")); // están dentro de Ajustes
+    if (pop.querySelector('[data-v="ajustes"]')) pop.querySelectorAll('[data-act="bk-team"],[data-act="inc-enlace"],[data-act="smg-hir"],[data-v="papelera"]').forEach(b => b.classList.add("en-lado")); // están dentro de Ajustes
     const ej = pop.querySelector('[data-v="ejercicios"]'); if (ej) ej.classList.add("en-lado"); // en ordenador ya es una pestaña
     pop.querySelectorAll(".bkm-g").forEach(g => { let x = g.nextElementSibling, queda = false; while (x && !x.matches(".bkm-g")) { if (!x.matches(".en-lado")) queda = true; x = x.nextElementSibling; } g.classList.toggle("en-lado", !queda); });
     if (m._h !== h) { const f = m.contains(document.activeElement) ? document.activeElement.dataset : null; m.innerHTML = m._h = h; if (f) { const b = [...m.querySelectorAll("button")].find(x => x.dataset.act === f.act && x.dataset.v === f.v); if (b) b.focus({ preventScroll: true }); } }
@@ -199,7 +200,7 @@
     else if (brand && tabs.previousElementSibling !== brand) brand.after(tabs);
   }
   [mq, mqL, mqA].forEach(x => x.addEventListener("change", () => { colocarTabs(); if (window.DM && DM.me) scheduleRender(); }));
-  const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "ejercicios", "guia", "ajustes"];
+  const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "ejercicios", "guia", "ajustes", "calendario", "papelera"];
 
   /* ---------- menú de cuenta ---------- */
   const ROL = { admin: "Admin", entrenador: "Entrenador/a" };
