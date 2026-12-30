@@ -2202,9 +2202,14 @@ function onData(name){
   scheduleRender();
 }
 let rq = false;
-function scheduleRender(){ if(rq) return; rq = true; requestAnimationFrame(()=>{ rq=false; if(isEditingFocus()){ S.pendingRender=true; if(S.view==="panel") renderBoard(); return; } render(); }); }
+/* Con el dedo o el ratón apretado no se repinta: el botón cambiaría debajo y el toque se perdería. trasToque(fn) espera a que se suelte (máx. 4 s). */
+let TOQUE = 0;
+{ const suelto = () => { const t = TOQUE; setTimeout(()=>{ if(TOQUE===t) TOQUE = 0; }, 80); };
+  addEventListener("pointerdown", ()=>{ TOQUE = Date.now(); }, true); addEventListener("pointerup", suelto, true); addEventListener("pointercancel", suelto, true); }
+function trasToque(fn){ if(!TOQUE || Date.now()-TOQUE > 4000) return fn(); setTimeout(()=>trasToque(fn), 40); }
+function scheduleRender(){ if(rq) return; rq = true; requestAnimationFrame(()=>{ rq=false; if(TOQUE && !isEditingFocus()){ trasToque(scheduleRender); return; } if(isEditingFocus()){ S.pendingRender=true; if(S.view==="panel") renderBoard(); return; } render(); }); }
 function isEditingFocus(){ const a=document.activeElement; return a && $("#main").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=="checkbox"; }
-document.addEventListener("focusout", ()=> { if(S.rendering) return; setTimeout(()=>{ if(S.pendingRender && !isEditingFocus()){ S.pendingRender=false; render(); } }, 30); });
+document.addEventListener("focusout", ()=> { if(S.rendering) return; setTimeout(()=>trasToque(()=>{ if(S.pendingRender && !isEditingFocus()){ S.pendingRender=false; render(); } }), 30); });
 
 /* ---------- Navegación ---------- */
 function go(view, opts={}){
@@ -3319,7 +3324,7 @@ Object.assign(A, {
   "res-ver": el => { const rs=(S.draft.data.resumenes||[]); const cur = S.resIdx!==undefined?S.resIdx:rs.length-1; S.resIdx = Math.max(0, Math.min(rs.length-1, cur + Number(el.dataset.v))); render(); }
 });
 /* Recalcular LSI y referencias al salir de un campo numérico */
-document.addEventListener("focusout", ev=>{ if(S.rendering || !ev.target.isConnected) return; if(ev.target.dataset && ev.target.dataset.reBlur!==undefined){ setTimeout(()=>{ if(!S.rendering) render(); }, 0); } });
+document.addEventListener("focusout", ev=>{ if(S.rendering || !ev.target.isConnected) return; if(ev.target.dataset && ev.target.dataset.reBlur!==undefined){ setTimeout(()=>trasToque(()=>{ if(!S.rendering) render(); }), 0); } });
 
 /* ---------- Edad y cumpleaños ---------- */
 function edad(iso){ if(!iso) return null; const b=new Date(iso+"T12:00:00"), t=new Date(today()+"T12:00:00"); let a=t.getFullYear()-b.getFullYear(); if(t.getMonth()<b.getMonth() || (t.getMonth()===b.getMonth() && t.getDate()<b.getDate())) a--; return a>=0&&a<120?a:null; }
@@ -3770,7 +3775,10 @@ function rememberEj(name, el){
     return; }
   guardar();
 }
-document.addEventListener("change", ev=>{ const el=ev.target; if(el.classList && el.classList.contains("c-ej")) rememberEj(el.value, el); });
+document.addEventListener("change", ev=>{ const el=ev.target; if(!(el.classList && el.classList.contains("c-ej"))) return; const v = el.value, p = el.dataset.f;
+  if(!TOQUE){ rememberEj(v, el); return; }
+  /* primero el botón que se está tocando; la pregunta por nombres parecidos, después (y solo si ese ejercicio sigue ahí y no se ha abierto otra ventana) */
+  trasToque(()=>{ if($("#modal").innerHTML) return; if(p && S.draft && String(p.split(".").reduce((o,k)=>o==null?o:o[k], S.draft.data)??"").trim()!==v.trim()) return; rememberEj(v, el); }); });
 
 /* ---------- Catálogo de ejercicios: corregir, unificar, borrar ---------- */
 function lev(a, b, max){

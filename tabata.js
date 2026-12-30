@@ -22,7 +22,7 @@
   const reparto = it => { const p = plan(it), n = p.ej.length; if (n < 2) return ""; return p.r % n ? `Se alternan por rondas. Con ${p.r} rondas no salen las mismas para cada uno.` : `Se alternan por rondas: ${p.r / n} para cada uno.`; };
   const pie = it => `<b>${dura(it)}</b>${reparto(it) ? ` · ${reparto(it)}` : ""}`;
   function ficha(row, it, h) {
-    const ed = document.createElement("div"); ed.innerHTML = `<button type="button" class="vd-ok" data-act="vd-ed" data-k="">Hecho</button>`;
+    const ed = document.createElement("div"); ed.innerHTML = `<button type="button" class="vd-ok" data-act="tb-fin">Hecho</button>`;
     const tit = document.createElement("b"); tit.className = "tb-t"; tit.textContent = "Tabata";
     const L = it.tab.ej.length ? it.tab.ej : [""];
     const lista = h.D("tb-l", ...L.map((x, i) => { const e = document.createElement("input"); e.className = "tb-ej"; e.dataset.i = i; e.setAttribute("list", "dl-ej"); e.value = x; e.placeholder = i ? "Otro ejercicio" : "Ejercicio"; e.setAttribute("aria-label", `Ejercicio ${i + 1} de la Tabata`); const c = h.D("tb-li", h.nombreCaja(e)); if (L.length > 1) c.insertAdjacentHTML("beforeend", `<button type="button" class="iconbtn" data-act="tb-quita" data-i="${i}" aria-label="Quitar ${esc(x || "este ejercicio")}">×</button>`); return c; }));
@@ -41,9 +41,15 @@
   function guarda(x, pinta) { pega(x.it); queueSave(); if (pinta) { render(); return; } const i = x.row.querySelector(".tb-inf"); if (i) i.innerHTML = pie(x.it); const p = plan(x.it); x.row.querySelectorAll('[data-act="tb-pre"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === `${p.w}/${p.d}/${p.r}`))); }
   const pon = (it, k, v) => { if (k === "r") it.series = String(Math.min(40, Math.max(1, v))); else it.tab[k] = Math.min(300, Math.max(k === "w" ? 5 : 0, v)); };
   document.addEventListener("input", ev => { const t = ev.target; if (!t.matches || !t.matches("#blocks .tb-ej,#blocks .tb-n")) return; const x = de(t); if (t.matches(".tb-ej")) lee(x); else { const v = ent(t.value, null); if (v === null) return; pon(x.it, t.dataset.k, v); } guarda(x); });
-  document.addEventListener("change", ev => { const t = ev.target; if (!t.matches) return; if (t.matches("#blocks .tb-ej")) { if (t.value.trim() && typeof rememberEj === "function") rememberEj(t.value, t); } else if (t.matches("#blocks .tb-n")) { const p = plan(de(t).it); t.value = p[t.dataset.k]; } });
+  document.addEventListener("change", ev => { const t = ev.target; if (!t.matches) return; if (t.matches("#blocks .tb-ej")) nuevos.add(t.value.trim()); else if (t.matches("#blocks .tb-n")) { const p = plan(de(t).it); t.value = p[t.dataset.k]; } });
   document.addEventListener("keydown", ev => { const t = ev.target; if (ev.key !== "Enter" || ev.isComposing || !t.matches || !t.matches("#blocks .tb-ej")) return; const r = t.closest(".item"), i = +t.dataset.i; setTimeout(() => { const z = r.querySelector(`.tb-ej[data-i="${i + 1}"]`) || r.querySelector(".tb-n"); if (z) { z.focus(); z.select(); } }, 30); });
   const foco = (x, s) => setTimeout(() => { const e = document.querySelector(`#blocks .item[data-b="${x.bi}"][data-i="${x.ii}"] ${s}`); if (e) e.focus(); }, 60);
+  /* los nombres nuevos se guardan en la lista del equipo al pulsar «Hecho»: si se parecen a otro, la app pregunta, y a mitad de escribir se comía el toque */
+  const nuevos = new Set();
+  A["tb-fin"] = el => { const x = de(el); lee(x); x.it.tab.ej = x.it.tab.ej.filter(Boolean); guarda(x); const b = document.createElement("button"); b.dataset.k = ""; A["vd-ed"](b);
+    x.it.tab.ej.forEach((n, i) => { if (!nuevos.has(n) || $("#modal").innerHTML) return; nuevos.delete(n); rememberEj(n, { value: n, dataset: { f: `bloques.${x.bi}.items.${x.ii}.tab.ej.${i}` } }); }); alDia(); };
+  const alDia = () => { const s = S.draft && S.draft.data; let c = false; ((s && s.bloques) || []).forEach(b => (b.items || []).forEach(it => { if (it.tab && it.ejercicio !== plan(it).ej.join(" + ")) { pega(it); c = true; } })); if (c) { queueSave(); render(); } };
+  A["ejdup-keep"] = (prev => async function (...a) { const r = await prev.apply(this, a); alDia(); return r; })(A["ejdup-keep"]);
   A["tb-mm"] = el => { const x = de(el), k = el.dataset.k, p = plan(x.it); pon(x.it, k, p[k] + +el.dataset.d * (k === "r" ? 1 : 5)); x.row.querySelector(`.tb-n[data-k="${k}"]`).value = plan(x.it)[k]; guarda(x); };
   A["tb-pre"] = el => { const x = de(el), [w, d, r] = el.dataset.v.split("/").map(Number); lee(x); x.it.tab.w = w; x.it.tab.d = d; x.it.series = String(r); guarda(x, true); };
   A["tb-mas"] = el => { const x = de(el); lee(x); x.it.tab.ej.push(""); guarda(x, true); foco(x, `.tb-ej[data-i="${x.it.tab.ej.length - 1}"]`); };
