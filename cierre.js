@@ -122,6 +122,8 @@
     if (L) { const d = document.createElement("details"); d.className = "cr-falta"; d.innerHTML = `<summary></summary>`; const ch = [...m.querySelectorAll(".finchk")]; d.append(L, ...ch); if (p && p.tagName === "P") p.remove(); ref.after(d);
       const tot = finPend(s).reduce((a, x) => a + x.p.total - x.p.done, 0); const tit = () => { const on = ch.filter(x => x.querySelector("input").checked).length; d.querySelector("summary").textContent = `${tot === 1 ? "1 ejercicio sin marcar" : `${tot} ejercicios sin marcar`} · ${on && on === ch.length ? (tot === 1 ? "quedará como no realizado" : "quedarán como no realizados") : "revísalo"}`; }; tit(); d.addEventListener("change", tit); }
     else [...m.querySelectorAll(":scope > p.small.muted")].filter(x => x.textContent.trim() === "Todo marcado.").forEach(x => x.remove());
+    /* lo primero, el esfuerzo: la batería se ve nada más abrir el cierre */
+    { const q = m.querySelector(".cr-quien") || ref; q.after(esf); }
     /* añadir más */
     const mas = document.createElement("details"); mas.className = "cr-mas"; mas.innerHTML = `<summary>Añadir más<small>${done ? "estado, zonas y notas" : "estado, zonas, incidencia, notas y WhatsApp"}</small></summary>`;
     const viejo = m.querySelector("details.finmore"), nota = m.querySelector("#fin-nota") && m.querySelector("#fin-nota").closest("label"), fila = m.querySelector('[data-act="fin-go"]').closest(".row"); fila.before(mas); mas.append(est);
@@ -165,13 +167,14 @@
      respuesta parezca buena o mala. Al acabar pide devolver el móvil y el entrenador ve el número ya puesto. Guarda `registro.rpe` como siempre y
      `registro.rpeCliente` = lo que marcó el cliente (se conserva aunque el entrenador cambie después el número). */
   const FR = ["Casi no la he notado", "Muy suave", "Suave, la repetiría ahora mismo", "Cómoda, pero he trabajado", "Me ha costado un poco", "Me ha costado", "Dura, pero me quedaba algo", "Muy dura, me quedaba poco", "Casi no podía más", "No podía más"];
-  const BAT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="12" height="17" rx="3"/><path d="M10 2h4M9 18h6M9 14h6"/></svg>`;
   let BA = null; // { gasto: 0–1, tocada, nombre }
   const rpeDe = g => Math.min(10, Math.max(1, Math.ceil(Math.round(g * 1000) / 100)));
   function batCaja() {
     const x = document.getElementById("cr-esf"), s = ses(), F = S.fin; if (!x || !s || !F) return; const c = S.clients[s.clientId] || {}, hay = n(F.cli) !== null; let b = x.querySelector(".ba-caja");
     if (!b) { b = document.createElement("div"); b.className = "ba-caja"; x.querySelector("h3").after(b); }
-    b.innerHTML = hay ? `<p role="status"><b>${pila(c)} ha marcado ${F.cli}</b>${F.rpe !== null && F.rpe !== undefined && F.rpe !== F.cli ? ` · lo has cambiado a ${F.rpe}` : ""}<small>«${FR[F.cli - 1]}»</small></p><button type="button" class="cr-lk" data-act="ba-abre">Repetir</button>` : `<button type="button" class="btn" data-act="ba-abre">${BAT}Que responda ${pila(c) || "el cliente"}</button><p class="ba-o">o márcalo tú</p>`;
+    b.innerHTML = hay ? `<p role="status"><b>${pila(c)} ha marcado ${F.cli}</b>${F.rpe !== null && F.rpe !== undefined && F.rpe !== F.cli ? ` · lo has cambiado a ${F.rpe}` : ""}<small>«${FR[F.cli - 1]}»</small></p><button type="button" class="cr-lk" data-act="ba-abre">Repetir</button>` : `<button type="button" class="ba-go" data-act="ba-abre"><i class="ba-mini" aria-hidden="true"></i><span><b>Que responda ${pila(c) || "el cliente"}</b><small>Pásale el móvil: vacía la batería y listo</small></span></button><p class="ba-o">o márcalo tú</p>`;
+    /* mientras falte el esfuerzo, lo principal es la batería; con él puesto, finalizar */
+    const falta = s.estado !== "hecha" && !hay && n(F.rpe) === null, go = document.querySelector('#modal .cr-m [data-act="fin-go"]'); b.classList.toggle("ba-pri", falta); if (go) go.classList.toggle("primary", !falta);
   }
   function batPinta(d) {
     const p = d.querySelector(".ba-pila"), r = rpeDe(BA.gasto); p.style.setProperty("--ba", 1 - BA.gasto); const f = BA.tocada ? FR[r - 1] : "Desliza hacia abajo la energía que has gastado";
@@ -276,7 +279,12 @@
   .cr-t{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 0;display:grid;gap:8px}.cr-t p,.cr-t h3{margin:0}.cr-t h3{font-size:20px;line-height:1.25}.cr-t h3::first-letter{text-transform:uppercase}
   .cr-t:empty{display:none}
   .cr-t .cr-sub{font-size:15px;color:var(--muted)}.cr-t .cr-ok{font-size:15px;font-weight:650;color:var(--ok)}.cr-t .cr-no{font-size:15px;color:var(--warn)}.cr-t .btn{min-height:46px}
-  .ba-caja{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}.ba-caja .btn{width:100%;gap:8px}.ba-caja p{flex:1;margin:0;font-size:15px;line-height:1.35}.ba-caja p small{display:block;font-size:13px;color:var(--muted)}.ba-caja .ba-o{font-size:13px;color:var(--muted)}
+  .ba-caja{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+  .cr-m .ba-go{display:flex;align-items:center;gap:16px;width:100%;min-height:88px;padding:12px 16px;border:1px solid var(--accent);border-radius:12px;background:var(--surface);color:var(--accent);font:inherit;text-align:left;cursor:pointer}
+  .ba-go b{display:block;font-size:20px;line-height:1.25}.ba-go small{display:block;margin-top:4px;font-size:15px;line-height:1.35}
+  .cr-m .ba-pri .ba-go{background:#4341EC;border-color:#4341EC;color:#fff}
+  .ba-mini{position:relative;flex:none;width:32px;height:56px;margin-top:4px;border:3px solid currentColor;border-radius:8px}.ba-mini::before{content:"";position:absolute;left:50%;top:-8px;width:12px;height:5px;margin-left:-6px;border-radius:3px 3px 0 0;background:currentColor}.ba-mini::after{content:"";position:absolute;left:3px;right:3px;bottom:3px;height:55%;border-radius:3px;background:currentColor}
+  .ba-caja p{flex:1;margin:0;font-size:15px;line-height:1.35}.ba-caja p small{display:block;font-size:13px;color:var(--muted)}.ba-caja .ba-o{font-size:13px;color:var(--muted)}
   #ba{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#4341EC;color:#fff;overflow:auto;overscroll-behavior:contain}
   #ba .ba-in{box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
   #ba header{align-self:stretch;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:650}
