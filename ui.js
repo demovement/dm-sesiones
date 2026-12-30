@@ -1,5 +1,6 @@
 /* DE MOVEMENT book · interfaz
    - Barra de pestañas con iconos (abajo en el móvil, como en iOS).
+   - Menú lateral en ordenador (.lado), plegable.
    - Menú de cuenta: usuario, por grupos (Trabajo, Equipo, Ayuda, Este dispositivo).
    - Logo más grande.
    - Iconos de línea en lugar de emojis.
@@ -113,6 +114,40 @@
     #main > .row:first-child .btn{flex:1}
     #main > .row:first-child h1{flex-basis:100%}
   }
+  /* Menú lateral: solo ordenador (ratón y 1120 px o más). Desde 1280 px se puede plegar; por debajo va siempre plegado. Tableta y móvil siguen con la barra */
+  .lado{display:none}
+  body.con-lado{--lado-w:232px;padding-left:var(--lado-w)} body.con-lado.lado-min{--lado-w:96px}
+  body.con-lado .lado{position:fixed;left:0;top:0;bottom:0;z-index:45;width:var(--lado-w);box-sizing:border-box;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--line)}
+  .lado .brand{flex:none;padding:12px 16px 8px;align-items:center}.lado .brand .logo{height:44px}.lado .brand > span{font-size:17px;padding-left:4px}
+  .la-sc{flex:1;min-height:0;overflow-y:auto;padding:0 8px;scrollbar-width:thin}
+  .la-g{margin:0;padding:12px 12px 4px;font-size:13px;line-height:1.25;font-weight:650;color:var(--muted)}
+  html body.con-lado .lado #tabs.tabs{display:flex;flex-direction:column;gap:0;margin:0;padding:0;border:0;border-radius:0;background:none}
+  html body.con-lado .lado #tabs.tabs button,html body.con-lado .la-mas button,html body.con-lado .la-pl{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;margin:0;padding:8px 12px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer}
+  html body.con-lado .la-mas{display:flex;flex-direction:column;gap:0}
+  html body.con-lado .lado #tabs.tabs button > .bki,html body.con-lado .la-mas button .bki,.la-pl .bki{display:block;flex:none;width:20px;height:20px;color:var(--muted)}
+  html body.con-lado .lado #tabs.tabs button:hover,html body.con-lado .la-mas button:hover,html body.con-lado .la-pl:hover{background:var(--surface-2)}
+  html body.con-lado .lado #tabs.tabs button[aria-current],html body.con-lado .la-mas button[aria-current]{background:var(--accent-soft);color:var(--accent)}
+  html body.con-lado .lado :is(#tabs.tabs,.la-mas) button[aria-current] .bki{color:var(--accent)}
+  html body.con-lado .lado :is(#tabs.tabs,.la-mas) button[aria-current]::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+  html body.con-lado #lado button[data-act] :is(.inc-badge,.fo-badge,.cb-badge,.la-n){position:static;margin-left:auto;flex:none;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:999px;font-size:13px;font-weight:700;line-height:20px;display:grid;place-items:center}
+  .la-n{background:var(--bad);color:#fff}
+  html body.con-lado .la-pl{flex:none;width:auto;margin:4px 8px;color:var(--muted)}
+  @media (max-width:1279px){html body.con-lado.lado-min .la-pl{display:none}}
+  /* plegado: icono con el nombre debajo */
+  body.lado-min .lado .brand{padding:12px 8px 8px;justify-content:center}body.lado-min .lado .brand .logo{height:26px;max-width:80px}body.lado-min .lado .brand > span{display:none}
+  body.lado-min .la-dia{display:none}body.lado-min .la-g{margin:4px 8px;padding:0;height:1px;overflow:hidden;background:var(--line);color:transparent}
+  body.lado-min .la-sc{padding:0 4px}
+  html body.con-lado.lado-min .lado #tabs.tabs button,html body.con-lado.lado-min .la-mas button,html body.con-lado.lado-min .la-pl{flex-direction:column;justify-content:center;gap:0;min-height:48px;padding:4px 0;font-size:13px;text-align:center;letter-spacing:-.01em}
+  html body.con-lado.lado-min .lado :is(#tabs.tabs,.la-mas) button[aria-current]::before{left:-4px}
+  html body.con-lado.lado-min #lado button[data-act] :is(.inc-badge,.fo-badge,.cb-badge,.la-n){position:absolute;top:0;left:50%;right:auto;margin:0 0 0 6px}
+  .la-c{display:none}body.lado-min .la-l{display:none}body.lado-min .la-c{display:inline}
+  /* cabecera con menú lateral: buscador a la vista, sin lo que ya está en el menú */
+  body.con-lado .top-in{max-width:1368px}
+  body.con-lado .dmx-me,body.con-lado .mnupop .en-lado{display:none}
+  html body.con-lado .top .srchbtn{order:-1;width:min(380px,40vw)!important;height:44px!important;margin:0 auto 0 0!important;padding:0 12px;justify-content:flex-start;gap:8px;border-radius:12px!important;color:var(--muted)}
+  html body.con-lado .top .srchbtn::after{content:"Buscar cliente, ejercicio o pantalla";font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.con-lado :is(#toast,.toast,#restt,#trashzone){left:calc(50% + var(--lado-w) / 2)}
+  @media print{body.con-lado{padding-left:0}body.con-lado .lado{display:none}}
   /* Selector «Clientes de» */
   .bkver select{border-radius:999px;border:1px solid var(--line);background-color:var(--surface)}
   /* Funciones de Claude: no existen en la versión web */
@@ -128,14 +163,41 @@
     tabs.querySelectorAll("button[data-v]").forEach(b => { const n = TAB_I[b.dataset.v]; if (!n) return; const badge = b.querySelector(".inc-badge"); const txt = [...b.childNodes].filter(x => x !== badge).map(x => x.textContent).join("").trim(); b.innerHTML = `${icon(n, 18)}<span>${esc(txt)}</span>`; if (badge) b.appendChild(badge); });
     tabs.setAttribute("aria-label", "Secciones");
   }
+  /* ---------- menú lateral (ordenador) ----------
+     No duplica nada: mueve el logo y las pestañas de siempre, y copia de la cuenta las entradas de LADO (allí se ocultan mientras está el lateral).
+     Lo que otros archivos añadan a #tabs sale solo. Plegado o no, se recuerda en este dispositivo (dm-lado). */
+  const mqL = matchMedia("(min-width:1120px) and (pointer:fine)"), mqA = matchMedia("(min-width:1280px)");
+  const LADO = [["Trabajo", ['[data-v="plantillas"]', '[data-v="historico"]', '[data-act="mc-open-menu"]']], ["Equipo", ['[data-act="cm-lista"]', '[data-act="bk-team"]']], ["Ayuda", ['[data-v="guia"]']]];
+  const CORTO = { "Calculadora de RM": "RM", "Notas y comunicados": "Notas", "Personas y copias": "Personas" }; // con el menú plegado
+  const conLado = () => mqL.matches && !!(window.DM && DM.me);
+  const plegado = () => !mqA.matches || localStorage.getItem("dm-lado") === "min";
+  function cajaLado() {
+    let l = document.getElementById("lado"); if (l) return l;
+    l = document.createElement("aside"); l.id = "lado"; l.className = "lado"; l.innerHTML = `<div class="la-sc"><p class="la-g la-dia">Día a día</p><nav class="la-mas" aria-label="Más secciones"></nav></div><button type="button" class="la-pl" data-act="la-pl"></button>`;
+    document.body.prepend(l); return l;
+  }
+  function pintaLado() {
+    const pop = $("#mnupop"), m = document.querySelector("#lado .la-mas"); if (!pop || !m) return;
+    const n = document.querySelector("#dmx-team .dmx-badge"), num = n && !n.hidden ? n.textContent.trim() : ""; let h = "";
+    LADO.forEach(([t, S_]) => { const B = S_.map(s => pop.querySelector(s)).filter(Boolean); if (!B.length) return; h += `<p class="la-g">${t}</p>`;
+      B.forEach(b => { b.classList.add("en-lado"); const c = b.cloneNode(true); c.classList.remove("en-lado"); c.removeAttribute("aria-current"); c.removeAttribute("role"); c.removeAttribute("tabindex"); const tx = c.textContent.trim(), ic = c.querySelector("svg"); c.innerHTML = `${ic ? ic.outerHTML : ""}<span class="la-l">${esc(tx)}</span><span class="la-c">${esc(CORTO[tx] || tx)}</span>`; if (CORTO[tx]) c.title = tx; const v = c.dataset.v; if (v && (v === S.view || v === "plantillas" && S.view === "plantilla")) c.setAttribute("aria-current", "page"); if (c.dataset.act === "bk-team" && num) c.insertAdjacentHTML("beforeend", `<span class="la-n" aria-label="${esc(num)} por aprobar">${esc(num)}</span>`); h += c.outerHTML; }); });
+    const ej = pop.querySelector('[data-v="ejercicios"]'); if (ej) ej.classList.add("en-lado"); // en ordenador ya es una pestaña
+    pop.querySelectorAll(".bkm-g").forEach(g => { let x = g.nextElementSibling, queda = false; while (x && !x.matches(".bkm-g")) { if (!x.matches(".en-lado")) queda = true; x = x.nextElementSibling; } g.classList.toggle("en-lado", !queda); });
+    if (m._h !== h) { const f = m.contains(document.activeElement) ? document.activeElement.dataset : null; m.innerHTML = m._h = h; if (f) { const b = [...m.querySelectorAll("button")].find(x => x.dataset.act === f.act && x.dataset.v === f.v); if (b) b.focus({ preventScroll: true }); } }
+    const p = plegado(), b = document.querySelector("#lado .la-pl"), tx = p ? "Ampliar" : "Plegar menú"; if (b.textContent !== tx) { b.innerHTML = `<svg class="bki" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16${p ? "M13 9l3 3-3 3" : "M16 9l-3 3 3 3"}"/></svg><span>${tx}</span>`; b.setAttribute("aria-expanded", String(!p)); }
+  }
+  A["la-pl"] = () => { localStorage.setItem("dm-lado", plegado() ? "max" : "min"); render(); };
   // En el móvil la barra va abajo: tiene que colgar de <body> (dentro de la cabecera «fixed» no funciona)
   const mq = matchMedia("(max-width:760px)");
   function colocarTabs() {
-    const tabs = $("#tabs"); if (!tabs) return;
+    const tabs = $("#tabs"), top = document.querySelector(".top-in"), brand = document.querySelector(".top-in > .brand,#lado > .brand"), si = conLado(); if (!tabs || !top) return;
+    document.body.classList.toggle("con-lado", si); document.body.classList.toggle("lado-min", si && plegado());
+    if (si) { const l = cajaLado(), sc = l.querySelector(".la-sc"); if (brand && brand.parentElement !== l) l.prepend(brand); if (tabs.parentElement !== sc) sc.firstElementChild.after(tabs); pintaLado(); return; }
+    if (brand && brand.parentElement !== top) top.prepend(brand);
     if (mq.matches) { if (tabs.parentElement !== document.body) document.body.appendChild(tabs); }
-    else { const brand = document.querySelector(".top-in .brand"); if (brand && tabs.previousElementSibling !== brand) brand.after(tabs); }
+    else if (brand && tabs.previousElementSibling !== brand) brand.after(tabs);
   }
-  mq.addEventListener("change", colocarTabs);
+  [mq, mqL, mqA].forEach(x => x.addEventListener("change", () => { colocarTabs(); if (window.DM && DM.me) scheduleRender(); }));
   const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "ejercicios", "guia"];
 
   /* ---------- menú de cuenta ---------- */
@@ -207,7 +269,7 @@
 
   /* ---------- Guía actualizada ---------- */
   GUIA.splice(0, GUIA.length,
-    { t: "Tu cuenta y el menú", d: "Entras con tu email y contraseña. Arriba a la derecha, el círculo con tu inicial abre el menú: ahí están tu usuario, Plantillas, Histórico, la calculadora de RM, las notas y comunicados, esta Guía y «Cerrar sesión». Si eres admin, «Personas y copias» te lleva a las cuentas del equipo (y te avisa con un número cuando alguien espera aprobación). En el móvil, las secciones principales (Hoy, Clientes, Relevos y Comunidad) están en la barra de abajo. Para tener la app en la pantalla de inicio: en el iPhone, Safari → Compartir → «Añadir a pantalla de inicio»; en el ordenador, Chrome → «Instalar DE MOVEMENT book».", go: "panel", cta: "Ir a Clientes" },
+    { t: "Tu cuenta y el menú", d: "Entras con tu email y contraseña. Arriba a la derecha, el círculo con tu inicial abre el menú: ahí están tu usuario y, en móvil y tableta, Plantillas, Histórico, la calculadora de RM, las notas y comunicados, esta Guía y «Cerrar sesión». Si eres admin, «Personas y copias» te lleva a las cuentas del equipo (y te avisa con un número cuando alguien espera aprobación). En el ordenador todo eso está en el menú de la izquierda, que se puede plegar. En el móvil, las secciones principales (Hoy, Clientes, Relevos y Comunidad) están en la barra de abajo. Para tener la app en la pantalla de inicio: en el iPhone, Safari → Compartir → «Añadir a pantalla de inicio»; en el ordenador, Chrome → «Instalar DE MOVEMENT book».", go: "panel", cta: "Ir a Clientes" },
     { t: "Clientes: lista y fases", d: "Arriba eliges «Lista» o «Fases»; la app recuerda la última en cada dispositivo. En «Fases», cada columna es una fase AMMMA: Valoración, Aprender, Fijar, Retar, Híbrido y Smart Ticket. Los avisos están en Hoy, ordenados por gravedad: dolor 24/48 h repetido, EVA que no baja en READ, días sin sesión, retest pendiente y clientes que ya cumplen criterios para subir de fase. Filtra por READ o AFS (Canjeos, Antiguos y etiquetas, en «Filtros») y busca por nombre, zona o condición. Si desmarcas «Cliente activo» en una ficha, pasa a «Clientes antiguos», plegado al final. Los cumpleaños de los próximos 7 días salen en Hoy.", go: "panel", cta: "Ir a Clientes" },
     { t: "Tus clientes y los del equipo", d: "Cada cliente tiene un entrenador titular (Ficha › Contexto › «Entrenador titular») y puede estar «Compartido con» otros compañeros: lo verán también en Clientes y, al diseñar, un recuadro les enseña lo último que hizo el otro. Por defecto, Hoy y Clientes muestran solo los tuyos. Con el selector «Clientes de», junto al título, puedes ver los de un compañero o los de todo el equipo; un aviso azul te recuerda que no estás en los tuyos y te deja volver con un toque. Los clientes que creas quedan a tu nombre. Para pasar un cliente a otro entrenador, cambia el campo «Entrenador» en su ficha.", go: "panel", cta: "Ir a Clientes" },
     { t: "La ficha del cliente", d: "Toca un cliente. Arriba ves sus iniciales, perfil, fase y entrenador. La información va por pestañas (Resumen, Sesiones, Evolución y Ficha) y todos los bloques salen plegados al entrar: toca su título para abrirlo. Con el botón «Bloques» quitas o añades bloques en cada cliente sin borrar nada; en el ordenador puedes arrastrarlos para cambiar el orden. «Consultar al equipo» abre un caso de ese cliente en Comunidad. Los clientes de PT canjeo tienen una ficha corta: nº de sesiones a canjear y un objetivo por sesión. Cambias perfil y fase desde la cabecera (cada cambio queda en su historial). En la pestaña Ficha rellenas objetivo, limitaciones directas e indirectas y los niveles AMMMA (estrés mecánico N1-N4, coordinativo F1-F3, CC/CR y nivel de pliometría) y las banderas rojas. Todo se guarda solo; el punto de arriba a la derecha dice «Guardado».", go: "cliente", cta: "Abrir un cliente" },
@@ -229,7 +291,7 @@
     return function (...a) {
       const r = prev.apply(this, a);
       try {
-        prepararTabs(); colocarTabs(); prepararMenu();
+        prepararTabs(); prepararMenu(); colocarTabs();
         document.body.classList.toggle("bk-tb", TOP.includes(S.view) && !!(window.DM && DM.me));
         const mb = $("#mnubtn"); if (mb) mb.classList.toggle("on", ["plantillas", "plantilla", "guia", "historico"].includes(S.view));
         document.querySelectorAll("#mnupop [data-v]").forEach(x => x.toggleAttribute("aria-current", x.dataset.v === S.view || (x.dataset.v === "plantillas" && S.view === "plantilla")));

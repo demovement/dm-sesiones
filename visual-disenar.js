@@ -98,7 +98,7 @@
   body.vis-dis .items > div > .btn[data-act="add-item"]:hover{text-decoration:underline}
 
   /* barra fija abajo */
-  .vd-foot{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 16px calc(10px + env(safe-area-inset-bottom));
+  .vd-foot{position:fixed;left:var(--lado-w,0px);right:0;bottom:0;z-index:46;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 16px calc(10px + env(safe-area-inset-bottom));
     background:var(--bg);border-top:1px solid var(--line)}
   .vd-foot .btn{min-height:48px;white-space:nowrap;padding:0 12px}
   .vd-foot .btn.primary{flex:1;max-width:320px;justify-content:center;text-align:center}

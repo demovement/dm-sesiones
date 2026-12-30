@@ -467,6 +467,13 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 | Abrir Fases o Lista | 1 | 1 (2 si la última vista era la otra) |
 | WhatsApp o cambiar fecha en Diseñar | 1 | 2 |
 
+## Menú lateral y tabla de clientes en ordenador (`ui.js`, `index.html`, 30 de diciembre de 2026)
+- **Cuándo:** ratón y 1120 px o más. Entre 1120 y 1279 px va siempre plegado; desde 1280 se pliega con «Plegar menú» (localStorage `dm-lado`). Tableta y móvil, sin cambios.
+- **No duplica:** `colocarTabs()` mueve el logo y `#tabs` a `#lado`; `pintaLado()` copia del menú de cuenta las entradas de `LADO` (Trabajo, Equipo, Ayuda) y allí las oculta con `.en-lado`. Una pestaña nueva sale sola; una entrada del menú de cuenta solo si se añade a `LADO`.
+- **Ancho:** `--lado-w` (232 o 96 px) en `body.con-lado`. Todo lo fijo pegado a la izquierda o centrado debe usarla (`var(--lado-w,0px)`): ya lo hacen los pies de Diseñar y Registrar, el marco de la sesión y los avisos.
+- **Tabla de Clientes › Lista** (≥1100 px): `cliCols()` añade las columnas `.clx` a la misma fila `.clrow`; por debajo se ocultan y queda la línea de siempre. Orden en `S.clOrd` (no se guarda; sin dato, al final). El punto ámbar «sin venir» sale de `DMina.todos()`: los mismos clientes que avisa Hoy, no los que ya tienen motivo apuntado.
+- Pruebas: `datos-privados/_lado.js` (`__lado()` en los dos roles a 1280 px o más; `__ladoNo()` por debajo de 1120).
+
 ## Smart Groups: horario, lista y marcas (28 de diciembre de 2026)
 - La pestaña **Grupos** la ve todo el equipo. `config.sgVer` ya no se usa.
 - **Horario** (`grupos-horario.js`, solo admins; también en el menú de cuenta › Equipo): días y horas de lunes a viernes, en `sgajustes/horario` = `{h: {"1".."5": ["09:30"]}}`. Con horario puesto, Grupos › Inicio enseña esas horas para pasar lista. El límite a admins es solo en pantalla.

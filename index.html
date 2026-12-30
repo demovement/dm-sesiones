@@ -187,7 +187,7 @@ label.f > input,label.f > select,label.f > textarea{font-size:15px;font-weight:4
 .seg{display:inline-flex;background:var(--surface-2);border-radius:8px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;padding:4px 12px;border-radius:8px;font-weight:600;font-size:13px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.board{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:12px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:12px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
 @media (max-width:760px){.board{grid-template-columns:1fr;overflow:visible}}
 .col{background:var(--surface-2);border-radius:var(--r);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:8px}
 .col-h{display:flex;align-items:center;gap:8px;padding:4px 4px 4px}
@@ -1182,6 +1182,18 @@ body:has(#modal .modal-bg:not(.fu)) .toast{bottom:auto!important;top:calc(env(sa
 .gres{max-height:60vh;overflow-y:auto}
 .clrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 8px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .clrow:last-child{border-bottom:0}
+.clhead,.clx{display:none}
+@media (min-width:1100px){
+  .clbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px}
+  html.vis .clbar > .seg.clvista{flex:0 0 220px;margin:0}.clbar > .cqbox{flex:1 1 280px;margin:0;order:1}.clbar > .cqbox input{padding:8px 0}.clbar > .clseg{margin:0!important;order:2}.clbar > :is(.clmas,.et-filt){flex:1 0 100%;order:3;margin:0}
+  .cllist :is(.clhead,.clrow:has(.clx)){display:grid;grid-template-columns:40px minmax(220px,2.4fr) minmax(130px,1fr) minmax(150px,1.1fr) minmax(110px,.8fr) minmax(120px,1fr) 16px;gap:12px;align-items:center;padding-left:16px;padding-right:16px}
+  .clhead{border-bottom:1px solid var(--line);background:var(--surface-2);border-radius:12px 12px 0 0}
+  .clhead button{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:44px;margin:0 -8px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:650;text-align:left;cursor:pointer}
+  .clhead button:hover,.clhead button[aria-pressed="true"]{color:var(--ink)}
+  .clx{display:block;min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.clx b{font-weight:500}.clx i{display:block;font-style:normal;font-size:13px;color:var(--muted)}.clx.no{color:var(--muted)}
+  .clx.av b{font-weight:650;color:var(--warn)}.clx.av b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--warn)}
+  .clrow:has(.clx) .clt > small{display:none}
+}
 .clrow:hover{background:var(--surface-2)}
 .clav{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
 .clav.read{background:var(--pain-soft);color:var(--pain)}.clav.afs{background:var(--accent-soft);color:var(--accent)}
@@ -2296,7 +2308,7 @@ function loadingNote(){ if(cargando()) return ""; return S.slow ? `<p class="sma
 function viewPanel(){
   return `
   <div class="row"><h1>Clientes</h1><span class="spacer"></span><button class="btn" data-act="new-client">+ Cliente</button></div>
-  ${loadingNote()}${clVista()}${clFiltros()}
+  ${loadingNote()}<div class="clbar">${clVista()}${clFiltros()}</div>
   <p class="small muted" id="count"></p>
   <div class="board" id="board"></div>
   <div id="old"></div>`;
@@ -6127,7 +6139,19 @@ function cliList(q, f){ return Object.values(S.clients).filter(c=>{
   .filter(c=>cliMatch(c, q)).sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")); }
 function cliRow(c, act){ const ss = sessionsOf(c.id); const next = ss.filter(s=>s.estado==="plan" && s.fecha>=today()).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0]; const last = ss.filter(s=>s.estado==="hecha").sort(byFechaDesc)[0];
   const sub = [c.tipo==="canjeo" ? "PT canjeo" : c.tipo==="sustitucion" ? "Sustitución" : (FASES[faseIdx(c.fase)]||{}).largo, next ? `Próxima ${fmt(next.fecha)}` : last ? `Última ${fmt(last.fecha)}` : "Sin sesiones", c.activo===false ? "Antiguo" : ""].filter(Boolean).join(" · ");
-  return `<button class="clrow" data-act="${act||"open-client"}" data-id="${esc(c.id)}"><span class="clav ${c.perfil==="READ"?"read":"afs"}">${esc((c.nombre||"?").trim()[0]||"?")}</span><span class="clt"><span class="hnm ${c.perfil==="READ"?"read":"afs"}">${esc(c.nombre||"")}</span>${hoyTags(c)}<small>${esc(sub)}</small></span><span class="clgo">›</span></button>`; }
+  return `<button class="clrow" data-act="${act||"open-client"}" data-id="${esc(c.id)}"><span class="clav ${c.perfil==="READ"?"read":"afs"}">${esc((c.nombre||"?").trim()[0]||"?")}</span><span class="clt"><span class="hnm ${c.perfil==="READ"?"read":"afs"}">${esc(c.nombre||"")}</span>${hoyTags(c)}<small>${esc(sub)}</small></span>${S.view==="clientes" && !act ? cliCols(c, next, last) : ""}<span class="clgo">›</span></button>`; }
+/* Ordenador (≥1100 px): la lista es una tabla. Las columnas van en cada fila (.clx) y en móvil y tableta se ocultan: allí sigue la línea de siempre */
+const CL_COL = [["nom","Cliente"],["fase","Fase"],["ult","Última sesión"],["prox","Próxima"],["ent","Entrenador"]];
+let CL_SIN = null; // clientes que llevan días sin venir y sin motivo apuntado, según inactivos.js; se calcula una vez por lista
+const clHace = f => { const d = daysBetween(f, today()); return d<=0 ? "Hoy" : d===1 ? "Ayer" : d<60 ? `Hace ${d} días` : `Hace ${Math.round(d/30)} meses`; };
+const clFase = c => c.tipo==="canjeo" ? "PT canjeo" : c.tipo==="sustitucion" ? "Sustitución" : (FASES[faseIdx(c.fase)]||{}).largo || "";
+function cliCols(c, next, last){ const av = last && CL_SIN && CL_SIN.has(c.id), ent = [String(c.entrenador||"").trim(), ...(c.compartidoCon||[])].filter(Boolean).join(" + ");
+  return `<span class="clx">${esc(c.activo===false ? "Antiguo" : clFase(c))}</span><span class="clx${av?" av":last?"":" no"}">${last ? `<b>${clHace(last.fecha)}</b><i>${av?"sin venir · ":""}${fmt(last.fecha)}</i>` : "Sin sesiones"}</span><span class="clx${next?"":" no"}">${next ? (next.fecha===today() ? "Hoy" : fmt(next.fecha)) : "Sin próxima"}</span><span class="clx${ent?"":" no"}">${esc(ent||"Sin entrenador")}</span>`; }
+function cliOrden(L){ const o = S.clOrd; if(!o || o.k==="nom" && !o.d) return L; const T = today(), F = {}; Object.values(S.sessions).forEach(s=>{ const f = F[s.clientId] ||= {}; if(s.estado==="hecha"){ if(!f.ult || s.fecha>f.ult) f.ult = s.fecha; } else if(s.estado==="plan" && s.fecha>=T && (!f.prox || s.fecha<f.prox)) f.prox = s.fecha; });
+  const v = c => o.k==="nom" ? c.nombre||"" : o.k==="fase" ? (c.tipo==="canjeo"||c.tipo==="sustitucion" ? "" : String(faseIdx(c.fase))) : o.k==="ent" ? c.entrenador||"" : (F[c.id]||{})[o.k]||"";
+  return L.slice().sort((a,b)=>{ const x = v(a), y = v(b); return !x !== !y ? (x ? -1 : 1) : x.localeCompare(y)*(o.d?-1:1); }); } // sin dato, siempre al final
+A["cl-ord"] = el => { const k = el.dataset.v, o = S.clOrd || {k:"nom", d:false}; S.clOrd = {k, d: o.k===k ? !o.d : false}; render(); const b = document.querySelector(`.clhead [data-v="${k}"]`); if(b) b.focus({preventScroll:true}); };
+const cliHead = () => { const o = S.clOrd || {k:"nom", d:false}; return `<div class="clhead" role="group" aria-label="Ordenar la lista"><span></span>${CL_COL.map(([k,l])=>`<button type="button" data-act="cl-ord" data-v="${k}" aria-pressed="${o.k===k}"${o.k===k?` aria-label="${l}, orden ${o.d?"descendente":"ascendente"}"`:""}>${l}${o.k===k?`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${o.d?"M12 5v14M6 13l6 6 6-6":"M12 19V5M6 11l6-6 6 6"}"/></svg>`:""}</button>`).join("")}<span></span></div>`; };
 /* Una sola pestaña con dos vistas: Lista (S.view "clientes") y Fases (S.view "panel"). El dispositivo recuerda la última elegida (dm-cli-vista) */
 const clEnFases = () => S.view==="panel";
 function clVista(){ return `<div class="seg clvista" role="group" aria-label="Cómo ver los clientes">${[["clientes","Lista"],["panel","Fases"]].map(([v,l])=>`<button data-act="cl-vista" data-v="${v}" aria-pressed="${S.view===v}">${l}</button>`).join("")}</div>`; }
@@ -6143,10 +6167,10 @@ A["cl-vista"] = el => { const v = el.dataset.v; lsSet("dm-cli-vista", v); if(v==
   go(v); const b = document.querySelector(`.clvista [data-v="${v}"]`); if(b) b.focus({preventScroll:true}); };
 A["cl-mas"] = () => { S.clMas = !S.clMas; render(); const b = document.querySelector('[data-act="cl-mas"]'); if(b) b.focus({preventScroll:true}); };
 function viewClientes(){ const L = cliList(S.cq, S.cf);
-  return `<div class="row"><h1>Clientes</h1><span class="spacer"></span><button class="btn" data-act="new-client">+ Cliente</button></div>${loadingNote()}${clVista()}${clFiltros()}
+  return `<div class="row"><h1>Clientes</h1><span class="spacer"></span><button class="btn" data-act="new-client">+ Cliente</button></div>${loadingNote()}<div class="clbar">${clVista()}${clFiltros()}</div>
   <p class="small muted" id="clcount">${cargando()?"":`${L.length} cliente${L.length===1?"":"s"}`}</p>
   <div class="card cllist" id="clist">${cliRows(L)}</div>`; }
-function cliRows(L){ return cargando() ? esqueleto("Cargando clientes…", 5, "esq-lista") : L.length ? L.map(c=>cliRow(c)).join("") : vacioCli(S.cq, S.cf, "cl-f"); }
+function cliRows(L){ return cargando() ? esqueleto("Cargando clientes…", 5, "esq-lista") : L.length ? (CL_SIN = window.DMina ? new Set(DMina.todos().filter(x=>!x.vale).map(x=>x.c.id)) : null, cliHead() + cliOrden(L).map(c=>cliRow(c)).join("")) : vacioCli(S.cq, S.cf, "cl-f"); }
 function cliRefresh(){ const L = cliList(S.cq, S.cf); const el=$("#clist"); if(el) el.innerHTML = cliRows(L); const n=$("#clcount"); if(n) n.textContent = cargando() ? "" : `${L.length} cliente${L.length===1?"":"s"}`; }
 A["cl-f"] = el => { S.cf = el.dataset.v; render(); };
 render = (function(prev){ return function(){ prev(); if(S.view!=="clientes" || S.noDb || S.err || !S.db) return; const m=$("#main"); const had = document.activeElement && document.activeElement.id==="cq"; const pos = had ? document.activeElement.selectionStart : null;

@@ -157,7 +157,7 @@
   .vr-ph .vr-tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 8px}
 
   /* barra fija abajo */
-  .vr-foot{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;gap:8px;justify-content:center;padding:8px 16px calc(10px + env(safe-area-inset-bottom));
+  .vr-foot{position:fixed;left:var(--lado-w,0px);right:0;bottom:0;z-index:46;display:flex;gap:8px;justify-content:center;padding:8px 16px calc(10px + env(safe-area-inset-bottom));
     background:var(--bg);border-top:1px solid var(--line)}
   .vr-foot .btn{flex:1;max-width:340px;min-height:48px;font-size:15px}
   .vr-foot .btn{white-space:nowrap;padding:0 12px}

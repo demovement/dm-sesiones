@@ -32,12 +32,12 @@
       { t: "Tienes cuatro secciones: Hoy (la app se abre aquí), Clientes, Sustituciones y Comunidad.", v: tabbar("Hoy") },
       { t: "Toca el logo para volver a Hoy desde cualquier pantalla.", v: row(`<span class="gx-logo">DE MOVEMENT <b>book</b></span>`, `<span class="gx-arrow">→</span>`, pill("Hoy", "var(--accent)")) },
       { t: "La lupa busca en toda la app: clientes, ejercicios, plantillas, notas, consultas y ayuda. En «Solo clientes» busca únicamente personas.", v: segs("Toda la app", "Toda la app", "Solo clientes") },
-      { t: "El círculo con tu inicial abre el menú, por grupos: Trabajo (Ejercicios, Plantillas, Histórico, Calculadora de RM), Equipo, Ayuda y Este dispositivo.", v: row(avatar(), menu([["clipboard", "Plantillas"], ["history", "Histórico"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
+      { t: "En el ordenador, todo está en el menú de la izquierda; «Plegar menú» lo deja en iconos. En móvil y tableta, el círculo con tu inicial abre el menú, por grupos: Trabajo (Ejercicios, Plantillas, Histórico, Calculadora de RM), Equipo, Ayuda y Este dispositivo.", v: row(avatar(), menu([["clipboard", "Plantillas"], ["history", "Histórico"], ["help", "Guía"], ["logout", "Cerrar sesión", 1]])) },
       { t: "En el móvil, las secciones pasan a la barra de abajo y «Sustituciones» se llama «Relevos».", v: `<span class="gx-phone">${tabbar("Hoy")}</span>` },
       { t: "Instálala: Safari → Compartir → «Añadir a pantalla de inicio».", v: row(`<span class="gx-appicon"></span>`, chip("DM book")) }
     ] },
     { id: "dash", g: "Empezar", ic: "grid", c: "var(--ph-F3)", t: "Clientes: lista y fases", s: "Encontrar a un cliente y ver por dónde va", go: "panel", cta: "Ir a Clientes", p: [
-      { t: "Arriba eliges cómo verlos: «Lista» o «Fases». La app recuerda la última en cada dispositivo.", v: segs("Fases", "Lista", "Fases") },
+      { t: "Arriba eliges cómo verlos: «Lista» o «Fases». La app recuerda la última en cada dispositivo. En el ordenador, la lista es una tabla: toca el título de una columna para ordenar por fase, última sesión, próxima o entrenador.", v: segs("Fases", "Lista", "Fases") },
       { t: "En «Fases», cada columna es una fase AMMMA.", v: row(pill("Valoración", "var(--ph-F1)"), pill("Aprender", "var(--ph-F2)"), pill("Fijar", "var(--ph-F3)"), pill("Retar", "var(--ph-F4)"), pill("Híbrido", "var(--ph-HIB)"), pill("Smart Ticket", "var(--ph-SMART)")) },
       { t: "Los avisos de tus clientes están en Hoy. El urgente sale solo, en rojo, debajo de «Siguiente»; los demás, en «Cuando tengas un momento».", v: row(alerta("var(--bad)", "Dolor repetido", "2 de 3 sesiones"), alerta("var(--warn)", "18 días", "sin sesión"), alerta("var(--ok)", "Listo ↑", "cumple criterios")) },
       { t: "Filtra los avisos por nivel.", v: segs("Todos", "Todos", "Urgente", "Atención", "Listo para subir") },

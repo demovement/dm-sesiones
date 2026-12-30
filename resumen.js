@@ -62,7 +62,8 @@
     .rz .card.now > .nfase{margin:0;padding:0;border-top:0}
   }
   @media (min-width:720px) and (max-width:1023px){ .rz .card.now .step .lbl{white-space:nowrap} .rz .card.now .step:not(.cur) .lbl{visibility:hidden} }
-  .rz .card.now .stepper{overflow-x:auto;scrollbar-width:none}
+  .rz .card.now .stepper{overflow-x:auto;scrollbar-width:none;container-type:inline-size}
+  @container (max-width:440px){.rz .card.now .step:not(.cur) .lbl{visibility:hidden}.rz .card.now .step.cur .lbl{white-space:nowrap}} /* sin sitio, solo el nombre de su fase */
   .rz .card.now .stepper::-webkit-scrollbar{display:none}
   /* A tener en cuenta */
   .rz-aten{padding:12px 52px 12px 16px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-left:6px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--surface));border-radius:12px}
