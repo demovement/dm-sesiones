@@ -174,7 +174,7 @@
   const refCal = () => { const a = $("#smg-cr"), b = $("#smg-cok"); if (a) a.innerHTML = calRes(); if (b) b.disabled = !calR(); };
   A["smg-cc"] = el => { const C = S.smgC, c = el.dataset.c, s = +el.dataset.v, v = C[c]; if (c === "kg") C.kg = v == null ? 20 : Math.max(0, Math.min(500, v + s * (v > 30 || (v === 30 && s > 0) ? 2.5 : 1))); else C[c] = Math.max(c === "q" ? 0 : 1, Math.min(c === "q" ? 5 : 30, (v || 0) + s)); $("#smg-c-" + c).value = kgT(C[c]); refCal(); };
   A["smg-cok"] = () => { const C = S.smgC; if (!calR()) return; closeModal(); edita(C.pid, C.k, d => { d.kg = C.kg; d.reps = C.reps; d.e = C.exp ? C.q : Math.max(5, 10 - C.q); }, true); G.pintar(); toast(`Apuntado: ${kgT(C.kg)} kg × ${C.reps}`); };
-  A["smg-ckp"] = () => { const C = S.smgC; closeModal(); K.abrir({ cid: C.pid, ej: C.x }); };
+  A["smg-ckp"] = () => { const C = S.smgC; closeModal(); K.abrir({ cid: C.pid, ej: C.x, modo: "a" }); };
 
   /* ---------- campos ---------- */
   document.addEventListener("input", ev => { const el = ev.target, d = el.dataset || {};

@@ -87,7 +87,7 @@
     const m = []; if (!t || !(rm > 0) || !(p > 0)) return { err: 'Introduce el 1RM del ejercicio base.' };
     const lo = rm * t[1] * p / 100, hi = rm * t[2] * p / 100, start = c ? lo * 0.9 : lo;
     m.push(['w', 'La carga sale del extremo bajo del ratio. Calibra en la primera serie: si el RIR real es 2 o más por encima del previsto, sube un 5–10 %; si es menor, baja.']);
-    m.push(['k', 'Mejor opción si el ejercicio es multiarticular: mide 2 puntos con K-Power (modo A) y deja de usar el ratio.']);
+    m.push(['k', 'Mejor opción si el ejercicio es multiarticular: mide 2 puntos con K-Power (pestaña Velocidad) y deja de usar el ratio.']);
     if (c) m.push(['w', 'Paciente clínico: carga inicial un 10 % por debajo del extremo bajo.']);
     return { lo, hi, start, res: rnd(start, inc), kv: [['Rango probable', `${f1(rnd(lo, inc))}–${f1(rnd(hi, inc))} kg`], ['Ratio usado', `${f2(t[1])}–${f2(t[2])}`], ['1RM destino estimado', `${f1(rm * t[1])}–${f1(rm * t[2])} kg`]], msgs: m, rmLo: rm * t[1], rmHi: rm * t[2] };
   }
@@ -219,12 +219,12 @@
      4 · CALCULADORA (hoja desde abajo en el móvil, panel en el ordenador)
      ====================================================================== */
   const stNuevo = o => ({
-    modo: o.modo || "a", clin: false, cid: o.cid || "", sid: o.sid || "", bi: o.b, ii: o.i, k: o.k, fecha: o.fecha || hoy(), lado: "bi", nota: "", recordar: "0",
-    editId: o.editId || "", pSel: 70, crear: null, ejemplo: true, sug: "",
-    a: { nombre: EX[0].n, mvt: EX[0].mvt, inc: "2.5", mcr: 0.06, pts: EX[0].ex.map(p => p.slice()) },
-    b: { nombre: "", load: 40, reps: 8, rir: 2 },
-    c: { ref: "sq", tgt: 0, rm: 100, pct: 70, inc: "2" },
-    d: { nombre: "Landmine press 1 mano", mvt: 0.25, ...DS }
+    modo: o.modo || "b", ab: {}, clin: false, cid: o.cid || "", sid: o.sid || "", bi: o.b, ii: o.i, k: o.k, fecha: o.fecha || hoy(), lado: "bi", nota: "", recordar: "0",
+    editId: o.editId || "", pSel: 70, crear: null, sug: "",
+    a: { nombre: "", mvt: 0.25, inc: "2.5", mcr: 0.06, pts: [[NaN, NaN], [NaN, NaN]] },
+    b: { nombre: "", load: "", reps: "", rir: "", inc: "2.5" },
+    c: { ref: "sq", tgt: 0, rm: "", pct: 70, inc: "2" },
+    d: { nombre: "Landmine press 1 mano", mvt: 0.25, ...Object.fromEntries(Object.keys(DS).map(k => [k, NaN])) }
   });
   const cliente = () => S.mc && S.mc.cid && S.clients ? S.clients[S.mc.cid] : null;
   const sesion = () => { const st = S.mc; if (!st || !st.sid) return null; const d = S.draft && S.draft.scope === "session" && S.draft.data; return d && d.id === st.sid ? d : null; };
@@ -240,7 +240,7 @@
     }
     const pts = [...pmap.entries()].sort((a, b) => a[0] - b[0]).map(([a, b]) => [a, b]);
     const pf = perfilDe(nombre);
-    st.a.nombre = nombre; st.b.nombre = nombre; st.ejemplo = false;
+    st.a.nombre = nombre; st.b.nombre = nombre;
     if (pf) st.a.mvt = pf.mvt; else st.a.mvt = 0.25;
     st.a.pts = pts.length >= 2 ? pts : pts.length === 1 ? [pts[0], [NaN, NaN]] : [[NaN, NaN], [NaN, NaN]];
     // RIR: la serie elegida o la más pesada
@@ -286,35 +286,40 @@
   }
 
   function cabecera(st) {
-    const c = cliente(); const tabs = [["a", "A", "Perfil K-Power"], ["b", "B", "RIR"], ["c", "C", "Otros patrones"], ["d", "D", "Asimetría"]];
-    return `<div class="mc-top"><div><h2>Calculadora de RM</h2><p class="mc-sub">${c ? esc(c.nombre || "") : "Sin cliente: ábrela desde una ficha para guardar marcas"}${st.editId ? " · editando una marca" : ""}</p></div>
-      <label class="mc-clin"><input type="checkbox" id="mc-clin" ${st.clin ? "checked" : ""}> Paciente clínico</label></div>
-      <div class="mc-tabs" role="tablist">${tabs.map(([v, l, t]) => `<button type="button" role="tab" data-act="mc-modo" data-v="${v}" aria-selected="${st.modo === v}"><b>${l}</b> ${t}</button>`).join("")}</div>`;
+    const c = cliente(); const tabs = [["b", "Kilos y repes"], ["a", "Velocidad"], ["c", "Desde otro ejercicio"], ["d", "Izquierda y derecha"]];
+    return `<div class="mc-top"><div><h2>Calculadora de RM</h2><p class="mc-sub">${c ? esc(c.nombre || "") : "Sin cliente: ábrela desde una ficha para guardar marcas"}${st.editId ? " · editando una marca" : ""}</p></div></div>
+      <div class="mc-tabs" role="tablist" aria-label="Cómo lo calculas">${tabs.map(([v, t]) => `<button type="button" role="tab" data-act="mc-modo" data-v="${v}" aria-selected="${st.modo === v}">${t}</button>`).join("")}</div>`;
   }
+  /* piezas comunes: casilla con − y +, ejercicios recientes de la persona y apartado plegado que recuerda si está abierto */
+  const paso = (id, val, d, o = {}) => `<div class="mc-st"><button type="button" data-act="mc-mm" data-for="${id}" data-d="-${d}" ${o.min ? `data-min="${o.min}"` : ""} ${o.ini ? `data-ini="${o.ini}"` : ""} aria-label="Menos">−</button>${inp(id, val, `placeholder="${o.ph || "—"}"`)}<button type="button" data-act="mc-mm" data-for="${id}" data-d="${d}" ${o.min ? `data-min="${o.min}"` : ""} ${o.ini ? `data-ini="${o.ini}"` : ""} aria-label="Más">+</button></div>`;
+  const recientes = (id, nombre) => { const st = S.mc; if (!st.cid || itemSel()) return ""; const V = new Map(); marcas(st.cid).slice().reverse().forEach(m => { if (!V.has(m._k)) V.set(m._k, m.ejercicio); }); const L = [...V.values()].slice(0, 4);
+    return L.length ? `<div class="mk-chips mc-rcs" role="group" aria-label="Sus últimos ejercicios">${L.map(n => `<button type="button" data-act="mc-pick" data-for="${id}" data-n="${esc(n)}" aria-pressed="${same(n, nombre)}">${esc(n)}</button>`).join("")}</div>` : ""; };
+  const pleg = (k, tit, h) => `<details class="mc-save mc-pl" data-k="${k}" ${S.mc.ab[k] ? "open" : ""}><summary>${tit}</summary>${h}</details>`;
+  document.addEventListener("toggle", ev => { const d = ev.target; if (S.mc && d.matches && d.matches("#mc details[data-k]")) S.mc.ab[d.dataset.k] = d.open; }, true);
+  const incSel = (id, v, L) => `<label class="mk-l" for="${id}">Redondear los kilos a</label><select id="${id}">${L.map(x => `<option value="${x}" ${v === x ? "selected" : ""}>${x.replace(".", ",")} kg</option>`).join("")}</select>`;
   function inputsA(st) {
     const pf = perfilDe(st.a.nombre);
-    return `<h3>Datos del test</h3><label class="mk-l">Ejercicio</label>${buscador("mc-a-ej", st.a.nombre, true)}
+    return `<label class="mk-l">Ejercicio</label>${buscador("mc-a-ej", st.a.nombre, true)}${recientes("mc-a-ej", st.a.nombre)}
       <div id="mc-a-pf">${pfAviso(st.a.nombre, pf)}</div>
-      <div class="mk-row2"><div><label class="mk-l" for="mc-a-mvt">MVT (m/s, MV)</label>${inp("mc-a-mvt", st.a.mvt)}</div>
-      <div><label class="mk-l" for="mc-a-inc">Redondeo de carga (kg)</label><select id="mc-a-inc">${["1", "1.25", "2.5", "5"].map(v => `<option value="${v}" ${st.a.inc === v ? "selected" : ""}>${v.replace(".", ",")}</option>`).join("")}</select></div></div>
-      <label class="mk-l" for="mc-a-mcr">Cambio mínimo real (m/s), del Paso 0</label>${inp("mc-a-mcr", st.a.mcr)}
-      <h3>Cargas y mejor repetición</h3>
-      <div class="mc-pts mc-pth" aria-hidden="true"><span>#</span><span>Carga (kg)</span><span>MV (m/s)</span><span></span></div>
-      ${st.a.pts.map((p, i) => `<div class="mc-pts"><span>${i + 1}</span>${inp("mc-a-l" + i, p[0], `aria-label="Carga ${i + 1} en kg"`)}${inp("mc-a-v" + i, p[1], `aria-label="Velocidad media ${i + 1}"`)}<button type="button" class="btn mc-x" data-act="mc-a-del" data-i="${i}" aria-label="Quitar carga ${i + 1}">×</button></div>`).join("")}
-      <div class="mk-acts"><button type="button" class="btn" data-act="mc-a-add" ${st.a.pts.length >= 6 ? "disabled" : ""}>Añadir carga</button>${st.ejemplo ? `<span class="mk-note">Datos de ejemplo: cámbialos por los del test.</span>` : ""}</div>`;
+      <h3>Kilos y velocidad de cada carga</h3><p class="mk-note">La mejor repetición de cada una. Con dos basta; con tres o más es más fiable.</p>
+      <div class="mc-pts mc-pth" aria-hidden="true"><span></span><span>Kilos</span><span>Velocidad (m/s)</span><span></span></div>
+      ${st.a.pts.map((p, i) => `<div class="mc-pts"><span>${i + 1}</span>${inp("mc-a-l" + i, p[0], `aria-label="Carga ${i + 1} en kg"`)}${inp("mc-a-v" + i, p[1], `aria-label="Velocidad media ${i + 1}"`)}<button type="button" class="btn mc-x" data-act="mc-a-del" data-i="${i}" aria-label="Quitar carga ${i + 1}" ${st.a.pts.length > 2 ? "" : "disabled"}>×</button></div>`).join("")}
+      <div class="mk-acts"><button type="button" class="btn" data-act="mc-a-add" ${st.a.pts.length >= 6 ? "disabled" : ""}>Añadir carga</button></div>
+      ${pleg("aj", "Ajustes del cálculo", `<div class="mk-row2"><div><label class="mk-l" for="mc-a-mvt">MVT: velocidad del 1RM (m/s)</label>${inp("mc-a-mvt", st.a.mvt)}</div><div><label class="mk-l" for="mc-a-mcr">Cambio mínimo real (m/s)</label>${inp("mc-a-mcr", st.a.mcr)}</div></div>${incSel("mc-a-inc", st.a.inc, ["1", "1.25", "2.5", "5"])}`)}`;
   }
   function pfAviso(nombre, pf) {
     if (!String(nombre || "").trim()) return "";
     if (pf && pf.tipo === "propio") return `<p class="mk-pf">Ejercicio del equipo · ${esc(pf.mvtTxt)}${pf.propio.patron ? ` · ${esc((PATS.find(x => x[0] === pf.propio.patron) || [, ""])[1])}` : ""} <button type="button" class="linkbtn" data-act="mc-ej-ed" data-id="${esc(pf.id)}">Editar</button></p>`;
     if (pf) return "";
-    return `<p class="mk-pf mk-pfw">«${esc(nombre)}» no está en la lista de K-Power: se calcula con la MVT de abajo como «Otro multiarticular». <button type="button" class="linkbtn" data-act="mc-crear" data-n="${esc(nombre)}">+ Crearlo con su MVT</button></p>`;
+    return `<p class="mk-pf mk-pfw">«${esc(nombre)}» no está en la lista de K-Power: se calcula con la MVT de «Ajustes del cálculo» como «Otro multiarticular». <button type="button" class="linkbtn" data-act="mc-crear" data-n="${esc(nombre)}">+ Crearlo con su MVT</button></p>`;
   }
   function inputsB(st) {
-    return `<h3>Serie con RIR</h3><label class="mk-l">Ejercicio</label>${buscador("mc-b-ej", st.b.nombre, false)}
-      <label class="mk-l" for="mc-b-load">Carga (kg)</label>${inp("mc-b-load", st.b.load)}
-      <div class="mk-row2"><div><label class="mk-l" for="mc-b-reps">Repeticiones hechas</label>${inp("mc-b-reps", st.b.reps, 'inputmode="numeric"')}</div>
-      <div><label class="mk-l" for="mc-b-rir">RIR (en recámara)</label>${inp("mc-b-rir", st.b.rir, 'inputmode="numeric"')}</div></div>
-      <p class="mk-note">Epley sobre repeticiones + RIR. Úsalo solo si no puedes medir con K-Power.</p>`;
+    const r = st.b.rir, L = [0, 1, 2, 3, 4, 5]; if (Number.isFinite(num(r)) && !L.includes(num(r))) { L.push(num(r)); L.sort((a, b) => a - b); }
+    return `<label class="mk-l">Ejercicio</label>${buscador("mc-b-ej", st.b.nombre, false)}${recientes("mc-b-ej", st.b.nombre)}
+      <div class="mk-row2 mc-kr"><div><label class="mk-l" for="mc-b-load">Kilos</label>${paso("mc-b-load", st.b.load, 2.5, { ini: 20 })}</div>
+      <div><label class="mk-l" for="mc-b-reps">Repeticiones hechas</label>${paso("mc-b-reps", st.b.reps, 1, { min: 1, ini: 5 })}</div></div>
+      <div class="mk-l" id="mc-rl">¿Cuántas más podía hacer? (RIR)</div><div class="mc-rir" role="group" aria-labelledby="mc-rl">${L.map(v => `<button type="button" data-act="mc-rir" data-v="${v}" aria-pressed="${num(r) === v}">${String(v).replace(".", ",")}</button>`).join("")}</div><input type="hidden" id="mc-b-rir" value="${Number.isFinite(num(r)) ? r : ""}">
+      ${pleg("aj", "Ajustes del cálculo", incSel("mc-b-inc", st.b.inc, ["1", "1.25", "2.5", "5"]))}`;
   }
   function tgtsC(ref) {
     const L = (TR[ref] || []).map((t, i) => ({ v: String(i), t }));
@@ -323,27 +328,27 @@
   }
   function inputsC(st) {
     const ult = ultimaBase(st.c.ref);
-    return `<h3>Desde un ejercicio base</h3>
-      <label class="mk-l" for="mc-c-ref">Ejercicio base medido</label><select id="mc-c-ref">${Object.keys(TR).map(k => `<option value="${k}" ${st.c.ref === k ? "selected" : ""}>${esc(EX.find(e => e.id === k).n)}</option>`).join("")}</select>
-      <label class="mk-l" for="mc-c-rm">1RM del ejercicio base (kg)</label>${inp("mc-c-rm", st.c.rm)}
-      <div class="mk-acts"><button type="button" class="btn" data-act="mc-c-froma">Usar el 1RM del modo A</button>${ult ? `<button type="button" class="btn" data-act="mc-c-ult">Su última marca: ${esc(kgTxt(ult._e))} · ${esc(fmt(ult.fecha))}</button>` : ""}</div>
-      <label class="mk-l" for="mc-c-tgt">Ejercicio destino</label><select id="mc-c-tgt">${tgtsC(st.c.ref).map(o => `<option value="${o.v}" ${String(st.c.tgt) === o.v ? "selected" : ""}>${esc(o.t[0])}</option>`).join("")}</select>
-      <div class="mk-row2"><div><label class="mk-l" for="mc-c-pct">%1RM objetivo</label>${inp("mc-c-pct", st.c.pct, 'inputmode="numeric"')}</div>
-      <div><label class="mk-l" for="mc-c-inc">Redondeo (kg)</label><select id="mc-c-inc">${["1", "1.25", "2", "2.5"].map(v => `<option value="${v}" ${st.c.inc === v ? "selected" : ""}>${v.replace(".", ",")}</option>`).join("")}</select></div></div>`;
+    const rc = recien(st);
+    return `<label class="mk-l" for="mc-c-ref">Ejercicio que ya tiene medido</label><select id="mc-c-ref">${Object.keys(TR).map(k => `<option value="${k}" ${st.c.ref === k ? "selected" : ""}>${esc(EX.find(e => e.id === k).n)}</option>`).join("")}</select>
+      <label class="mk-l" for="mc-c-rm">Su 1RM en ese ejercicio (kg)</label>${paso("mc-c-rm", st.c.rm, 2.5, { ini: 60 })}
+      ${ult || rc ? `<div class="mk-acts">${ult ? `<button type="button" class="btn" data-act="mc-c-ult">Su última marca: ${esc(kgTxt(ult._e))} · ${esc(fmt(ult.fecha))}</button>` : ""}${rc ? `<button type="button" class="btn" data-act="mc-c-froma">El que acabas de calcular: ${f1(rc.rm)} kg</button>` : ""}</div>` : ""}
+      <label class="mk-l" for="mc-c-tgt">Ejercicio que va a hacer</label><select id="mc-c-tgt">${tgtsC(st.c.ref).map(o => `<option value="${o.v}" ${String(st.c.tgt) === o.v ? "selected" : ""}>${esc(o.t[0])}</option>`).join("")}</select>
+      <label class="mk-l" for="mc-c-pct">Intensidad (% de su 1RM)</label>${paso("mc-c-pct", st.c.pct, 5, { min: 30, ini: 70 })}
+      ${pleg("aj", "Ajustes del cálculo", incSel("mc-c-inc", st.c.inc, ["1", "1.25", "2", "2.5"]))}`;
   }
   function exD() { const L = EX.filter(e => ['lm1', 'bp', 'lp', 'ot'].includes(e.id)).map(e => e.n); propios(false).filter(p => p.unilateral).forEach(p => L.push(p.nombre)); return L; }
   function inputsD(st) {
-    const par = (lab, a, av) => `<div class="mk-row2"><div><label class="mk-l" for="mc-d-${a}">Carga ${lab} (kg)</label>${inp("mc-d-" + a, st.d[a])}</div><div><label class="mk-l" for="mc-d-${av}">MV (m/s)</label>${inp("mc-d-" + av, st.d[av])}</div></div>`;
-    return `<h3>Perfil por lado (2 puntos)</h3>
-      <label class="mk-l" for="mc-d-ex">Ejercicio unilateral</label><select id="mc-d-ex">${exD().map(n => `<option ${same(n, st.d.nombre) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
-      <label class="mk-l" for="mc-d-mvt">MVT (m/s, MV)</label>${inp("mc-d-mvt", st.d.mvt)}
+    const par = (lab, a, av) => `<div class="mk-row2"><div><label class="mk-l" for="mc-d-${a}">Carga ${lab} (kg)</label>${inp("mc-d-" + a, st.d[a])}</div><div><label class="mk-l" for="mc-d-${av}">Velocidad (m/s)</label>${inp("mc-d-" + av, st.d[av])}</div></div>`;
+    return `<label class="mk-l" for="mc-d-ex">Ejercicio unilateral</label><select id="mc-d-ex">${exD().map(n => `<option ${same(n, st.d.nombre) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      <p class="mk-note">Dos cargas con cada lado: una ligera y una pesada, con la velocidad de la mejor repetición.</p>
       <h3>Lado izquierdo</h3>${par("ligera", "l1", "lv1")}${par("pesada", "l2", "lv2")}
-      <h3>Lado derecho</h3>${par("ligera", "r1", "rv1")}${par("pesada", "r2", "rv2")}`;
+      <h3>Lado derecho</h3>${par("ligera", "r1", "rv1")}${par("pesada", "r2", "rv2")}
+      ${pleg("aj", "Ajustes del cálculo", `<label class="mk-l" for="mc-d-mvt">MVT: velocidad del 1RM (m/s)</label>${inp("mc-d-mvt", st.d.mvt)}`)}`;
   }
   function guardarCampos(st) {
     const c = cliente(); const alta = c && (c.inicio || "");
-    const usar = (st.modo === "a" || st.modo === "c") && sesion() && st.bi != null;
-    return `<details class="mc-save" ${st.editId ? "open" : ""}><summary>Fecha, hora, lado, nota y recordatorio</summary>
+    const usar = st.modo !== "d" && itemSel(), dis = usar && S.mode !== "registrar" && !st.editId; // en Diseñar lo principal es poner los kilos
+    return `<details class="mc-save" data-k="gu" ${st.editId || st.ab.gu ? "open" : ""}><summary>Fecha, hora, lado, nota y recordatorio</summary>
       <div class="mk-row2"><div><label class="mk-l" for="mc-fecha">Fecha del test</label><input id="mc-fecha" type="date" max="${hoy()}" value="${esc(st.fecha)}"></div>
       <div><label class="mk-l" for="mc-hora">Hora</label><input id="mc-hora" type="time" value="${esc(horaForm(st))}"></div></div>
       ${st.modo === "a" || st.modo === "b" ? `<div><label class="mk-l" for="mc-lado">Lado</label><select id="mc-lado">${Object.entries({ bi: "Bilateral", izq: "Izquierdo", der: "Derecho" }).map(([v, l]) => `<option value="${v}" ${st.lado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}
@@ -351,7 +356,7 @@
       <label class="mk-l" for="mc-nota">Nota</label><input id="mc-nota" type="text" value="${esc(st.nota)}" placeholder="Opcional: técnica, molestias, condiciones">
       <label class="mk-l" for="mc-rec">Recordar re-test</label><select id="mc-rec">${[["0", "No"], ["4", "En 4 semanas"], ["6", "En 6 semanas"], ["8", "En 8 semanas"]].map(([v, l]) => `<option value="${v}" ${String(st.recordar) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     </details>
-    <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button>${st.modo === "a" ? `<button type="button" class="btn" data-act="mc-copy">Copiar resumen</button>` : ""}${usar ? `<button type="button" class="btn" data-act="mc-usar">Usar en la sesión</button>` : ""}<button type="button" class="btn primary" data-act="mc-save" ${c ? "" : "disabled"}>${st.editId ? "Guardar cambios" : "Guardar como marca"}</button></div>`;
+    <div class="row mc-acts"><button type="button" class="btn" data-act="modal-close">Cerrar</button>${st.modo === "a" ? `<button type="button" class="btn" data-act="mc-copy">Copiar resumen</button>` : ""}${usar ? `<button type="button" class="btn ${dis ? "primary" : ""}" id="mc-ub" data-act="mc-usar">Usar en la sesión</button>` : ""}<button type="button" class="btn ${dis ? "" : "primary"}" data-act="mc-save" ${c ? "" : "disabled"}>${st.editId ? "Guardar cambios" : "Guardar como marca"}</button></div>`;
   }
   function crearHtml(st) {
     const e = st.crear; const pat = PATS.find(x => x[0] === e.patron); const exP = pat && pat[2] ? EX.find(x => x.id === pat[2]) : null;
@@ -363,7 +368,7 @@
       <label class="mk-check"><input type="checkbox" id="ce-uni" ${e.unilateral ? "checked" : ""}> Unilateral (se mide por lado)</label>
       <label class="mk-l" for="ce-mvt">MVT propia (m/s, opcional)</label>${inp("ce-mvt", e.mvt, `placeholder="${exP ? `Del patrón: ${f2(exP.mvt)}` : "Sin publicar: 0,25"}"`)}
       <p class="mk-note">${Number.isFinite(num(e.mvt)) ? "Con MVT propia la confianza sube a media." : exP ? `Sin MVT propia se usa la del patrón (${f2(exP.mvt)}) con confianza baja.` : "Sin MVT propia se usa 0,25 · «MVT sin publicar · confianza baja»."}${!nuevo ? " Las marcas ya guardadas mantienen la MVT con la que se calcularon." : ""}</p>
-      <label class="mk-l" for="ce-base">Ejercicio base para el modo C (opcional)</label><select id="ce-base"><option value="">Ninguno</option>${Object.keys(TR).map(k => `<option value="${k}" ${e.base === k ? "selected" : ""}>${esc(EX.find(x => x.id === k).n)}</option>`).join("")}</select>
+      <label class="mk-l" for="ce-base">Ejercicio base para «Desde otro ejercicio» (opcional)</label><select id="ce-base"><option value="">Ninguno</option>${Object.keys(TR).map(k => `<option value="${k}" ${e.base === k ? "selected" : ""}>${esc(EX.find(x => x.id === k).n)}</option>`).join("")}</select>
       <div class="mk-row2"><div><label class="mk-l" for="ce-r1">Ratio mínimo</label>${inp("ce-r1", (e.ratio || [])[0])}</div><div><label class="mk-l" for="ce-r2">Ratio máximo</label>${inp("ce-r2", (e.ratio || [])[1])}</div></div>`}
       ${!nuevo && (e.historialMvt || []).length ? `<p class="mk-note">MVT anteriores: ${(e.historialMvt || []).map(h => `${h.mvt === null || h.mvt === undefined || h.mvt === "" ? "sin MVT" : f2(num(h.mvt))} (hasta ${esc(fmt(h.hasta))})`).join(" · ")}</p>` : ""}
       ${!nuevo ? `<p class="mk-note">Creado por ${esc(e.por || "—")}${e.creado ? ` el ${esc(fmt(e.creado.slice(0, 10)))}` : ""}.</p>` : ""}
@@ -376,20 +381,41 @@
     const ins = { a: inputsA, b: inputsB, c: inputsC, d: inputsD }[st.modo](st);
     const res = st.modo === "c" ? "Carga de la primera serie" : st.modo === "d" ? "Índice de asimetría" : "1RM estimado";
     modal(`<div id="mc" class="mc">${cabecera(st)}
-      <div class="mc-grid"><div class="mc-in">${ins}</div>
-      <div class="mc-out"><div class="mc-res"><div><div class="mk-note" style="margin:0 0 4px">${res}</div><div class="mc-big num" id="mc-big">–</div></div><div class="mc-kv" id="mc-kv"></div></div>
-        <div id="mc-conf"></div>${st.modo === "c" ? `<span class="mk-badge mk-baja">Confianza baja · ratio de práctica profesional [suposición]</span>` : ""}
+      <div class="mc-grid"><div class="mc-in">${ins}<label class="mc-clin"><input type="checkbox" id="mc-clin" ${st.clin ? "checked" : ""}> Paciente clínico</label></div>
+      <div class="mc-out"><div class="mc-res"><div><div class="mk-note" style="margin:0 0 4px">${res}</div><div class="mc-big num" id="mc-big">–</div></div><div class="mc-cmp" id="mc-cmp"></div></div>
+        <div id="mc-conf"></div>${expl(st)}${st.modo === "c" ? `<span class="mk-badge mk-baja">Orientativo: la relación entre ejercicios viene de la práctica, no de estudios</span>` : ""}
         ${st.modo === "a" ? `<div class="mc-fig" id="mc-fig"></div>` : ""}${st.modo === "d" ? `<div id="mc-bars"></div>` : ""}
         <ul class="mc-msgs" id="mc-msgs"></ul></div></div>
-      ${st.modo === "a" ? `<h3 class="mc-h">Tabla de prescripción</h3><p class="mk-note">${esc(NOTA_TABLA)}</p><div class="mk-scroll"><table class="mc-t" id="mc-t"><thead><tr><th>%1RM</th><th>Carga (kg)</th><th>MV objetivo</th><th>Ventana (m/s)</th></tr></thead><tbody></tbody></table></div>${sesion() && st.bi != null ? `<p class="mk-note">Toca una fila para elegir la carga de «Usar en la sesión».</p>` : ""}` : ""}
+      ${st.modo === "a" ? pleg("tb", "Tabla de kilos y velocidades", `<p class="mk-note">${esc(NOTA_TABLA)}</p><div class="mk-scroll"><table class="mc-t" id="mc-t"><thead><tr><th>%1RM</th><th>Carga (kg)</th><th>MV objetivo</th><th>Ventana (m/s)</th></tr></thead><tbody></tbody></table></div>${sesion() && st.bi != null ? `<p class="mk-note">Toca una fila para elegir esos kilos.</p>` : ""}`) : ""}
+      ${pleg("co", "Cómo se calcula", `<div class="mc-kv" id="mc-kv"></div><ul class="mc-msgs" id="mc-msk"></ul>${st.modo === "b" ? `<p class="mk-note">Fórmula de Epley con las repeticiones hechas más las que quedaban.</p>` : ""}<p class="mc-ref">${esc(REFS)}</p>`)}
       ${guardarCampos(st)}
-      <p class="mc-ref">${esc(REFS)}</p>
-      <div class="mc-stk" id="mc-stk" aria-live="polite"><span class="mc-stk-l">${res}</span><b class="num" id="mc-stk-v">–</b>${st.modo === "c" || st.modo === "d" ? "" : `<button type="button" class="btn primary" data-act="mc-save">Guardar</button>`}</div></div>`);
+      <div class="mc-stk" id="mc-stk" aria-live="polite"><span class="mc-stk-l">${res}</span><b class="num" id="mc-stk-v">–</b>${itemSel() && S.mode !== "registrar" && !st.editId && st.modo !== "d" ? `<button type="button" class="btn primary" data-act="mc-usar">Poner</button>` : st.modo === "c" || st.modo === "d" || !cliente() ? "" : `<button type="button" class="btn primary" data-act="mc-save">Guardar</button>`}</div></div>`);
     prepModal(); calcular();
+  }
+  /* deslizador: el 1RM pasa a kilos de trabajo mientras se mueve */
+  const tope = st => st.modo === "a" ? (st.clin ? 80 : 95) : 100;
+  const carga = st => { const R = st.R, p = st.pSel; if (!R) return null; if (st.modo === "c") return { kg: R.res }; const rm = st.modo === "a" ? R.rm : R.res, inc = parseFloat(st.modo === "a" ? st.a.inc : st.b.inc), kg = Math.round(rnd(rm * p / 100, inc) * 100) / 100; if (st.modo !== "a") return { kg, p }; const v = (kg - R.F.a) / R.F.b; return { kg, p, v, lo: v - R.mcr, hi: v + R.mcr }; };
+  const kgE = x => String(Math.round(x * 100) / 100).replace(".", ",");
+  function expl(st) {
+    if (st.modo !== "a" && st.modo !== "b") return "";
+    return `<div class="mc-xp" id="mc-xp" hidden><label class="mk-l" for="mc-x-r">Kilos para entrenar</label><div class="mc-xv"><b class="num" id="mc-x-k"></b><span id="mc-x-t"></span></div>
+      <div class="prm-sl"><button type="button" class="btn" data-act="mc-x-mm" data-d="-5" aria-label="Bajar 5 %">−</button><input type="range" id="mc-x-r" min="40" max="${tope(st)}" step="1" value="${st.pSel}"><button type="button" class="btn" data-act="mc-x-mm" data-d="5" aria-label="Subir 5 %">+</button></div></div>`;
+  }
+  function trasCalcular() {
+    const st = S.mc; if (!st || st.crear || !q("#mc-big")) return; const R = st.R;
+    // lo explicativo, plegado; los avisos, a la vista. Sin datos todavía no se riñe
+    const ms = q("#mc-msgs"), mk = q("#mc-msk"); if (mk) mk.innerHTML = ""; ms.querySelectorAll("li.k").forEach(x => mk && mk.append(x));
+    const falta = { b: "Pon los kilos, las repeticiones y cuántas más podía hacer.", a: "Pon los kilos y la velocidad de dos cargas.", c: "Pon el 1RM del ejercicio que ya tiene medido.", d: "Pon las dos cargas de cada lado con su velocidad." }[st.modo];
+    const medio = st.modo === "a" ? st.a.pts.filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])).length < 2 : st.modo === "c" ? !(st.c.rm > 0) : st.modo === "d" ? Object.keys(DS).some(k => !Number.isFinite(st.d[k])) : true;
+    if (!R && medio) ms.innerHTML = `<li class="n">${falta}</li>`; const fig = q("#mc-fig"); if (fig) fig.hidden = !R;
+    const cmp = q("#mc-cmp"); if (cmp) { let h = ""; const nom = st.modo === "a" ? st.a.nombre : st.modo === "b" ? st.b.nombre : ""; if (R && nom && st.cid) { const u = marcas(st.cid).filter(m => m._k === key(nom) && m._lado === (st.lado || "bi") && m.id !== st.editId).pop(); if (u) { const d = Math.round(((st.modo === "a" ? R.rmR : R.res) - u._e) * 10) / 10; h = `Su última marca: <b>${esc(kgTxt(u._e))}</b> (${esc(fmt(u.fecha))}) · ${d ? `${d > 0 ? "+" : "−"}${f1(Math.abs(d))} kg` : "igual"}`; } } cmp.innerHTML = h; }
+    const x = q("#mc-xp"), r = q("#mc-x-r"); if (r) { st.pSel = Math.min(tope(st), Math.max(40, st.pSel)); r.max = tope(st); r.value = st.pSel; x.hidden = !R; }
+    const C = carga(st); if (x && C) { q("#mc-x-k").innerHTML = `${kgE(C.kg)}<small> kg</small>`; const n = repsEpley(C.p); q("#mc-x-t").textContent = `${C.p} %` + (st.modo === "a" ? ` · velocidad ${f2(C.v)} m/s (${f2(C.lo)} a ${f2(C.hi)})` : n === "1" ? " · 1 repetición" : ` · ${n === "más de 15" ? n : "unas " + n} repeticiones al fallo`); r.setAttribute("aria-valuetext", `${C.p} %, ${kgE(C.kg)} kilos`); }
+    const ub = q("#mc-ub"); if (ub) { ub.disabled = !C; ub.textContent = C ? `Poner ${kgE(C.kg)} kg` : "Poner los kilos"; } const sb = q('#mc-stk [data-act="mc-usar"]'); if (sb) { sb.disabled = !C; sb.textContent = C ? `Poner ${kgE(C.kg)} kg` : "Poner"; } const g = q('#mc .mc-acts [data-act="mc-save"]'); if (g) g.disabled = !cliente() || !R;
   }
   // copia el resultado grande en la barra fija de abajo
   function stk() { const b = q("#mc-big"), v = q("#mc-stk-v"); if (b && v) v.innerHTML = b.innerHTML; }
-  { const calc0 = calcular; calcular = function () { const r = calc0.apply(this, arguments); try { stk(); } catch (e) {} return r; }; }
+  { const calc0 = calcular; calcular = function () { const r = calc0.apply(this, arguments); try { trasCalcular(); stk(); } catch (e) { console.error(e); } return r; }; }
   let stkIO = null;
   function prepModal() {
     const md = q("#modal .modal"); if (md) md.classList.add("mc-modal");
@@ -399,6 +425,7 @@
         stkIO = new IntersectionObserver(en => { en.forEach(e => vis.set(e.target, e.isIntersecting)); bar.classList.toggle("off", [...vis.values()].some(Boolean)); }, { root: md, threshold: 0.35 });
         [res, acts].filter(Boolean).forEach(x => stkIO.observe(x)); } } catch (e) {}
     try { if (matchMedia("(pointer:coarse)").matches && document.activeElement) document.activeElement.blur(); } catch (e) {}
+    { const m = q("#mc"), tb = m && m.querySelector('.mc-tabs [aria-selected="true"]'); if (tb && document.activeElement && document.activeElement.type === "search") { tb.focus({ preventScroll: true }); m.querySelectorAll(".mk-sug").forEach(x => { x.hidden = true; }); } } // que la lista de ejercicios no se abra sola y tape los kilos
   }
   function leer() {
     const st = S.mc; if (!st || !q("#mc") || st.crear) return;
@@ -408,7 +435,7 @@
       if (v("mc-a-ej") !== undefined) st.a.nombre = v("mc-a-ej");
       st.a.mvt = num(v("mc-a-mvt")); st.a.inc = v("mc-a-inc") || "2.5"; st.a.mcr = num(v("mc-a-mcr"));
       st.a.pts = st.a.pts.map((p, i) => [num(v("mc-a-l" + i)), num(v("mc-a-v" + i))]);
-    } else if (st.modo === "b") { st.b.nombre = v("mc-b-ej") || ""; st.b.load = num(v("mc-b-load")); st.b.reps = num(v("mc-b-reps")); st.b.rir = num(v("mc-b-rir")); }
+    } else if (st.modo === "b") { st.b.nombre = v("mc-b-ej") || ""; st.b.load = num(v("mc-b-load")); st.b.reps = num(v("mc-b-reps")); st.b.rir = num(v("mc-b-rir")); st.b.inc = v("mc-b-inc") || "2.5"; }
     else if (st.modo === "c") { st.c.ref = v("mc-c-ref") || "sq"; st.c.rm = num(v("mc-c-rm")); st.c.tgt = v("mc-c-tgt") || "0"; st.c.pct = num(v("mc-c-pct")); st.c.inc = v("mc-c-inc") || "2"; }
     else if (st.modo === "d") { st.d.nombre = v("mc-d-ex") || st.d.nombre; st.d.mvt = num(v("mc-d-mvt")); ["l1", "lv1", "l2", "lv2", "r1", "rv1", "r2", "rv2"].forEach(k => st.d[k] = num(v("mc-d-" + k))); }
     if (v("mc-fecha") !== undefined) st.fecha = v("mc-fecha") || hoy();
@@ -428,8 +455,7 @@
       const R = calcA(st.a.pts, st.a.mvt, parseFloat(st.a.inc), st.a.mcr, pfA(st), c); const tb = q("#mc-t tbody");
       if (R.err) { big.innerHTML = "–"; kv.innerHTML = ""; cf.innerHTML = ""; ms.innerHTML = li(['e', R.err]); if (tb) tb.innerHTML = ""; dibujarPerfil(q("#mc-fig"), null); return; }
       st.R = R; big.innerHTML = `${f1(R.rmR)}<small> kg</small>`; kv.innerHTML = kvH(R.kv); cf.innerHTML = badge(R.conf); ms.innerHTML = R.msgs.map(li).join("");
-      if (!R.rows.some(r => r.p === st.pSel)) st.pSel = 70;
-      if (tb) tb.innerHTML = R.rows.map(r => `<tr class="${r.p === 70 ? "hi" : ""} ${r.p === st.pSel && sesion() && st.bi != null ? "sel" : ""}" data-mkp="${r.p}" tabindex="0"><td>${r.p} %</td><td>${f1(r.L)}</td><td>${f2(r.v)}</td><td>${f2(r.lo)} – ${f2(r.hi)}</td></tr>`).join("");
+            if (tb) tb.innerHTML = R.rows.map(r => `<tr class="${r.p === 70 ? "hi" : ""} ${r.p === st.pSel && sesion() && st.bi != null ? "sel" : ""}" data-mkp="${r.p}" tabindex="0"><td>${r.p} %</td><td>${f1(r.L)}</td><td>${f2(r.v)}</td><td>${f2(r.lo)} – ${f2(r.hi)}</td></tr>`).join("");
       dibujarPerfil(q("#mc-fig"), { F: R.F, rm: R.rm, mvt: R.mvt, inc: R.inc });
     } else if (st.modo === "b") {
       const R = calcB(st.b.load, st.b.reps, st.b.rir, c);
@@ -473,16 +499,23 @@
   A["mc-open-c"] = el => { const c = S.draft && S.draft.scope === "client" ? S.draft.data : null; abrir({ cid: el.dataset.cid || (c && c.id) || "", ej: el.dataset.ej || "" }); };
   A["mc-open-menu"] = () => { const p = q("#mnupop"); if (p) p.hidden = true; abrir({}); };
   A["mc-open-rm"] = () => { const o = S.rmCtx || {}; abrir({ b: o.b, i: o.i, k: o.serie ? o.serie - 1 : undefined }); };
-  A["mc-modo"] = el => { leer(); S.mc.modo = el.dataset.v; if (S.mc.modo === "c") { const u = ultimaBase(S.mc.c.ref); if (u && S.mc.ejemplo) S.mc.c.rm = Math.round(u._e * 2) / 2; } pintar(); };
+  A["mc-modo"] = el => { leer(); const st = S.mc, v = el.dataset.v; // el ejercicio ya elegido pasa de una pestaña a otra
+    if (v === "a" && !st.a.nombre && st.b.nombre) { st.a.nombre = st.b.nombre; const pf = perfilDe(st.a.nombre); if (pf) st.a.mvt = pf.mvt; } if (v === "b" && !st.b.nombre) st.b.nombre = st.a.nombre;
+    if (v === "c" && !(st.c.rm > 0)) { const u = ultimaBase(st.c.ref); if (u) st.c.rm = Math.round(u._e * 2) / 2; } st.modo = v; pintar(); const b = q(`#mc [data-act="mc-modo"][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); };
+  A["mc-mm"] = el => { const e = q("#" + el.dataset.for); if (!e) return; const d = +el.dataset.d, v = num(e.value), min = +el.dataset.min || 0; const n = Number.isFinite(v) ? Math.max(min, Math.round((v + d) * 100) / 100) : el.dataset.ini ? +el.dataset.ini : Math.max(min, Math.abs(d)); e.value = String(n).replace(".", ","); leer(); calcular(); };
+  A["mc-rir"] = el => { q("#mc-b-rir").value = el.dataset.v; leer(); el.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === el))); calcular(); };
+  A["mc-x-mm"] = el => { const r = q("#mc-x-r"); if (!r) return; r.value = +r.value + +el.dataset.d; S.mc.pSel = +r.value; calcular(); };
   A["mc-a-add"] = () => { leer(); if (S.mc.a.pts.length < 6) S.mc.a.pts.push([NaN, NaN]); pintar(); const i = S.mc.a.pts.length - 1; const el = q("#mc-a-l" + i); if (el) el.focus(); };
-  A["mc-a-del"] = el => { leer(); if (S.mc.a.pts.length > 2) { S.mc.a.pts.splice(+el.dataset.i, 1); S.mc.ejemplo = false; } pintar(); };
+  A["mc-a-del"] = el => { leer(); if (S.mc.a.pts.length > 2) { S.mc.a.pts.splice(+el.dataset.i, 1); } pintar(); };
   const filaClick = tr => { if (tr.dataset.mkp && S.mc) { S.mc.pSel = +tr.dataset.mkp; calcular(); const n = q(`#mc-t tr[data-mkp="${S.mc.pSel}"]`); if (n) n.focus(); } else if (tr.dataset.mkmd) { S.mkd = { cid: tr.dataset.cid, k: tr.dataset.k, abre: tr.dataset.id }; abrirDetalle(); } };
   document.addEventListener("click", ev => { const tr = ev.target.closest && ev.target.closest("tr[data-mkp],tr[data-mkmd]"); if (tr) filaClick(tr); });
   document.addEventListener("keydown", ev => { if (ev.key !== "Enter" && ev.key !== " ") return; const tr = ev.target.closest && ev.target.closest("tr[data-mkp],tr[data-mkmd]"); if (tr) { ev.preventDefault(); filaClick(tr); } });
-  A["mc-c-froma"] = () => { leer(); const st = S.mc; const R = calcA(st.a.pts, st.a.mvt, parseFloat(st.a.inc), st.a.mcr, pfA(st), st.clin); if (R.err) { toast("Primero calcula un 1RM en el modo A"); return; } st.c.rm = rnd(R.rm, 0.5); const pf = perfilDe(st.a.nombre); if (pf && pf.tipo === "ex" && TR[pf.id]) st.c.ref = pf.id; st.c.tgt = "0"; pintar(); };
+  // el 1RM que se acaba de calcular en Velocidad o, si no, en Kilos y repes
+  const recien = st => { const A1 = calcA(st.a.pts, st.a.mvt, parseFloat(st.a.inc), st.a.mcr, pfA(st), st.clin); if (!A1.err) return { rm: rnd(A1.rm, 0.5), n: st.a.nombre }; const B1 = calcB(st.b.load, st.b.reps, st.b.rir, st.clin); return B1 ? { rm: B1.res, n: st.b.nombre } : null; };
+  A["mc-c-froma"] = () => { leer(); const st = S.mc; const R = recien(st); if (!R) return; st.c.rm = R.rm; const pf = perfilDe(R.n); if (pf && pf.tipo === "ex" && TR[pf.id]) st.c.ref = pf.id; st.c.tgt = "0"; pintar(); };
   A["mc-c-ult"] = () => { leer(); const u = ultimaBase(S.mc.c.ref); if (u) { S.mc.c.rm = Math.round(u._e * 2) / 2; pintar(); } };
   A["mc-pick"] = el => { leer(); const st = S.mc; const n = el.dataset.n; const id = el.dataset.for; const sg = q("#" + id + "-sug"); if (sg) sg.hidden = true;
-    if (id === "mc-a-ej") { const pf = perfilDe(n); st.a.nombre = n; if (pf) { st.a.mvt = pf.mvt; if (st.ejemplo && pf.tipo === "ex") st.a.pts = EX.find(e => e.id === pf.id).ex.map(p => p.slice()); } pintar(); }
+    if (id === "mc-a-ej") { const pf = perfilDe(n); st.a.nombre = n; if (pf) st.a.mvt = pf.mvt; pintar(); }
     else if (id === "mc-b-ej") { st.b.nombre = n; pintar(); }
     else if (id === "mq-ej") { S.mq.nombre = n; pintarMq(); } };
   A["mc-crear"] = el => { if (S.mc && q("#mc")) leer(); const n = el.dataset.n || ""; const desdeMq = !!q("#mq");
@@ -529,7 +562,8 @@
   A["mc-usar"] = () => {
     leer(); const st = S.mc; const s = sesion(); const it = itemSel(); if (!s || !it || !st.R) { toast("No hay nada que usar"); return; }
     let kg, txt;
-    if (st.modo === "a") { const r = st.R.rows.find(x => x.p === st.pSel) || st.R.rows.find(x => x.p === 70); kg = r.L; txt = `${f1(kg)} kg · ${r.p} % · MV ${f2(r.v)} (${f2(r.lo)}–${f2(r.hi)})`; }
+    if (st.modo === "a") { const r = carga(st); kg = r.kg; txt = `${kgE(kg)} kg · ${r.p} % · MV ${f2(r.v)} (${f2(r.lo)}–${f2(r.hi)})`; }
+    else if (st.modo === "b") { kg = carga(st).kg; txt = `${kgE(kg)} kg`; }
     else if (st.modo === "c") { kg = st.R.res; txt = `${f1(kg)} kg (1.ª serie, calibrar)`; }
     else return;
     if (S.mode === "registrar") {
@@ -541,7 +575,6 @@
   A["mc-save"] = async () => {
     leer(); const st = S.mc; const c = cliente(); if (!c) { toast("Ábrela desde un cliente para guardar"); return; }
     if (!st.R) { toast("Completa los datos: no hay resultado que guardar"); return; }
-    if (st.ejemplo && st.modo !== "c") { toast("Son datos de ejemplo: cambia al menos un dato del test"); return; }
     if (!st.fecha || st.fecha > hoy()) { toast("La fecha no puede ser futura"); return; }
     const base = (ej, extra) => {
       const m = { id: st.editId && extra.lado !== "der" ? st.editId : "m_" + rid(), clientId: c.id, fecha: st.fecha, hora: horaForm(st), testId: "RM", test: `RM ${ej}`, ejercicio: ej, valor: null, unidad: " kg",
@@ -582,7 +615,7 @@
     const t = ev.target; if (!t || !t.id) return;
     if (t.closest && t.closest("#mc")) {
       if (S.mc && S.mc.crear) { if (t.id === "ce-mvt") { leerCe(); } return; }
-      if (/^mc-a-(l|v)\d|^mc-a-(mvt|mcr)|^mc-b-|^mc-c-|^mc-d-/.test(t.id)) S.mc.ejemplo = false;
+      if (t.id === "mc-x-r") S.mc.pSel = +t.value;
       if (t.id === "mc-hora") S.mc.horaT = true;
       leer();
       if (t.type === "search") { const sg = q("#" + t.id + "-sug"); if (sg) { sg.innerHTML = sugHtml(t.id, t.value, t.dataset.kp === "1"); sg.hidden = !t.value.trim() && false; sg.hidden = false; }
@@ -660,7 +693,7 @@
     const R = calcMq(); if (!R) { el.innerHTML = ""; return; }
     el.innerHTML = `<span class="mk-note">1RM ${S.mq.met === "real" ? "real" : "estimado"}</span><b class="mc-big num">${f1(R.res)}<small> kg</small></b>${(R.msgs || []).filter(x => x[0] !== "k").map(x => `<p class="mk-warn">${esc(x[1])}</p>`).join("")}`; }
   A["mq-new"] = el => abrirMq({ cid: el.dataset.cid || "", ej: el.dataset.ej || "" });
-  A["mq-kp"] = () => { leerMq(); const m = S.mq; abrir({ cid: m.cid, ej: m.nombre }); };
+  A["mq-kp"] = () => { leerMq(); const m = S.mq; abrir({ cid: m.cid, ej: m.nombre, modo: "a" }); };
   A["mq-save"] = async () => {
     leerMq(); const m = S.mq; const c = S.clients && S.clients[m.cid]; if (!c) return;
     if (!m.fecha || m.fecha > hoy()) { toast("La fecha no puede ser futura"); return; }
@@ -688,8 +721,8 @@
     try { await borrar(old); render(); if (S.mkd) setTimeout(abrirDetalle, 0); if (vo && S.mko) setTimeout(abrirODet, 0); toastUndo(`Marca borrada: ${marcaTxt(old)}`, async () => { await grabar(old); render(); if (S.mkd && q("#md")) abrirDetalle(); }, 6000); } catch (e) {} };
   A["mq-recalc"] = () => {
     const old = norm(S.metrics[S.mq.editId] || {}); if (!old.id) return; const cid = old.clientId; S.mq = null;
-    if (old._met === "transf") { abrir({ cid, edit: st => ({ modo: "c", editId: old.id, ejemplo: false, fecha: old.fecha, hora: horaDe(old), horaT: true, nota: old.nota || "", clin: !!old.clinico, c: { ...st.c, ref: (old.base || {}).perfil || "sq", rm: (old.base || {}).rm || 100, pct: (old.base || {}).pct || 70, tgt: String(Math.max(0, (TR[(old.base || {}).perfil] || []).findIndex(t => same(t[0], old.ejercicio)))) } }) }); return; }
-    abrir({ cid, edit: st => ({ modo: "a", editId: old.id, ejemplo: false, fecha: old.fecha, hora: horaDe(old), horaT: true, lado: old._lado, nota: old.nota || "", clin: !!old.clinico, recordar: String(old.recordar || 0),
+    if (old._met === "transf") { abrir({ cid, edit: st => ({ modo: "c", editId: old.id, fecha: old.fecha, hora: horaDe(old), horaT: true, nota: old.nota || "", clin: !!old.clinico, c: { ...st.c, ref: (old.base || {}).perfil || "sq", rm: (old.base || {}).rm || 100, pct: (old.base || {}).pct || 70, tgt: String(Math.max(0, (TR[(old.base || {}).perfil] || []).findIndex(t => same(t[0], old.ejercicio)))) } }) }); return; }
+    abrir({ cid, edit: st => ({ modo: "a", editId: old.id, fecha: old.fecha, hora: horaDe(old), horaT: true, lado: old._lado, nota: old.nota || "", clin: !!old.clinico, recordar: String(old.recordar || 0),
       a: { ...st.a, nombre: old.ejercicio, mvt: num(old.mvt) || 0.25, inc: String(old.inc || "2.5"), mcr: num(old.mcr) || 0.06, pts: (old.pts || []).map(p => p.slice()) } }) });
   };
   A["mk-edit"] = el => { const m = S.metrics[el.dataset.id]; if (!m) return;
@@ -839,7 +872,7 @@
   document.addEventListener("change", ev => { const t = ev.target; if (!S.prm || !t) return;
     if (t.id === "prm-k") { S.prm.k = t.value; S.prm.falta = ""; S.prm.base = "ult"; pintaPrm(); const e = q(S.prm.k === "mano" ? "#prm-man" : "#prm-k"); if (e) e.focus({ preventScroll: true }); } else if (t.id === "prm-inc") { S.prm.inc = t.value; refPrm(); } });
 
-  A["mk-calc-ej"] = el => { const d = el.dataset; abrir({ cid: d.cid, ej: d.ej, edit: d.g === "vel" ? null : () => ({ modo: "b" }) }); };
+  A["mk-calc-ej"] = el => { const d = el.dataset; abrir({ cid: d.cid, ej: d.ej, modo: d.g === "vel" ? "a" : "b" }); };
   function marcasBlock(c, donde) {
     const todas = marcas(c.id); const f = filtro(c.id); const full = donde === "evo";
     const L = full ? filtrar(todas, f) : todas; const G = porEjercicio(L);
@@ -1177,7 +1210,7 @@
   .mc-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
   .mc-clin{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--surface));cursor:pointer}
   .mc-clin input{width:22px;height:22px;accent-color:var(--accent);margin:0}
-  .mc-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 4px}
+  .mc-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px}
   .mc-tabs button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:4px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;line-height:1.2;text-align:center}
   .mc-tabs button b{color:var(--accent)}
   .mc-tabs button[aria-selected="true"]{background:var(--vis-acc-fill,var(--accent));border-color:var(--vis-acc-fill,var(--accent));color:var(--vis-acc-fill-ink,#fff)}
@@ -1200,7 +1233,7 @@
   .mk-pfw{background:var(--warn-soft,var(--surface-2))}
   .mc-res{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin-bottom:8px}
   .mc-big{font-family:var(--f-num,inherit);font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--accent);white-space:nowrap}
-  .mc-big small{font-size:.42em;font-weight:600;color:var(--ink)}
+  .mc-big small{font-size:15px;font-weight:600;color:var(--ink)}
   .mc-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px 16px;flex:1 1 260px}
   .mc-kv div{font-size:13px;color:var(--muted)}
   .mc-kv b{display:block;font-size:17px;color:var(--ink);font-weight:600}
@@ -1225,8 +1258,23 @@
   .mc-t tr.sel td:first-child{box-shadow:inset 2px 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
   .mk-meter{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin:4px 0 4px}
   .mk-meter i{display:block;height:100%;background:var(--accent)}
+  .mc [hidden]{display:none!important}
+  .mc-tabs button{font-size:15px}
+  .mc-st{display:flex;height:52px;border-radius:12px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+  .mc-st button{flex:none;width:48px;border:0;background:none;color:var(--accent);font:inherit;font-size:20px;font-weight:600;cursor:pointer}
+  .mc .mc-st input[type=text]{flex:1;min-width:0;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:none;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .mc-st:focus-within{border-color:var(--accent)} .mc-st button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+  .mc-rir{display:flex;flex-wrap:wrap;gap:4px} .mc-rir button{flex:1;min-width:40px;min-height:52px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:20px;font-weight:600;cursor:pointer}
+  .mc-rir button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .mc-rcs{margin-top:8px} .mk-chips.mc-rcs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .mc-cmp{font-size:15px;line-height:1.4;color:var(--muted)} .mc-cmp b{color:var(--ink)} .mc-cmp:empty{display:none}
+  .mc-xp{margin:16px 0 0;padding:4px 0 0;border-top:1px solid var(--line)} .mc-xv{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;font-size:15px;color:var(--muted)} .mc-xv b{font-size:20px;color:var(--ink)} .mc-xv b small{font-size:15px}
+  .mc-msgs .n{border-left:0;color:var(--muted)}
+  .mc-in > .mc-clin{margin-top:12px;background:var(--surface);font-weight:500}
+  .mc-in > .mc-pl{border:0;border-radius:0;padding:0;margin-top:8px} .mc-pl .mc-kv{margin-top:4px}
   .mc-save{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
   .mc-save summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;cursor:pointer}
+  .mc .mc-save summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)} .mc .mc-save[open] > summary::after{transform:rotate(225deg);margin-bottom:-4px}
   .mc-save[open]{padding-bottom:12px}
   .mc .mc-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
   .mc .mc-acts .btn{min-height:44px}

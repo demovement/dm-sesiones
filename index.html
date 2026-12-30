@@ -2578,8 +2578,8 @@ function viewPlantilla(){
 /* ---------- Datalists ---------- */
 function fillDatalists(){
   const set = new Set();
-  Object.values(S.templates).forEach(t=>(t.bloques||[]).forEach(b=>(b.items||[]).forEach(it=>{ if(it.ejercicio) set.add(it.ejercicio.trim()); String(it.ejemplos||"").split(/,|\//).forEach(x=>{ x=x.trim(); if(x && x.length<48) set.add(x); }); })));
-  Object.values(S.sessions).forEach(s=>(s.bloques||[]).forEach(b=>(b.items||[]).forEach(it=>{ if(it.ejercicio) set.add(it.ejercicio.trim()); if(it.alt) set.add(String(it.alt).trim()); })));
+  Object.values(S.templates).forEach(t=>(t.bloques||[]).forEach(b=>(b.items||[]).forEach(it=>{ if(it.tab) (it.tab.ej||[]).forEach(x=>{ if(x) set.add(x); }); else if(it.ejercicio) set.add(it.ejercicio.trim()); String(it.ejemplos||"").split(/,|\//).forEach(x=>{ x=x.trim(); if(x && x.length<48) set.add(x); }); })));
+  Object.values(S.sessions).forEach(s=>(s.bloques||[]).forEach(b=>(b.items||[]).forEach(it=>{ if(it.tab) (it.tab.ej||[]).forEach(x=>{ if(x) set.add(x); }); else if(it.ejercicio) set.add(it.ejercicio.trim()); if(it.alt) set.add(String(it.alt).trim()); })));
   (conf().catalogo||[]).forEach(x=>set.add(x));
   const FIELDS=["cat","patron","series","reps","carga","rpe","descanso","cue"];
   const freq={}; FIELDS.forEach(f=>freq[f]=new Map());
@@ -6241,7 +6241,7 @@ A["wz-close"] = (function(prev){ return function(...a){ S.wzJ = null; return pre
 document.addEventListener("keydown", ev => { if(ev.key==="Enter" && ev.target && ev.target.id==="wz-j-otra"){ ev.preventDefault(); A["wz-j-add"](); } });
 
 /* ---------- patch60: DUO · B sigue la estructura de A por identificador de ejercicio (no por posición) ---------- */
-const DUO_IF = ["ejercicio","cat","patron","ejemplos","series","reps","descanso","cue","kdeltas","kpower","kmet","rpe"];
+const DUO_IF = ["ejercicio","cat","patron","ejemplos","series","reps","descanso","cue","kdeltas","kpower","kmet","rpe","tab"];
 const DUO_BF = ["nombre","min","descanso","nota","grupo","metodo","eva","fatiga","notaFin"];
 const dEq = (x,y) => JSON.stringify(x??null)===JSON.stringify(y??null);
 const duoSrc = (o, F) => { const r={}; F.forEach(f=>{ r[f] = clone(o[f] ?? null); }); return r; };
@@ -7632,6 +7632,7 @@ boot();
 <script src="siguientes.js"></script>
 <script src="norealizado.js"></script>
 <script src="cambiar.js"></script>
+<script src="tabata.js"></script>
 <script src="buscar.js"></script>
 <script src="ejercicios.js"></script>
 <script src="grupos-motor.js"></script>

@@ -79,22 +79,52 @@
   .vd-qd button.vd-rb{width:100%;padding:0;border:0;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
   .vd-qd button.vd-rb::after{content:"";position:absolute;inset:0;border-radius:8px}
   .vd-qd button.vd-rb:focus-visible{outline:0} .vd-qd button.vd-rb:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
-  /* con la sesión al lado, un ejercicio abierto se edita en filas, con su nombre encima de cada casilla */
-  .vd-lb{display:none}
-  body.vis-dis #main .vd-dos.on .ihead{display:none!important}
-  body.vis-dis #main .vd-dos.on .item.vd-e:not(.wline){position:relative;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:52px 12px 12px}
-  #main .vd-dos.on .item.vd-e:not(.wline) > *{order:7;grid-column:1/-1}
-  #main .vd-dos.on .item.vd-e:not(.wline) > .n{position:absolute;top:8px;left:8px}
-  #main .vd-dos.on .item.vd-e:not(.wline) > .acts{position:absolute;top:4px;right:8px}
-  #main .vd-dos.on .item.vd-e:not(.wline) > :is(.c-cat,.c-pat){order:1;grid-column:span 3}
-  #main .vd-dos.on .item.vd-e:not(.wline) > .c-ej{order:2}
-  #main .vd-dos.on .item.vd-e:not(.wline) > :is(.c-ser,.c-rep,.c-car){order:4;grid-column:span 2}
-  #main .vd-dos.on .item.vd-e:not(.wline) > :is(.c-rpe,.c-des){order:6;grid-column:span 3}
-  #main .vd-dos.on .item.vd-e:not(.wline) > .vd-lb{display:block;order:3;grid-column:span 2;margin-bottom:-4px;font-size:13px;color:var(--muted)}
-  #main .vd-dos.on .item.vd-e:not(.wline) > .vd-lb.b{order:5;grid-column:span 3}
-  #main .vd-dos.on .item.vd-e:not(.wline) > .na{display:none}
-  @media (max-width:1024px),(pointer:coarse){#main .vd-dos.on .item.vd-e .vd-ok,#main .vd-dos.on .item.vd-e .hist button{min-height:44px} html.vis #main .vd-dos.on .item.vd-e .stpb{min-width:44px!important}}
-  body.vis-dis #main .vd-dos.on .items.lay-met .item.wline{grid-template-columns:24px 72px minmax(0,1fr) 56px 100px} #main .vd-dos.on .item.wline .we{font-size:15px}
+  body.vis-dis #main .items:not(.lay-met) > .ihead{display:none!important}
+  /* ejercicio abierto: el nombre manda; debajo, casillas anchas con su nombre; al final, lo secundario (piezas en ficha()) */
+  body.vis-dis #main #blocks .items .item.vd-e:not(.wline){display:flex!important;flex-direction:column;align-items:stretch;gap:16px;padding:12px!important;background:var(--surface);border:0}
+  #main .vd-e:not(.wline) > *{width:100%;min-width:0;margin:0;box-sizing:border-box}
+  #main .vd-fh{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  #main .vd-fh > .n{position:static!important;inset:auto!important;display:flex;align-items:center;gap:4px;width:auto;flex:none;font-size:15px;font-weight:600;color:var(--muted)}
+  #main .vd-ej{position:relative;display:flex;flex:1 1 200px;min-width:0} #main .vd-ej > svg{position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--accent);pointer-events:none}
+  #main .vd-ej > input{flex:1;min-width:0;width:100%;height:52px;padding:0 12px 0 40px;border:1px solid var(--accent)!important;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--surface))!important;color:var(--ink);font-size:20px;font-weight:700;text-overflow:ellipsis}
+  #main .vd-ej > input::placeholder{color:var(--muted);font-weight:500;opacity:1}
+  #main .vd-fh > .vd-ok{flex:none;min-height:44px;padding:0 16px;font-size:15px}
+  #main .vd-nl{order:4;flex:1 1 100%;margin:0;font-size:15px;line-height:1.35} #main .vd-nl[hidden]{display:none}
+  #main .vd-cs{display:flex;flex-wrap:wrap;gap:12px 8px}
+  #main .vd-cs .vd-ps{display:flex;gap:8px;flex:1 1 208px;min-width:0}
+  #main .vd-ca{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:4px}
+  #main .vd-ps .vd-ca{flex:1 1 0}
+  .vd-lb{font-size:13px;font-weight:500;color:var(--muted)}
+  #main .vd-ca .stp{display:flex;align-items:stretch;width:100%;height:48px;overflow:hidden;border:1px solid transparent!important;border-radius:12px;background:var(--surface-2)!important}
+  #main .vd-ca .stp > .stpb{flex:0 0 44px;width:44px;min-width:44px!important;height:auto;padding:0;border:0;background:none;color:var(--accent);font-size:20px;font-weight:600;cursor:pointer}
+  #main .vd-ca .stp > .stpb:disabled{color:var(--muted);opacity:.45;cursor:default}
+  #main .vd-ca input{flex:1 1 0;width:100%;min-width:0;height:48px;padding:0 4px;border:1px solid transparent!important;border-radius:12px;background:var(--surface-2)!important;color:var(--ink);font-size:17px;font-weight:600;text-align:center}
+  #main .vd-ca > input{flex:none} #main .vd-ca .stp > input{height:auto;border:0!important;border-radius:0;background:none!important}
+  #main .vd-ca input.lg{font-size:15px} #main .vd-ca input.xl{font-size:13px;padding:0}
+  #main .vd-ca input::placeholder{color:var(--muted);font-weight:500;opacity:1}
+  #main .vd-ca:focus-within .vd-lb{color:var(--accent)}
+  #main .vd-ca .stp:focus-within{border-color:var(--accent)!important}
+  @media (hover:hover){#main .vd-ca .stp > .stpb:not(:disabled):hover{background:var(--accent-soft)} #main .vd-ca > input:hover{border-color:var(--accent)!important}}
+  @media (max-width:420px){#main .vd-cs > .vd-ca{flex:1 1 100%;flex-direction:row;align-items:center} #main .vd-cs > .vd-ca > .vd-lb{flex:0 0 56px} #main .vd-cs > .vd-ca > :not(.vd-lb){flex:1} #main .vd-fh > .vd-ej{order:3;flex-basis:100%} #main .vd-fh > .vd-ok{margin-left:auto}}
+  #main .vd-op{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)} #main .vd-op > b{flex:none;min-width:56px;font-weight:600;color:var(--accent)} #main .vd-op[hidden]{display:none}
+  #main :is(.vd-op button,.vd-e .hist button.hk){min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer}
+  #main :is(.vd-op button,.vd-e .hist button.hk)[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  @media (hover:hover){#main :is(.vd-op button,.vd-e .hist button.hk):hover{border-color:var(--accent)}}
+  #main .vd-e:not(.wline) > .hist{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0} #main .vd-e:not(.wline) > .hist [data-act="hist"]{min-height:44px}
+  #main .vd-fc{display:flex;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
+  #main .vd-fc > .vd-ca{flex:1 1 0}
+  #main .vd-fc :is(.c-cat,.c-pat){width:100%;height:auto;min-height:44px;padding:4px 12px;font-size:15px;font-weight:500;text-align:left;border-radius:12px}
+  #main .vd-fp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  #main .vd-fp > .mk-dis{margin:0} #main .vd-fp > .acts{position:static;width:auto;margin-left:auto;display:flex;gap:4px;opacity:1}
+  #main .vd-fp > .acts .iconbtn{width:44px;height:44px;opacity:1}
+  /* metabólico: el método arriba, con las mismas casillas */
+  .vd-wod{display:flex;flex-direction:column;gap:16px;padding:12px 0 16px;border-bottom:1px solid var(--line)}
+  .vd-wod p{margin:0;font-size:15px;line-height:1.4} .vd-wod p small{font-size:13px;color:var(--muted)}
+  #main :is(.vd-wod,.hint) > .vd-ca.ancha{flex:none}
+  #main .vd-ca.ancha input{text-align:left;padding:0 12px;font-size:15px;font-weight:500}
+  #main .vd-e .hint{display:flex;flex-direction:column;gap:8px;padding:0}
+  .vd-tbs{color:var(--accent)!important;font-weight:600}
+  body.vis-dis .items > .vd-add{display:flex;flex-wrap:wrap;gap:0 16px}
   @media (hover:hover){.vd-qd .vd-res > section:not(.cur):hover{background:var(--surface-2)}}
 
   .vd-fs{display:block;font-size:13px;font-weight:500;color:var(--muted)}
@@ -172,7 +202,6 @@
   body.vis-dis #blocks .items .item.vd-c{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;margin:0!important;box-shadow:none!important;background:none!important}
   body.vis-dis #blocks .items .item.vd-e{margin:8px 0!important}
   body.vis-dis .items .item.vd-c > .n .ssbadge{display:none}
-  body.vis-dis .items .ihead.vd-off{display:none!important}
   .vd-sum{flex:1;min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:4px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 4px 8px 0;cursor:pointer;min-height:56px}
   .vd-sum:hover .vd-nm b{color:var(--accent)}
   .vd-sum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
@@ -203,9 +232,8 @@
   body.vis-dis .items .sslinkrow .sslink:hover,body.vis-dis .items .sslinkrow .sslink:focus-visible,body.vis-dis .items .sslinkrow.on .sslink{opacity:1}
 
   /* + Añadir ejercicio como enlace */
-  body.vis-dis .items > div > .btn[data-act="add-item"]{width:auto!important;border:0!important;background:none!important;color:var(--accent)!important;font-weight:600;font-size:15px;padding:0 4px!important;justify-content:flex-start;min-height:44px}
-  body.vis-dis .items.lay-met > div > .btn[data-act="add-item"]{color:#A1A0F5!important}
-  body.vis-dis .items > div > .btn[data-act="add-item"]:hover{text-decoration:underline}
+  body.vis-dis .items > div > .btn:is([data-act="add-item"],[data-act="tb-new"]){width:auto!important;border:0!important;background:none!important;color:var(--accent)!important;font-weight:600;font-size:15px;padding:0 4px!important;justify-content:flex-start;min-height:44px}
+  body.vis-dis .items > div > .btn:is([data-act="add-item"],[data-act="tb-new"]):hover{text-decoration:underline}
 
   /* barra fija abajo */
   .vd-foot{position:fixed;left:var(--lado-w,0px);right:0;bottom:0;z-index:46;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 16px calc(10px + env(safe-area-inset-bottom));
@@ -249,6 +277,8 @@
   S.vdNt = S.vdNt || {}; S.vdRg = S.vdRg || {}; // apuntes anteriores y reglas (móvil) abiertos, por sesión (no se guarda)
   S.vdAv = S.vdAv || {};   // aviso desplegado, por sesión (no se guarda)
   const on = () => S.view === "sesion" && S.mode === "disenar" && S.draft && S.draft.scope === "session" && S.draft.data && !S.noDb && !S.err;
+  const pla = () => S.view === "plantilla" && S.draft && S.draft.scope === "template" && S.draft.data && !S.noDb && !S.err; // plantilla: solo los bloques
+  const edita = () => on() || pla();
   const LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
   function quitar() {
@@ -356,6 +386,98 @@
     return p.join("");
   }
 
+  /* un ejercicio abierto: mueve las casillas de siempre (mismos data-f) a su sitio. Opciones de un toque en .vd-op según la casilla en la que estés */
+  const LUPA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>`;
+  const tabTx = it => it.tab && window.DMtabata ? `<small class="vd-tbs">Tabata · ${DMtabata.dura(it)}</small>` : "";
+  const nombreCaja = e => { const d = document.createElement("div"); d.className = "vd-ej"; d.innerHTML = LUPA; d.append(e); return d; };
+  function ficha(row, it, lab, b) {
+    if (row.querySelector(":scope > .vd-fh")) return; const met = b && b.grupo === "metabolico";
+    const D = (c, ...n) => { const e = document.createElement("div"); e.className = c; e.append(...n.filter(Boolean)); return e; }, q = x => row.querySelector(":scope > " + x);
+    const caja = (l, e) => { const m = document.createElement("small"); m.className = "vd-lb"; m.setAttribute("aria-hidden", "true"); m.textContent = l; return D("vd-ca", m, e); };
+    const paso = (e, nom) => { if (!e) return e; const b = d => { const x = document.createElement("button"); x.type = "button"; x.className = "stpb"; x.dataset.act = "vd-mm"; x.dataset.d = d; x.textContent = d < 0 ? "−" : "+"; x.setAttribute("aria-label", `${d < 0 ? "Menos" : "Más"} ${nom}`); return x; }; const p = D("stp", b(-1), e, b(1)); p.setAttribute("role", "group"); p.setAttribute("aria-label", nom); return p; };
+    const n = q(".n"), ej = q(".c-ej"), ser = q(".c-ser"), rep = q(".c-rep"), car = q(".c-car"), rpe = q(".c-rpe"), des = q(".c-des"), cat = q(".c-cat"), pat = q(".c-pat"), acts = q(".acts"), mk = q(".mk-dis"), hist = q(".hist");
+    row.querySelectorAll(":scope > .na").forEach(e => e.remove());
+    if (n) [...n.childNodes].forEach(t => { if (t.nodeType === 3 && t.textContent.trim()) t.textContent = lab; });
+    if (it.tab && window.DMtabata) { DMtabata.ficha(row, it, { D, caja, nombreCaja, n, acts }); return; }
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "vd-ok"; ok.dataset.act = "vd-ed"; ok.dataset.k = ""; ok.textContent = "Hecho";
+    const cs = D("vd-cs", ser && caja("Series", ser), rep && caja(met ? "Reps, cal o metros" : "Reps", paso(rep, "repeticiones")), car && caja("Kilos", paso(car, "kilos")), (rpe || des) && D("vd-ps", rpe && caja("RPE", rpe), des && caja("Descanso", des)));
+    const op = D("vd-op"); if (met) row.dataset.met = "1"; else delete row.dataset.met;
+    /* las sugerencias pasan a botones: el desplegable del navegador las taparía */
+    [car, rpe, des].forEach(e => { if (e && e.getAttribute("list")) { e.dataset.ls = e.getAttribute("list"); e.removeAttribute("list"); } });
+    if (rpe) rpe.placeholder = "—"; if (des) des.placeholder = "—"; if (car) car.placeholder = "—"; if (rep) rep.placeholder = "—"; if (cat) cat.placeholder = "Sin elegir"; { const s = pat && pat.classList.contains("empty") && pat.querySelector("span"); if (s) s.textContent = "Sin elegir"; }
+    row.prepend(D("vd-fh", n, ej && nombreCaja(ej), ok), cs, op);
+    if (hist) { const t = hist.querySelector("span"); if (t) t.textContent = "Últimas veces"; hist.querySelectorAll("span.hk").forEach(h => { const v = h.textContent.split("·").pop().trim(), b = document.createElement("button"); b.type = "button"; b.className = "hk num"; b.dataset.act = "vd-pon"; b.dataset.c = "c-car"; b.dataset.v = v; b.textContent = h.textContent; b.title = `Poner ${v}`; b.setAttribute("aria-label", `Poner ${v}, como el ${h.textContent.split("·")[0].trim()}`); h.replaceWith(b); }); op.after(hist); }
+    const hin = q(".hint"), ex = hin && hin.querySelector('input[data-f$=".ejemplos"]'); if (ex) { const c = caja("Ejemplos orientativos, separados por comas", ex); c.classList.add("ancha"); hin.prepend(c); }
+    if (cat || pat) row.append(D("vd-fc", cat && caja("Categoría", cat), pat && caja((pat.getAttribute("aria-label") || "Patrón").split(":")[0], pat)));
+    const tb = !met && window.DMtabata && it.ejercicio ? DMtabata.boton(row) : null;
+    row.append(D("vd-fp", mk, tb, acts));
+    opciones(rep || car); repasa(row);
+  }
+  const unNum = v => { const m = String(v || "").match(/\d+(?:[.,]\d+)?/g) || []; return m.length === 1 ? m[0] : null; };
+  const igual = (a, b) => { const z = x => String(x || "").toLowerCase().replace(/\s|kg/g, "").replace(".", ","); return !!z(a) && z(a) === z(b); };
+  function repasa(row) {
+    /* nombre que no cabe (móvil): entero debajo */
+    const ej = row.querySelector(".vd-ej > .c-ej"); if (ej) { let l = row.querySelector(".vd-nl"); const corta = ej.scrollWidth > ej.clientWidth + 1; if (corta && !l) { l = document.createElement("p"); l.className = "vd-nl"; l.setAttribute("aria-hidden", "true"); ej.closest(".vd-fh").append(l); } if (l) { l.hidden = !corta; l.textContent = ej.value; } }
+    row.querySelectorAll('.vd-ca input').forEach(e => { e.classList.toggle("lg", e.value.length > 6); e.classList.toggle("xl", e.value.length > 9); });
+    row.querySelectorAll('[data-act="vd-mm"]').forEach(b => { const v = b.parentNode.querySelector("input").value.trim(), k = unNum(v); b.disabled = v ? k === null || (+b.dataset.d < 0 && parseFloat(k.replace(",", ".")) <= 0) : +b.dataset.d < 0; });
+    row.querySelectorAll('[data-act="vd-pon"]').forEach(b => { const e = row.querySelector("input." + b.dataset.c); b.setAttribute("aria-pressed", String(!!e && igual(e.value, b.dataset.v))); });
+  }
+  /* lo más usado por el equipo en cada casilla (hasta 6); si aún no hay bastante, se completa con la lista de siempre */
+  let US = null, USn = -1;
+  function usados(k, base) {
+    const n = Object.keys(S.sessions || {}).length;
+    if (!US || USn !== n) { USn = n; US = {}; Object.values(S.sessions || {}).forEach(s => (s.bloques || []).forEach(b => (b.items || []).forEach(it => { if (!it.tab) ["reps", "rpe", "descanso"].forEach(c => { const v = String(it[c] || "").trim(), z = (b.grupo === "metabolico" ? "m." : "") + c; if (v && v.length < 11) { const m = US[z] = US[z] || new Map(); m.set(v, (m.get(v) || 0) + 1); } }); }))); }
+    const L = [...(US[k] || new Map()).entries()].filter(x => x[1] > 2).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 6), z = x => (x.match(/[\d.,]+/) || ["999"])[0].replace(",", ".") * (/[′']/.test(x) ? 60 : 1);
+    return [...new Set([...L, ...base])].slice(0, 6).sort((a, b) => z(a) - z(b));
+  }
+  const BASE = { "c-rep": ["6", "8", "10", "12", "15", "8/lado"], "c-rpe": ["5", "6", "7", "8", "9", "7-8"], "c-des": ['30"', '45"', '60"', '90"', "2'", "3'"], met: ["10", "15", "20", "12 cal", "200 m", "400 m"] };
+  function opciones(e) {
+    const row = e && e.closest(".item.vd-e"), op = row && row.querySelector(":scope > .vd-op"); if (!op) return;
+    const c = ["c-rep", "c-car", "c-rpe", "c-des"].find(x => e.classList.contains(x)); if (!c) return; // en las demás casillas se queda la fila que había
+    const met = !!row.dataset.met, li = document.getElementById(e.dataset.ls || "");
+    const V = c === "c-car" ? [...new Set(li ? [...li.querySelectorAll("option")].map(o => o.value.trim()).filter(Boolean) : [])].slice(0, 6) : usados((met ? "m." : "") + { "c-rep": "reps", "c-rpe": "rpe", "c-des": "descanso" }[c], met ? BASE.met : BASE[c]);
+    op.innerHTML = `<b>${{ "c-rep": met ? "Cantidad" : "Reps", "c-car": "Kilos", "c-rpe": "RPE", "c-des": "Descanso" }[c]}</b>` + V.map(v => `<button type="button" data-act="vd-pon" data-c="${c}" data-v="${esc(v)}">${esc(v)}</button>`).join(""); op.setAttribute("role", "group"); op.setAttribute("aria-label", `Opciones para ${e.getAttribute("aria-label")}`); repasa(row);
+  }
+  const escribe = (e, v) => { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); };
+  const raiz = e => e.closest(".item,.vd-wod");
+  A["vd-pon"] = el => { const row = raiz(el), e = row && row.querySelector("input." + el.dataset.c); if (e) { escribe(e, el.dataset.v); repasa(row); } };
+  A["vd-mm"] = el => {
+    const e = el.parentNode.querySelector("input"), kg = e.classList.contains("c-car"), k = unNum(e.value), d = +el.dataset.d; if (e.value.trim() && k === null) return;
+    const seg = /[″"]|\bs(eg)?\b/.test(e.value), nv = Math.max(kg ? 0 : 1, (k ? parseFloat(k.replace(",", ".")) : 0) + d * (kg ? 2.5 : seg ? 5 : /\d\s*m\b/i.test(e.value) ? 50 : 1)), tx = String(Math.round(nv * 100) / 100).replace(".", ",");
+    escribe(e, k ? e.value.replace(k, tx) : tx); repasa(raiz(e));
+  };
+  const suya = e => edita() && e.target.matches && e.target.matches("#blocks .item.vd-e input,#blocks .vd-wod input");
+  document.addEventListener("focusin", e => { if (!suya(e)) return; if (!e.target.closest(".vd-wod")) opciones(e.target); if (e.target.closest(".vd-cs")) { const t = e.target; setTimeout(() => { if (document.activeElement === t) t.select(); }, 0); } });
+  document.addEventListener("input", e => { if (suya(e)) repasa(raiz(e.target)); });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('#blocks .vd-e [data-act="ser-step"]'); if (b) repasa(b.closest(".item")); });
+  /* Intro pasa a la casilla siguiente; en la última, cierra el ejercicio */
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing || !suya(e) || !e.target.dataset.f || !e.target.closest(".vd-fh,.vd-cs") || e.target.closest(".vd-wod")) return; const t = e.target, k = t.dataset.f;
+    setTimeout(() => { const r = [...document.querySelectorAll("#blocks .item.vd-e")].find(x => x.querySelector(`[data-f="${k}"]`)); if (!r) return; const L = [...r.querySelectorAll(".vd-fh input,.vd-cs input")], z = L[L.findIndex(x => x.dataset.f === k) + 1]; if (z) z.focus(); else r.querySelector(".vd-ok").click(); }, 30);
+  });
+
+  /* metabólico: mismas filas y casillas que los demás. En Registrar sigue siendo la pizarra */
+  itemEditorHtml = (function (prev) { return function (data, scope, b, bi, it, ii) {
+    const h = prev(data, scope, b, bi, it, ii); if (!edita() || b.grupo !== "metabolico") return h;
+    return h.replace('class="item wline"', 'class="item"').replace('class="wr"', 'class="c-rep num"').replace('class="we c-ej"', 'class="c-ej"').replace('class="wc"', 'class="c-car"').replace('placeholder="EJERCICIO"', 'placeholder="Ejercicio"').replace(/(<span class="n">[\s\S]*?<\/button>)/, `$1${ii + 1}`);
+  }; })(itemEditorHtml);
+  const corto = ([v, l]) => ({ INTERVALOS: "Intervalos", AFAP: "For time" }[v] || l.split(" · ")[0]);
+  function wodH(b, bi) {
+    const m = b.metodo || {}, f = k => `bloques.${bi}.metodo.${k}`, M = METODOS.find(x => x[0] === m.tipo), ab = !M || S.vdMt === `${S.draft.data.id}.${bi}`, cap = MET_UP.includes(m.tipo || "");
+    const caja = (l, k, mm, ph, cls) => `<div class="vd-ca${mm ? "" : " ancha"}"><small class="vd-lb" aria-hidden="true">${l}</small>${mm ? `<div class="stp" role="group" aria-label="${l}"><button type="button" class="stpb" data-act="vd-mm" data-d="-1" aria-label="Menos: ${l}">−</button><input class="num" data-f="${f(k)}" value="${esc(m[k] || "")}" inputmode="decimal" placeholder="—" aria-label="${l}"><button type="button" class="stpb" data-act="vd-mm" data-d="1" aria-label="Más: ${l}">+</button></div>` : `<input class="${cls || ""}" type="text" data-f="${f(k)}" value="${esc(m[k] || "")}" placeholder="${ph}" aria-label="${l}">`}</div>`;
+    const R = ["RFT", "INTERVALOS", "TABATA", "EMOM", "ESCALERA", "ESTACIONES"].includes(m.tipo), Q = { INTERVALOS: "Trabajo / descanso", TABATA: "Trabajo / descanso", EMOM: "Cada", RFT: "Descanso entre rondas" }[m.tipo], iv = /^(INTERVALOS|TABATA)$/.test(m.tipo || "");
+    return `<div class="vd-wod"><div class="vd-op" role="group" aria-label="Método"><b>Método</b>${(ab ? METODOS : [M]).map(x => `<button type="button" data-act="vd-met" data-b="${bi}" data-v="${x[0]}" aria-pressed="${m.tipo === x[0]}" title="${esc(x[1])}">${esc(corto(x))}</button>`).join("")}${ab ? "" : `<button type="button" data-act="vd-met" data-b="${bi}" data-v="">Cambiar</button>`}</div>
+      ${M ? `<div class="vd-cs">${m.tipo === "TABATA" ? "" : caja(cap ? "Tiempo máximo (min)" : "Minutos", "tiempo", 1)}${R ? caja("Rondas", "rondas", 1) : ""}${Q ? caja(Q, "intervalo", 0, m.tipo === "EMOM" ? "1′" : m.tipo === "RFT" ? "1′" : "40″/20″", "c-int") : ""}</div>
+      ${iv ? `<div class="vd-op" role="group" aria-label="Trabajo y descanso"><b>Ritmo</b>${["20″/10″", "30″/15″", "40″/20″", "30″/30″"].map(v => `<button type="button" data-act="vd-pon" data-c="c-int" data-v="${v}" aria-pressed="${m.intervalo === v}">${v}</button>`).join("")}</div>` : ""}
+      <div class="vd-ca ancha"><small class="vd-lb" aria-hidden="true">Estímulo</small><input type="text" data-f="${f("estimulo")}" value="${esc(m.estimulo || "")}" placeholder="p. ej. glucolítico, 10-12′ a RPE 8, sin impacto" aria-label="Estímulo"></div>` : ""}</div>`;
+  }
+  blkConfigHtml = (function (prev) { return function (b, bi) { const h = prev(b, bi); if (!edita() || b.grupo !== "metabolico") return h; const i = h.indexOf('<div class="wodh">'); return i < 0 ? h : h.slice(0, i) + wodH(b, bi); }; })(blkConfigHtml);
+  A["vd-met"] = el => {
+    const bi = +el.dataset.b, b = S.draft.data.bloques[bi], v = el.dataset.v, k = `${S.draft.data.id}.${bi}`, pon = (c, x) => applyField({ type: "text", value: x, dataset: { f: `bloques.${bi}.metodo.${c}` }, closest: () => null });
+    if (!v) { S.vdMt = k; render(); return; } S.vdMt = ""; b.metodo = b.metodo || {}; pon("tipo", v);
+    if (v === "TABATA") { if (!b.metodo.rondas) pon("rondas", "8"); if (!b.metodo.intervalo) pon("intervalo", "20″/10″"); } render();
+  };
+
   /* bloques y ejercicios */
   function bloques(s) {
     const blocks = document.getElementById("blocks"); if (!blocks) return;
@@ -376,31 +498,28 @@
         const pt = [b.nota, b.descanso && b.grupo !== "metabolico" ? `Descanso ${b.descanso}` : "", b.eva ? "Mide EVA" : b.fatiga ? "Mide fatiga" : "", b.notaFin ? "Nota al terminar" : ""].filter(Boolean);
         if (!ab && pt.length) hd.insertAdjacentHTML("afterend", `<button type="button" class="vd-bs" data-act="vd-blk" data-b="${bi}" title="Cambiar">${esc(pt.join(" · "))}</button>`);
       }
-      if (b.grupo === "metabolico") return;
+      if (b.grupo === "metabolico") sec.querySelectorAll(".items.lay-met").forEach(x => x.classList.remove("lay-met"));
       const items = b.items || [];
-      let editando = false;
       sec.querySelectorAll(".items .item[data-i]").forEach(row => {
         if (row.querySelector(".vd-sum")) return;
         const ii = +row.dataset.i; const it = items[ii]; if (!it) return;
-        const vacio = !it.ejercicio && !it.cat && !it.ejemplos;
+        const vacio = !it.ejercicio && !it.cat && !it.ejemplos && !it.reps;
         if (ed === `${bi}.${ii}` || vacio) {
-          editando = true; row.classList.add("vd-e");
-          const acts = row.querySelector(".acts");
-          if (acts && !acts.querySelector(".vd-ok")) acts.insertAdjacentHTML("afterbegin", `<button type="button" class="vd-ok" data-act="vd-ed" data-k="">Listo</button>`);
-          if (!row.querySelector(".vd-lb")) [["ser", "Series"], ["rep", "Reps"], ["car", "Kilos"], ["rpe", "RPE"], ["des", "Descanso"]].forEach(([k, l], i) => { const e = row.querySelector(":scope > .c-" + k); if (e) e.insertAdjacentHTML("beforebegin", `<small class="vd-lb${i > 2 ? " b" : ""}" aria-hidden="true">${l}</small>`); });
+          row.classList.add("vd-e");
+          ficha(row, it, `${L}${ii + 1}`, b);
           return;
         }
         row.classList.add("vd-c");
         const nn = row.querySelector(".n");
         if (nn) [...nn.childNodes].forEach(t => { if (t.nodeType === 3 && t.textContent.trim()) { const sp = document.createElement("span"); sp.className = "vd-off"; sp.textContent = t.textContent; t.replaceWith(sp); } });
-        const nm = it.ejercicio ? `<b>${esc(it.ejercicio)}</b>` : `<b class="vd-none">${esc(it.cat || it.ejemplos || "Sin elegir")}</b>`;
+        const nm = tabTx(it) + (it.ejercicio ? `<b>${esc(it.ejercicio)}</b>` : `<b class="vd-none">${esc(it.cat || it.ejemplos || "Sin elegir")}</b>`);
         const sub = it.cue ? `<small>${esc(it.cue)}</small>` : (!it.ejercicio && it.ejemplos && it.cat ? `<small>Ejemplos: ${esc(it.ejemplos)}</small>` : "");
         const hk = row.querySelector(".hist .hk");
         const rx = pauta(it) + (hk ? `<span class="h" title="Última carga registrada">últ. ${esc(hk.textContent.split("·").pop().trim())}</span>` : "") + (!it.ejercicio ? `<span class="e">Elegir</span>` : "");
         row.insertAdjacentHTML("beforeend", `<button type="button" class="vd-sum" data-act="vd-ed" data-k="${bi}.${ii}" aria-label="Editar ${esc(it.ejercicio || it.cat || "ejercicio")}"><span class="vd-lab">${L}${ii + 1}</span><span class="vd-nm">${nm}${sub}</span><span class="vd-rx">${rx}</span></button>`);
       });
-      const ih = sec.querySelector(".items .ihead"); if (ih) ih.classList.toggle("vd-off", !editando);
       const add = sec.querySelector('.items > div > .btn[data-act="add-item"]'); if (add && /^\+\s*Ejercicio$/.test(add.textContent.trim())) add.textContent = "+ Añadir ejercicio";
+      if (add && window.DMtabata && b.grupo !== "metabolico" && !add.parentNode.querySelector('[data-act="tb-new"]')) { add.parentNode.classList.add("vd-add"); add.insertAdjacentHTML("afterend", `<button type="button" class="btn sm ghost" data-act="tb-new" data-b="${bi}">+ Tabata</button>`); }
     });
   }
   A["vd-ed"] = el => {
@@ -408,14 +527,14 @@
     S.vdEd[s.id] = k; render();
     if (k) setTimeout(() => { const [bi, ii] = k.split("."); const row = document.querySelector(`.items .item[data-b="${bi}"][data-i="${ii}"]`); if (row) { const r = row.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 100) row.scrollIntoView({ block: "center", behavior: "smooth" }); const inp = row.querySelector(".c-ej"); if (inp && matchMedia("(pointer:fine)").matches) inp.focus({ preventScroll: true }); } }, 40);
   };
-  A["vd-blk"] = el => { if (!on()) return; const id = S.draft.data.id, bi = +el.dataset.b, ab = S.vdB[id] === bi || S.cfgOpen.has(bi); S.cfgOpen.delete(bi); S.vdB[id] = ab ? null : bi; render(); const b = document.querySelector(`#blocks .vd-bk[data-b="${bi}"]`); if (b) b.focus({ preventScroll: true }); };
+  A["vd-blk"] = el => { if (!edita()) return; const id = S.draft.data.id, bi = +el.dataset.b, ab = S.vdB[id] === bi || S.cfgOpen.has(bi); S.cfgOpen.delete(bi); S.vdB[id] = ab ? null : bi; render(); const b = document.querySelector(`#blocks .vd-bk[data-b="${bi}"]`); if (b) b.focus({ preventScroll: true }); };
   /* al mover un bloque, la vista y sus opciones se van con él; al borrarlo, se cierran */
   if (A["move-block"]) A["move-block"] = (function (prev) { return function (el, ...x) {
-    if (on()) { const s = S.draft.data, i = +el.dataset.b, j = i + +el.dataset.dir;
+    if (edita()) { const s = S.draft.data, i = +el.dataset.b, j = i + +el.dataset.dir;
       if (j >= 0 && j < (s.bloques || []).length) { const ci = S.cfgOpen.has(i), cj = S.cfgOpen.has(j); S.cfgOpen.delete(i); S.cfgOpen.delete(j); if (ci) S.cfgOpen.add(j); if (cj) S.cfgOpen.add(i);
         if (S.vdB[s.id] === i) S.vdB[s.id] = j; S.vdEd[s.id] = ""; if (S.bb && bbCur(s) === i) S.bbi[s.id] = j; } }
     return prev.call(this, el, ...x); }; })(A["move-block"]);
-  if (A["del-block"]) A["del-block"] = (function (prev) { return function (el, ...x) { if (on()) { S.vdB[S.draft.data.id] = null; S.cfgOpen.delete(+el.dataset.b); } return prev.call(this, el, ...x); }; })(A["del-block"]);
+  if (A["del-block"]) A["del-block"] = (function (prev) { return function (el, ...x) { if (edita()) { S.vdB[S.draft.data.id] = null; S.cfgOpen.delete(+el.dataset.b); } return prev.call(this, el, ...x); }; })(A["del-block"]);
   /* al añadir un ejercicio, se abre para editarlo */
   if (A["add-item"]) A["add-item"] = (function (prev) { return function (el, ...x) {
     const s = S.draft && S.draft.data; const bi = +el.dataset.b; const n0 = s && s.bloques[bi] ? (s.bloques[bi].items || []).length : 0;
@@ -423,7 +542,7 @@
     try { const n1 = (s.bloques[bi].items || []).length; if (n1 > n0) { S.vdEd[s.id] = `${bi}.${n1 - 1}`; render(); } } catch (e) {}
     return r; }; })(A["add-item"]);
   /* al arrastrar o reordenar, se cierra la edición (cambian los números) */
-  document.addEventListener("pointerdown", ev => { if (on() && ev.target.closest && ev.target.closest(".items .item .drag")) S.vdEd[S.draft.data.id] = ""; }, true);
+  document.addEventListener("pointerdown", ev => { if (edita() && ev.target.closest && ev.target.closest(".items .item .drag")) S.vdEd[S.draft.data.id] = ""; }, true);
 
   /* vista previa: el mismo resumen que sale al pasar el ratón por una sesión del mes (plan.js) */
   A["vd-prev"] = () => {
@@ -463,7 +582,7 @@
       const filas = items.map((it, ii) => {
         if (it.noHecho || !(it.ejercicio || it.cat || it.ejemplos || it.reps)) return "";
         const ss = !met && (it.ss || (ii > 0 && items[ii - 1].ss));
-        const nm = it.ejercicio ? `<b>${esc(it.ejercicio)}</b>` : `<b class="vd-none">${esc(it.cat || it.ejemplos || "Sin elegir")}</b>`;
+        const nm = tabTx(it) + (it.ejercicio ? `<b>${esc(it.ejercicio)}</b>` : `<b class="vd-none">${esc(it.cat || it.ejemplos || "Sin elegir")}</b>`);
         return `<div class="vd-sum${ss ? " ss" : ""}"><span class="vd-lab">${L}${ii + 1}</span><span class="vd-nm">${nm}${it.cue ? `<small>${esc(it.cue)}</small>` : ""}</span><span class="vd-rx">${pauta(it)}</span></div>`;
       }).join("");
       const mt = met && typeof metodoTxt === "function" ? metodoTxt(b) : "";
@@ -474,6 +593,7 @@
   }
 
   function aplicar() {
+    if (pla()) { quitar(); if (document.querySelector("#main #blocks")) { document.body.classList.add("vis-dis"); bloques(S.draft.data); } return; }
     if (!on()) { quitar(); return; }
     const s = S.draft.data;
     if (!document.querySelector("#main #blocks")) { quitar(); return; }
@@ -482,5 +602,5 @@
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-disenar.js", e); } return r; }; })(render);
-  window.DMvisDis = { aplicar, resumen };
+  window.DMvisDis = { aplicar, resumen, repasa, edita };
 })();
