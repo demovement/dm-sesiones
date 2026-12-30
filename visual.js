@@ -283,8 +283,11 @@
     let f = document.getElementById("vr-foot");
     if (!f) { f = document.createElement("div"); f.id = "vr-foot"; f.className = "vr-foot"; document.body.appendChild(f); }
     const q = document.getElementById("qbfab"); const k = q && q.querySelector(".qbk");
-    f.innerHTML = `<button type="button" class="btn vr-nt" data-act="vr-nota" aria-label="Nota rápida o tendencia">${NOTE_SVG}Nota${k && k.textContent.trim() ? `<span class="qbk num">${esc(k.textContent.trim())}</span>` : ""}</button><button type="button" class="btn primary" data-act="fin-ses">Finalizar sesión</button>`;
+    f.innerHTML = `<button type="button" class="btn vr-nt" data-act="vr-nota" aria-label="Nota rápida o tendencia">${NOTE_SVG}Nota${k && k.textContent.trim() ? `<span class="qbk num">${esc(k.textContent.trim())}</span>` : ""}</button><button type="button" class="btn vr-fin" data-act="fin-ses">Finalizar sesión</button>`;
+    pieFin();
   }
+  /* mientras quede algo por hacer, lo principal es «Hecho»; con todo hecho, «Finalizar sesión» */
+  function pieFin() { const b = document.querySelector("#vr-foot .vr-fin"); if (b) b.classList.toggle("primary", !finPend(S.draft.data).length); }
   A["vr-nota"] = () => { const q = document.getElementById("qbfab"); if (q) q.click(); };
 
   function quitar() {
@@ -363,7 +366,7 @@
   document.addEventListener("input", ev => { if (ev.target.closest && ev.target.closest("#vr-now .setrow")) marcaSeries(); });
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual.js", e); } return r; }; })(render);
-  regProgUpd = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (on()) pintaCabecera(S.draft.data); } catch (e) {} return r; }; })(regProgUpd);
+  regProgUpd = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { if (on()) { pintaCabecera(S.draft.data); pieFin(); } } catch (e) {} return r; }; })(regProgUpd);
 
   /* ================= FASE 6 · repaso final =================
      1) contraste: colores de fase, ámbar, rojo y naranja usados como texto o como relleno con letra blanca;

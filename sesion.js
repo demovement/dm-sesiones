@@ -48,9 +48,9 @@
   .ss-bar .ss-m svg{width:18px;height:18px}
   .ss-bar .ss-w{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.2}
   button.ss-w{border:0;background:none;padding:0;min-height:44px;justify-content:center;font:inherit;text-align:left;cursor:pointer}
-  /* Registrar: Diseñar/Registrar ya está en la franja; en el móvil, la franja hace de cabecera */
-  body.ss-reg.vis-reg #main > .head .mtabs{display:none}
-  @media (max-width:760px){body.ss-reg.vis-reg #main > .head,body.ss-reg.vis-reg .ss-bar .ss-m b{display:none}}
+  /* Diseñar/Registrar ya está en la franja; en el móvil, la franja hace de cabecera */
+  body.ss-on #main > .head .mtabs{display:none}
+  @media (max-width:760px){body:is(.vis-reg,.vis-dis) #main > .head,body:is(.vis-reg,.vis-dis) .ss-bar .ss-m b{display:none}}
   .ss-bar .ss-w b{font-size:15px;font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ss-bar .ss-w small{font-size:13px;color:var(--ss-t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ss-bar .ss-sw{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--ss-c);background:var(--surface);color:var(--ss-t);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
@@ -65,6 +65,7 @@
   body.ss-on .mtab[aria-pressed="true"] small{color:inherit!important;opacity:.9}
   /* el botón principal de cada modo, del color del modo */
   body.ss-reg #vr-foot .btn.primary,body.ss-reg .ss-hecho{background:var(--ss-r)!important;border-color:var(--ss-r)!important;color:var(--ss-on)!important}
+  body.ss-reg #vr-foot .vr-fin:not(.primary){border-color:var(--ss-r);color:var(--ss-r)}
   body.ss-reg #vr-now{border-color:var(--ss-r)!important}
   body.ss-reg #vr-now .vr-k,body.ss-reg #vr-now .vr-k b{color:var(--ss-r)!important}
   body.ss-on #vr-hp{display:none!important}
@@ -167,10 +168,11 @@
     const p = progreso(s); const hecha = s.estado === "hecha";
     const det = reg ? [hecha ? `${fecha(s.fecha)} · registrada ✓` : avance(s, p)] : [fecha(s.fecha)];
     if (!reg && s.plantilla) det.push(s.plantilla);
+    const fic = !reg || !hecha; // el nombre completo abre su ficha
     const otro = reg ? "disenar" : "registrar";
     bar.setAttribute("role", "region"); bar.setAttribute("aria-label", reg ? "Estás en Registrar" : "Estás en Diseñar");
     bar.innerHTML = `<span class="ss-m">${reg ? I.reg : I.dis}<b>${reg ? "REGISTRAR" : "DISEÑAR"}</b></span>
-      ${reg && !hecha ? `<button type="button" class="ss-w" data-act="back-client" aria-label="Abrir la ficha de ${esc(c.nombre || "")}">` : `<span class="ss-w">`}<b title="${esc(c.nombre || "")}">${esc(reg && !hecha ? c.nombre || "" : corto(c.nombre))}</b><small>${esc(det.join(" · "))}</small>${reg && !hecha ? "</button>" : "</span>"}
+      ${fic ? `<button type="button" class="ss-w" data-act="back-client" aria-label="Abrir la ficha de ${esc(c.nombre || "")}">` : `<span class="ss-w">`}<b title="${esc(c.nombre || "")}">${esc(fic ? c.nombre || "" : corto(c.nombre))}</b><small>${esc(det.join(" · "))}</small>${fic ? "</button>" : "</span>"}
       <button type="button" class="ss-sw" data-act="mode" data-v="${otro}" aria-label="Pasar a ${reg ? "Diseñar" : "Registrar"}">${reg ? I.izq + "Diseñar" : "Registrar" + I.der}</button>
       ${reg && !hecha && p.t ? `<span class="ss-pb" aria-hidden="true"><i style="width:${p.pct}%"></i></span>` : ""}`;
   }
@@ -332,7 +334,7 @@
     const s = S.draft.data; const main = document.getElementById("main"); const stack = main && main.querySelector(".stack"); if (!stack) return;
     /* pie: Nota · ⋯ · Finalizar */
     const f = document.getElementById("vr-foot");
-    if (f && !f.querySelector(".ss-mas")) { const p = f.querySelector(".btn.primary"); if (p) p.insertAdjacentHTML("beforebegin", `<button type="button" class="btn ss-mas" data-act="ss-mas" aria-label="Más opciones: cambiar fecha, incidencia, anular…" title="Más opciones">${I.mas}</button>`); }
+    if (f && !f.querySelector(".ss-mas")) { const p = f.querySelector('[data-act="fin-ses"]'); if (p) p.insertAdjacentHTML("beforebegin", `<button type="button" class="btn ss-mas" data-act="ss-mas" aria-label="Más opciones: cambiar fecha, incidencia, anular…" title="Más opciones">${I.mas}</button>`); }
     /* «Ejercicio hecho» grande en «Ahora» */
     const now = document.getElementById("vr-now");
     if (now && !now.querySelector(".ss-hecho") && now.querySelector("input[data-mark]:not(:checked)")) {

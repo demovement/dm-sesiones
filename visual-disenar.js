@@ -2,6 +2,9 @@
    Solo cambia el aspecto y la colocación: no toca datos, campos ni base de datos.
    Quitar su <script> de index.html deja Diseñar como estaba (con la base de visual.js).
 
+   En el móvil la franja de arriba (sesion.js) hace de cabecera y «Objetivo de hoy» es una línea que se abre al tocarla
+   (`vd-obj`, `S.vdObj`). Cada bloque enseña nombre, minutos y ejercicios; lo demás (medir EVA o fatiga, criterio, descanso,
+   tipo, orden y borrar) se abre con su «⋯» (`vd-blk`, `S.vdB` = bloque abierto) y, cerrado, lo que esté puesto se lee en `.vd-bs`.
    De arriba abajo: cabecera (cliente, fecha, plantilla, duración y fase) · UN SOLO AVISO ámbar
    que reúne zonas, última sesión, calendario, pendientes, compartido y logros (plegable) · bloques con punto de
    color, minutos y descanso · UNA LÍNEA por ejercicio (A1 · nombre · indicación · pauta en etiquetas); al tocarla
@@ -24,6 +27,22 @@
   .vd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
   .vd-tag{font-size:13px;font-weight:600;padding:4px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
   .vd-tag.a{background:var(--accent-soft);color:var(--accent)}
+
+  .vd-fs{display:none}
+  .vd-obj{display:none;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .vd-obj > span{flex:1;min-width:0}
+  .vd-obj b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+  .vd-obj small{display:block;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vd-obj svg{flex:none;color:var(--muted);transition:transform .16s}
+  .vd-obj[aria-expanded="true"] svg{transform:rotate(180deg)}
+  @media (prefers-reduced-motion:reduce){.vd-obj svg{transition:none}}
+  @media (max-width:760px){
+    .vd-fs{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+    .vd-obj{display:flex}
+    body.vis-dis .objhoy{border-top:0;padding-top:0}
+    body.vis-dis .objhoy .objh,body.vis-dis .vd-obj[aria-expanded="false"] + .objhoy,body.vis-dis #bbhint{display:none}
+    body.vis-dis #bbnav .bbprog{display:none}
+  }
 
   /* un solo aviso */
   .vd-av{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:12px;overflow:hidden}
@@ -52,7 +71,23 @@
   body.vis-dis #blocks .blk-h .bnwrap{position:relative;padding-left:12px}
   body.vis-dis #blocks .blk-h .bnwrap::before{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-radius:50%;transform:translateY(-50%);background:var(--vd-dot,#9ca3af)}
   body.vis-dis #blocks .blk-h input.num{border-color:transparent;background:transparent;color:var(--muted)}
-  .vd-bm{font-size:13px;color:var(--muted);white-space:nowrap}
+  body.vis-dis #blocks .blk-h{flex-wrap:nowrap;gap:8px}
+  body.vis-dis #blocks .blk-h > .nh-pw ~ .bnwrap{flex:1 1 0;min-width:0}
+  body.vis-dis #blocks .blk .blk-h .cfgbtn{display:none}
+  body.vis-dis #blocks .blk:not(.vd-bo) .blk-h > :is(.medsw,.grp,.nfflag,span:last-child),body.vis-dis #blocks .blk:not(.vd-bo) > .blk-note{display:none}
+  body.vis-dis #blocks .blk:not(.vd-bo) .bnmenu{display:none}
+  body.vis-dis #blocks .blk-h label input.num{width:44px!important;min-width:0;padding:0;text-align:right;appearance:textfield;-moz-appearance:textfield}
+  body.vis-dis #blocks .blk-h label input.num::-webkit-calendar-picker-indicator{display:none!important}
+  /* abierto: nombre, minutos y «⋯» no se mueven; las opciones, en la fila de debajo */
+  body.vis-dis #blocks .blk.vd-bo .blk-h{flex-wrap:wrap}
+  body.vis-dis #blocks .blk.vd-bo .blk-h::after{content:"";order:1;flex:0 0 100%;height:0}
+  body.vis-dis #blocks .blk.vd-bo .blk-h > :is(.medsw,.grp,.nfflag,span:last-child){order:2}
+  body.vis-dis #blocks .blk.vd-bo .blk-h > .grp{display:block}
+  .vd-bk{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid transparent;border-radius:12px;background:none;color:var(--muted);cursor:pointer}
+  .vd-bk:hover,.vd-bk[aria-expanded="true"]{background:var(--surface-2);color:var(--ink)}
+  .vd-bk svg{width:20px;height:20px}
+  .vd-bs{display:block;width:100%;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;line-height:1.4;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+  .vd-bs:hover{color:var(--ink)}
   body.vis-dis #blocks .blk-note > input{border-color:transparent;background:var(--surface-2);font-size:13px;color:var(--muted)}
 
   /* una línea por ejercicio */
@@ -134,6 +169,8 @@
   };
 
   S.vdEd = S.vdEd || {};   // ejercicio abierto para editar, por sesión (no se guarda)
+  S.vdObj = S.vdObj || {}; // «Objetivo de hoy» abierto en el móvil, por sesión (no se guarda)
+  S.vdB = S.vdB || {};     // bloque con las opciones abiertas, por sesión (no se guarda)
   S.vdAv = S.vdAv || {};   // aviso desplegado, por sesión (no se guarda)
   const on = () => S.view === "sesion" && S.mode === "disenar" && S.draft && S.draft.scope === "session" && S.draft.data && !S.noDb && !S.err;
   const LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -157,6 +194,16 @@
     if (meta) { meta.style.display = "flex"; meta.style.flexWrap = "wrap"; meta.style.alignItems = "center"; meta.style.gap = "6px"; meta.after(box); }
     else if (h1) h1.after(box);
   }
+
+  /* datos de la sesión: en el móvil, la fase en la misma línea y el objetivo plegado */
+  function datos(s) {
+    const c = S.clients && S.clients[s.clientId], fase = c && FASES.find(f => f.id === c.fase);
+    const num = document.querySelector("#main .smetabar > .num"); if (num && fase && !num.querySelector(".vd-fs")) num.insertAdjacentHTML("beforeend", `<span class="vd-fs">${esc(fase.largo)}</span>`);
+    const o = document.querySelector("#main .objhoy"); if (!o || document.querySelector("#main .vd-obj")) return;
+    const v = String(s.objetivo || "").replace(/\*\*/g, "").split("\n").map(x => x.trim()).filter(Boolean).join(" · "), mes = o.querySelector(".objmes b");
+    o.insertAdjacentHTML("beforebegin", `<button type="button" class="vd-obj" data-act="vd-obj" aria-expanded="${!!S.vdObj[s.id]}"><span><b>Objetivo de hoy</b><small>${esc(v || (mes ? "Del mes: " + mes.textContent : "Añadir"))}</small></span>${I.chev}</button>`);
+  }
+  A["vd-obj"] = () => { if (!on()) return; const id = S.draft.data.id; S.vdObj[id] = !S.vdObj[id]; render(); };
 
   /* un solo aviso */
   const AV_SEL = [".zalert", ".ag-ses", ".cmp-box", ".pendc", ".conv-box", ".cv-box", ".pno", ".hi-card"];
@@ -205,11 +252,14 @@
       const L = activo ? LET[letra++ % 26] : "";
       if (!sec) return;
       sec.style.setProperty("--vd-dot", DOT[b.grupo] || DOT.otro);
-      /* minutos y descanso en gris junto al título */
-      const hd = sec.querySelector(".blk-h");
-      if (hd && !hd.querySelector(".vd-bm") && b.descanso && b.grupo !== "metabolico") {
-        const lab = hd.querySelector("input.num")?.closest("label");
-        if (lab) lab.insertAdjacentHTML("afterend", `<span class="vd-bm">desc. ${esc(b.descanso)}</span>`);
+      /* opciones del bloque detrás de «⋯»; cerrado, una línea con lo que esté puesto */
+      const hd = sec.querySelector(".blk-h"), ab = S.vdB[s.id] === bi || S.cfgOpen.has(bi) || !b.grupo;
+      sec.classList.toggle("vd-bo", ab); sec.classList.toggle("cfg", ab);
+      if (hd && !hd.querySelector(".vd-bk")) {
+        const lab = hd.querySelector("input.num")?.closest("label"), nom = esc(b.nombre || "Bloque");
+        if (lab) lab.insertAdjacentHTML("afterend", `<button type="button" class="vd-bk" data-act="vd-blk" data-b="${bi}" aria-expanded="${ab}" aria-label="Opciones de «${nom}»" title="Opciones del bloque">${I.mas}</button>`);
+        const pt = [b.nota, b.descanso && b.grupo !== "metabolico" ? `Descanso ${b.descanso}` : "", b.eva ? "Mide EVA" : b.fatiga ? "Mide fatiga" : "", b.notaFin ? "Nota al terminar" : ""].filter(Boolean);
+        if (!ab && pt.length) hd.insertAdjacentHTML("afterend", `<button type="button" class="vd-bs" data-act="vd-blk" data-b="${bi}" title="Cambiar">${esc(pt.join(" · "))}</button>`);
       }
       if (b.grupo === "metabolico") return;
       const items = b.items || [];
@@ -242,6 +292,14 @@
     S.vdEd[s.id] = k; render();
     if (k) setTimeout(() => { const [bi, ii] = k.split("."); const row = document.querySelector(`.items .item[data-b="${bi}"][data-i="${ii}"]`); if (row) { const r = row.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 100) row.scrollIntoView({ block: "center", behavior: "smooth" }); const inp = row.querySelector(".c-ej"); if (inp && matchMedia("(pointer:fine)").matches) inp.focus({ preventScroll: true }); } }, 40);
   };
+  A["vd-blk"] = el => { if (!on()) return; const id = S.draft.data.id, bi = +el.dataset.b, ab = S.vdB[id] === bi || S.cfgOpen.has(bi); S.cfgOpen.delete(bi); S.vdB[id] = ab ? null : bi; render(); const b = document.querySelector(`#blocks .vd-bk[data-b="${bi}"]`); if (b) b.focus({ preventScroll: true }); };
+  /* al mover un bloque, la vista y sus opciones se van con él; al borrarlo, se cierran */
+  if (A["move-block"]) A["move-block"] = (function (prev) { return function (el, ...x) {
+    if (on()) { const s = S.draft.data, i = +el.dataset.b, j = i + +el.dataset.dir;
+      if (j >= 0 && j < (s.bloques || []).length) { const ci = S.cfgOpen.has(i), cj = S.cfgOpen.has(j); S.cfgOpen.delete(i); S.cfgOpen.delete(j); if (ci) S.cfgOpen.add(j); if (cj) S.cfgOpen.add(i);
+        if (S.vdB[s.id] === i) S.vdB[s.id] = j; S.vdEd[s.id] = ""; if (S.bb && bbCur(s) === i) S.bbi[s.id] = j; } }
+    return prev.call(this, el, ...x); }; })(A["move-block"]);
+  if (A["del-block"]) A["del-block"] = (function (prev) { return function (el, ...x) { if (on()) { S.vdB[S.draft.data.id] = null; S.cfgOpen.delete(+el.dataset.b); } return prev.call(this, el, ...x); }; })(A["del-block"]);
   /* al añadir un ejercicio, se abre para editarlo */
   if (A["add-item"]) A["add-item"] = (function (prev) { return function (el, ...x) {
     const s = S.draft && S.draft.data; const bi = +el.dataset.b; const n0 = s && s.bloques[bi] ? (s.bloques[bi].items || []).length : 0;
@@ -304,7 +362,7 @@
     const s = S.draft.data;
     if (!document.querySelector("#main #blocks")) { quitar(); return; }
     document.body.classList.add("vis-dis");
-    cabecera(s); aviso(s); bloques(s); pie(s);
+    cabecera(s); datos(s); aviso(s); bloques(s); pie(s);
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-disenar.js", e); } return r; }; })(render);

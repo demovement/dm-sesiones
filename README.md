@@ -230,6 +230,9 @@ Se define en `index.html` (bloque «Al marcar»): cambio de color y ✓ en 160 m
   - Para volver atrás solo el repaso, quitar el bloque «Fase 6» de `visual.js` (las reglas unificadas habría que devolverlas a esos archivos).
 
 ## Diseñar con la nueva línea visual (`visual-disenar.js`)
+- **Primero los ejercicios (30 dic. 2026):** en el móvil la franja de arriba hace de cabecera (tocar el nombre abre la ficha) y «Objetivo de hoy» es una línea que se abre al tocarla. El cambio a Registrar sale una sola vez, en la franja.
+- **Opciones del bloque en «⋯»:** a la vista, encendido, nombre, minutos y ejercicios. En «⋯»: tipo, medir EVA o fatiga, nota al terminar, criterio, descanso, orden y borrar. Con el bloque cerrado, una línea gris dice lo que está puesto; tocarla también lo abre.
+- **Registrar, un solo botón destacado:** «Finalizar sesión» va con borde y se rellena cuando ya está todo hecho.
 - Se carga justo después de `visual.js` y usa su misma base (colores, letra, botones).
 - **De arriba abajo:** cabecera (cliente, plantilla, fecha, duración y fase; «Vista previa» a la derecha, junto a «Convertir en DUO») → un solo aviso ámbar «Ojo» que junta zonas, última sesión, pendientes, eventos del calendario, conversaciones, logros y la última sesión de otro entrenador (plegable; si está vacío no sale) → bloques con punto de color por tipo, minutos y descanso en gris → **una línea por ejercicio** (etiqueta A1/B2, nombre, indicación y la pauta en etiquetas: series×reps, carga en índigo, RPE/RIR, descanso y «últ.» = última carga registrada) → «+ Añadir ejercicio» como enlace → barra fija «Listo para sala» con Plantilla, WhatsApp para entrenador y Anular en pequeño.
 - Tocar una línea abre su edición de siempre en el mismo sitio, con «Hecho» para cerrarla. Los ejercicios nuevos o vacíos salen ya abiertos.

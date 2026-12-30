@@ -364,9 +364,9 @@
   /* chip «Modelo» en la cabecera de la sesión */
   const rPrev = render;
   render = function (...a) { const r = rPrev.apply(this, a); try {
-    const x = sesAct(); const meta = document.querySelector("#main .vd-meta") || document.querySelector("#ss-bar .ss-in, #ss-bar");
+    const x = sesAct(); const mv = innerWidth <= 760 && document.querySelector("body.vis-dis #main .smetabar"); const meta = document.querySelector("#main .vd-meta") || document.querySelector("#ss-bar .ss-in, #ss-bar");
     document.querySelectorAll(".md-badge").forEach(e => e.remove());
-    if (x && (x.modelo || []).length && meta && S.view === "sesion") meta.insertAdjacentHTML("beforeend", `<button type="button" class="md-badge" data-act="md-open" title="Sesión modelo: toca para cambiar">${ST}Modelo · ${esc(x.modelo.map(k => k.valor).join(", "))}</button>`);
+    if (x && (x.modelo || []).length && meta && S.view === "sesion") (mv || meta).insertAdjacentHTML(mv ? "beforebegin" : "beforeend", `<button type="button" class="md-badge" data-act="md-open" title="Sesión modelo: toca para cambiar">${ST}Modelo · ${esc(x.modelo.map(k => k.valor).join(", "))}</button>`);
   } catch (e) {} return r; };
   st2.textContent += `.md-badge{display:inline-flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--warn,#B45309) 45%,transparent);background:color-mix(in srgb,var(--warn,#B45309) 10%,var(--surface));color:color-mix(in srgb,var(--warn,#B45309) 80%,var(--ink));border-radius:999px;padding:4px 8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-left:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.md-badge svg{width:14px;height:14px;flex:none}`;
 
