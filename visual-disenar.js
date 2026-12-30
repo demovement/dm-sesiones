@@ -5,9 +5,10 @@
    En el móvil la franja de arriba (sesion.js) hace de cabecera y «Objetivo de hoy» es una línea que se abre al tocarla
    (`vd-obj`, `S.vdObj`). Cada bloque enseña nombre, minutos y ejercicios; lo demás (medir EVA o fatiga, criterio, descanso,
    tipo, orden y borrar) se abre con su «⋯» (`vd-blk`, `S.vdB` = bloque abierto) y, cerrado, lo que esté puesto se lee en `.vd-bs`.
-   De arriba abajo: cabecera (cliente, fecha, plantilla, duración y fase) · UN SOLO AVISO ámbar
-   que reúne zonas, última sesión, calendario, pendientes, compartido y logros (plegable) · bloques con punto de
-   color, minutos y descanso · UNA LÍNEA por ejercicio (A1 · nombre · indicación · pauta en etiquetas); al tocarla
+   De arriba abajo: la franja con el cliente · DOS MITADES (`mitades()`): a la izquierda objetivos y «Notas a tener en
+   cuenta» (lo anotado en sala las últimas sesiones, `apuntes()`; notas para diseñar; y «Ojo», que reúne zonas,
+   calendario, pendientes, compartido y logros), a la derecha las reglas de la plantilla · bloques con punto de
+   color, minutos y descanso (con sitio, `dos()`: a la derecha «Así queda», la sesión entera con ese bloque marcado) · UNA LÍNEA por ejercicio (A1 · nombre · indicación · pauta en etiquetas); al tocarla
    se abre su edición en el mismo sitio (las casillas de siempre) · superseries con línea índigo · «+ Añadir
    ejercicio» como enlace · barra fija con «⋯» (`vd-mas`: todo lo secundario, por
    grupos; cada opción llama a la acción de siempre con `vd-m`), «Vista previa» y «Listo para sala». */
@@ -20,15 +21,83 @@
   body.vis-dis{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   body.vis-dis #qbfab{bottom:calc(92px + env(safe-area-inset-bottom))}
 
-  /* cabecera */
-  .vd-cn{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
-  body.vis-dis #main > .head h1{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0;line-height:1.3;margin-top:1px}
-  body.vis-dis #main > .head .fx-back .tx{display:none}
-  .vd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
-  .vd-tag{font-size:13px;font-weight:600;padding:4px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
-  .vd-tag.a{background:var(--accent-soft);color:var(--accent)}
+  /* arriba, dos mitades: objetivos y notas a la izquierda; reglas de la plantilla a la derecha (sin reglas: objetivos | notas) */
+  .vd-top{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"obj not"}
+  .vd-top.con-reg{grid-template-areas:"obj reg" "not reg";grid-template-rows:auto 1fr}
+  /* pocas reglas (mide()): a la derecha del objetivo, y las notas a todo el ancho con los apuntes en su propia columna */
+  .vd-top.con-reg.corta{grid-template-areas:"obj reg" "not not";grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:none}
+  .vd-top.corta .vd-ap:has(ul):has(p){display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
+  .vd-top.corta .vd-ap:has(ul):has(p) > :is(b,p){grid-column:1/3}
+  .vd-top.corta .vd-ap:has(p) > ul{grid-column:3;grid-row:1/span 5;margin:0}
+  .vd-top.corta .vd-ap:has(ul):has(p) > .vd-nmas{grid-column:1;margin:0}
+  .vd-top.corta .vd-ap:has(ul):has(p) > :is(.inc-mini,.inc-ok){justify-self:start}
+  .vd-top > *{margin:0!important;min-width:0}
+  .vd-top > .card.stack{grid-area:obj;padding:4px 16px 16px;gap:4px}
+  .vd-reg{grid-area:reg;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .vd-reg h3,.vd-not h3{margin:0;font-size:17px;font-weight:700;line-height:1.3;flex:1}
+  .vd-reg ul{margin:12px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.45}
+  .vd-reg li{padding:8px 0;border-top:1px solid var(--line)}
+  .vd-reg li:first-child{border-top:0;padding-top:0}
+  .vd-reg > button{display:none;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+  .vd-reg > button span{flex:1}
+  .vd-reg > button small{font-size:13px;font-weight:500;color:var(--muted)}
+  .vd-reg > button svg{color:var(--muted)} .vd-reg > button[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .vd-not{grid-area:not;padding:8px 16px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:12px;background:var(--warn-soft)}
+  .vd-nh{display:flex;align-items:center;gap:8px;min-height:44px}
+  .vd-nh .btn{flex:none;min-height:44px}
+  .vd-ap + .vd-ap{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--warn) 25%,transparent)}
+  .vd-ap > b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+  .vd-ap > p{margin:4px 0 0;font-size:17px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+  .vd-ap > p + p{font-size:15px;font-weight:400}
+  .vd-ap ul{margin:4px 0 0;padding:0;list-style:none}
+  .vd-ap li{padding:4px 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+  .vd-ap li small{margin-right:8px;font-size:13px;color:var(--muted)}
+  .vd-ap .vd-nmas{margin-right:16px}
+  .vd-nmas{border:0;background:none;padding:0;min-height:44px;color:var(--accent);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .vd-nada{margin:0;font-size:15px;color:var(--muted)}
+  .vd-not:has(.nt-ses,.vd-av) .vd-nada{display:none}
+  .vd-not:not(:has(.vd-ap,.nt-ses,.vd-av)){border-color:var(--line);background:var(--surface);padding-bottom:16px}
+  .vd-not .nt-ses{margin:8px 0 0;padding:0;border:0;border-radius:0;background:none}
+  .vd-not .nt-sh{display:none}
+  .vd-not .nt-ses ul{margin:0;gap:0}
+  .vd-not .nt-ses li{padding:8px 0;border:0;border-top:1px solid color-mix(in srgb,var(--warn) 25%,transparent);border-radius:0;background:none}
 
-  .vd-fs{display:none}
+  /* editar y ver a la vez: el bloque a la izquierda y la sesión entera a la derecha (dos(); solo «Bloque a bloque» y con sitio) */
+  .vd-qd{display:none}
+  .vd-dos.on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+  .vd-dos.on > *{min-width:0}
+  .vd-dos.on .vd-qd{display:block;position:sticky;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .vd-qh{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}
+  .vd-qh h3{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+  .vd-qh small{font-size:13px;color:var(--muted)}
+  .vd-qd .vd-res{gap:4px}
+  .vd-qd .vd-res > section{position:relative;margin:0 -8px;padding:8px;border-radius:8px}
+  .vd-qd .vd-res > section.cur{background:var(--accent-soft)}
+  .vd-qd section.cur .vd-rx span:not(.h){background:var(--surface)}
+  .vd-qd .vd-sum{grid-template-columns:28px minmax(0,1fr) auto}
+  .vd-qd .vd-rx{max-width:170px}
+  .vd-qd button.vd-rb{width:100%;padding:0;border:0;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+  .vd-qd button.vd-rb::after{content:"";position:absolute;inset:0;border-radius:8px}
+  .vd-qd button.vd-rb:focus-visible{outline:0} .vd-qd button.vd-rb:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
+  /* con la sesión al lado, un ejercicio abierto se edita en filas, con su nombre encima de cada casilla */
+  .vd-lb{display:none}
+  body.vis-dis #main .vd-dos.on .ihead{display:none!important}
+  body.vis-dis #main .vd-dos.on .item.vd-e:not(.wline){position:relative;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:52px 12px 12px}
+  #main .vd-dos.on .item.vd-e:not(.wline) > *{order:7;grid-column:1/-1}
+  #main .vd-dos.on .item.vd-e:not(.wline) > .n{position:absolute;top:8px;left:8px}
+  #main .vd-dos.on .item.vd-e:not(.wline) > .acts{position:absolute;top:4px;right:8px}
+  #main .vd-dos.on .item.vd-e:not(.wline) > :is(.c-cat,.c-pat){order:1;grid-column:span 3}
+  #main .vd-dos.on .item.vd-e:not(.wline) > .c-ej{order:2}
+  #main .vd-dos.on .item.vd-e:not(.wline) > :is(.c-ser,.c-rep,.c-car){order:4;grid-column:span 2}
+  #main .vd-dos.on .item.vd-e:not(.wline) > :is(.c-rpe,.c-des){order:6;grid-column:span 3}
+  #main .vd-dos.on .item.vd-e:not(.wline) > .vd-lb{display:block;order:3;grid-column:span 2;margin-bottom:-4px;font-size:13px;color:var(--muted)}
+  #main .vd-dos.on .item.vd-e:not(.wline) > .vd-lb.b{order:5;grid-column:span 3}
+  #main .vd-dos.on .item.vd-e:not(.wline) > .na{display:none}
+  @media (max-width:1024px),(pointer:coarse){#main .vd-dos.on .item.vd-e .vd-ok,#main .vd-dos.on .item.vd-e .hist button{min-height:44px} html.vis #main .vd-dos.on .item.vd-e .stpb{min-width:44px!important}}
+  body.vis-dis #main .vd-dos.on .items.lay-met .item.wline{grid-template-columns:24px 72px minmax(0,1fr) 56px 100px} #main .vd-dos.on .item.wline .we{font-size:15px}
+  @media (hover:hover){.vd-qd .vd-res > section:not(.cur):hover{background:var(--surface-2)}}
+
+  .vd-fs{display:block;font-size:13px;font-weight:500;color:var(--muted)}
   .vd-obj{display:none;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .vd-obj > span{flex:1;min-width:0}
   .vd-obj b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
@@ -37,7 +106,11 @@
   .vd-obj[aria-expanded="true"] svg{transform:rotate(180deg)}
   @media (prefers-reduced-motion:reduce){.vd-obj svg{transition:none}}
   @media (max-width:760px){
-    .vd-fs{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+    .vd-top,.vd-top.con-reg{grid-template-columns:minmax(0,1fr);grid-template-areas:"obj" "not" "reg";grid-template-rows:none}
+    .vd-top:not(.con-reg){grid-template-areas:"obj" "not"}
+    .vd-reg{padding:4px 16px} .vd-reg > h3,.vd-reg:not(.ab) ul{display:none} .vd-reg > button{display:flex}
+    .vd-reg.ab ul{margin:4px 0 12px}
+    .vd-not:not(:has(.vd-ap,.nt-ses,.vd-av)){display:none}
     .vd-obj{display:flex}
     body.vis-dis .objhoy{border-top:0;padding-top:0}
     body.vis-dis .objhoy .objh,body.vis-dis .vd-obj[aria-expanded="false"] + .objhoy,body.vis-dis #bbhint{display:none}
@@ -45,16 +118,18 @@
   }
 
   /* un solo aviso */
-  .vd-av{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:12px;overflow:hidden}
-  .vd-avh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:12px 12px;min-height:48px;cursor:pointer}
+  .vd-av{margin-top:8px;border-top:1px solid color-mix(in srgb,var(--warn) 25%,transparent)}
+  .vd-avh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 0;min-height:48px;cursor:pointer}
   .vd-avh b{color:var(--warn);font-size:15px}
   .vd-avh span{font-size:13px;color:var(--muted);min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vd-avh svg{flex:none;transition:transform .2s;color:var(--muted)}
   .vd-av.open .vd-avh svg{transform:rotate(180deg)}
-  .vd-avb{display:none;padding:0 12px 12px;flex-direction:column;gap:8px}
+  .vd-avb{display:none;padding:0 0 8px;flex-direction:column;gap:8px}
   .vd-av.open .vd-avb{display:flex}
-  .vd-avb > *{margin:0!important;box-shadow:none!important;border-radius:12px!important;background:color-mix(in srgb,var(--surface) 70%,transparent)!important;border:1px solid color-mix(in srgb,var(--warn) 14%,transparent)!important}
-  .vd-avb > .zalert{border-left:0!important}
+  #main .vd-avb > *{margin:0!important;padding:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:none!important}
+  .vd-avb > * + *{padding-top:12px!important;border-top:1px solid color-mix(in srgb,var(--warn) 25%,transparent)!important}
+  .vd-avb .zrow{gap:8px} .vd-avb .zrow + .zrow{margin-top:8px}
+  .vd-avb .cv-box li{padding:8px 0;border:0;border-radius:0;background:none}
   .vd-avb > .pendc,.vd-avb > .pendc *{color:var(--ink)}
   .vd-avb > .pendc .muted,.vd-avb > .pendc .small{color:var(--muted)!important}
   .vd-avb > .pendc .btn.ghost{color:var(--ink);border-color:var(--line)}
@@ -63,7 +138,6 @@
   /* bloques */
   /* más aire entre apartados (24) que dentro de cada uno (8) */
   body.vis-dis #main > .stack{gap:24px}
-  body.vis-dis #main > .stack > .card.stack{padding:4px 16px 16px;gap:4px}
   body.vis-dis #bbnav{margin:0;padding:0}
   body.vis-dis #blocks .blk{border-left:1px solid var(--line)!important;box-shadow:none}
   body.vis-dis #blocks .blk-h{background:none!important;border-bottom:1px solid var(--line)}
@@ -130,6 +204,7 @@
 
   /* + Añadir ejercicio como enlace */
   body.vis-dis .items > div > .btn[data-act="add-item"]{width:auto!important;border:0!important;background:none!important;color:var(--accent)!important;font-weight:600;font-size:15px;padding:0 4px!important;justify-content:flex-start;min-height:44px}
+  body.vis-dis .items.lay-met > div > .btn[data-act="add-item"]{color:#A1A0F5!important}
   body.vis-dis .items > div > .btn[data-act="add-item"]:hover{text-decoration:underline}
 
   /* barra fija abajo */
@@ -159,7 +234,7 @@
   .vd-res .vd-nada{margin:0;font-size:15px;color:var(--muted)}
 
   /* vista previa */
-  .vd-pv{white-space:pre-wrap;font-family:var(--f-body);font-size:15px;line-height:1.5;background:var(--surface-2);border-radius:12px;padding:12px;max-height:60vh;overflow:auto;margin:8px 0 0}
+  .vd-pv{max-height:68vh;overflow:auto}
   `;
   const st = document.createElement("style"); st.id = "vis-dis-css"; st.textContent = css; document.head.appendChild(st);
 
@@ -171,6 +246,7 @@
   S.vdEd = S.vdEd || {};   // ejercicio abierto para editar, por sesión (no se guarda)
   S.vdObj = S.vdObj || {}; // «Objetivo de hoy» abierto en el móvil, por sesión (no se guarda)
   S.vdB = S.vdB || {};     // bloque con las opciones abiertas, por sesión (no se guarda)
+  S.vdNt = S.vdNt || {}; S.vdRg = S.vdRg || {}; // apuntes anteriores y reglas (móvil) abiertos, por sesión (no se guarda)
   S.vdAv = S.vdAv || {};   // aviso desplegado, por sesión (no se guarda)
   const on = () => S.view === "sesion" && S.mode === "disenar" && S.draft && S.draft.scope === "session" && S.draft.data && !S.noDb && !S.err;
   const LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -180,22 +256,7 @@
     const f = document.getElementById("vd-foot"); if (f) f.remove();
   }
 
-  /* cabecera */
-  function cabecera(s) {
-    const head = document.querySelector("#main > .head"); if (!head || head.dataset.vd) return;
-    head.dataset.vd = "1";
-    const c = S.clients && S.clients[s.clientId];
-    const h1 = head.querySelector("h1");
-    if (h1 && c) h1.insertAdjacentHTML("beforebegin", `<div class="vd-cn">${esc(c.nombre || "")}</div>`);
-    const meta = head.querySelector(":scope > div > .row.small.muted");
-    const fase = c && FASES.find(f => f.id === c.fase);
-    const box = document.createElement("div"); box.className = "vd-meta";
-    box.innerHTML = `${s.duracion ? `<span class="vd-tag num">${esc(s.duracion)} min</span>` : ""}${fase ? `<span class="vd-tag a">${esc(fase.largo)}</span>` : ""}`;
-    if (meta) { meta.style.display = "flex"; meta.style.flexWrap = "wrap"; meta.style.alignItems = "center"; meta.style.gap = "6px"; meta.after(box); }
-    else if (h1) h1.after(box);
-  }
-
-  /* datos de la sesión: en el móvil, la fase en la misma línea y el objetivo plegado */
+  /* datos de la sesión: la fase bajo la fecha y, en el móvil, el objetivo plegado */
   function datos(s) {
     const c = S.clients && S.clients[s.clientId], fase = c && FASES.find(f => f.id === c.fase);
     const num = document.querySelector("#main .smetabar > .num"); if (num && fase && !num.querySelector(".vd-fs")) num.insertAdjacentHTML("beforeend", `<span class="vd-fs">${esc(fase.largo)}</span>`);
@@ -205,6 +266,60 @@
   }
   A["vd-obj"] = () => { if (!on()) return; const id = S.draft.data.id; S.vdObj[id] = !S.vdObj[id]; render(); };
 
+  /* apuntes de sala: los de la última sesión y, con «Ver más», los de las dos anteriores. Salen de `lastNoteFor` (para la próxima, notas rápidas, de bloque y de ejercicio) */
+  function apuntes(s) {
+    const viejo = document.querySelector("#main .zalert .znote"), inc = viejo ? [...viejo.querySelectorAll(".inc-mini,.inc-ok")] : [];
+    if (viejo) { const z = viejo.closest(".zalert"); viejo.remove(); if (!z.textContent.trim()) z.remove(); }
+    const L = []; let f = s.fecha, ex = s.id;
+    for (let k = 0; k < 6 && L.length < 3; k++) { const x = lastNoteFor(s.clientId, f, ex); if (!x) break; if (x.prox || x.nota || x.ex.length) L.push(x); if (!x.s.fecha) break; f = addDays(x.s.fecha, -1); }
+    const ab = !!S.vdNt[s.id], fila = t => { const m = String(t).match(/^([^:]{1,60}):\s*([\s\S]+)$/), q = m ? m[1].replace(/(\s·\s)?nota rápida$/, "") : ""; return `<li>${m ? `<small>${esc(q || "En sala")}</small>${esc(m[2])}` : esc(t)}</li>`; };
+    const V = ab ? L : L.slice(0, 1), tope = innerWidth <= 760 && L[0] && (L[0].prox || L[0].nota) ? 1 : 3, mas = L.length > 1 || (L[0] && L[0].ex.length > tope); // en el móvil, con nota para la próxima, un solo apunte más
+    const html = V.map((x, i) => `<div class="znote vd-ap"><b>${i ? "" : "Última sesión · "}${esc(fmtLong(x.s.fecha))}</b>${x.prox ? `<p>${esc(x.prox)}</p>` : ""}${x.nota && x.nota !== x.prox ? `<p>${esc(x.nota)}</p>` : ""}${x.ex.length ? `<ul>${(ab ? x.ex : x.ex.slice(0, tope)).map(fila).join("")}</ul>` : ""}${mas && i === V.length - 1 ? `<button type="button" class="vd-nmas" data-act="vd-nt" aria-expanded="${ab}">${ab ? "Ver menos" : "Ver más apuntes"}</button>` : ""}</div>`).join("");
+    return { html, inc };
+  }
+  A["vd-nt"] = () => { if (!on()) return; const id = S.draft.data.id; S.vdNt[id] = !S.vdNt[id]; render(); };
+  A["vd-ir"] = el => { if (on() && +el.dataset.i !== bbCur(S.draft.data)) A["bb-go"](el); };
+  A["vd-reg"] = () => { if (!on()) return; const id = S.draft.data.id; S.vdRg[id] = !S.vdRg[id]; render(); };
+
+  /* dos mitades: junta la tarjeta de objetivos, «Notas a tener en cuenta» y las reglas de la plantilla */
+  function mitades(s, ap) {
+    const card = document.querySelector("#main > .stack > .card.stack"); if (!card || document.querySelector("#main .vd-top")) return;
+    const top = document.createElement("div"), R = (s.reglas || []).filter(Boolean), r0 = card.querySelector(".vd-r0"), ab = !!S.vdRg[s.id];
+    top.className = "vd-top" + (R.length ? " con-reg" : ""); card.before(top); top.append(card); if (r0) r0.remove();
+    top.insertAdjacentHTML("beforeend", `<section class="vd-not" id="vd-not" aria-label="Notas a tener en cuenta"><div class="vd-nh"><h3>Notas a tener en cuenta</h3>${s.estado !== "hecha" && A["nt-new"] ? `<button type="button" class="btn sm" data-act="nt-new" data-d="ses">+ Nota</button>` : ""}</div>${ap.html || `<p class="vd-nada">Lo que anotes en Registrar saldrá aquí.</p>`}</section>`
+      + (R.length ? `<section class="vd-reg${ab ? " ab" : ""}" aria-label="Reglas de la plantilla"><h3>Reglas de la plantilla</h3><button type="button" data-act="vd-reg" aria-expanded="${ab}"><span>Reglas de la plantilla</span><small>${R.length}</small>${I.chev}</button><ul>${R.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""));
+    const not = top.querySelector("#vd-not"), a1 = not.querySelector(".vd-ap"), av = document.getElementById("vd-av");
+    if (a1) ap.inc.forEach(x => a1.append(x)); if (av) not.append(av);
+  }
+
+  /* reparto según lo que ocupa: si las reglas caben junto al objetivo, van ahí y las notas pasan a todo el ancho */
+  function mide() {
+    const top = document.querySelector("#main .vd-top.con-reg"), d = document.querySelector("#main .vd-dos"), mv = innerWidth <= 760;
+    if (top) {
+      top.classList.add("corta"); top.style.alignItems = "start";
+      const cabe = !mv && top.querySelector(".vd-reg").offsetHeight <= top.firstElementChild.offsetHeight + 24;
+      top.style.alignItems = ""; top.classList.toggle("corta", cabe);
+    }
+    if (d) {
+      const q = d.querySelector(".vd-qd"), nav = document.getElementById("bbnav"), si = innerWidth >= 1024 && d.offsetWidth >= 880; d.classList.toggle("on", si); if (!si) return; q.scrollTop = qdY;
+      const y = (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight + 8; q.style.top = y + "px"; q.style.maxHeight = `max(240px,calc(100vh - ${y + 100}px))`;
+      const c = q.querySelector("section.cur"); if (c) { if (c.offsetTop < q.scrollTop || c.offsetTop + c.offsetHeight > q.scrollTop + q.clientHeight) q.scrollTop = Math.max(0, c.offsetTop - 48); }
+    }
+  }
+  addEventListener("resize", () => { if (on()) mide(); });
+
+  /* la sesión entera a la derecha mientras se edita un bloque; tocar un bloque lleva a él */
+  let qdY = 0, qdS = "";
+  const quedaHtml = s => `<div class="vd-qh"><h3>Así queda</h3><small>${totalMin(s)} de ${esc(s.duracion || 60)} min</small></div>${resumen(s, bbCur(s))}`;
+  function dos(s) {
+    const bl = document.getElementById("blocks"), cur = bbCur(s); if (!bl || !S.bb || cur === "sum" || (s.bloques || []).length < 2 || bl.parentElement.matches(".vd-dos")) return;
+    const d = document.createElement("div"); d.className = "vd-dos"; bl.before(d); d.append(bl);
+    d.insertAdjacentHTML("beforeend", `<aside class="vd-qd" aria-label="Así queda la sesión">${quedaHtml(s)}</aside>`);
+    const q = d.lastElementChild; q.addEventListener("scroll", () => { qdY = q.scrollTop; }, { passive: true }); if (qdS !== s.id) { qdS = s.id; qdY = 0; }
+  }
+  const alDia = e => { if (!on() || !e.target.closest || !e.target.closest("#blocks")) return; setTimeout(() => { const q = document.querySelector("#main .vd-qd"); if (q && on()) { const h = quedaHtml(S.draft.data); if (q.dataset.h !== h) { q.innerHTML = h; q.dataset.h = h; } } }, 0); };
+  document.addEventListener("input", alDia); document.addEventListener("change", alDia);
+
   /* un solo aviso */
   const AV_SEL = [".zalert", ".ag-ses", ".cmp-box", ".pendc", ".conv-box", ".cv-box", ".pno", ".hi-card"];
   function aviso(s) {
@@ -213,12 +328,12 @@
     AV_SEL.forEach(sel => main.querySelectorAll(`:scope > ${sel}, :scope > .stack > ${sel}`).forEach(el => { if (!piezas.includes(el)) piezas.push(el); }));
     if (!piezas.length) return;
     const nombres = piezas.map(el => {
-      if (el.matches(".zalert")) { const z = el.querySelectorAll(".ztag").length; const u = el.querySelector(".znote"); return [z ? `${z} zona${z > 1 ? "s" : ""}` : "", u ? "última sesión" : ""].filter(Boolean).join(" · "); }
+      if (el.matches(".zalert")) { const z = el.querySelectorAll(".ztag:not(.tt)").length, d = el.querySelectorAll(".tt").length; return [z ? `${z} zona${z > 1 ? "s" : ""}` : "", d ? `${d} tendencia${d > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · "); }
       if (el.matches(".ag-ses")) return "calendario";
       if (el.matches(".cmp-box")) return "compartido";
       if (el.matches(".pendc")) return "pendientes";
       if (el.matches(".hi-card")) return "logro";
-      return "nota";
+      if (el.matches(".cv-box")) return "para no olvidar"; return "nota";
     }).filter(Boolean);
     const open = S.vdAv[s.id] !== undefined ? S.vdAv[s.id] : piezas.length <= (innerWidth <= 600 ? 1 : 2);
     const av = document.createElement("section");
@@ -272,6 +387,7 @@
           editando = true; row.classList.add("vd-e");
           const acts = row.querySelector(".acts");
           if (acts && !acts.querySelector(".vd-ok")) acts.insertAdjacentHTML("afterbegin", `<button type="button" class="vd-ok" data-act="vd-ed" data-k="">Listo</button>`);
+          if (!row.querySelector(".vd-lb")) [["ser", "Series"], ["rep", "Reps"], ["car", "Kilos"], ["rpe", "RPE"], ["des", "Descanso"]].forEach(([k, l], i) => { const e = row.querySelector(":scope > .c-" + k); if (e) e.insertAdjacentHTML("beforebegin", `<small class="vd-lb${i > 2 ? " b" : ""}" aria-hidden="true">${l}</small>`); });
           return;
         }
         row.classList.add("vd-c");
@@ -309,10 +425,10 @@
   /* al arrastrar o reordenar, se cierra la edición (cambian los números) */
   document.addEventListener("pointerdown", ev => { if (on() && ev.target.closest && ev.target.closest(".items .item .drag")) S.vdEd[S.draft.data.id] = ""; }, true);
 
-  /* vista previa: la sesión tal como se copia o se envía */
+  /* vista previa: el mismo resumen que sale al pasar el ratón por una sesión del mes (plan.js) */
   A["vd-prev"] = () => {
-    let t = ""; try { t = sessionText(S.draft.data); } catch (e) { t = "No se ha podido preparar la vista previa."; }
-    modal(`<h2>Vista previa</h2><p class="small muted">Así queda la sesión (es el mismo texto que «Copiar texto»).</p><div class="vd-pv">${esc(t)}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="copy-text">Copiar texto</button><span class="spacer"></span><button class="btn primary" data-act="close-modal">Cerrar</button></div>`);
+    if (!on()) return; const s = S.draft.data;
+    modal(`<div class="vd-pv" aria-label="Vista previa" role="document">${window.DMplan ? DMplan.previa(s) : resumen(s)}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="copy-text">Copiar texto</button><span class="spacer"></span><button class="btn primary" data-act="close-modal">Cerrar</button></div>`);
   };
   if (!A["close-modal"]) A["close-modal"] = () => closeModal();
 
@@ -339,9 +455,9 @@
   A["vd-m"] = el => { const k = el.dataset.k, s = on() && S.draft.data; closeModal(); if (s) setTimeout(() => A[k]({ dataset: { id: s.id, c: s.clientId } }), 30); };
 
   /* la sesión en las mismas filas de Diseñar, solo para leer: sin bloques ni ejercicios apagados */
-  function resumen(s) {
+  function resumen(s, cur) { // con `cur` (bloque que se edita): lo marca, enseña también los vacíos y cada bloque lleva a él
     let letra = 0; const out = [];
-    (s.bloques || []).forEach(b => {
+    (s.bloques || []).forEach((b, bi) => {
       if (b.activo === false) return;
       const L = LET[letra++ % 26]; const met = b.grupo === "metabolico"; const items = b.items || [];
       const filas = items.map((it, ii) => {
@@ -351,8 +467,8 @@
         return `<div class="vd-sum${ss ? " ss" : ""}"><span class="vd-lab">${L}${ii + 1}</span><span class="vd-nm">${nm}${it.cue ? `<small>${esc(it.cue)}</small>` : ""}</span><span class="vd-rx">${pauta(it)}</span></div>`;
       }).join("");
       const mt = met && typeof metodoTxt === "function" ? metodoTxt(b) : "";
-      if (!filas && !mt) return;
-      out.push(`<section style="--vd-dot:${DOT[b.grupo] || DOT.otro}"><div class="vd-rb"><i aria-hidden="true"></i>${esc(b.nombre || "Bloque")}${b.min ? `<span>${esc(b.min)} min</span>` : ""}</div>${mt ? `<p class="vd-met">${esc(mt)}</p>` : ""}${filas}</section>`);
+      const ir = cur != null; if (!filas && !mt && !ir) return;
+      out.push(`<section${ir && bi === cur ? ` class="cur"` : ""} style="--vd-dot:${DOT[b.grupo] || DOT.otro}">${ir ? `<button type="button" class="vd-rb" data-act="vd-ir" data-i="${bi}"${bi === cur ? ` aria-current="true"` : ""}>` : `<div class="vd-rb">`}<i aria-hidden="true"></i>${esc(b.nombre || "Bloque")}${b.min ? `<span>${esc(b.min)} min</span>` : ""}${ir ? "</button>" : "</div>"}${mt ? `<p class="vd-met">${esc(mt)}</p>` : ""}${filas || (mt ? "" : `<p class="vd-met">Sin ejercicios</p>`)}</section>`);
     });
     return `<div class="vd-res">${out.join("") || `<p class="vd-nada">Todavía no tiene ejercicios.</p>`}</div>`;
   }
@@ -362,7 +478,7 @@
     const s = S.draft.data;
     if (!document.querySelector("#main #blocks")) { quitar(); return; }
     document.body.classList.add("vis-dis");
-    cabecera(s); datos(s); aviso(s); bloques(s); pie(s);
+    datos(s); const ap = apuntes(s); aviso(s); mitades(s, ap); bloques(s); pie(s); dos(s); mide();
   }
 
   render = (function (prev) { return function (...a) { const r = prev.apply(this, a); try { aplicar(); } catch (e) { console.error("visual-disenar.js", e); } return r; }; })(render);

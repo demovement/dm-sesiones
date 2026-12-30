@@ -333,8 +333,8 @@
   .pmv-rvh b{display:block;font-size:17px;line-height:1.25}
   .pmv-rvh small{font-size:13px;color:var(--muted)}
   #pmv-rv .vd-res + .pmv-rvh{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-  #pmv-rv .vd-sum{grid-template-columns:28px minmax(0,1fr) auto}
-  #pmv-rv .vd-rx{max-width:190px}`;
+  :is(#pmv-rv,.vd-pv) .vd-sum{grid-template-columns:28px minmax(0,1fr) auto}
+  :is(#pmv-rv,.vd-pv) .vd-rx{max-width:190px}`;
   document.head.appendChild(st2);
 
   const fLarga = f => { const d = new Date(f + "T12:00:00"); return `${wd(f)} ${d.getDate()} ${MES3[d.getMonth()]}`; };
@@ -391,6 +391,8 @@
   document.addEventListener("pointerdown", e => { toque = e.pointerType !== "mouse"; }, true);
   document.addEventListener("keydown", () => { toque = false; }, true);
   const resumenDe = s => (window.DMvisDis && DMvisDis.resumen ? DMvisDis.resumen(s) : `<p>${esc(s.plantilla || "Sesión")}</p>`);
+  /* título y ejercicios de una sesión, solo para leer: este recuadro y «Vista previa» de Diseñar */
+  const previa = s => `<div class="pmv-rvh"><b>${esc(s.plantilla || "Sesión")}</b><small>${esc(fLarga(s.fecha))} · ${s.estado === "hecha" ? "hecha" : s.fecha < today() ? "sin registrar" : "planificada"}${s.duracion ? ` · ${esc(s.duracion)} min` : ""}</small></div>${resumenDe(s)}`;
   const abreHoja = id => { quitaRv(); S.pms = { id, paso: "", tac: toque }; hojaSes(); };
   A["pmv-ses"] = el => { const s = S.sessions[el.dataset.id]; if (!s) return; if (s.estado === "hecha" && !toque) { quitaRv(); A["open-session"](el); return; } abreHoja(s.id); };
 
@@ -402,7 +404,7 @@
     const c = C(); const L = el.dataset.id ? [S.sessions[el.dataset.id]] : c ? sessionsOf(c.id).filter(s => s.fecha === el.dataset.f && s.estado !== "cancelada" && !s.cancelada) : [];
     if (!L.filter(Boolean).length) return;
     const box = document.createElement("div"); box.id = "pmv-rv"; box.setAttribute("role", "tooltip");
-    box.innerHTML = L.filter(Boolean).map(s => `<div class="pmv-rvh"><b>${esc(s.plantilla || "Sesión")}</b><small>${esc(fLarga(s.fecha))} · ${s.estado === "hecha" ? "hecha" : s.fecha < today() ? "sin registrar" : "planificada"}${s.duracion ? ` · ${esc(s.duracion)} min` : ""}</small></div>${resumenDe(s)}`).join("");
+    box.innerHTML = L.filter(Boolean).map(previa).join("");
     document.body.appendChild(box);
     const r = el.getBoundingClientRect(), W = box.offsetWidth, ab = innerHeight - r.bottom - 16, ar = r.top - 16; const abajo = ab >= Math.min(box.offsetHeight, 320) || ab >= ar;
     box.style.maxHeight = Math.max(160, abajo ? ab : ar) + "px";
@@ -529,5 +531,5 @@
     if (cc === d) { queueSave(); if (typeof flush === "function") flush(); } else await saveClientObj(dmClone(cc));
     try { await write("sessions/" + ns.id, ns); S.sessions[ns.id] = ns; go("sesion", { id: ns.id, mode: "disenar" }); toast(`Entrenamiento nuevo con ${tpl.nombre}: diséñalo y las siguientes progresarán sobre él`); } catch (e) {}
   };
-  window.DMplan = { html, meses, mover, abrir: abreHoja, toque: () => toque };
+  window.DMplan = { previa, html, meses, mover, abrir: abreHoja, toque: () => toque };
 })();

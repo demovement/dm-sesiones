@@ -110,13 +110,14 @@
   /* ---------- recuadro en Diseñar ---------- */
   function cajaSesion() {
     const m = document.getElementById("main"); if (!m) return;
-    m.querySelectorAll(":scope > .nt-ses").forEach(x => x.remove());
+    m.querySelectorAll(".nt-ses").forEach(x => x.remove());
     if (S.view !== "sesion" || S.mode !== "disenar" || !S.draft || S.draft.scope !== "session" || S.draft.data.estado === "hecha") return;
     const c = S.clients[S.draft.data.clientId]; const L = notas(c, "ses"); const X = window.DMcom ? DMcom.sesItems(c) : { n: 0, html: "" }; if (!L.length && !X.n) return;
     const sec = document.createElement("section"); sec.className = "nt-ses"; sec.setAttribute("role", "note"); sec.setAttribute("aria-label", "Notas para sus sesiones");
     sec.innerHTML = `<div class="nt-sh">${IC_NT}<b>Para las sesiones de ${esc(nom1(c))}</b><small>· ${L.length + X.n}</small><span class="spacer"></span><button type="button" class="cx-lnk" data-act="nt-new" data-d="ses">+ Nota</button></div>
       <ul>${L.map(x => `<li><button type="button" class="nt-sb" data-act="nt-ed" data-id="${esc(x.id)}" aria-label="Cambiar nota: ${esc(x.txt)}"><p>${esc(x.txt)}</p><small>${esc(quien(x))} · tocar para cambiar</small></button><button type="button" class="btn sm" data-act="nt-ok" data-id="${esc(x.id)}" aria-label="Solucionado: ${esc(x.txt)}">Solucionado</button></li>`).join("")}${X.html}</ul>`;
-    const ancla = m.querySelector(":scope > #vd-av") || m.querySelector(":scope > .stack");
+    const caja = document.getElementById("vd-not"); if (caja) { const av = caja.querySelector("#vd-av"); if (av) av.before(sec); else caja.append(sec); return; } // Diseñar: dentro de «Notas a tener en cuenta»
+    const ancla = m.querySelector(":scope > .stack");
     if (ancla) ancla.before(sec); else { const h = m.querySelector(":scope > .head"); if (h) h.after(sec); else m.prepend(sec); }
   }
 

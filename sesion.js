@@ -48,9 +48,10 @@
   .ss-bar .ss-m svg{width:18px;height:18px}
   .ss-bar .ss-w{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.2}
   button.ss-w{border:0;background:none;padding:0;min-height:44px;justify-content:center;font:inherit;text-align:left;cursor:pointer}
-  /* Diseñar/Registrar ya está en la franja; en el móvil, la franja hace de cabecera */
+  /* Diseñar/Registrar ya está en la franja; en Diseñar, y en el móvil también en Registrar, la franja hace de cabecera */
   body.ss-on #main > .head .mtabs{display:none}
-  @media (max-width:760px){body:is(.vis-reg,.vis-dis) #main > .head,body:is(.vis-reg,.vis-dis) .ss-bar .ss-m b{display:none}}
+  body.ss-on.vis-dis #main > .head{display:none}
+  @media (max-width:760px){body.vis-reg #main > .head,body:is(.vis-reg,.vis-dis) .ss-bar .ss-m b{display:none}}
   .ss-bar .ss-w b{font-size:15px;font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ss-bar .ss-w small{font-size:13px;color:var(--ss-t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ss-bar .ss-sw{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--ss-c);background:var(--surface);color:var(--ss-t);font:inherit;font-size:15px;font-weight:700;cursor:pointer}

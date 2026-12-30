@@ -154,7 +154,7 @@
     });
     if (!F.length) return; const ab = !!S.nhVer[s.id];
     const html = `<section id="nh-box" class="nh-box"><button type="button" class="nh-h" data-act="nh-ver" aria-expanded="${ab}">${PW(false)}<span>Apagado hoy</span><b class="num">${F.length}</b><span class="sp"></span><small>${ab ? "Ocultar" : "Ver"}</small></button>${ab ? F.map(f => `<div class="nh-f"><span><b>${esc(f[0])}</b><small>${f[1]}</small></span><button type="button" class="btn sm" data-act="${f[2]}" data-b="${f[3]}" data-i="${f[4]}">${PW(true)}${f[5]}</button></div>`).join("") : ""}</section>`;
-    if (!reg) { const av = document.getElementById("vd-av"), bl = document.getElementById("blocks"); if (av) av.insertAdjacentHTML("afterend", html); else if (bl) bl.insertAdjacentHTML("beforebegin", html); return; }
+    if (!reg) { const bl = document.getElementById("bbnav") || document.getElementById("blocks"); if (bl) bl.insertAdjacentHTML("beforebegin", html); return; }
     const ref = stack.querySelector(".ss-resto-t") || stack.querySelector(":scope > .rblk"); if (ref) ref.insertAdjacentHTML("beforebegin", html); else stack.insertAdjacentHTML("afterbegin", html);
   }
 

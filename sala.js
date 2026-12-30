@@ -1,5 +1,5 @@
 /* DE MOVEMENT book · Registrar en sala (paso 2 de la auditoría de UX)
-   - «Ten en cuenta» (fase 4 de UX): un solo aviso con las zonas afectadas, Recuerda, los eventos del calendario, «Para no olvidar»,
+   - «Ten en cuenta» (fase 4 de UX): un solo aviso con las zonas afectadas, los eventos del calendario, «Para no olvidar»,
      la nota de la última sesión, el objetivo y el 🎉 de hitos. Enseña las dos cosas más importantes; «Ver todo» abre los apartados
      de siempre, con sus botones. «¿Cómo llega hoy?» va en la última línea.
    - El botón del lápiz lleva su nombre, «Nota · Tendencia», para que se encuentre dónde anotar tendencias articulares.
@@ -21,7 +21,6 @@
       const u = [...el.querySelectorAll(".znote p, .znote li")].map(x => limpio(x.textContent).replace(/^📌\s*/, "")).filter(Boolean), ya = Z.map(z => limpio(z.nota));
       const n1 = u.find(x => !ya.includes(x));
       return [...Z.map(z => [1, z.zona, limpio(z.nota) || "zona afectada"]), ...(t ? [[4, "Tendencias", `${t} por vigilar`]] : []), ...(n1 ? [[5, "Última sesión", n1]] : [])]; } },
-    { sel: "#main > .stack > .callout.recu, #main > .stack > button[data-act='recu-tog']", txt: () => (ses().reglas || []).map(x => [2, "Recuerda", limpio(x)]) },
     { k: "agenda", sel: "#main > .ag-ses", txt: el => [[3, "Calendario", limpio(el.dataset.res) || "tiene un evento cerca"]] },
     { k: "conv", sel: "#main > .cv-box", txt: el => [...el.querySelectorAll("li p")].map(x => [4, "No olvides", limpio(x.textContent)]) },
     { sel: "#main > .stack > .objreg, #main > .objreg", txt: el => [[6, "Objetivo", limpio(ses().objetivo) || limpio(el.textContent).replace(/^\W*Objetivo( de hoy)?\s*:?\s*/i, "")]] },

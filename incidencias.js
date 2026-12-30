@@ -82,8 +82,8 @@
   .inc-fin p{margin:4px 0 0 32px;font-size:13px;color:var(--ink)}
   .inc-fin p[hidden]{display:none}
   .inc-fin .ya{color:var(--ok);font-weight:700;font-size:15px;margin:0}
-  .znote .inc-mini{display:inline-flex;align-items:center;gap:4px;margin-top:8px;border:1px solid color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 7%,var(--surface));color:var(--bad);border-radius:999px;padding:4px 12px;min-height:34px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-  .znote .inc-mini.sutil{border:0;background:none;color:var(--muted);padding:4px 0;min-height:30px;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+  .znote .inc-mini{display:inline-flex;align-items:center;gap:4px;margin-top:8px;border:1px solid color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 7%,var(--surface));color:var(--bad);border-radius:999px;padding:4px 12px;min-height:44px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .znote .inc-mini.sutil{border:0;background:none;margin-top:0;color:var(--muted);padding:4px 0;min-height:44px;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px}
   .znote .inc-mini.sutil .bki{color:var(--bad)}
   .znote .inc-ok{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13px;font-weight:700;color:var(--bad)}
   #tabs button[data-v="hoy"]{position:relative}

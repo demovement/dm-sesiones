@@ -1047,7 +1047,6 @@ body.lg .iosw{background:none!important;box-shadow:none!important;border:0!impor
 @media (max-width:600px){.rnew{grid-template-columns:1fr 1fr auto}.rnew .c-ej{grid-column:1/-1}}
 .recubar{display:flex;align-items:center;gap:4px;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .recubar .spacer{flex:1}
-.recu .recuh{display:flex;align-items:center;justify-content:space-between}
 .favdue{padding:8px 8px;border-radius:12px;background:color-mix(in srgb,#F5B301 12%,var(--surface));border:1px solid color-mix(in srgb,#F5B301 45%,transparent);margin-top:8px;font-size:13px}
 .favr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;margin-top:4px}
 .favact{display:flex;gap:4px;align-items:center}
@@ -2496,7 +2495,7 @@ function designView(s, dia, t){
       ${dia?`<div class="info"><b>${esc(s.dia)} · ${esc(dia.nombre)}</b> — potencia a ${esc(dia.potencia.toLowerCase())}, complementario a ${esc(dia.complementario.toLowerCase())}.</div>`:""}
       ${s.justificacion?`<div class="info"><b>Por qué esta sesión</b> (propuesta de Claude, revísala)<br>${esc(s.justificacion)}</div>`:""}
       ${(s.alertasIA||[]).length?`<div class="callout"><b>Avisos de Claude</b><ul>${s.alertasIA.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
-      ${(s.reglas||[]).length?`<div class="callout"><b>Reglas de la plantilla</b><ul>${s.reglas.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`:""}
+      ${(s.reglas||[]).length?`<div class="callout vd-r0"><b>Reglas de la plantilla</b><ul>${s.reglas.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`:""}
     </section>
     ${blocksEditor(s, "session")}
   </div>`;
@@ -2509,7 +2508,6 @@ function scaleH(path, val, from, to){
 function registerView(s){
   const r = s.registro || {};
   return `<div class="stack">
-    ${(s.reglas||[]).length?(lsGet("dm-recu","0")==="1"?`<button class="recubar" data-act="recu-tog" aria-expanded="false"><b>Recuerda</b> <span class="muted">(${s.reglas.length})</span><span class="spacer"></span>Mostrar</button>`:`<div class="callout recu"><div class="recuh"><b>Recuerda</b><button class="linkbtn" data-act="recu-tog" aria-expanded="true">Ocultar</button></div><ul>${s.reglas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`):""}
     ${llegaHtml(s)}
     ${kgripHtml(s)}
     ${regNavHtml(s)}
@@ -5798,8 +5796,6 @@ applyField = (function(prev){ return function(el){ const d=S.draft; const f=el.d
   ins.forEach(inp=>{ const j=+inp.dataset.f.split(".").pop(); if(j<=k) return; const cur=String(((it.sets||[])[j]) ?? ""); if(cur!==old && cur!=="") return; (it.sets ||= [])[j]=nv; inp.value=nv; });
   queueSave(); }; })(applyField);
 
-/* 6 · «Recuerda» plegable */
-A["recu-tog"] = () => { const h=lsGet("dm-recu","0")==="1"; lsSet("dm-recu", h?"0":"1"); render(); };
 
 /* 7 · 🏆 por serie: guarda esa serie como RM del ejercicio */
 const rmOfSet = (s, it, k) => Object.values(S.metrics).find(m=>m && m.testId==="RM" && m.sid===s.id && m.serie===k+1 && ejKey(m.ejercicio)===ejKey(it.alt||it.ejercicio||it.ejemplos));

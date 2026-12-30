@@ -38,13 +38,11 @@
   /* nombres largos de ejercicio con la letra nueva: que partan línea en vez de salirse */
   .reg-item .rname,.items .item .nm,.rbody b{overflow-wrap:anywhere}
   /* avisos: ámbar = atención */
-  .callout.recu{background:color-mix(in srgb,var(--warn) 11%,var(--surface))!important;border-left-color:var(--warn)!important}
   .zalert{background:color-mix(in srgb,var(--warn) 9%,var(--surface))!important;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))!important}
   .zalert .ztag{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))!important;color:color-mix(in srgb,var(--warn) 70%,var(--ink))!important}
   .zalert .zh,.zalert h3,.zalert b{color:inherit}
   /* «Cómo llega hoy» es un formulario: neutro */
   #main .card.llega{background:var(--surface)!important;border-color:var(--line)!important}
-  #main .callout.recu{background:color-mix(in srgb,var(--warn) 11%,var(--surface))!important;border-left-color:var(--warn)!important}
   #main .zalert{background:color-mix(in srgb,var(--warn) 9%,var(--surface))!important}
 
   /* Clientes: nombre en negro + etiqueta READ/AFS */
