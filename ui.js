@@ -167,7 +167,7 @@
      No duplica nada: mueve el logo y las pestañas de siempre, y copia de la cuenta las entradas de LADO (allí se ocultan mientras está el lateral).
      Lo que otros archivos añadan a #tabs sale solo. Plegado o no, se recuerda en este dispositivo (dm-lado). */
   const mqL = matchMedia("(min-width:1120px) and (pointer:fine)"), mqA = matchMedia("(min-width:1280px)");
-  const LADO = [["Trabajo", ['[data-v="plantillas"]', '[data-v="historico"]', '[data-act="mc-open-menu"]']], ["Equipo", ['[data-act="cm-lista"]', '[data-act="bk-team"]']], ["Ayuda", ['[data-v="guia"]']]];
+  const LADO = [["Trabajo", ['[data-v="plantillas"]', '[data-v="historico"]', '[data-act="mc-open-menu"]']], ["Equipo", ['[data-act="cm-lista"]', '[data-v="ajustes"]', '[data-act="bk-team"]']], ["Ayuda", ['[data-v="guia"]']]];
   const CORTO = { "Calculadora de RM": "RM", "Notas y comunicados": "Notas", "Personas y copias": "Personas" }; // con el menú plegado
   const conLado = () => mqL.matches && !!(window.DM && DM.me);
   const plegado = () => !mqA.matches || localStorage.getItem("dm-lado") === "min";
@@ -179,8 +179,9 @@
   function pintaLado() {
     const pop = $("#mnupop"), m = document.querySelector("#lado .la-mas"); if (!pop || !m) return;
     const n = document.querySelector("#dmx-team .dmx-badge"), num = n && !n.hidden ? n.textContent.trim() : ""; let h = "";
-    LADO.forEach(([t, S_]) => { const B = S_.map(s => pop.querySelector(s)).filter(Boolean); if (!B.length) return; h += `<p class="la-g">${t}</p>`;
-      B.forEach(b => { b.classList.add("en-lado"); const c = b.cloneNode(true); c.classList.remove("en-lado"); c.removeAttribute("aria-current"); c.removeAttribute("role"); c.removeAttribute("tabindex"); const tx = c.textContent.trim(), ic = c.querySelector("svg"); c.innerHTML = `${ic ? ic.outerHTML : ""}<span class="la-l">${esc(tx)}</span><span class="la-c">${esc(CORTO[tx] || tx)}</span>`; if (CORTO[tx]) c.title = tx; const v = c.dataset.v; if (v && (v === S.view || v === "plantillas" && S.view === "plantilla")) c.setAttribute("aria-current", "page"); if (c.dataset.act === "bk-team" && num) c.insertAdjacentHTML("beforeend", `<span class="la-n" aria-label="${esc(num)} por aprobar">${esc(num)}</span>`); h += c.outerHTML; }); });
+    LADO.forEach(([t, S_]) => { const aj = pop.querySelector('[data-v="ajustes"]'), B = S_.map(s => pop.querySelector(s)).filter(x => x && !(aj && x.dataset.act === "bk-team")); if (!B.length) return; h += `<p class="la-g">${t}</p>`;
+      B.forEach(b => { b.classList.add("en-lado"); const c = b.cloneNode(true); c.classList.remove("en-lado"); c.removeAttribute("aria-current"); c.removeAttribute("role"); c.removeAttribute("tabindex"); const tx = c.textContent.trim(), ic = c.querySelector("svg"); c.innerHTML = `${ic ? ic.outerHTML : ""}<span class="la-l">${esc(tx)}</span><span class="la-c">${esc(CORTO[tx] || tx)}</span>`; if (CORTO[tx]) c.title = tx; const v = c.dataset.v; if (v && (v === S.view || v === "plantillas" && S.view === "plantilla")) c.setAttribute("aria-current", "page"); if ((c.dataset.act === "bk-team" || v === "ajustes") && num) c.insertAdjacentHTML("beforeend", `<span class="la-n" aria-label="${esc(num)} por aprobar">${esc(num)}</span>`); h += c.outerHTML; }); });
+    if (pop.querySelector('[data-v="ajustes"]')) pop.querySelectorAll('[data-act="bk-team"],[data-act="inc-enlace"],[data-act="smg-hir"]').forEach(b => b.classList.add("en-lado")); // están dentro de Ajustes
     const ej = pop.querySelector('[data-v="ejercicios"]'); if (ej) ej.classList.add("en-lado"); // en ordenador ya es una pestaña
     pop.querySelectorAll(".bkm-g").forEach(g => { let x = g.nextElementSibling, queda = false; while (x && !x.matches(".bkm-g")) { if (!x.matches(".en-lado")) queda = true; x = x.nextElementSibling; } g.classList.toggle("en-lado", !queda); });
     if (m._h !== h) { const f = m.contains(document.activeElement) ? document.activeElement.dataset : null; m.innerHTML = m._h = h; if (f) { const b = [...m.querySelectorAll("button")].find(x => x.dataset.act === f.act && x.dataset.v === f.v); if (b) b.focus({ preventScroll: true }); } }
@@ -198,7 +199,7 @@
     else if (brand && tabs.previousElementSibling !== brand) brand.after(tabs);
   }
   [mq, mqL, mqA].forEach(x => x.addEventListener("change", () => { colocarTabs(); if (window.DM && DM.me) scheduleRender(); }));
-  const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "ejercicios", "guia"];
+  const TOP = ["panel", "clientes", "hoy", "historico", "relevos", "plantillas", "ejercicios", "guia", "ajustes"];
 
   /* ---------- menú de cuenta ---------- */
   const ROL = { admin: "Admin", entrenador: "Entrenador/a" };

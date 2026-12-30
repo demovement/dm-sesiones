@@ -203,7 +203,7 @@
       { t: "Te sale en Hoy, en «Cuando tengas un momento», y con un número en la pestaña hasta que la pases a Notion. «Copiar y abrir Notion» te deja el texto listo para pegar.", v: row(btn("Copiar y abrir Notion", 1), btn("Hecho · ya en Notion ✓")) },
       { t: "Al finalizar la sesión, marca «Esto es una incidencia» en «Añadir más». Si la nota suena a incidencia (operación, baja, viaje…), la app te lo sugiere.", v: row(check("Esto es una incidencia"), chip("Notas para las próximas sesiones")) },
       { t: "Si se te pasó, en la siguiente sesión el aviso «Última sesión» te deja abrirla con la nota ya escrita.", v: row(chip("📌 Se va de viaje 3 semanas"), btn("Abrir incidencia")) },
-      { t: "Si un cliente tuyo lleva más de 10 días sin sesiones, la app te pregunta el motivo al abrirla. Ahí mismo puedes abrir la incidencia: copia el texto y te lleva a Notion. Si dices cuándo vuelve, no te lo pregunta hasta entonces.", v: row(alerta("var(--warn)", "Laura", "14 días sin venir"), btn("Decir el motivo", 1)) },
+      { t: "Si un cliente tuyo lleva más de 10 días sin sesiones (los admins pueden cambiar ese número en Ajustes), la app te pregunta el motivo al abrirla. Ahí mismo puedes abrir la incidencia: copia el texto y te lleva a Notion. Si dices cuándo vuelve, no te lo pregunta hasta entonces.", v: row(alerta("var(--warn)", "Laura", "14 días sin venir"), btn("Decir el motivo", 1)) },
       { t: "Administradores: el último viernes de cada mes, Hoy te pide el enlace de la tabla de Notion del mes siguiente. «Poner el enlace» te lleva paso a paso; se usa desde el día 1. También está en tu menú de cuenta, «Enlace de incidencias».", v: row(alerta("var(--accent)", "Prepara las incidencias de febrero", "Pega el enlace de la tabla"), btn("Poner el enlace", 1)) },
       { t: "Los viernes te recuerda actualizar tus incidencias abiertas.", v: row(pill("Viernes", "var(--warn)"), chip("Actualizaciones")) }
     ] },
@@ -221,8 +221,13 @@
       { t: "«Se está quedando atrás»: sesiones sin registrar, clientes sin próxima sesión y fichas incompletas. Toca «Ver» para abrir cada lista.", v: row(chip("Sesiones sin registrar: 9"), btn("Ver")) },
       { t: "Si registras la sesión de otra persona, constará que la has dado tú. Mejor que la registre quien la dio.", v: alerta("var(--warn)", "Sesiones sin registrar", "de Ana · hace 6 días") },
       { t: "«El equipo»: clientes de cada entrenador, a quién cubre y sus vacaciones. «Ver clientes» los enseña sin cambiar tu «Mi día».", v: row(chip("Ana"), btn("Ver clientes")) },
-      { t: "«Clientes sin venir»: todos los que llevan más de 10 días sin sesiones, por motivos. «Sin motivo todavía» son los que su entrenador aún no ha contestado; también puedes ponerlo tú.", v: row(chip("Sin motivo todavía: 2"), btn("Ver")) },
+      { t: "«Clientes sin venir»: todos los que llevan más de 10 días sin sesiones (se cambia en Ajustes), por motivos. «Sin motivo todavía» son los que su entrenador aún no ha contestado; también puedes ponerlo tú.", v: row(chip("Sin motivo todavía: 2"), btn("Ver")) },
       { t: "«Mensajes programados»: avisos al equipo que salen solos, un día concreto, cada semana, un día del mes o unos días antes de fin de mes. Antes de guardar ves los próximos días en que saltará, y después, quién lo ha leído. Puedes pausarlos.", v: row(chip("Una semana antes de fin de mes"), btn("Programar", 1)) }
+    ] },
+    { id: "ajustes", g: "Equipo", ic: "sliders", c: "var(--bad)", t: "Ajustes", s: "Solo admins", admin: true, go: "ajustes", cta: "Ir a Ajustes", p: [
+      { t: "Está en el menú, en «Equipo». Lo que cambies vale para todo el equipo.", v: row(chip("Ajustes"), btn("Abrir")) },
+      { t: "«Avisos y plazos»: a los cuántos días avisa de un cliente sin venir, cada cuánto recuerda la copia y los días de vacaciones de serie. Cambia el número y se guarda solo; puedes deshacerlo.", v: row(chip("Cliente sin venir: 12 días"), btn("Volver a 10")) },
+      { t: "Debajo ves cómo está cada cosa y la abres: cuentas por aprobar, última copia, etiquetas, enlace de incidencias, mensajes programados y horario de grupos.", v: row(chip("Última copia: hace 3 días"), btn("Hacer copia")) }
     ] },
     { id: "equipo", g: "Equipo", ic: "users", c: "var(--bad)", t: "Personas y copias", s: "Solo admins", admin: true, p: [
       { t: "El número rojo dice cuántos esperan aprobación.", v: `<span class="gx-team">${ic("users", 16)}Personas<i>1</i></span>` },
@@ -230,7 +235,7 @@
       { t: "Cambiar un rol pide confirmación y te dice qué podrá ver o dejará de ver esa persona.", v: row(select("Admin"), `<span class="gx-arrow">→</span>`, btn("Cambiar rol", 1)) },
       { t: "Su nombre debe ser el mismo que en las fichas.", v: row(chip("David"), `<span class="gx-arrow">=</span>`, `<span class="gx-lab">Entrenador: David</span>`) },
       { t: "«Exportar copia» descarga todos los datos y no cambia nada. Guárdala en un sitio privado: lleva datos de salud.", v: btn("Exportar copia") },
-      { t: "Cada 15 días, Hoy te recuerda hacer la copia de seguridad, con los pasos. Las instrucciones siguen a la vista hasta que tú las cierras. Cuando un admin la descarga, el aviso deja de salir a los demás y la cuenta empieza de nuevo.", v: row(chip("Toca hacer la copia de seguridad"), btn("Hacer la copia", 1)) },
+      { t: "Cada 15 días (se cambia en Ajustes), Hoy te recuerda hacer la copia de seguridad, con los pasos. Las instrucciones siguen a la vista hasta que tú las cierras. Cuando un admin la descarga, el aviso deja de salir a los demás y la cuenta empieza de nuevo.", v: row(chip("Toca hacer la copia de seguridad"), btn("Hacer la copia", 1)) },
       { t: "«Importar copia» puede sustituir datos de todo el equipo. Primero te enseña qué falta y qué es distinto; lo normal es «Añadir solo lo que falta».", v: row(chip("No están en la app: 3"), chip("Son distintos: 1")) },
       { t: "Si eliges sustituir, antes tienes que descargar una copia de cómo está todo ahora: es la única forma de volver atrás.", v: btn("Descargar copia de ahora", 1) }
     ] }

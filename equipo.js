@@ -14,7 +14,7 @@
    ============================================================ */
 (function () {
   if (typeof S === "undefined" || typeof A === "undefined" || !window.DMcubrir) return;
-  const C = DMcubrir, CUPO = 22, MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const C = DMcubrir, CUPO = () => (window.DMaj ? DMaj.v("vacaciones") : 22), MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const MESL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const nrm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const same = (a, b) => !!nrm(a) && nrm(a) === nrm(b);
@@ -41,7 +41,7 @@
   const diasEn = (x, y) => { const a = autoDias(x.desde, x.hasta); if (a[y] === undefined) return 0; const v = (x.dias || {})[y]; return v === undefined ? a[y] : +v || 0; };
   const usados = (q, y) => periodos(q).reduce((n, x) => n + diasEn(x, y), 0);
   const cupoId = (q, y) => `cupo__${slug(q)}__${y}`;
-  const cupo = (q, y) => { for (let a = +y; a > y - 6; a--) { const c = V[cupoId(q, a)]; if (c) return +c.dias || 0; } return CUPO; };
+  const cupo = (q, y) => { for (let a = +y; a > y - 6; a--) { const c = V[cupoId(q, a)]; if (c) return +c.dias || 0; } return CUPO(); };
   const rangoP = x => x.desde === x.hasta ? fmt(x.desde) : `${fmt(x.desde)} → ${fmt(x.hasta)}`;
   const puedo = q => adm() || same(q, yo());
 

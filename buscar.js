@@ -42,6 +42,7 @@
     ["Clientes sin venir", "Centro", "inactivos ausentes sin actividad dias motivo", "calendar", () => A["ina-centro"](), adm],
     ["Incidencias", "Hoy", "notion pendiente", "alert", () => { S.ce = false; DMdh.abrir("incid"); }],
     ["Enlace de incidencias", "Menú de cuenta", "notion mes tabla cambiar", "link", act("inc-enlace"), adm],
+    ["Ajustes", "Menú de cuenta", "configuracion plazos dias aviso sin venir vacaciones copia opciones", "sliders", nav("ajustes"), () => adm() && !!window.DMaj],
     ["Personas y copias", "Menú de cuenta", "copia seguridad exportar importar equipo permisos cuentas aprobar", "save", act("bk-team"), adm],
     ["Guía de uso", "Menú de cuenta", "ayuda como funciona instrucciones", "help", nav("guia")],
     ["Guía de la valoración inicial", "Guía", "isa goniometria dinamometria test postura", "help", () => { S.guiaTab = "val"; go("guia"); }],

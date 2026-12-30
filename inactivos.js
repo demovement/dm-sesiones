@@ -1,4 +1,4 @@
-/* inactivos.js — clientes sin sesiones en más de 10 días (`LIM`). Va tras cubrir.js y compartidos.js, justo antes de centro.js.
+/* inactivos.js — clientes sin sesiones en más de 10 días (`LIM()`; se cambia en Ajustes, ajustes.js). Va tras cubrir.js y compartidos.js, justo antes de centro.js.
    Cuenta desde la última sesión registrada o la última valoración. No cuentan: antiguos, canjeos, fichas de sustitución, fase SMART (van a grupos)
    ni quien todavía no ha entrenado (eso ya está en Centro › «Clientes que aún no han empezado»).
    - Al entrenador (el titular, y quien lo cubre esos días): ventana en Hoy, una vez al día, hasta que diga el motivo; y una línea en «Cuando tengas un momento».
@@ -9,13 +9,13 @@
 (function () {
   "use strict";
   if (typeof S === "undefined" || typeof A === "undefined" || typeof render !== "function") return;
-  const LIM = 10, R = {}; let listoR = false;
+  const LIM = () => (window.DMaj ? DMaj.v("sinVenir") : 10), R = {}; let listoR = false;
   const adm = () => typeof dmAdmin === "function" && dmAdmin(), yo = () => (window.dmYo ? dmYo() : "") || "";
   const nrm = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(), same = (a, b) => !!nrm(a) && nrm(a) === nrm(b);
   const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`, cap = c => String(c.nombre || "Sin nombre").toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()), pila = c => cap(c).split(" ")[0];
   // [clave, texto, ¿suele ser incidencia?]
   const MOT = [["viaje", "Viaje o vacaciones", 0], ["salud", "Enfermedad o lesión", 1], ["personal", "Trabajo o familia", 0], ["horario", "Horario", 0], ["nocontesta", "No contesta", 1], ["deja", "Lo deja o lo duda", 1], ["ritmo", "Viene cada más tiempo", 0], ["reg", "Vino, falta registrarlo", 0], ["otro", "Otro", 0]];
-  const plazo = m => m === "ritmo" ? 30 : LIM; // sin fecha de vuelta, cada cuánto se vuelve a preguntar
+  const plazo = m => m === "ritmo" ? 30 : LIM(); // sin fecha de vuelta, cada cuánto se vuelve a preguntar
   const motTx = r => (MOT.find(m => m[0] === r.mot) || [, "Otro"])[1];
 
   /* ---------- quién ---------- */
@@ -28,7 +28,7 @@
     return Object.values(S.clients).filter(c => c && c.activo !== false && c.tipo !== "sustitucion" && c.tipo !== "canjeo" && c.fase !== "SMART" && I[c.id] && I[c.id].ult).map(c => {
       const i = I[c.id], d = daysBetween(i.ult, t), r = R[c.id] && R[c.id].fecha >= i.ult && R[c.id].mot ? R[c.id] : null;
       return { c, d, ult: i.ult, prox: i.prox, plan: i.plan.filter(s => s.fecha > i.ult).sort((a, b) => b.fecha.localeCompare(a.fecha)), r, vale: !!r && (r.vuelve ? t <= r.vuelve : daysBetween(r.fecha, t) <= plazo(r.mot)) };
-    }).filter(x => x.d > LIM).sort((a, b) => b.d - a.d || cap(a.c).localeCompare(cap(b.c), "es"));
+    }).filter(x => x.d > LIM()).sort((a, b) => b.d - a.d || cap(a.c).localeCompare(cap(b.c), "es"));
   }
   const cubro = c => { if (!c.relevo || !window.dmCubre || !dmCubre(c, yo())) return false; const f = window.DMcubrir ? DMcubrir.fechas(c) : {}; return (!f.d || f.d <= today()) && (!f.h || f.h >= today()); };
   const mio = x => same(x.c.entrenador, yo()) || cubro(x.c), mias = () => todos().filter(x => !x.vale && mio(x));
@@ -43,7 +43,7 @@
   }
 
   /* ---------- Hoy: línea y ventana ---------- */
-  function lineas() { const L = mias(); if (!L.length) return []; const t = `${pl(L.length, "cliente", "clientes")} sin venir en más de ${LIM} días`; return [{ k: "ina", r: t, t, s: esc(L.slice(0, 3).map(x => `${pila(x.c)}, ${x.d} días`).join(" · ") + (L.length > 3 ? ` y ${L.length - 3} más` : "")), b: `<button type="button" class="btn" data-act="ina-ir" aria-label="Decir el motivo: ${esc(t)}">Responder</button>` }]; }
+  function lineas() { const L = mias(); if (!L.length) return []; const t = `${pl(L.length, "cliente", "clientes")} sin venir en más de ${LIM()} días`; return [{ k: "ina", r: t, t, s: esc(L.slice(0, 3).map(x => `${pila(x.c)}, ${x.d} días`).join(" · ") + (L.length > 3 ? ` y ${L.length - 3} más` : "")), b: `<button type="button" class="btn" data-act="ina-ir" aria-label="Decir el motivo: ${esc(t)}">Responder</button>` }]; }
   const LS = "dm-ina", mem = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}")[nrm(yo())] || {}; } catch (e) { return {}; } };
   const recuerda = x => { try { const m = JSON.parse(localStorage.getItem(LS) || "{}"); m[nrm(yo())] = { ...mem(), ...x }; localStorage.setItem(LS, JSON.stringify(m)); } catch (e) {} };
   const clave = x => x.c.id + ":" + x.ult + (x.r ? ":" + x.r.fecha : "");
@@ -53,7 +53,7 @@
     const M = mem(), mi = M.dia === today() ? [] : mias(), T = adm() ? todos().filter(x => !x.vale && !mio(x)) : [], vistos = M.eq || [], nu = T.filter(x => !vistos.includes(clave(x)));
     if (!mi.length && !nu.length) return;
     recuerda({ ...(mi.length ? { dia: today() } : {}), ...(adm() ? { eq: T.map(clave) } : {}) });
-    const n = mi.length, tit = n === 1 ? `${esc(cap(mi[0].c))} lleva ${mi[0].d} días sin venir` : n ? `${n} clientes tuyos llevan más de ${LIM} días sin venir` : `${pl(nu.length, "cliente", "clientes")} del equipo ${nu.length === 1 ? "lleva" : "llevan"} más de ${LIM} días sin venir`;
+    const n = mi.length, tit = n === 1 ? `${esc(cap(mi[0].c))} lleva ${mi[0].d} días sin venir` : n ? `${n} clientes tuyos llevan más de ${LIM()} días sin venir` : `${pl(nu.length, "cliente", "clientes")} del equipo ${nu.length === 1 ? "lleva" : "llevan"} más de ${LIM()} días sin venir`;
     modal(`<div class="avi-v ina-v${aviNuevo("ina:" + today() + (n ? "m" : "e"))}">${aviT("calendar", tit)}${n === 1 ? `<p class="avi-d">${esc(datos(mi[0]).slice(1).join(" · "))}</p>` : filas(n ? mi : nu, !n)}
       <p class="avi-d">${n ? "¿Qué ha pasado? Elige el motivo y, si hace falta, abre una incidencia." : "Los tienes en Centro › «Clientes sin venir», por motivos."}</p>${n && nu.length ? `<p class="avi-d">Hay ${nu.length} más del equipo en Centro › «Clientes sin venir».</p>` : ""}
       <div class="avi-b">${n ? `<button type="button" class="btn primary" data-act="ina-ir">Decir el motivo</button>` : `<button type="button" class="btn primary" data-act="ina-centro">Ver en Centro</button>`}<button type="button" class="avi-e" data-act="modal-close">Ahora no</button></div></div>`);
@@ -126,5 +126,5 @@
   };
 
   const oye = setInterval(() => { if (!S.db) return; clearInterval(oye); S.db.collection("inactivos").onSnapshot(s => { for (const k in R) delete R[k]; s.forEach(d => { R[d.id] = d.data(); }); listoR = true; if (S.view === "hoy" && !document.querySelector("#modal .ina")) scheduleRender(); }, () => {}); }, 300);
-  window.DMina = { LIM, R, todos, mias, grupos, lineas, saltar, get listo() { return listo(); } };
+  window.DMina = { get LIM() { return LIM(); }, R, todos, mias, grupos, lineas, saltar, get listo() { return listo(); } };
 })();

@@ -220,3 +220,17 @@ create policy "pagos: edita admin" on public.docs as restrictive for update to a
 drop policy if exists "pagos: borra admin" on public.docs;
 create policy "pagos: borra admin" on public.docs as restrictive for delete to authenticated
   using (collection <> 'pagos' or privado.mi_rol() = 'admin');
+
+-- 11) Ajustes del equipo (config/ajustes: días sin venir, recordatorio de la copia y vacaciones): todos los leen, solo un admin los cambia (dic. 2026)
+-- El resto de «config» (etiquetas, catálogo, frases…) sigue igual: lo cambia todo el equipo.
+-- Reglas restrictivas: se suman a las de 7b. Se puede ejecutar más de una vez. Para quitarlas: las tres líneas «drop policy».
+drop policy if exists "ajustes: crea admin" on public.docs;
+create policy "ajustes: crea admin" on public.docs as restrictive for insert to authenticated
+  with check (not (collection = 'config' and id = 'ajustes') or privado.mi_rol() = 'admin');
+drop policy if exists "ajustes: edita admin" on public.docs;
+create policy "ajustes: edita admin" on public.docs as restrictive for update to authenticated
+  using (not (collection = 'config' and id = 'ajustes') or privado.mi_rol() = 'admin')
+  with check (not (collection = 'config' and id = 'ajustes') or privado.mi_rol() = 'admin');
+drop policy if exists "ajustes: borra admin" on public.docs;
+create policy "ajustes: borra admin" on public.docs as restrictive for delete to authenticated
+  using (not (collection = 'config' and id = 'ajustes') or privado.mi_rol() = 'admin');

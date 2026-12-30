@@ -474,6 +474,14 @@ Pestaña «Ejercicios» en ordenador (ratón y 1024 px o más); en tableta y mó
 - **Tabla de Clientes › Lista** (≥1100 px): `cliCols()` añade las columnas `.clx` a la misma fila `.clrow`; por debajo se ocultan y queda la línea de siempre. Orden en `S.clOrd` (no se guarda; sin dato, al final). El punto ámbar «sin venir» sale de `DMina.todos()`: los mismos clientes que avisa Hoy, no los que ya tienen motivo apuntado.
 - Pruebas: `datos-privados/_lado.js` (`__lado()` en los dos roles a 1280 px o más; `__ladoNo()` por debajo de 1120).
 
+## Ajustes (`ajustes.js`, 30 de diciembre de 2026)
+- Vista `ajustes`, solo admins: menú › Equipo (en el lateral sustituye a «Personas y copias», que está dentro) y buscador.
+- Tres números para todo el equipo en `config/ajustes` = {sinVenir, copiaCada, vacaciones, por, fecha}. Se leen con `DMaj.v(clave)`; de serie, 10, 15 y 22. Fuera de sus límites (`N`) no valen y se usa el de serie.
+- Se guarda solo al cabo de un momento, o al salir, con Deshacer. `vacaciones` vale para quien no tenga un `cupo__` propio.
+- El resto de filas solo enseñan el estado y abren la hoja que ya existía. Un ajuste nuevo de número se añade a `N`.
+- En la base de datos solo lo cambia un admin: `supabase-schema.sql`, sección 11.
+- Pruebas: `datos-privados/_aj.js` (`__aj()` admin, `__ajEnt()` entrenador). Quitarlo de `index.html` devuelve los valores de serie y el menú anterior.
+
 ## Smart Groups: horario, lista y marcas (28 de diciembre de 2026)
 - La pestaña **Grupos** la ve todo el equipo. `config.sgVer` ya no se usa.
 - **Horario** (`grupos-horario.js`, solo admins; también en el menú de cuenta › Equipo): días y horas de lunes a viernes, en `sgajustes/horario` = `{h: {"1".."5": ["09:30"]}}`. Con horario puesto, Grupos › Inicio enseña esas horas para pasar lista. El límite a admins es solo en pantalla.

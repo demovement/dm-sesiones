@@ -193,13 +193,13 @@
   /* ---------- copia de seguridad: aviso a los admins cada 15 días ----------
      `config/copia` = {fecha, por}: la escribe sola la app al descargar una copia (evento `dm-copia` de supabase-shim.js) y vale para
      todos los admins. «Recordármelo mañana» solo cuenta en este dispositivo (localStorage dm-copia-luego). */
-  const CADA = 15, LUEGO = "dm-copia-luego"; let CO; // undefined = todavía no se sabe: no se avisa
+  const CADA = () => (window.DMaj ? DMaj.v("copiaCada") : 15), LUEGO = "dm-copia-luego"; let CO; // undefined = todavía no se sabe: no se avisa
   const luego = () => { try { return localStorage.getItem(LUEGO) || ""; } catch (e) { return ""; } };
-  const tocaCopia = () => CO !== undefined && adm() && !(CO && CO.fecha && dias(CO.fecha, today()) < CADA) && luego() <= today();
+  const tocaCopia = () => CO !== undefined && adm() && !(CO && CO.fecha && dias(CO.fecha, today()) < CADA()) && luego() <= today();
   // Instrucciones abiertas (localStorage dm-copia-guia): "1" desde que se pulsa «Hacer la copia», "AAAA-MM-DD" cuando se ha descargado. Solo las quita quien las cierra.
   const GUIA = "dm-copia-guia", guia = () => { try { return localStorage.getItem(GUIA) || ""; } catch (e) { return ""; } };
   const ponGuia = v => { try { v ? localStorage.setItem(GUIA, v) : localStorage.removeItem(GUIA); } catch (e) {} };
-  const bajada = () => { const g = guia(); return g.length === 10 && dias(g, today()) < CADA; };
+  const bajada = () => { const g = guia(); return g.length === 10 && dias(g, today()) < CADA(); };
   const PASOS = ["Mejor desde el ordenador. Pulsa «Hacer la copia» y, en la ventana, «Exportar copia».", "Espera a que ponga «Copia completa». El archivo queda en tus descargas.", "Pásalo a un sitio privado y bórralo de Descargas. Guarda también la copia anterior.", "Lleva datos de salud: no lo envíes por WhatsApp ni por correo."];
   const pasos = () => `<ol>${PASOS.map((p, i) => `<li>${bajada() && i < 2 ? `<b>Hecho.</b> ` : ""}${p}</li>`).join("")}</ol>`;
   function copia() {
@@ -208,7 +208,7 @@
     const ya = bajada(), el = document.createElement("section"); el.className = "avi co-av" + aviNuevo("copia:" + ((CO && CO.fecha) || "0")); el.setAttribute("aria-label", "Copia de seguridad");
     el.innerHTML = `${aviT("save", ya ? "Copia descargada: ahora guárdala" : "Toca hacer la copia de seguridad")}<p class="avi-d">${ya ? "Sigue los pasos 3 y 4. El aviso no se va hasta que lo cierres." : CO && CO.fecha ? `La última es del ${esc(fmt(CO.fecha))}, ${hace(CO.fecha)}${CO.por ? `. La hizo ${esc(CO.por)}` : ""}.` : "La app todavía no tiene apuntada ninguna."}</p>
       ${pasos()}
-      <p class="avi-d"><small>${ya ? `Te lo recordaré otra vez en ${CADA} días.` : "Las instrucciones siguen aquí hasta que las cierres."}</small></p><div class="avi-b">${ya ? `<button type="button" class="btn primary" data-act="co-fin">Ya está guardada</button><button type="button" class="avi-e" data-act="co-ir">Descargarla otra vez</button>` : `<button type="button" class="btn primary" data-act="co-ir">Hacer la copia</button><button type="button" class="avi-e" data-act="co-luego">Recordármelo mañana</button>`}</div>`;
+      <p class="avi-d"><small>${ya ? `Te lo recordaré otra vez en ${CADA()} días.` : "Las instrucciones siguen aquí hasta que las cierres."}</small></p><div class="avi-b">${ya ? `<button type="button" class="btn primary" data-act="co-fin">Ya está guardada</button><button type="button" class="avi-e" data-act="co-ir">Descargarla otra vez</button>` : `<button type="button" class="btn primary" data-act="co-ir">Hacer la copia</button><button type="button" class="avi-e" data-act="co-luego">Recordármelo mañana</button>`}</div>`;
     let a = m.querySelector(":scope > .stack > .hsec-hoy") || m.querySelector(":scope > .ce-seg"); if (!a) return m.prepend(el);
     while (a.nextElementSibling && a.nextElementSibling.querySelector(":scope > .avi")) a = a.nextElementSibling; // después de los otros avisos
     while (a.nextElementSibling && a.nextElementSibling.matches(".avi")) a = a.nextElementSibling;
@@ -229,9 +229,9 @@
   A["co-fin"] = async el => { const g = guia(); ponGuia(""); await aviFuera(el.closest(".avi")); render(); toastUndo("Aviso cerrado", () => { ponGuia(g); render(); }); };
   A["co-luego"] = async el => { const g = guia(); ponGuia(""); const n = addDays(today(), 1); try { localStorage.setItem(LUEGO, n); } catch (e) {} await aviFuera(el.closest(".avi")); render(); toastUndo("Te lo recordaré mañana", () => { try { localStorage.removeItem(LUEGO); } catch (e) {} ponGuia(g); render(); }); };
   window.addEventListener("dm-copia", () => { if (guia()) { ponGuia(today()); const b = document.getElementById("dmx-exp"); if (b) pintaGuia(b); if (S.view === "hoy") render(); } write("config/copia", { fecha: today(), por: yo() }).catch(() => {}); });
-  const oyeCopia = setInterval(() => { if (!S.db) return; clearInterval(oyeCopia); S.db.doc("config/copia").onSnapshot(d => { CO = d.exists ? d.data() : null; if (S.view === "hoy") render(); }, () => {}); }, 300);
+  const oyeCopia = setInterval(() => { if (!S.db) return; clearInterval(oyeCopia); S.db.doc("config/copia").onSnapshot(d => { CO = d.exists ? d.data() : null; if (["hoy", "ajustes"].includes(S.view)) render(); }, () => {}); }, 300);
 
   render = (prev => function (...a) { const r = prev.apply(this, a); try { aplicar(); if (window.DMinc && DMinc.avisoMes) DMinc.avisoMes(); copia(); } catch (e) { console.error("centro.js", e); } return r; })(render);
-  window.DMcentro = { actua, atras, equipo, dudas };
+  window.DMcentro = { actua, atras, equipo, dudas, get copia() { return CO; } };
   if (S.view === "hoy" && S.db) render();
 })();
